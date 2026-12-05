@@ -185,6 +185,25 @@ export class OfflineProvider implements CreativeModelProvider {
       case "intent":
         value = { intent: "chat", artifactType: null };
         break;
+      case "trend_kit": {
+        // Development only: clearly marked placeholder scripts, so the flow can be tried without a live model.
+        const topic = h.title || "your topic";
+        const scene = (n: number) => ({ visual: `Shot ${n + 1}: a close, well-lit view of ${topic}.`, onScreenText: n === 0 ? `${titleCase(topic)} in 30 seconds` : `Step ${n}`, voiceover: n === 0 ? `Here's what nobody tells you about ${topic}.` : `Point ${n} about ${topic}.`, sound: "Light upbeat music" });
+        const script = (i: number, scenes: number) => ({
+          title: `${titleCase(topic)} — idea ${i + 1} (drafted offline)`,
+          hook: `Here's what nobody tells you about ${topic}.`,
+          scenes: Array.from({ length: scenes }, (_, n) => scene(n)),
+          caption: `${titleCase(topic)}, made simple. (Drafted offline: AI isn't connected.)`,
+          hashtags: [topic.replace(/\s+/g, "").toLowerCase()],
+          tags: [topic],
+        });
+        value = {
+          style: { summary: "Drafted offline: AI isn't connected, so the trends weren't studied.", hook: "A question in the first second.", pacing: "A cut every two seconds.", visuals: "Close, bright, handheld.", onScreenText: "Large words, centred.", voice: "Warm, quick narration.", music: "Light upbeat music.", soundEffects: "Soft whooshes on cuts.", captionStyle: "One line and a few hashtags." },
+          reels: [0, 1, 2].map((i) => script(i, 4)),
+          video: { ...script(3, 9), description: `A short video about ${topic}. (Drafted offline.)`, thumbnails: [{ concept: `A bold close-up about ${topic}.`, text: titleCase(topic).slice(0, 30) }, { concept: `A before-and-after split about ${topic}.`, text: "Try this" }] },
+        };
+        break;
+      }
       case "context_line":
         // No fake insight: the navbar keeps its deterministic line.
         value = { text: null, reason: "none", sourceKeys: [], confidence: 0 };

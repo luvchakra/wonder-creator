@@ -4246,6 +4246,87 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"trend_outputs": {
+                  Row: {
+                    "created_at": string,"creator_id": string,"downloaded_at": string | null,"duration_s": number | null,"error_code": string | null,"id": string,"kind": string,"lease_until": string | null,"media_object_id": string | null,"media_removed_at": string | null,"model": string | null,"operation": string | null,"provider": string | null,"provider_uri": string | null,"ready_at": string | null,"render_status": string,"render_step": number,"render_steps": number,"run_id": string,"script": NonNullable<Json>,"sequence": number,"updated_at": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"creator_id": string,"downloaded_at"?: string | null,"duration_s"?: number | null,"error_code"?: string | null,"id"?: string,"kind": string,"lease_until"?: string | null,"media_object_id"?: string | null,"media_removed_at"?: string | null,"model"?: string | null,"operation"?: string | null,"provider"?: string | null,"provider_uri"?: string | null,"ready_at"?: string | null,"render_status"?: string,"render_step"?: number,"render_steps": number,"run_id": string,"script": NonNullable<Json>,"sequence": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"creator_id"?: string,"downloaded_at"?: string | null,"duration_s"?: number | null,"error_code"?: string | null,"id"?: string,"kind"?: string,"lease_until"?: string | null,"media_object_id"?: string | null,"media_removed_at"?: string | null,"model"?: string | null,"operation"?: string | null,"provider"?: string | null,"provider_uri"?: string | null,"ready_at"?: string | null,"render_status"?: string,"render_step"?: number,"render_steps"?: number,"run_id"?: string,"script"?: NonNullable<Json>,"sequence"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trend_outputs_creator_id_fkey"
+      columns: ["creator_id"]
+isOneToOne: false
+      referencedRelation: "creators"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trend_outputs_media_object_id_fkey"
+      columns: ["media_object_id"]
+isOneToOne: false
+      referencedRelation: "storage_objects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trend_outputs_run_id_fkey"
+      columns: ["run_id"]
+isOneToOne: false
+      referencedRelation: "trend_runs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"trend_runs": {
+                  Row: {
+                    "confirmed_at": string | null,"created_at": string,"creator_id": string,"error_code": string | null,"id": string,"source_status": NonNullable<Json>,"status": string,"style": Json | null,"topic": string,"trends": NonNullable<Json>,"updated_at": string
+                  }
+                  Insert: {
+                    "confirmed_at"?: string | null,"created_at"?: string,"creator_id": string,"error_code"?: string | null,"id"?: string,"source_status"?: NonNullable<Json>,"status"?: string,"style"?: Json | null,"topic": string,"trends"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Update: {
+                    "confirmed_at"?: string | null,"created_at"?: string,"creator_id"?: string,"error_code"?: string | null,"id"?: string,"source_status"?: NonNullable<Json>,"status"?: string,"style"?: Json | null,"topic"?: string,"trends"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trend_runs_creator_id_fkey"
+      columns: ["creator_id"]
+isOneToOne: false
+      referencedRelation: "creators"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"trend_thumbnails": {
+                  Row: {
+                    "concept": string,"created_at": string,"creator_id": string,"id": string,"output_id": string,"sequence": number,"status": string,"storage_object_id": string | null
+                  }
+                  Insert: {
+                    "concept": string,"created_at"?: string,"creator_id": string,"id"?: string,"output_id": string,"sequence": number,"status"?: string,"storage_object_id"?: string | null
+                  }
+                  Update: {
+                    "concept"?: string,"created_at"?: string,"creator_id"?: string,"id"?: string,"output_id"?: string,"sequence"?: number,"status"?: string,"storage_object_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trend_thumbnails_creator_id_fkey"
+      columns: ["creator_id"]
+isOneToOne: false
+      referencedRelation: "creators"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trend_thumbnails_output_id_fkey"
+      columns: ["output_id"]
+isOneToOne: false
+      referencedRelation: "trend_outputs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trend_thumbnails_storage_object_id_fkey"
+      columns: ["storage_object_id"]
+isOneToOne: false
+      referencedRelation: "storage_objects"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {

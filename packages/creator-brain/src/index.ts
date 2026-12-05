@@ -16,3 +16,4 @@ export * from "./context-line";
 export * from "./orchestration";
 export * from "./images";
 export * from "./studio";
+export * from "./trends";
