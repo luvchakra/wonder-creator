@@ -68,6 +68,7 @@ describe("reading what a book says about itself", () => {
     expect(resolveIn("OEBPS/content.opf", "https://example.com/x.png")).toBeNull();
     expect(xmlText("<b>Tide</b> &amp; <i>Salt</i> &#8212; &#x41;<script>x</script>")).toBe("Tide & Salt — Ax");
     expect(xmlText("a".repeat(500)).length).toBe(200);
+    expect(xmlText("<scr<b>ipt>alert(1)</scr</b>ipt>")).toBe("iptalert(1)ipt");
   });
   it("splits a text file into paragraphs", () => {
     expect(textBlocks("One\nstill one.\r\n\r\nTwo.\n\n\n\nThree.").map((b) => b.text)).toEqual(["One still one.", "Two.", "Three."]);

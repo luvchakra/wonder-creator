@@ -17,6 +17,8 @@ import { BookCover } from "./cover";
  */
 type Pending = { key: string; name: string };
 
+/** The reader's address for a book. An id is only ever a UUID; anything else goes to the shelf. */
+const bookHref = (id: string) => (/^[0-9a-f-]{36}$/i.test(id) ? `/books/${encodeURIComponent(id)}` : "/books");
 const pct = (p: number) => `${Math.max(1, Math.round(p * 100))}%`;
 
 export function Shelf({ initial, next: initialNext, reading, kindle }: { initial: Book[]; next: string | null; reading: Book | null; kindle: KindleSettings }) {
@@ -264,7 +266,7 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
 function ContinueReading({ book }: { book: Book }) {
   return (
     <Link
-      href={`/books/${book.id}`}
+      href={bookHref(book.id)}
       className="group relative flex items-center gap-4 overflow-hidden rounded-3xl border border-border-soft bg-surface/85 p-3.5 shadow-[0_2px_4px_rgb(107_91_149/0.06),0_18px_40px_-22px_rgb(107_91_149/0.45)] sm:gap-6 sm:p-5"
     >
       <KitArt art={KIT.wash.washPeach} className="pointer-events-none absolute inset-0 size-full object-cover opacity-60" />
@@ -306,7 +308,7 @@ function BookCard({ book, priority, kindle, onSend, onEdit, onRemove }: { book: 
   return (
     <li className="relative min-w-0">
       {readable ? (
-        <Link href={`/books/${book.id}`} aria-label={`Read ${name}`} className="group block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
+        <Link href={bookHref(book.id)} aria-label={`Read ${name}`} className="group block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
           {face}
         </Link>
       ) : (

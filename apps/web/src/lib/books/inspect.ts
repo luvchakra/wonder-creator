@@ -52,6 +52,8 @@ export function xmlText(raw: string | undefined | null, max = 200): string {
   return raw
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/<[^>]*>/g, "")
+    // No angle bracket survives, so a tag split across another ("<scr<b>ipt>") can't come back together.
+    .replace(/[<>]/g, "")
     .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
       if (e[0] !== "#") return ENTITIES[e.toLowerCase()] ?? m;
       const code = e[1]?.toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
