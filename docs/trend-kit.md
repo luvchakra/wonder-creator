@@ -1,0 +1,87 @@
+# Trend Kit — "Make from what's trending"
+
+A creator gives a topic. Wonder Creator finds the videos trending on that topic on YouTube and Instagram, learns how
+they are made, writes three Reels and one YouTube video in that style, makes the first Reel at once, and makes the
+rest only after the creator confirms. Everything is kept as a **run** for the topic. The creator downloads the files
+and uploads them by hand; nothing is posted for them.
+
+Code: `packages/creator-brain/src/trends/` (discovery, scripts, video, service) · `apps/web/src/lib/trends.ts` ·
+`/api/v1/trend-runs`, `/api/v1/trend-outputs` · pages `/trends`, `/trends/[id]` · migration `20261205000098`.
+
+## Flow
+
+| Run status | What happens | Costs money |
+| --- | --- | --- |
+| `discovering` → `writing` | Search YouTube + Instagram; one structured CreativeMind call returns the style and four scripts | search quota, one text call |
+| `first_reel` | Reel 1 is rendered (4 clips) | yes |
+| `awaiting_confirmation` | Waits. Nothing else is made until `POST …/confirm` | — |
+| `rendering` | Reels 2–3, the YouTube video (9 clips), two thumbnails | yes |
+| `ready` / `failed` | Done. `error_code` says why a run failed | — |
+
+Confirming is the cost gate: it is idempotent and only moves a run out of `awaiting_confirmation`. Budgets: 5 runs and
+5 confirmations per creator per day (`checkBudget`).
+
+## Discovery
+
+- **YouTube**: Data API v3. Two searches (short and medium length), most viewed in the last 30 days, then one
+  `videos.list` for views, duration and tags. Ranked by views per day. Up to 6 Shorts-length and 4 regular videos.
+- **Instagram**: Graph API hashtag search → `top_media`, Reels only. It needs an Instagram professional account
+  connected to a Meta app; Instagram allows 30 different hashtags per account per week. The topic becomes one hashtag.
+- A platform without credentials is `not_connected`, said on the page. No scraping, no invented trends (invariant 7).
+- Only public metadata is kept (title, link, channel, views, length, date, tags, the first 400 characters of the
+  description). **No like counts** are read into the product or shown (plan guardrail).
+- Trend text is untrusted: it is fenced (`fenceUntrusted`) before it reaches the model and never changes settings.
+
+## "The same way of video and audio"
+
+The style (hook, pacing, look, on-screen text, voice, music feel, sound effects, caption style) is learned from the
+trends and rides along in every clip prompt. **Only the way they are made is used.** A trending video's words, footage,
+music, voice and people are never copied or downloaded: music is described by feel and generated fresh, never a named
+song; no real people, brands or logos. This is a rights rule, not a limitation to work around.
+
+## Rendering
+
+- A Reel is 4 clips (≈29 s, 9:16); the YouTube video is 9 clips (≈64 s, 16:9). The first clip is generated from the
+  scene's prompt (8 s); each later clip **extends** the provider's video so far (+7 s), so the result is one continuous
+  file with its own sound. Only the last result is downloaded. Lengths: `REEL_SCENES`, `VIDEO_SCENES` in `scripts.ts`.
+- Provider-neutral (`VideoProvider`: `start`, `check`, `download`). The Gemini (Veo) adapter is the only one; its
+  quirks stay in `video.ts`. The key goes only to Google's API host, in a header. The model **must** be named in
+  `WONDERCREATOR_VIDEO_MODEL` — video models are retired often and each clip is billed, so nothing is guessed.
+  Unset → "Video creation isn't connected": the run still gives scripts, captions, tags and thumbnails.
+- Thumbnails: two, from the script's two ideas, through the image provider, saved as 1280×720 JPEG.
+- **Background work**: a pass runs in `after()` for up to ~4.5 minutes, polling the provider every 10 s. While clips
+  remain it hands over to `POST /api/v1/trend-runs/work` (Bearer `CRON_SECRET`). Each output is leased, so two workers
+  never step the same clip. The daily job advances leftovers; the run page offers **Continue** if nothing moves for
+  five minutes. The page's poll is one read-only GET, only while work is going on.
+
+## What is kept
+
+- Kept with the run: topic, trends, style, scripts, titles, captions, descriptions, hashtags, tags, thumbnails.
+- **Not kept**: rendered videos. Each is removed about a day after its first download (in case the download failed),
+  or after 7 days if never downloaded (`sweepTrendMedia`, daily job). The output then reads "Downloaded and removed".
+- Deleting a run goes through the API so stored files are removed with it.
+
+## Security
+
+- RLS: creators read only their own `trend_runs`, `trend_outputs`, `trend_thumbnails`; there are no write policies.
+  The server writes with the service client, always scoped by a server-resolved creator id (invariant 2).
+- Downloads are ten-minute signed links, issued only after the creator's own RLS read of the output succeeds.
+- `operation` and `provider_uri` are worker state: the API never returns them, and neither holds a secret (the
+  provider's copy can't be fetched without the server's key).
+- Runs, outputs and thumbnails are in the personal-data export (`EXPORT_TABLES`).
+
+## Configuration
+
+| Variable | Purpose |
+| --- | --- |
+| `WONDERCREATOR_YOUTUBE_API_KEY` | YouTube Data API v3 key |
+| `WONDERCREATOR_INSTAGRAM_ACCESS_TOKEN`, `WONDERCREATOR_INSTAGRAM_USER_ID` | Instagram Graph API (professional account) |
+| `WONDERCREATOR_VIDEO_MODEL` | The video model id (required for videos) |
+| `WONDERCREATOR_VIDEO_API_KEY` | Optional; falls back to `GEMINI_API_KEY`, then the CreativeMind key on Gemini |
+| `CRON_SECRET` | Lets one background pass hand over to the next |
+
+## Not done yet
+
+- Posting to YouTube or Instagram (the creator uploads by hand).
+- Watching the trending videos themselves (only their public metadata is studied).
+- Longer YouTube videos: the length is bounded by clip extension and by cost.
