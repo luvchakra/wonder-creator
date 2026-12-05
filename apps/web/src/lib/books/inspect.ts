@@ -49,10 +49,13 @@ const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"'
 /** Text out of an XML node: tags dropped, entities decoded, one line, capped. */
 export function xmlText(raw: string | undefined | null, max = 200): string {
   if (!raw) return "";
-  return raw
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/<[^>]*>/g, "")
-    // No angle bracket survives, so a tag split across another ("<scr<b>ipt>") can't come back together.
+  // Tags go, again and again until none is left, so one split across another ("<scr<b>ipt>") can't come back together.
+  let text = raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
+  for (let before = ""; before !== text; ) {
+    before = text;
+    text = text.replace(/<[^>]*>/g, "");
+  }
+  return text
     .replace(/[<>]/g, "")
     .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
       if (e[0] !== "#") return ENTITIES[e.toLowerCase()] ?? m;

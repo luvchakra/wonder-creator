@@ -86,6 +86,7 @@ arrow keys, Page Up/Down or Space turn the page; Escape toggles the bars. The pa
 * **The file must be theirs**: the database accepts only the creator's own clean object, and a cover only if it is
   their own clean image (`app.book_objects_ok`).
 * **Removing** a book deletes its file and cover. A copy already on a Kindle stays there.
+* **Export.** Both tables are in the personal data export (`EXPORT_TABLES`).
 * Telemetry: `book_added`, `book_sent_to_kindle` (`ok`), only with consent; no titles.
 
 ## Where it lives

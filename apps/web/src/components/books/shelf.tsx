@@ -2,7 +2,7 @@
 import { Button, ConfirmDialog, Dialog, DialogContent, Field, Input, KIT, KitArt, Menu, MenuContent, MenuItem, MenuTrigger, cn } from "@wonder/ui";
 import { BookOpen, Check, CircleAlert, Loader2, MoreHorizontal, Pencil, Plus, Send, Trash2, X } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 import { BOOK_ACCEPT, BOOKS_PER_UPLOAD, FORMAT_LABEL, READABLE, kindleErrorMessage, sizeLabel } from "@/lib/books/formats";
 import type { Book, KindleSettings } from "@/lib/books/service";
@@ -291,6 +291,7 @@ function BookCard({ book, priority, kindle, onSend, onEdit, onRemove }: { book: 
   const k = book.kindle;
   const readable = READABLE.includes(book.format);
   const name = `${book.title}${book.author ? `, by ${book.author}` : ""}`;
+  const labelId = useId();
   const face = (
     <>
       <span className="relative block">
@@ -308,7 +309,11 @@ function BookCard({ book, priority, kindle, onSend, onEdit, onRemove }: { book: 
   return (
     <li className="relative min-w-0">
       {readable ? (
-        <Link href={bookHref(book.id)} aria-label={`Read ${name}`} className="group block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
+        <Link href={bookHref(book.id)} aria-labelledby={labelId} className="group block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
+          {/* The link's name, as text: the painted jacket repeats the title, so the cover itself isn't read out. */}
+          <span id={labelId} className="sr-only">
+            Read {name}
+          </span>
           {face}
         </Link>
       ) : (
