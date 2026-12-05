@@ -1,0 +1,106 @@
+# Books
+
+Owner, 5 Dec 2026: "create a new section where books can be uploaded easily and synced with kindle by emailing to
+kindle email automatically" and "make it a beautiful catalog of books with beautiful full screen reader like kindle".
+
+## What it is
+
+A creator's own **shelf**: books they upload, shown as a catalogue of covers, read full screen in the app, and emailed
+to their Kindle. It is private. Nobody else ever sees a book, its cover, or that it exists.
+
+* `/books` — the shelf. One dominant action (**Add books**; files can also be dropped anywhere on the page). The last
+  book opened and not finished is the one hero, **Continue reading**. A cover is one link into the reader. Rare actions
+  (send to Kindle again, title and author, remove) are in the cover's ⋯ menu.
+* `/books/{id}` — the reader, full screen over the app chrome (music keeps playing).
+* Settings › **Books & Kindle** — the Kindle address, the sender to approve in Amazon, and automatic sending. A quiet
+  line on the shelf links there; the setup itself lives in Settings.
+* Reached from the Palette on Materials and on Me (`Books`). It is not a fifth global destination.
+
+## Files
+
+* **Formats**: EPUB, PDF, Word (`.docx`), RTF and plain text — the formats Amazon's Send to Kindle address accepts that
+  can be told apart safely. MOBI and AZW are refused (Amazon no longer accepts them), as is anything else.
+* **Size**: up to 50 MB (`BOOK_MAX_BYTES`), Amazon's limit for an emailed document, so every book on a shelf can go to
+  a Kindle. Up to 12 files per go, 500 books per shelf (database trigger).
+* **Upload**: the browser asks for a signed, single-use upload URL into the creator's own `incoming/` folder
+  (`POST /api/v1/books/uploads`) and uploads straight to storage — request bodies are capped on the host. Nothing is a
+  book until `POST /api/v1/books` has downloaded the bytes and checked them (`lib/books/inspect.ts`).
+* **Checks**: the format comes from the bytes (`file-type`; RTF by its marker; text only if valid UTF-8 without NULs),
+  never the name or declared type. A copy-protected EPUB (`META-INF/rights.xml`) is refused in words. Rejected bytes
+  are deleted, never registered.
+* **Title, author, cover**: read from the file — an EPUB's package document, a PDF's info, a Word document's core
+  properties; otherwise the file name. Only plain strings leave the parser (tags dropped, entities decoded, capped).
+  Archive entries are size-capped and paths can't leave the archive. An EPUB's cover, or the first page of a PDF drawn
+  by the browser at upload, is re-encoded by `sharp` (≤600×900 WebP, metadata stripped) before it is stored.
+* **Covers without a picture** get a painted jacket: a Vector Kit wash chosen by the title (stable per book), paper
+  grain, and the title in Playfair. Never a grey box.
+
+## Reader
+
+Kindle-like: the page and nothing else. Tap or click the middle to show the bars; the outer quarters, a swipe, the
+arrow keys, Page Up/Down or Space turn the page; Escape toggles the bars. The page-turn zones are real buttons.
+
+* **EPUB** — paginated (two pages side by side from 1000px), in **sandboxed frames where scripts never run**
+  (`allow-same-origin` only; scripts are also stripped from each chapter). The book's own stylesheets and fonts load as
+  `blob:` URLs, which is why the CSP's `style-src` and `font-src` include `blob:`. Contents list from the book's
+  navigation. Exact percentages once the book has been measured in the background; a chapter-based estimate until then.
+* **PDF** — one page at a time; the whole page on wide screens, full width and scrolling on phones. Night and Sepia
+  tint the page.
+* **Word and text** — only the words are rendered (headings and paragraphs as plain text), set as pages.
+* **RTF** — kept and sent to Kindle; it does not open here ("Kindle only" on the cover).
+* **Paper** (Paper, White, Sepia, Night), **text size** (80–200%) and **typeface** (the book's own, Serif, Sans) are
+  the reader's own named palette (`components/books/reader-types.ts`), remembered on the device.
+* **Place**: saved to the shelf a moment after each turn and on leaving (`reading_position`, `reading_progress`,
+  `last_read_at`). Back returns to where the creator came from (`BackLink`).
+* Each format's engine (`epubjs`, pdf.js through `unpdf`, `fflate`) loads only when that format opens.
+
+## Send to Kindle
+
+* The creator saves their **Send to Kindle address** once (`@kindle.com`, `@free.kindle.com`, `@kindle.cn`; checked in
+  the app and by a database constraint). They can remove it, or turn off automatic sending.
+* **Approved sender.** Amazon only accepts documents from addresses on the account's *Approved Personal Document
+  E-mail List*. Settings shows the exact sender address to add (with Copy) and where to add it. The sender is
+  `KINDLE_FROM_EMAIL`, else the mailbox (`SMTP_USER`).
+* **Sending** uses the operator's mailbox over SMTP — the same one the Contact page uses (`SMTP_HOST`, `SMTP_PORT`,
+  `SMTP_USER`, `SMTP_PASS`; `lib/books/kindle-mail.ts`). One book per email, as an attachment named after its title.
+* **Automatic.** With an address saved and automatic sending on, each new book is sent after the upload response
+  (`after()`); nothing waits on the mail server. `POST /api/v1/books/{id}/kindle` sends, or sends again, on request.
+* **State per book**: `none → sending → sent | failed`, shown under the cover in words and an icon. A failure carries a
+  short code (`too_large`, `not_connected`, `no_address`, `send_failed`, `file_missing`), never provider text. A send
+  that says nothing for ten minutes is shown as failed so it can be tried again. A second request while one is under
+  way is refused (no double sends).
+* **"Sent" means handed to the mailbox**, not delivered. Amazon delivers within minutes, or emails the account holder
+  if the sender is not approved. The app never claims delivery.
+* **Size.** Amazon's limit is 50 MB. If the mailbox provider takes less per message, set
+  `KINDLE_MAX_ATTACHMENT_MB`; larger books then say "too large to email" instead of failing at the mail server.
+* **Not connected.** Without a mailbox, Settings says "Sending to Kindle isn't connected" and a send fails with that
+  reason. The shelf and the reader work regardless (invariant 7).
+* Logs never contain a title, a file name or a Kindle address.
+
+## Rules
+
+* **Private.** RLS: a creator reads, adds, changes and removes only their own rows. There is no sharing.
+* **Delivery state is the server's.** Column grants let a creator set only `title`, `author`, `reading_position`,
+  `reading_progress`, `last_read_at`; on insert only the file, cover, title, author, format and size. `kindle_*` is
+  written through the service client, always scoped by the server-resolved creator id (invariant 2).
+* **The file must be theirs**: the database accepts only the creator's own clean object, and a cover only if it is
+  their own clean image (`app.book_objects_ok`).
+* **Removing** a book deletes its file and cover. A copy already on a Kindle stays there.
+* **Export.** Both tables are in the personal data export (`EXPORT_TABLES`).
+* Telemetry: `book_added`, `book_sent_to_kindle` (`ok`), only with consent; no titles.
+
+## Where it lives
+
+* Database: `supabase/migrations/20261205000099_books.sql` (`creator_books`, `creator_kindle_settings`). Tests:
+  `tests/db/books.test.ts`.
+* Server: `apps/web/src/lib/books/` — `formats.ts` (client-safe names and limits), `inspect.ts`, `kindle-mail.ts`,
+  `service.ts`; client helpers `upload.ts`, `pdf.ts`, `flow.ts`. Unit tests: `books.test.ts`.
+* API: `/api/v1/books` (list, add), `/api/v1/books/uploads`, `/api/v1/books/{id}` (rename, keep place, remove),
+  `/api/v1/books/{id}/kindle` (send), `/api/v1/books/kindle` (settings). Flag `books_enabled`.
+* UI: `components/books/` (`shelf.tsx`, `cover.tsx`, `reader*.tsx`); pages `(studio)/books`, `(studio)/books/[id]`;
+  `settings/kindle-panel.tsx`.
+* End-to-end: `e2e/books.spec.ts`; fixtures built in memory by `tests/fixtures/books.ts`.
+
+## Not yet
+
+Highlights and notes, search inside a book, collections on the shelf, and sending a book to someone else.

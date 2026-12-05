@@ -37,5 +37,8 @@
     "vitest": "^5.0.2",
     "wait-on": "^9.1.0"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "@xmldom/xmldom": "0.8.15"
+  }
 }

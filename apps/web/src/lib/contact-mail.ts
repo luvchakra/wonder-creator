@@ -69,6 +69,27 @@ export interface MailResult {
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "::1"]);
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").trim();
 
+/**
+ * The operator's mailbox as a transport (shared with Send to Kindle, `books/kindle-mail.ts`). `socketTimeout` is how long
+ * the connection may sit silent; a large attachment needs longer than a short note.
+ */
+export function smtpTransport(smtp: SmtpConfig, socketTimeout = 10_000) {
+  const secure = smtp.port === 465;
+  return nodemailer.createTransport({
+    host: smtp.host,
+    port: smtp.port,
+    secure,
+    // Never send the mailbox password in the clear: anything other than implicit TLS must upgrade with STARTTLS.
+    // Only a loopback server (local testing) may skip it.
+    requireTLS: !secure && !LOOPBACK.has(smtp.host),
+    ignoreTLS: !secure && LOOPBACK.has(smtp.host),
+    auth: { user: smtp.user, pass: smtp.pass },
+    connectionTimeout: 8_000,
+    greetingTimeout: 8_000,
+    socketTimeout,
+  });
+}
+
 export async function mailContactMessage(m: ContactMessage, env: Env = process.env): Promise<MailResult> {
   const recipients = contactRecipients(env);
   if (!recipients.length) return { attempted: false, sent: false, recipients: [], reason: "no inbox configured" };
@@ -80,20 +101,7 @@ export async function mailContactMessage(m: ContactMessage, env: Env = process.e
     return { attempted: true, sent: false, recipients, reason: "no mailbox connected" };
   }
 
-  const secure = smtp.port === 465;
-  const transport = nodemailer.createTransport({
-    host: smtp.host,
-    port: smtp.port,
-    secure,
-    // Never send the mailbox password in the clear: anything other than implicit TLS must upgrade with STARTTLS.
-    // Only a loopback server (local testing) may skip it.
-    requireTLS: !secure && !LOOPBACK.has(smtp.host),
-    ignoreTLS: !secure && LOOPBACK.has(smtp.host),
-    auth: { user: smtp.user, pass: smtp.pass },
-    connectionTimeout: 8_000,
-    greetingTimeout: 8_000,
-    socketTimeout: 10_000,
-  });
+  const transport = smtpTransport(smtp);
   try {
     await transport.sendMail({
       from: smtp.from,

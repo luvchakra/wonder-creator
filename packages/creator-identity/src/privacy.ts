@@ -62,7 +62,7 @@ export async function myPrivacyRequests(db: Db) {
  */
 export const EXPORT_TABLES = [
   "creators", "creator_disciplines", "creator_skills", "creator_languages", "creator_interests", "creator_voice_profiles", "creator_boundaries",
-  "creator_autonomy_policies", "creator_open_to", "creator_pages", "creator_visits", "creator_album_photos", "brand_profiles", "collaboration_profiles", "collaborator_shortlist",
+  "creator_autonomy_policies", "creator_open_to", "creator_pages", "creator_visits", "creator_album_photos", "creator_books", "creator_kindle_settings", "brand_profiles", "collaboration_profiles", "collaborator_shortlist",
   "consent_records", "privacy_requests",
   "creative_materials", "creative_material_tags", "storage_objects", "provenance_records", "reference_shelves", "reference_items", "material_collections",
   "material_collection_items", "intake_items", "capture_receipts",
