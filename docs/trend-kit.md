@@ -66,7 +66,9 @@ song; no real people, brands or logos. This is a rights rule, not a limitation t
 - RLS: creators read only their own `trend_runs`, `trend_outputs`, `trend_thumbnails`; there are no write policies.
   The server writes with the service client, always scoped by a server-resolved creator id (invariant 2).
 - Downloads are ten-minute signed links, issued only after the creator's own RLS read of the output succeeds.
-- `operation` and `provider_uri` never leave the server.
+- `operation` and `provider_uri` are worker state: the API never returns them, and neither holds a secret (the
+  provider's copy can't be fetched without the server's key).
+- Runs, outputs and thumbnails are in the personal-data export (`EXPORT_TABLES`).
 
 ## Configuration
 

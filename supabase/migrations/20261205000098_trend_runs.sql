@@ -41,8 +41,8 @@ create table public.trend_outputs (
   -- Progress through the clips: each scene is one clip; clip 0 is generated, every later clip extends the video.
   render_step int not null default 0 check (render_step >= 0),
   render_steps int not null check (render_steps between 1 and 20),
-  -- The provider operation in flight, and the provider's copy of the video so far (the next clip extends it). Never
-  -- shown to clients.
+  -- The provider operation in flight, and the provider's copy of the video so far (the next clip extends it). Worker
+  -- state: the API never returns them, and neither holds a secret (the provider's copy needs the server's key).
   operation text,
   provider_uri text,
   -- A worker holds this item until then (two workers never advance the same item).

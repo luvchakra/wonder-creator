@@ -79,6 +79,7 @@ export const EXPORT_TABLES = [
   "dejavus", "dejavu_moments", "dejavu_suggestions", "moment_references", "moment_connections", "soundtrack_favourites",
   "ai_runs", "ai_run_steps", "ai_tool_calls", "ai_proposals",
   "source_connections", "source_sync_cursors", "source_sync_jobs", "source_context_records", "context_candidates",
+  "trend_runs", "trend_outputs", "trend_thumbnails",
 ] as const;
 
 /** Tables with a creator_id that aren't exported, and why. */
