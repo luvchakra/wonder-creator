@@ -321,3 +321,14 @@ careers address in WonderJobs.
 Fix (same PR): the Quick Pic speed-up (#200) dropped the server write that marks a received file's Material clean — a
 session can't set it (…008's guard) — so files stayed "pending". Restored, run alongside the intake's last write and
 the job queueing (receiveFile stays at 7 dependent round trips); migration …097 repairs the one Material affected.
+
+## Books: a shelf, a reader, and Send to Kindle (owner, 5 Dec 2026)
+`/books`: a private catalogue of covers (the book's own cover, a PDF's first page, or a painted jacket set in type), one
+"Continue reading" hero, Add books or drop files. `/books/{id}`: a full-screen reader (EPUB paginated in sandboxed
+frames, PDF page by page, Word and text set as pages) with four papers, text size, typeface, contents, and the place
+kept on the shelf. Settings › Books & Kindle: the creator's `@kindle.com` address, the sender address to approve in
+Amazon, and automatic sending. Each upload is emailed through the existing mailbox (SMTP) after the response; each
+cover shows Sending, Sent or Not sent · Try again. Contract: `docs/books.md`. Migration …099 (`creator_books`,
+`creator_kindle_settings`; RLS, column grants so only the server writes delivery state). Flag `books_enabled` (stage B).
+Owner: nothing new to configure if the Contact mailbox is already set (`SMTP_*`); optionally `KINDLE_FROM_EMAIL` and
+`KINDLE_MAX_ATTACHMENT_MB` (set it to the mailbox provider's per-message limit if that is under 50 MB).

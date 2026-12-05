@@ -71,6 +71,8 @@ export function rulesFor(ctx: PaletteContext): Rules {
         items: [
           { id: "bring", label: "Bring Material", icon: "add", class: "create", target: route("/send"), score: 100 },
           { id: "collections", label: "Collections", icon: "images", class: "context", target: route("/materials?tab=collections"), score: 80 },
+          // Books (docs/books.md): the shelf is reached from Materials and from Me.
+          { id: "books", label: "Books", class: "navigation", target: route("/books"), hint: "Your shelf and Kindle", score: 60 },
         ],
       };
 
@@ -306,8 +308,20 @@ export function rulesFor(ctx: PaletteContext): Rules {
           { id: "edit", label: "Edit Profile", icon: "user", class: "utility", target: route("/settings"), score: 90 },
           { id: "creations", label: "My Creations", icon: "pen", class: "navigation", target: route("/materials?tab=progress"), score: 85 },
           { id: "collections", label: "Collections", icon: "images", class: "navigation", target: route("/materials?tab=collections"), score: 80 },
+          { id: "books", label: "Books", class: "navigation", target: route("/books"), hint: "Your shelf and Kindle", score: 75 },
           { id: "settings", label: "Settings", class: "utility", target: route("/settings?section=collaboration"), hint: "Collaboration, AI, privacy", score: 70 },
           { id: "brand", label: "Brand work", class: "utility", target: route("/settings?section=brand"), score: 30 },
+        ],
+      };
+
+    case "books":
+      // The shelf's own primary action (Add books) is on the page; the Palette offers where to go from here.
+      return {
+        title: "Books",
+        items: [
+          { id: "kindle", label: "Kindle settings", class: "utility", target: route("/settings?section=kindle"), hint: "Where your books are sent", score: 70 },
+          { id: "materials", label: "Materials", icon: "images", class: "navigation", target: route("/materials?tab=ideas"), score: 50 },
+          { id: "me", label: "Me", icon: "user", class: "navigation", target: route("/me"), score: 40 },
         ],
       };
 

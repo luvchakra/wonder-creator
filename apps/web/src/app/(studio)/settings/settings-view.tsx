@@ -3,7 +3,7 @@ import { AUTONOMY_DOMAINS, AUTONOMY_LEVELS, type AutonomyDomain, type AutonomyLe
 import { CONTACT_PREFERENCES, EXCLUSIVITY, RATE_VISIBILITY, WORK_MODES } from "@wonder/creator-identity/collaboration-options";
 import { DISCIPLINES, EXPERIMENTATION, FORMALITY, LANGUAGES, SUGGESTED_AVOID, SUGGESTED_PRESERVE, TONES, VISUAL_STYLES, WRITING_STYLES } from "@wonder/creator-identity/vocabulary";
 import { Avatar, Badge, Button, ChoiceChip, ConfirmDialog, Dialog, DialogContent, Field, Input, Select, Switch, TagInput, Textarea, buttonClasses, cn } from "@wonder/ui";
-import { BadgeCheck, Brain, Briefcase, Download, FolderSync, Handshake, KeyRound, Palette, Plug, Shield, SlidersHorizontal, Sparkles, UserRound } from "lucide-react";
+import { BadgeCheck, BookOpen, Brain, Briefcase, Download, FolderSync, Handshake, KeyRound, Palette, Plug, Shield, SlidersHorizontal, Sparkles, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -12,9 +12,11 @@ import { api, errorMessage } from "@/lib/client";
 import { OpenToEditor } from "@/components/community/open-to";
 import { PrivacyPanel } from "./privacy-panel";
 import { SecurityPanel } from "./security-panel";
+import { KindlePanel } from "./kindle-panel";
+import type { KindleSettings } from "@/lib/books/service";
 import { shrinkImage } from "@/lib/shrink-image";
 
-const SECTIONS = [
+const BASE_SECTIONS = [
   { key: "profile", label: "Account & Profile", icon: UserRound },
   { key: "identity", label: "Creative Identity", icon: Palette },
   { key: "preferences", label: "Creative Preferences", icon: SlidersHorizontal },
@@ -23,6 +25,8 @@ const SECTIONS = [
   { key: "autonomy", label: "AI & CreativeMind", icon: Sparkles },
   { key: "privacy", label: "Privacy & Security", icon: Shield },
 ];
+/** Books & Kindle (docs/books.md) is listed only where the shelf is on. */
+const KINDLE_SECTION = { key: "kindle", label: "Books & Kindle", icon: BookOpen };
 
 // Compact section chips: a 32px pill inside a 44px hit target; full-width rows on desktop.
 const NAV_ITEM = "flex min-h-11 shrink-0 items-center text-left text-sm lg:w-full";
@@ -70,9 +74,12 @@ type Props = {
   readiness: { ai: { provider: string; live: boolean; note: string }; mediaConfigured: boolean; payments: { stripe: boolean; razorpay: boolean; any: boolean } };
   /** Platform administrators also see the settings that run Wonder Creator itself (Careers). */
   platformAdmin?: boolean;
+  /** The creator's Kindle settings; absent while Books is off. */
+  kindle?: KindleSettings | null;
 };
 
 export function SettingsView(props: Props) {
+  const SECTIONS = props.kindle ? [...BASE_SECTIONS, KINDLE_SECTION] : BASE_SECTIONS;
   const [section, setSection] = useState(SECTIONS.some((s) => s.key === props.section) ? props.section : "profile");
   return (
     <div className="grid gap-3 [&>*]:min-w-0 lg:grid-cols-[220px_1fr] lg:gap-6">
@@ -128,6 +135,7 @@ export function SettingsView(props: Props) {
         {section === "brand" ? <BrandSection {...props} /> : null}
         {section === "autonomy" ? <AutonomySection {...props} /> : null}
         {section === "privacy" ? <PrivacySection {...props} /> : null}
+        {section === "kindle" && props.kindle ? <KindlePanel initial={props.kindle} /> : null}
       </div>
     </div>
   );
