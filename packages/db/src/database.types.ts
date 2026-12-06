@@ -1142,6 +1142,37 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"creator_books": {
+                  Row: {
+                    "author": string | null,"cover_object_id": string | null,"created_at": string,"creator_id": string,"format": string,"id": string,"kindle_error": string | null,"kindle_requested_at": string | null,"kindle_sent_at": string | null,"kindle_sent_to": string | null,"kindle_status": string,"last_read_at": string | null,"object_id": string,"reading_position": string | null,"reading_progress": number,"size_bytes": number,"title": string,"updated_at": string
+                  }
+                  Insert: {
+                    "author"?: string | null,"cover_object_id"?: string | null,"created_at"?: string,"creator_id": string,"format": string,"id"?: string,"kindle_error"?: string | null,"kindle_requested_at"?: string | null,"kindle_sent_at"?: string | null,"kindle_sent_to"?: string | null,"kindle_status"?: string,"last_read_at"?: string | null,"object_id": string,"reading_position"?: string | null,"reading_progress"?: number,"size_bytes": number,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "author"?: string | null,"cover_object_id"?: string | null,"created_at"?: string,"creator_id"?: string,"format"?: string,"id"?: string,"kindle_error"?: string | null,"kindle_requested_at"?: string | null,"kindle_sent_at"?: string | null,"kindle_sent_to"?: string | null,"kindle_status"?: string,"last_read_at"?: string | null,"object_id"?: string,"reading_position"?: string | null,"reading_progress"?: number,"size_bytes"?: number,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "creator_books_cover_object_id_fkey"
+      columns: ["cover_object_id"]
+isOneToOne: false
+      referencedRelation: "storage_objects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "creator_books_creator_id_fkey"
+      columns: ["creator_id"]
+isOneToOne: false
+      referencedRelation: "creators"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "creator_books_object_id_fkey"
+      columns: ["object_id"]
+isOneToOne: false
+      referencedRelation: "storage_objects"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"creator_boundaries": {
                   Row: {
                     "created_at": string,"creator_id": string,"id": string,"kind": string,"label": string
@@ -1220,6 +1251,25 @@ isOneToOne: false
       foreignKeyName: "creator_interests_creator_id_fkey"
       columns: ["creator_id"]
 isOneToOne: false
+      referencedRelation: "creators"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"creator_kindle_settings": {
+                  Row: {
+                    "auto_send": boolean,"created_at": string,"creator_id": string,"kindle_email": string,"updated_at": string
+                  }
+                  Insert: {
+                    "auto_send"?: boolean,"created_at"?: string,"creator_id": string,"kindle_email": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "auto_send"?: boolean,"created_at"?: string,"creator_id"?: string,"kindle_email"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "creator_kindle_settings_creator_id_fkey"
+      columns: ["creator_id"]
+isOneToOne: true
       referencedRelation: "creators"
       referencedColumns: ["id"]
     }

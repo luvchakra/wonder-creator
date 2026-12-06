@@ -49,6 +49,7 @@ export type PalettePage =
   | "huddle"
   | "huddle-summary"
   | "me"
+  | "books"
   | "creator"
   | "discover"
   | "search"

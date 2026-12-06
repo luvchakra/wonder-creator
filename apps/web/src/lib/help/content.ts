@@ -762,6 +762,31 @@ export const HELP_SECTIONS: HelpSection[] = [
         links: [{ label: "Messages", href: "/messages" }],
       },
       {
+        slug: "books",
+        title: "Books and sending to your Kindle",
+        summary: "A private shelf for your books: read them full screen here, and have them sent to your Kindle.",
+        keywords: ["books", "shelf", "kindle", "send to kindle", "epub", "pdf", "reader", "read", "ebook", "library", "cover", "approved email"],
+        steps: [
+          "Open Books from the Palette on Materials or on Me. Choose Add books, or drop files anywhere on the page. EPUB, PDF, Word (.docx), RTF and text files up to 50 MB are accepted.",
+          "Each book appears as a cover with its title and author, read from the file. Use the ⋯ on a cover to change the title and author, send it to your Kindle, or remove it.",
+          "Choose a cover to read full screen. Tap or click the edges, swipe, or use the arrow keys to turn the page; tap the middle to show the bars. Contents jumps between chapters, and Page and text changes the paper (Paper, White, Sepia, Night), the text size and the typeface.",
+          "Your place is kept: the last book you opened is offered as Continue reading.",
+          "To send books to a Kindle, open Settings › Books & Kindle and enter your Kindle address (it ends in @kindle.com). Then, in your Amazon account under Manage Your Content and Devices › Preferences › Personal Document Settings, add the sender address shown in Settings to your Approved Personal Document E-mail List.",
+          "With an address saved, each new book is sent as soon as it is added. Under each cover you see Sending to Kindle, Sent to Kindle, or Not sent with Try again.",
+        ],
+        notes: [
+          "Your shelf is private: nobody else can see or open your books.",
+          "Sent to Kindle means the email was handed over. If the book doesn’t arrive within a few minutes, check that the sender address is on your approved list in Amazon and that your Kindle is online.",
+          "Copy-protected books and Kindle’s older MOBI and AZW files can’t be added. RTF files are kept and sent, and read on your Kindle rather than here.",
+          "If sending isn’t set up yet, Settings says “Sending to Kindle isn’t connected”. Your shelf and the reader still work.",
+          "You can turn off Send new books automatically in Settings and send single books from the ⋯ on a cover.",
+        ],
+        links: [
+          { label: "Books", href: "/books" },
+          { label: "Books & Kindle settings", href: "/settings?section=kindle" },
+        ],
+      },
+      {
         slug: "profile",
         title: "Your profile, album and testimonials",
         summary: "What others see when they visit you in Wonder Creator, and the parts you choose to show.",

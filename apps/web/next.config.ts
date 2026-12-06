@@ -10,11 +10,12 @@ const isDev = process.env.NODE_ENV !== "production";
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
+  // blob: for a book's own stylesheets and fonts in the reader (docs/books.md): only this page's scripts can mint those URLs.
+  "style-src 'self' 'unsafe-inline' blob:",
   // Creator media via short-lived signed URLs; link-preview images come from arbitrary https hosts.
   `img-src 'self' data: blob: https: ${supabaseUrl}`,
   `media-src 'self' blob: ${supabaseUrl}`,
-  "font-src 'self'",
+  "font-src 'self' blob:",
   `connect-src 'self' ${supabaseUrl} ${supabaseWs} ${livekit} ${livekit.replace(/^wss/, "https")} ${livekitCloud}`.replace(/\s+/g, " ").trim(),
   "frame-src https://www.youtube-nocookie.com",
   "frame-ancestors 'none'",
