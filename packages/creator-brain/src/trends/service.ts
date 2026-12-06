@@ -68,7 +68,7 @@ export function cleanTopic(raw: string): string {
 export async function createTrendRun(service: Db, creatorId: string, rawTopic: string): Promise<{ id: string }> {
   const topic = cleanTopic(rawTopic);
   const { data, error } = await service.from("trend_runs").insert({ creator_id: creatorId, topic }).select("id").single();
-  if (error || !data) throw new DomainError("internal", "The run couldn't be started.", { cause: error });
+  if (error || !data) throw new DomainError("internal", "That topic couldn't be started.", { cause: error });
   return { id: data.id };
 }
 
@@ -153,9 +153,9 @@ export async function confirmTrendRun(deps: Pick<TrendDeps, "service" | "video" 
     .maybeSingle();
   if (!run) {
     const { data: exists } = await service.from("trend_runs").select("status").eq("id", runId).eq("creator_id", creatorId).maybeSingle();
-    if (!exists) throw new DomainError("not_found", "We couldn't find that run.");
+    if (!exists) throw new DomainError("not_found", "We couldn't find that topic.");
     if (exists.status === "rendering" || exists.status === "ready") return; // already confirmed
-    throw new DomainError("conflict", exists.status === "first_reel" ? "The first Reel is still being made." : "This run can't be confirmed now.");
+    throw new DomainError("conflict", exists.status === "first_reel" ? "The first Reel is still being made." : "This can't be confirmed now.");
   }
   await service
     .from("trend_outputs")
@@ -499,7 +499,7 @@ export async function trendRunView(db: Db, service: Db, runId: string): Promise<
 export async function trendDownloadLink(db: Db, service: Db, creatorId: string, outputId: string, now = Date.now()): Promise<{ url: string; fileName: string }> {
   const { data: o } = await db.from("trend_outputs").select("id, kind, sequence, media_object_id, downloaded_at, trend_runs(topic)").eq("id", outputId).maybeSingle();
   if (!o) throw new DomainError("not_found", "We couldn't find that video.");
-  if (!o.media_object_id) throw new DomainError("not_found", "This video isn't here any more. Its script, caption and tags are still with the run.");
+  if (!o.media_object_id) throw new DomainError("not_found", "This video isn't here any more. Its script, caption and tags are still here.");
   const { data: obj } = await service.from("storage_objects").select("bucket, path").eq("id", o.media_object_id).eq("creator_id", creatorId).maybeSingle();
   if (!obj) throw new DomainError("not_found", "This video isn't here any more.");
   const fileName = `${fileSlug(o.trend_runs?.topic ?? "trend", o.kind as "reel" | "video", o.sequence)}.mp4`;
@@ -512,11 +512,11 @@ export async function trendDownloadLink(db: Db, service: Db, creatorId: string, 
 /** Delete a run with everything stored for it (videos and thumbnails), so no file is left behind. */
 export async function deleteTrendRun(db: Db, service: Db, creatorId: string, runId: string): Promise<void> {
   const { data: run } = await db.from("trend_runs").select("id").eq("id", runId).maybeSingle();
-  if (!run) throw new DomainError("not_found", "We couldn't find that run.");
+  if (!run) throw new DomainError("not_found", "We couldn't find that topic.");
   const { data: outputs } = await service.from("trend_outputs").select("media_object_id, trend_thumbnails(storage_object_id)").eq("run_id", runId).eq("creator_id", creatorId);
   const ids = (outputs ?? []).flatMap((o) => [o.media_object_id, ...o.trend_thumbnails.map((t) => t.storage_object_id)]).filter((v): v is string => !!v);
   await removeObjects(service, ids);
   const del = await service.from("trend_runs").delete().eq("id", runId).eq("creator_id", creatorId);
-  if (del.error) throw new DomainError("internal", "The run couldn't be deleted.", { cause: del.error });
+  if (del.error) throw new DomainError("internal", "That topic couldn't be deleted.", { cause: del.error });
 }
 

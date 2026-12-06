@@ -349,3 +349,13 @@ for manual upload and are removed a day after the first download (7 days unused)
 model id; each clip is billed, 21 clips per full run) and confirm `CRON_SECRET` is set.
 Not verified here: the live provider calls (no keys in the build environment) — unit-tested against the documented
 request shapes; the first live run should be watched. Page added, nothing removed; no new first-level Palette leaf.
+
+## Trend Kit: a simpler topic page (owner, 6 Dec 2026: "simplify the ui further, make it intuitive")
+The topic page at 390px went from 29 tappable things and 2,725px to 13 and 1,505px while waiting for the go-ahead (31 →
+20 when everything is made). Removed or merged: the status badge in the header (the panel under it says the same);
+the Title row on each Reel (it is the card's heading) and its Tags row (Instagram has no box for them); Hashtags
+merged into the one Caption (Reel) or Description (YouTube) you paste; copy rows hidden until a piece is being made;
+the two research rows merged into one "Based on N trending videos", moved below the videos. Copy buttons now say
+"Copy". "Run" no longer appears in the interface: "Your topics", "Delete this topic". Shorter intro lines on `/trends`.
+Checked with fixture data at 390 and 1280px; the local database could not be started in this environment (image
+registry blocked), so no end-to-end run.

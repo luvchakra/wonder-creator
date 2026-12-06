@@ -12,7 +12,7 @@ export default async function TrendsPage() {
   const runs = await listTrendRuns(db, { limit: 20 });
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle art={KIT.painted.coralLeaves} title="Make from what's trending" subtitle="Give a topic. We look at what's trending on YouTube and Instagram, learn how it's made, and write three Reels and a YouTube video in that style." />
+      <PageTitle art={KIT.painted.coralLeaves} title="Make from what's trending" subtitle="Give a topic and get three Reels and a YouTube video, made the way the trending ones are." />
       <TrendsHome runs={runs} connected={trendReadiness()} />
     </div>
   );

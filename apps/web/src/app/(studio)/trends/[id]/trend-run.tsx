@@ -102,9 +102,8 @@ export function TrendRun({ initial, connected }: { initial: TrendRunView; connec
       <header>
         <h1 className="font-display text-[26px] leading-tight text-ink sm:text-[34px]">{run.topic}</h1>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12.5px] text-ink-subtle">
-          <Badge tone={run.status === "ready" ? "success" : run.status === "failed" ? "danger" : run.status === "awaiting_confirmation" ? "accent" : "warning"}>{RUN_LABEL[run.status]}</Badge>
           <span>{dateFmt.format(new Date(run.createdAt))}</span>
-          {run.trends.length ? <span>· {run.trends.length} trending {run.trends.length === 1 ? "video" : "videos"} studied</span> : null}
+          <span className="sr-only">· {RUN_LABEL[run.status]}</span>
         </p>
       </header>
 
@@ -119,14 +118,21 @@ export function TrendRun({ initial, connected }: { initial: TrendRunView; connec
       ) : null}
       {error ? <ErrorState title="That didn't work" body={error} /> : null}
 
+      {run.outputs.length ? (
+        <div className="space-y-4">
+          {run.outputs.map((o) => (
+            <OutputCard key={o.id} o={o} onError={setError} />
+          ))}
+        </div>
+      ) : null}
+
       {run.style || run.trends.length ? (
-        <section className="overflow-hidden rounded-2xl border border-border-soft bg-surface">
+        <details className="group overflow-hidden rounded-2xl border border-border-soft bg-surface">
+          <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 px-3 text-[15px] font-semibold text-ink">
+            {run.trends.length ? `Based on ${run.trends.length} trending ${run.trends.length === 1 ? "video" : "videos"}` : "How the trending videos are made"}
+            <span className="text-[12px] font-normal text-ink-subtle group-open:hidden">Show</span>
+          </summary>
           {run.style ? (
-            <details className="group border-b border-border-soft last:border-b-0">
-              <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 px-3 text-[15px] font-semibold text-ink">
-                How the trending videos are made
-                <span className="text-[12px] font-normal text-ink-subtle group-open:hidden">Show</span>
-              </summary>
               <div className="space-y-2 px-3 pb-3 text-[14px] text-ink-muted">
                 <p className="font-display italic text-ink">{run.style.summary}</p>
                 <dl className="grid gap-x-4 gap-y-1.5 sm:grid-cols-[8rem_1fr]">
@@ -152,14 +158,8 @@ export function TrendRun({ initial, connected }: { initial: TrendRunView; connec
                 </dl>
                 <p className="text-[12px] text-ink-subtle">Only the way they’re made is used. Their words, footage, music and people are never copied; music is original, in the same feel.</p>
               </div>
-            </details>
           ) : null}
           {run.trends.length ? (
-            <details className="group">
-              <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 px-3 text-[15px] font-semibold text-ink">
-                Trending now ({run.trends.length})
-                <span className="text-[12px] font-normal text-ink-subtle group-open:hidden">Show</span>
-              </summary>
               <ul className="divide-y divide-border-soft border-t border-border-soft">
                 {run.trends.map((t) => (
                   <li key={`${t.platform}-${t.id}`}>
@@ -176,32 +176,23 @@ export function TrendRun({ initial, connected }: { initial: TrendRunView; connec
                   </li>
                 ))}
               </ul>
-            </details>
           ) : null}
-        </section>
-      ) : null}
-
-      {run.outputs.length ? (
-        <div className="space-y-4">
-          {run.outputs.map((o) => (
-            <OutputCard key={o.id} o={o} onError={setError} />
-          ))}
-        </div>
+        </details>
       ) : null}
 
       {!IN_PROGRESS.has(run.status) ? (
         <p className="pt-2 text-[13px] text-ink-subtle">
           <button type="button" onClick={() => setDeleteOpen(true)} className="inline-flex min-h-11 items-center font-medium text-danger underline-offset-4 hover:underline">
-            Delete this run
+            Delete this topic
           </button>
         </p>
       ) : null}
       <ConfirmDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
-        title="Delete this run?"
+        title="Delete this topic?"
         body="Its scripts, captions, tags, thumbnails and any videos not yet removed are deleted for good. Videos you've already downloaded stay on your device."
-        confirmLabel="Delete run"
+        confirmLabel="Delete"
         destructive
         busy={deleting}
         onConfirm={() => void remove()}
@@ -224,12 +215,12 @@ function StatusPanel({ run, connected, confirming, onConfirm, readyCount, total 
       </div>
     );
   }
-  if (run.status === "failed") return <ErrorState title="This run didn't finish" body={runError(run.errorCode)} />;
+  if (run.status === "failed") return <ErrorState title="This didn't finish" body={runError(run.errorCode)} />;
   if (run.status === "first_reel") {
     return (
       <div className={box} aria-live="polite">
         <p className="text-[14px] text-ink">Making Reel 1{first ? ` — clip ${Math.min(first.step + 1, first.steps)} of ${first.steps}` : ""}…</p>
-        <p className="mt-1 text-[12.5px] text-ink-subtle">Each clip takes a minute or two. You can leave this page; the run carries on.</p>
+        <p className="mt-1 text-[12.5px] text-ink-subtle">Each clip takes a minute or two. You can leave this page; the work carries on.</p>
       </div>
     );
   }
@@ -254,7 +245,7 @@ function StatusPanel({ run, connected, confirming, onConfirm, readyCount, total 
         <p className="text-[14px] text-ink">
           Making the rest — {readyCount} of {total} ready.
         </p>
-        <p className="mt-1 text-[12.5px] text-ink-subtle">You can leave this page; the run carries on.</p>
+        <p className="mt-1 text-[12.5px] text-ink-subtle">You can leave this page; the work carries on.</p>
       </div>
     );
   }
@@ -284,8 +275,9 @@ function CopyRow({ label, value, multiline }: { label: string; value: string; mu
         <p className="text-[12px] font-medium text-ink-subtle">{label}</p>
         <p className={cn("select-text text-[14px] text-ink", multiline ? "whitespace-pre-line" : "break-words")}>{value}</p>
       </div>
-      <button type="button" onClick={() => void copy()} className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-black/[0.04]" aria-label={copied ? `${label} copied` : `Copy ${label.toLowerCase()}`}>
+      <button type="button" onClick={() => void copy()} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2 text-[13px] font-medium text-accent-ink hover:bg-black/[0.04]" aria-label={copied ? `${label} copied` : `Copy ${label.toLowerCase()}`}>
         {copied ? <Check className="size-4 text-success-ink" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+        <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
       </button>
     </div>
   );
@@ -294,6 +286,7 @@ function CopyRow({ label, value, multiline }: { label: string; value: string; mu
 function OutputCard({ o, onError }: { o: TrendOutputView; onError: (e: string) => void }) {
   const [busy, setBusy] = useState(false);
   const s = o.script;
+  const hashtags = s ? s.hashtags.map((h) => `#${h}`).join(" ") : "";
   const isVideo = o.kind === "video";
   const rendering = o.renderStatus === "queued" || o.renderStatus === "rendering";
 
@@ -360,10 +353,17 @@ function OutputCard({ o, onError }: { o: TrendOutputView; onError: (e: string) =
 
       {s ? (
         <div className="divide-y divide-border-soft border-t border-border-soft bg-surface/70 px-3 sm:px-4">
-          <CopyRow label="Title" value={s.title} />
-          {isVideo ? <CopyRow label="Description" value={s.description ?? ""} multiline /> : <CopyRow label="Caption" value={s.caption} multiline />}
-          <CopyRow label="Hashtags" value={s.hashtags.map((h) => `#${h}`).join(" ")} />
-          <CopyRow label="Tags" value={s.tags.join(", ")} />
+          {/* What you paste when you upload, one row per box on the platform: a Reel has one caption box (hashtags go in
+              it); YouTube has a title, a description (hashtags go in it) and tags. Shown once the piece is being made. */}
+          {o.renderStatus === "waiting" ? null : isVideo ? (
+            <>
+              <CopyRow label="Title" value={s.title} />
+              <CopyRow label="Description" value={[s.description ?? "", hashtags].filter(Boolean).join("\n\n")} multiline />
+              <CopyRow label="Tags" value={s.tags.join(", ")} />
+            </>
+          ) : (
+            <CopyRow label="Caption" value={[s.caption, hashtags].filter(Boolean).join("\n\n")} multiline />
+          )}
           <details className="group py-1">
             <summary className="flex min-h-11 cursor-pointer items-center text-[13px] font-medium text-accent-ink">Script ({s.scenes.length} scenes)</summary>
             <p className="pb-2 text-[13px] italic text-ink-muted">Hook: {s.hook}</p>

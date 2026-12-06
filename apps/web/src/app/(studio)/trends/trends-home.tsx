@@ -63,7 +63,7 @@ export function TrendsHome({ runs, connected }: { runs: TrendRunSummary[]; conne
               Find trends
             </Button>
           </div>
-          <p className="mt-2 text-[12.5px] text-ink-subtle">The first Reel is made right away. The other two Reels, the YouTube video and its two thumbnails wait for your go-ahead.</p>
+          <p className="mt-2 text-[12.5px] text-ink-subtle">The first Reel is made right away. The rest waits for your go-ahead.</p>
           {notes.length ? (
             <ul id="trend-notes" className="mt-2 space-y-1 text-[13px] text-ink-muted">
               {notes.map((n) => (
@@ -81,7 +81,7 @@ export function TrendsHome({ runs, connected }: { runs: TrendRunSummary[]; conne
 
       <section aria-labelledby="trend-runs">
         <h2 id="trend-runs" className="mb-2 text-[16px] font-semibold text-ink">
-          Your runs
+          Your topics
         </h2>
         {runs.length ? (
           <ul className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border-soft bg-surface">
@@ -99,7 +99,7 @@ export function TrendsHome({ runs, connected }: { runs: TrendRunSummary[]; conne
             ))}
           </ul>
         ) : (
-          <EmptyState title="No runs yet" body="Each topic you try is kept here with its scripts, captions, tags and thumbnails." />
+          <EmptyState title="No topics yet" body="Each topic you try is kept here with its scripts, captions and thumbnails." />
         )}
       </section>
     </div>
