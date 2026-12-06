@@ -332,3 +332,9 @@ cover shows Sending, Sent or Not sent · Try again. Contract: `docs/books.md`. M
 `creator_kindle_settings`; RLS, column grants so only the server writes delivery state). Flag `books_enabled` (stage B).
 Owner: nothing new to configure if the Contact mailbox is already set (`SMTP_*`); optionally `KINDLE_FROM_EMAIL` and
 `KINDLE_MAX_ATTACHMENT_MB` (set it to the mailbox provider's per-message limit if that is under 50 MB).
+
+## Next.js security upgrade (owner, 6 Dec 2026)
+`next` 16.3.8 → 16.5.0 for the critical advisories behind the red "Dependency audit" check (image optimisation and
+`use cache` remote code execution, Server Actions denial of service, cache disclosure), with `zod` 4.6.7 and `joi`
+18.3.2 (high). No code or config changes were needed: no removed flags in use. Verified locally: typecheck, lint, unit,
+RLS (627), build, and the whole end-to-end suite against a production build.
