@@ -322,6 +322,12 @@ Fix (same PR): the Quick Pic speed-up (#200) dropped the server write that marks
 session can't set it (…008's guard) — so files stayed "pending". Restored, run alongside the intake's last write and
 the job queueing (receiveFile stays at 7 dependent round trips); migration …097 repairs the one Material affected.
 
+## Next.js security upgrade (owner, 6 Dec 2026)
+`next` 16.3.8 → 16.5.0 for the critical advisories behind the red "Dependency audit" check (image optimisation and
+`use cache` remote code execution, Server Actions denial of service, cache disclosure), with `zod` 4.6.7 and `joi`
+18.3.2 (high). No code or config changes were needed: no removed flags in use. Verified locally: typecheck, lint, unit,
+RLS (627), build, and the whole end-to-end suite against a production build.
+
 ## Trend Kit: Reels and a video from what's trending (owner, 5 Dec 2026)
 Create › "Make from what's trending" (`/trends`): a topic → trending videos on YouTube and Instagram → their style →
 three Reel scripts and one YouTube video script → Reel 1 made at once → the creator confirms → the rest and two
