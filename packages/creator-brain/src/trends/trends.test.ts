@@ -172,7 +172,7 @@ describe("video provider", () => {
     expect(status.done).toBe(true);
     if (!status.done) return;
     expect(await p.download(status.uri)).toEqual(mp4);
-    const storage = calls.find((c) => c.url.startsWith("https://storage.example"));
+    const storage = calls.find((c) => new URL(c.url).hostname === "storage.example");
     expect(storage?.init?.headers).toBeUndefined();
     await expect(p.start({ prompt: "p", aspectRatio: "9:16", extendUri: "https://evil.example/v.mp4" })).rejects.toThrow();
     expect(isProviderVideoUri("http://generativelanguage.googleapis.com/x")).toBe(false);

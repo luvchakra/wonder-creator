@@ -192,7 +192,7 @@ async function errorFor(res: Response, at: string): Promise<DomainError> {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const where = (path: string) => path.replace(/^models\//, "").replace(/\?.*$/, "");
+const where = (path: string) => path.replace(/^models\//, "").split("?", 1)[0];
 
 /** Google Gemini via the Generative Language REST API (server-side only; the key never reaches the browser). */
 export class GeminiProvider implements CreativeModelProvider {

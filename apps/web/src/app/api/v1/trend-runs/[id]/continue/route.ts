@@ -9,11 +9,11 @@ export const maxDuration = 300;
  * between passes). Safe to repeat: a run is only prepared once, and each clip is held by one worker at a time.
  */
 export const POST = withApi<{ id: string }>(
-  async ({ db, creatorId, req }, { id }) => {
+  async ({ db, creatorId }, { id }) => {
     const runId = requireUuid(id, "run");
     const { data: run } = await db.from("trend_runs").select("status").eq("id", runId).maybeSingle();
     if (!run) throw new DomainError("not_found", "We couldn't find that run.");
-    trendPassAfter({ origin: req.nextUrl.origin, runId, creatorId, prepare: run.status === "discovering" || run.status === "writing", thumbnails: run.status === "rendering" || run.status === "ready" });
+    trendPassAfter({ runId, creatorId, prepare: run.status === "discovering" || run.status === "writing", thumbnails: run.status === "rendering" || run.status === "ready" });
     return { ok: true };
   },
   { rateLimit: 6 },

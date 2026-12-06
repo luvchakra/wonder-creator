@@ -52,7 +52,7 @@ export function fileSlug(topic: string, kind: "reel" | "video", sequence: number
       .normalize("NFKC")
       .toLowerCase()
       .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")
-      .replace(/^-+|-+$/g, "")
+      .replace(/^-|-$/g, "") // runs were collapsed to one "-" above
       .slice(0, 48) || "trend";
   return `${base}-${kind === "reel" ? `reel-${sequence + 1}` : "youtube-video"}`;
 }

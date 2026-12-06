@@ -19,6 +19,6 @@ export async function POST(req: NextRequest) {
   if (!authorized(req)) return NextResponse.json({ error: { code: "forbidden" } }, { status: 403 });
   const body = (await req.json().catch(() => ({}))) as { runId?: unknown };
   const runId = typeof body.runId === "string" && /^[0-9a-f-]{36}$/i.test(body.runId) ? body.runId : undefined;
-  trendPassAfter({ origin: req.nextUrl.origin, runId });
+  trendPassAfter({ runId });
   return NextResponse.json({ ok: true }, { status: 202, headers: { "cache-control": "no-store" } });
 }

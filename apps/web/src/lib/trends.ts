@@ -15,13 +15,15 @@ import {
 import { after } from "next/server";
 import sharp from "sharp";
 import { providerFor } from "./brain";
+import { ownOrigin } from "./own-origin";
 import { serviceClient } from "./supabase/service";
 
 /**
  * App wiring for Trend Kit (docs/trend-kit.md). Work happens after the response: each pass runs for up to ~4.5 minutes
  * (scripts, thumbnails, then checking on the clips being made), and when clips are still being made it hands over to
- * a fresh pass through /api/v1/trend-runs/work (protected by CRON_SECRET). The daily job picks up anything left over,
- * and the run page offers "Continue" if the chain was ever broken. A page never waits on a provider.
+ * a fresh pass through /api/v1/trend-runs/work (protected by CRON_SECRET) at the app's own configured address
+ * (`ownOrigin`). The daily job picks up anything left over, and the run page offers "Continue" if the chain was ever
+ * broken. A page never waits on a provider.
  */
 
 const PASS_MS = 270_000;
@@ -50,9 +52,11 @@ export function trendReadiness() {
   return { youtube: !!sources.youtube, instagram: !!sources.instagram, video: selectVideoProvider().live, thumbnails: selectImageProvider().live };
 }
 
-async function chain(origin: string, runId?: string) {
+async function chain(runId?: string) {
   const secret = process.env.CRON_SECRET;
-  if (!secret) return; // the daily job and the page's "Continue" carry on instead
+  // The address is the app's own, from configuration — never a request's Host header, which the caller chooses.
+  const origin = ownOrigin();
+  if (!secret || !origin) return; // the daily job and the page's "Continue" carry on instead
   try {
     await fetch(`${origin}/api/v1/trend-runs/work`, {
       method: "POST",
@@ -66,7 +70,7 @@ async function chain(origin: string, runId?: string) {
 }
 
 /** One background pass for a run: prepare it (if new), make thumbnails (if queued), then advance its clips. */
-export async function trendPass(opts: { origin: string; runId?: string; creatorId?: string; prepare?: boolean; thumbnails?: boolean }) {
+export async function trendPass(opts: { runId?: string; creatorId?: string; prepare?: boolean; thumbnails?: boolean }) {
   const deadlineAt = Date.now() + PASS_MS;
   const model = opts.prepare && opts.creatorId ? (await providerFor(opts.creatorId)).provider : selectProvider();
   const deps = trendDeps(model);
@@ -74,7 +78,7 @@ export async function trendPass(opts: { origin: string; runId?: string; creatorI
     if (opts.prepare && opts.runId) await prepareTrendRun(deps, opts.runId);
     if (opts.thumbnails && opts.runId) await runTrendThumbnails(deps, opts.runId);
     const { pending } = await advanceTrendRenders(deps, { deadlineAt, runId: opts.runId });
-    if (pending) await chain(opts.origin, opts.runId);
+    if (pending) await chain(opts.runId);
   } catch (e) {
     log("warn", "trends.pass_failed", { runId: opts.runId, error: e instanceof Error ? e.name : "unknown" });
   }

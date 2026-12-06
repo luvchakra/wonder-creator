@@ -50,7 +50,8 @@ song; no real people, brands or logos. This is a rights rule, not a limitation t
   Unset → "Video creation isn't connected": the run still gives scripts, captions, tags and thumbnails.
 - Thumbnails: two, from the script's two ideas, through the image provider, saved as 1280×720 JPEG.
 - **Background work**: a pass runs in `after()` for up to ~4.5 minutes, polling the provider every 10 s. While clips
-  remain it hands over to `POST /api/v1/trend-runs/work` (Bearer `CRON_SECRET`). Each output is leased, so two workers
+  remain it hands over to `POST /api/v1/trend-runs/work` (Bearer `CRON_SECRET`) at the app's own address, which comes
+  from configuration only (`ownOrigin`), never from a request's Host header. Each output is leased, so two workers
   never step the same clip. The daily job advances leftovers; the run page offers **Continue** if nothing moves for
   five minutes. The page's poll is one read-only GET, only while work is going on.
 
@@ -79,6 +80,7 @@ song; no real people, brands or logos. This is a rights rule, not a limitation t
 | `WONDERCREATOR_VIDEO_MODEL` | The video model id (required for videos) |
 | `WONDERCREATOR_VIDEO_API_KEY` | Optional; falls back to `GEMINI_API_KEY`, then the CreativeMind key on Gemini |
 | `CRON_SECRET` | Lets one background pass hand over to the next |
+| `WONDERCREATOR_APP_ORIGIN` | The app's own address for that hand-over. On Vercel it defaults to the production domain; set it anywhere else (e.g. `http://localhost:3000`). Unset: no hand-over — "Continue" and the daily job carry on |
 
 ## Not done yet
 
