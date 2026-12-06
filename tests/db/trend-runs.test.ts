@@ -1,0 +1,141 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { advanceTrendRenders, confirmTrendRun, createTrendRun, deleteTrendRun, listTrendRuns, OfflineProvider, prepareTrendRun, sweepTrendMedia, trendDownloadLink, trendRunView, UnavailableImageProvider, type TrendDeps, type TrendItem, type VideoProvider } from "@wonder/creator-brain";
+import type { Db as AppDb } from "@wonder/db";
+import { adminClient, cleanupTestCreators, createTestCreator, expectNoRowsAffected, expectOk, type TestCreator } from "./helpers";
+
+const admin = adminClient() as unknown as AppDb;
+let maya: TestCreator;
+let other: TestCreator;
+const db = (x: TestCreator) => x.client as unknown as AppDb;
+
+const MP4 = new Uint8Array([0, 0, 0, 24, ...Array.from("ftypisom").map((c) => c.charCodeAt(0)), 0, 0, 0, 0]);
+const trend: TrendItem = { platform: "youtube", id: "abc12345", url: "https://www.youtube.com/shorts/abc12345", title: "Tea in 30 seconds", channel: "Chai", format: "short", views: 1000, durationS: 30, publishedAt: null, thumbnailUrl: null, tags: [], description: "" };
+
+/** A live stand-in for the video model (tests only): every clip finishes on the first check. */
+function fakeVideo(): VideoProvider & { starts: Array<{ extendUri?: string | null }> } {
+  const p = {
+    name: "test",
+    live: true,
+    model: "test-video",
+    starts: [] as Array<{ extendUri?: string | null }>,
+    async start(req: { extendUri?: string | null }) {
+      p.starts.push({ extendUri: req.extendUri });
+      return { operation: `models/test-video/operations/op${p.starts.length}` };
+    },
+    async check(operation: string) {
+      return { done: true as const, uri: `https://generativelanguage.googleapis.com/v1beta/files/${operation.split("/").pop()}` };
+    },
+    async download() {
+      return MP4;
+    },
+  };
+  return p;
+}
+
+function deps(video: VideoProvider, items: TrendItem[] = [trend]): TrendDeps {
+  return {
+    service: admin,
+    model: new OfflineProvider(),
+    video,
+    images: new UnavailableImageProvider(),
+    imageModel: "none",
+    sources: { youtube: { platform: "youtube", search: async () => items } },
+    toThumbnail: async (bytes) => ({ bytes, width: 1280, height: 720 }),
+    sleep: async () => {},
+  };
+}
+
+beforeAll(async () => {
+  [maya, other] = await Promise.all(["trMaya", "trOther"].map((l) => createTestCreator(l)));
+});
+afterAll(cleanupTestCreators);
+
+describe("Trend Kit runs", () => {
+  it("makes the first Reel at once, waits for the go-ahead, then makes the rest", async () => {
+    const video = fakeVideo();
+    const d = deps(video);
+    const { id } = await createTrendRun(admin, maya.creatorId, "  morning   tea ");
+    await prepareTrendRun(d, id);
+    await prepareTrendRun(d, id); // a second worker claims nothing
+
+    let view = (await trendRunView(db(maya), admin, id))!;
+    expect(view.topic).toBe("morning tea");
+    expect(view.status).toBe("first_reel");
+    expect(view.sourceStatus).toEqual({ youtube: "ok", instagram: "not_connected" });
+    expect(view.outputs.map((o) => [o.kind, o.sequence, o.renderStatus])).toEqual([
+      ["reel", 0, "queued"],
+      ["reel", 1, "waiting"],
+      ["reel", 2, "waiting"],
+      ["video", 3, "waiting"],
+    ]);
+
+    // Only the first Reel is rendered before confirmation: 4 clips, each later one extending the video so far.
+    await advanceTrendRenders(d, { deadlineAt: Date.now() + 600_000, runId: id });
+    expect(video.starts).toHaveLength(4);
+    expect(video.starts[0].extendUri).toBeNull();
+    expect(video.starts[1].extendUri).toMatch(/files\/op1$/);
+    view = (await trendRunView(db(maya), admin, id))!;
+    expect(view.status).toBe("awaiting_confirmation");
+    expect(view.outputs[0]).toMatchObject({ renderStatus: "ready", hasMedia: true, durationS: 29 });
+    expect(view.outputs.slice(1).every((o) => o.renderStatus === "waiting")).toBe(true);
+
+    // Someone else can neither confirm it nor see it.
+    await expect(confirmTrendRun(d, other.creatorId, id)).rejects.toThrow(/couldn't find/);
+    await confirmTrendRun(d, maya.creatorId, id);
+    await confirmTrendRun(d, maya.creatorId, id); // a double tap queues nothing twice
+    await advanceTrendRenders(d, { deadlineAt: Date.now() + 600_000, runId: id });
+    expect(video.starts).toHaveLength(4 + 4 + 4 + 9);
+    view = (await trendRunView(db(maya), admin, id))!;
+    expect(view.status).toBe("ready");
+    expect(view.outputs.every((o) => o.renderStatus === "ready")).toBe(true);
+    // Image creation isn't connected here: the thumbnails say so, nothing is faked.
+    expect(view.outputs[3].thumbnails.map((t) => t.status)).toEqual(["not_connected", "not_connected"]);
+    // Provider internals never reach the creator.
+    expect(JSON.stringify(view)).not.toMatch(/operations\/|generativelanguage/);
+  });
+
+  it("is private to its creator, and only the server writes it", async () => {
+    const [run] = await listTrendRuns(db(maya));
+    expect(await listTrendRuns(db(other))).toEqual([]);
+    expect(await trendRunView(db(other), admin, run.id)).toBeNull();
+    expect(expectOk(await db(other).from("trend_outputs").select("id").eq("run_id", run.id))).toEqual([]);
+    expect(expectOk(await db(other).from("trend_thumbnails").select("id"))).toEqual([]);
+    // No write policies: a creator can't forge a run, flip a status or skip the confirmation.
+    expect((await db(maya).from("trend_runs").insert({ creator_id: maya.creatorId, topic: "forged" })).error).not.toBeNull();
+    expectNoRowsAffected(await db(maya).from("trend_runs").update({ status: "rendering" }).eq("id", run.id).select("id"));
+    expectNoRowsAffected(await db(maya).from("trend_outputs").update({ render_status: "queued" }).eq("run_id", run.id).select("id"));
+    expectNoRowsAffected(await db(maya).from("trend_runs").delete().eq("id", run.id).select("id"));
+    expect((await trendRunView(db(maya), admin, run.id))?.status).toBe("ready");
+  });
+
+  it("gives a download link to the owner only, and removes the video a day after its first download", async () => {
+    const [run] = await listTrendRuns(db(maya));
+    const view = (await trendRunView(db(maya), admin, run.id))!;
+    const reel = view.outputs[0];
+    await expect(trendDownloadLink(db(other), admin, other.creatorId, reel.id)).rejects.toThrow(/couldn't find/);
+    const link = await trendDownloadLink(db(maya), admin, maya.creatorId, reel.id);
+    expect(link.fileName).toBe("morning-tea-reel-1.mp4");
+    expect(link.url).toContain("token=");
+
+    expect(await sweepTrendMedia(admin, Date.now() + 23 * 3_600_000)).toBe(0); // within the day's grace
+    expect(await sweepTrendMedia(admin, Date.now() + 25 * 3_600_000)).toBe(1);
+    const after = (await trendRunView(db(maya), admin, run.id))!;
+    expect(after.outputs[0]).toMatchObject({ renderStatus: "removed", hasMedia: false });
+    expect(after.outputs[0].script?.title).toBeTruthy(); // the script, caption and tags stay with the run
+    expect(after.outputs[1].hasMedia).toBe(true); // not downloaded yet: kept (up to 7 days)
+    await expect(trendDownloadLink(db(maya), admin, maya.creatorId, reel.id)).rejects.toThrow(/isn't here any more/);
+    expect(await sweepTrendMedia(admin, Date.now() + 8 * 24 * 3_600_000)).toBe(3);
+  });
+
+  it("says so when nothing is connected, and deletes a run with its files", async () => {
+    const none = { ...deps(fakeVideo()), sources: {} };
+    const { id } = await createTrendRun(admin, maya.creatorId, "tea");
+    await prepareTrendRun(none, id);
+    expect(await trendRunView(db(maya), admin, id)).toMatchObject({ status: "failed", errorCode: "sources_not_connected", outputs: [] });
+
+    await expect(deleteTrendRun(db(other), admin, other.creatorId, id)).rejects.toThrow(/couldn't find/);
+    for (const r of await listTrendRuns(db(maya))) await deleteTrendRun(db(maya), admin, maya.creatorId, r.id);
+    expect(await listTrendRuns(db(maya))).toEqual([]);
+    expect(expectOk(await admin.from("storage_objects").select("id").eq("creator_id", maya.creatorId).like("path", "%/trends/%"))).toEqual([]);
+  });
+});

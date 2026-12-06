@@ -327,3 +327,14 @@ the job queueing (receiveFile stays at 7 dependent round trips); migration …09
 `use cache` remote code execution, Server Actions denial of service, cache disclosure), with `zod` 4.6.7 and `joi`
 18.3.2 (high). No code or config changes were needed: no removed flags in use. Verified locally: typecheck, lint, unit,
 RLS (627), build, and the whole end-to-end suite against a production build.
+
+## Trend Kit: Reels and a video from what's trending (owner, 5 Dec 2026)
+Create › "Make from what's trending" (`/trends`): a topic → trending videos on YouTube and Instagram → their style →
+three Reel scripts and one YouTube video script → Reel 1 made at once → the creator confirms → the rest and two
+thumbnails. Each topic is a run with titles, captions, descriptions, hashtags, tags and Copy buttons; videos download
+for manual upload and are removed a day after the first download (7 days unused). Contract: `docs/trend-kit.md`.
+**Done (provider-gated)**: every part says "isn't connected" until its key is set. Owner: set
+`WONDERCREATOR_YOUTUBE_API_KEY`, the Instagram token and account id, `WONDERCREATOR_VIDEO_MODEL` (a current video
+model id; each clip is billed, 21 clips per full run) and confirm `CRON_SECRET` is set.
+Not verified here: the live provider calls (no keys in the build environment) — unit-tested against the documented
+request shapes; the first live run should be watched. Page added, nothing removed; no new first-level Palette leaf.

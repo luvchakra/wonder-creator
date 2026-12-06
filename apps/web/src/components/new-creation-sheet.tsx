@@ -110,6 +110,20 @@ function Body({ onDone, from, words }: { onDone: () => void; from: CreationSourc
           </span>
         </Link>
       )}
+      {/* Trend Kit (docs/trend-kit.md): a topic in, three Reels and a YouTube video out. */}
+      {from ? null : (
+        <Link
+          href="/trends"
+          onClick={onDone}
+          className="flex min-h-12 w-full items-center gap-2.5 rounded-2xl border border-border-soft bg-surface p-2.5 text-left hover:border-accent/50 hover:bg-accent-softer"
+        >
+          <KitArt art={KIT.iconChip.video} sizes="2.25rem" className="size-9 shrink-0" />
+          <span>
+            <span className="block text-[13.5px] font-medium text-ink">Make from what’s trending</span>
+            <span className="block text-[11.5px] text-ink-subtle">Give a topic; get three Reels and a YouTube video in the trending style</span>
+          </span>
+        </Link>
+      )}
       {error ? (
         <p role="alert" className="text-sm text-danger">
           {error}

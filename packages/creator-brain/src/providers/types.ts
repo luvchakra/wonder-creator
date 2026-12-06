@@ -18,7 +18,8 @@ export type TaskKind =
   | "describe_image"
   | "context_line" // one short navbar line about the current creative moment (presentation only, never stored)
   | "conversation_summary" // the points of a long Open Conversation (viewpoints, never a winner)
-  | "reply_triage"; // group Ask Community replies by what they suggest (never applied automatically)
+  | "reply_triage" // group Ask Community replies by what they suggest (never applied automatically)
+  | "trend_scripts"; // Trend Kit: learn how trending videos on a topic are made and write new scripts in that style
 
 export type ContentPart =
   | { type: "text"; text: string }

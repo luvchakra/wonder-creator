@@ -310,7 +310,7 @@ export const HELP_SECTIONS: HelpSection[] = [
   /* ----------------------------------------------------------------------------------------------- Making Creations */
   {
     id: "creating",
-    updated: "2026-10-16",
+    updated: "2026-12-05",
     title: "Making a Creation",
     blurb: "Pick a format, shape it on the canvas, and keep every version.",
     topics: [
@@ -330,6 +330,27 @@ export const HELP_SECTIONS: HelpSection[] = [
           { label: "Materials", href: "/materials?tab=ideas" },
           { label: "Creative Rooms", href: "/rooms" },
         ],
+      },
+      {
+        slug: "make-from-trending",
+        title: "Making Reels and a video from what’s trending",
+        summary: "Give a topic and get three Reels and a YouTube video, made the way the trending ones are, with titles, captions and tags.",
+        keywords: ["trending", "trend", "reel", "reels", "youtube", "instagram", "shorts", "topic", "script", "caption", "hashtags", "tags", "thumbnail", "download", "viral"],
+        steps: [
+          "Open Create from the Palette and choose “Make from what’s trending”.",
+          "Type a topic and choose Find trends. Wonder Creator looks at what is trending on that topic on YouTube and Instagram and notes how those videos are made: the hook, the pacing, the look, the on-screen words, the voice and the music.",
+          "It writes three new Reels and one YouTube video in that style, and makes the first Reel straight away.",
+          "Look at the first Reel and the scripts. If you’re happy, choose Make the rest. The other two Reels, the YouTube video and two thumbnails for it are then made. Nothing more is made until you say so.",
+          "Choose Download on each video, then upload it yourself on Instagram or YouTube. Beside each one are its title, caption or description, hashtags and tags, each with a Copy button.",
+        ],
+        notes: [
+          "Only the way trending videos are made is used. Their words, footage, music and people are never copied. The music is original, in the same feel.",
+          "Each topic is kept as a run, with its trends, scripts, captions, tags and thumbnails. The videos themselves are removed about a day after you first download them, or after 7 days if you never do.",
+          "Wonder Creator doesn’t post for you here: you upload the files yourself.",
+          "If YouTube or Instagram shows “isn’t connected”, that platform isn’t searched. If video creation isn’t connected, you still get the scripts, captions and tags, but no videos.",
+          "You can start up to 5 runs a day.",
+        ],
+        links: [{ label: "Make from what’s trending", href: "/trends" }],
       },
       {
         slug: "working-table",

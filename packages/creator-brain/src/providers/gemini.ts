@@ -59,6 +59,7 @@ const THINKING: Record<TaskKind, "low" | "medium" | "high"> = {
   context_line: "low",
   conversation_summary: "low",
   reply_triage: "low",
+  trend_scripts: "medium",
   understand: "medium",
   discover: "medium",
   plan: "medium",
@@ -86,6 +87,7 @@ const MAX_TOKENS: Record<TaskKind, number> = {
   context_line: 2000,
   conversation_summary: 4000,
   reply_triage: 4000,
+  trend_scripts: 24000,
   understand: 8000,
   discover: 12000,
   plan: 8000,
@@ -190,7 +192,7 @@ async function errorFor(res: Response, at: string): Promise<DomainError> {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const where = (path: string) => path.replace(/^models\//, "").replace(/\?.*$/, "");
+const where = (path: string) => path.replace(/^models\//, "").split("?", 1)[0];
 
 /** Google Gemini via the Generative Language REST API (server-side only; the key never reaches the browser). */
 export class GeminiProvider implements CreativeModelProvider {

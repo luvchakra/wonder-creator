@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { isDomainError, log } from "@wonder/core";
-import { indexStaleSubjects, runImageGeneration, runImageRevision, selectProvider } from "@wonder/creator-brain";
+import { advanceTrendRenders, indexStaleSubjects, runImageGeneration, runImageRevision, selectProvider, sweepTrendMedia } from "@wonder/creator-brain";
 import { processIntake } from "@wonder/creator-send";
 import { attemptPublication, duePublications } from "@wonder/creator-studio";
 import { NextResponse, type NextRequest } from "next/server";
@@ -9,6 +9,7 @@ import { imageWorkerDeps } from "@/lib/images";
 import { runSyncJobs } from "@wonder/creator-sources/server";
 import { connectors } from "@/lib/sources";
 import { serviceClient } from "@/lib/supabase/service";
+import { trendDeps } from "@/lib/trends";
 
 export const maxDuration = 300;
 
@@ -87,6 +88,12 @@ async function run(req: NextRequest) {
       log("warn", "jobs.publication_failed", { publicationId: due.id, error: isDomainError(e) ? e.code : "internal" });
     }
   }
+  // Trend Kit: clips whose hand-over between passes broke, then rendered videos past their keep time (docs/trend-kit.md).
+  const trends = await advanceTrendRenders(trendDeps(), { deadlineAt: Date.now() + 60_000 }).catch(() => ({ pending: -1 }));
+  const trendMediaRemoved = await sweepTrendMedia(service).catch((e) => {
+    log("warn", "jobs.trend_sweep_failed", { error: e instanceof Error ? e.name : "unknown" });
+    return 0;
+  });
   // Storage limitation (GDPR Art. 5(1)(e); DPDP §8(7)): purge what has outlived its purpose — docs/compliance/privacy.md.
   const retention = await service.rpc("run_retention");
   if (retention.error) log("warn", "jobs.retention_failed", { error: retention.error.message.slice(0, 200) });
@@ -94,7 +101,7 @@ async function run(req: NextRequest) {
   const reconciliation = await service.rpc("run_reconciliation");
   if (reconciliation.error) log("error", "jobs.reconciliation_failed", { error: reconciliation.error.message.slice(0, 200) });
   else if (Number((reconciliation.data as { exceptions?: number } | null)?.exceptions) > 0) log("warn", "finance.reconciliation_exceptions", { result: reconciliation.data });
-  return NextResponse.json({ staleParticipants: cleaned.data ?? 0, jobs: results, indexed, publications: published, soundtrack: soundtrack.mirrored.length, sources: sources.ran, retention: retention.data ?? null, reconciliation: reconciliation.data ?? null });
+  return NextResponse.json({ staleParticipants: cleaned.data ?? 0, jobs: results, indexed, publications: published, soundtrack: soundtrack.mirrored.length, sources: sources.ran, trendsPending: trends.pending, trendMediaRemoved, retention: retention.data ?? null, reconciliation: reconciliation.data ?? null });
 }
 
 export const GET = run;
