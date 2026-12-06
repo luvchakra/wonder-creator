@@ -12,7 +12,7 @@ export const POST = withApi<{ id: string }>(
   async ({ db, creatorId }, { id }) => {
     const runId = requireUuid(id, "run");
     const { data: run } = await db.from("trend_runs").select("status").eq("id", runId).maybeSingle();
-    if (!run) throw new DomainError("not_found", "We couldn't find that run.");
+    if (!run) throw new DomainError("not_found", "We couldn't find that topic.");
     trendPassAfter({ runId, creatorId, prepare: run.status === "discovering" || run.status === "writing", thumbnails: run.status === "rendering" || run.status === "ready" });
     return { ok: true };
   },
