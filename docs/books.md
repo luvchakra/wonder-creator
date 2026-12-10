@@ -84,6 +84,12 @@ on the margin like page 1; Escape toggles the controls. The page-turn zones are 
   page-turn zones (a held press there selects the word underneath instead of turning). `GET /api/v1/books/define`
   sends only that one word, through `safeFetch`, to the Free Dictionary API (Wiktionary); the answer is parsed into
   plain fields and shown with its source (CC BY-SA). No entry → "No definition found"; unreachable → Try again.
+* **Opening fast** (`lib/books/local-cache.ts`): the book's file and its reflowed pages are kept on the device in
+  IndexedDB (the 3 most recent files, the 12 most recent reflows; keyed by book, checked against its size and
+  `REFLOW_VERSION`). A PDF reflowed before opens straight from the device without downloading or reading the file. The
+  first time, the original pages show as soon as the file is in, the words are reflowed in the background (yielding
+  to the page every ~24ms, "Fitting pages to your screen · N%"), and the view switches at the same place when ready.
+  Removing a book forgets it on the device; signing out deletes the whole cache. Best effort: no IndexedDB, no cache.
 * Each format's engine (`epubjs`, pdf.js through `unpdf`, `fflate`) loads only when that format opens.
 
 ## Send to Kindle

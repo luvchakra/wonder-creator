@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BackLink } from "@/components/back-link";
 import type { BookFormat } from "@/lib/books/formats";
 import { lookupWord } from "@/lib/books/dictionary";
+import { FLOW_MAX_BLOCKS, type FlowBlock } from "@/lib/books/flow";
+import { cacheGet, cachePut } from "@/lib/books/local-cache";
 import { LookUp } from "./look-up";
 import { useFullscreen } from "./use-fullscreen";
 import { DEFAULT_PREFS, READER_FONTS, READER_THEMES, TEXT_SIZES, cleanPrefs, nearestSize, type ReaderFont, type ReaderHandle, type ReaderPrefs, type ReaderState, type ReaderTheme, type TocItem } from "./reader-types";
@@ -23,9 +25,13 @@ const PdfView = dynamic(() => import("./reader-pdf"), { ssr: false, loading: Ope
 const FlowView = dynamic(() => import("./reader-flow"), { ssr: false, loading: Opening });
 
 const PREFS_KEY = "wc.reader.prefs";
+const EMPTY = new Uint8Array(0);
 const pct = (p: number) => `${Math.round(p * 100)}%`;
 
-export function Reader({ id, title, author, format, fileUrl, position, progress }: { id: string; title: string; author: string | null; format: BookFormat; fileUrl: string | null; position: string | null; progress: number }) {
+/** Bump when `pdf-reflow.ts` changes what it makes, so books reflowed by an older version are made again. */
+const REFLOW_VERSION = "1";
+
+export function Reader({ id, title, author, format, fileUrl, version, position, progress }: { id: string; title: string; author: string | null; format: BookFormat; fileUrl: string | null; version: string; position: string | null; progress: number }) {
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
   const [error, setError] = useState<string | null>(fileUrl ? null : "We couldn't find this book's file.");
   const [attempt, setAttempt] = useState(0);
@@ -64,16 +70,81 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
       return next;
     });
 
-  // The file itself, straight from storage through a short-lived link.
+  // Opening fast (docs/books.md › Reader › Opening fast). A PDF reflowed before opens straight from this device,
+  // without downloading or reading the file. Otherwise the file comes from this device's cache or from storage; a PDF
+  // then shows its original pages at once while its words are reflowed in the background, and switches when ready.
+  const [reflowed, setReflowed] = useState<FlowBlock[] | null>(null);
+  const [checked, setChecked] = useState(format !== "pdf");
+  const [fitting, setFitting] = useState<number | null>(null);
+  const reflowKey = `${version}:${REFLOW_VERSION}`;
   useEffect(() => {
-    if (!fileUrl) return;
+    if (format !== "pdf") return;
+    let dead = false;
+    void cacheGet<FlowBlock[]>("reflow", id, reflowKey).then((b) => {
+      if (dead) return;
+      if (b?.length) setReflowed(b);
+      setChecked(true);
+    });
+    return () => {
+      dead = true;
+    };
+  }, [format, id, reflowKey]);
+
+  const needFile = checked && !(reflowPdf && reflowed);
+  useEffect(() => {
+    if (!fileUrl || !needFile || bytes) return;
     const ctl = new AbortController();
-    fetch(fileUrl, { signal: ctl.signal })
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("fetch"))))
-      .then((b) => setBytes(new Uint8Array(b)))
-      .catch(() => !ctl.signal.aborted && setError("We couldn't load this book. Check your connection and try again."));
+    void (async () => {
+      const local = await cacheGet<Uint8Array>("files", id, version);
+      if (ctl.signal.aborted) return;
+      if (local) return setBytes(local);
+      try {
+        const r = await fetch(fileUrl, { signal: ctl.signal });
+        if (!r.ok) throw new Error("fetch");
+        const b = new Uint8Array(await r.arrayBuffer());
+        setBytes(b);
+        void cachePut("files", id, version, b);
+      } catch {
+        if (!ctl.signal.aborted) setError("We couldn't load this book. Check your connection and try again.");
+      }
+    })();
     return () => ctl.abort();
-  }, [fileUrl, attempt]);
+  }, [fileUrl, attempt, needFile, bytes, id, version]);
+
+  const where = useRef(state.progress);
+  useEffect(() => {
+    where.current = state.progress;
+  }, [state.progress]);
+  const wantReflow = format === "pdf" && prefs.pdf === "text" && !noText && !reflowed && !!bytes;
+  useEffect(() => {
+    if (!wantReflow || !bytes) return;
+    const ctl = new AbortController();
+    void (async () => {
+      try {
+        const [{ openPdf, pdfTextPages }, { hasReadableText, reflow }] = await Promise.all([import("@/lib/books/pdf"), import("@/lib/books/pdf-reflow")]);
+        const doc = await openPdf(bytes.slice());
+        try {
+          setFitting(0);
+          const pages = await pdfTextPages(doc, setFitting, ctl.signal);
+          if (!hasReadableText(pages)) return setNoText(true);
+          const blocks = reflow(pages).slice(0, FLOW_MAX_BLOCKS);
+          if (ctl.signal.aborted) return;
+          // Carry on from where the original pages had got to.
+          setStart({ position: null, progress: where.current });
+          setReady(false);
+          setReflowed(blocks);
+          void cachePut("reflow", id, reflowKey, blocks);
+        } finally {
+          await doc.destroy();
+        }
+      } catch {
+        /* the original pages stay */
+      } finally {
+        if (!ctl.signal.aborted) setFitting(null);
+      }
+    })();
+    return () => ctl.abort();
+  }, [wantReflow, bytes, id, reflowKey]);
 
   // Keep the place: a moment after each turn, and when the page is left.
   const saved = useRef(position ?? "");
@@ -325,10 +396,17 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
       <main ref={mainRef} className="absolute inset-x-0 bottom-[calc(2.5rem+env(safe-area-inset-bottom))] top-[calc(3rem+env(safe-area-inset-top))] select-text">
         <div ref={pageRef} className={cn("mx-auto size-full", format === "pdf" && !reflowPdf ? "max-w-[1100px] px-0 sm:px-4" : "max-w-[1180px] px-5 sm:px-10")}>
           {bytes && !error && format === "epub" ? <EpubView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onWord={onWord} onDrag={onDrag} onReady={onReady} onError={setError} /> : null}
-          {bytes && !error && format === "pdf" && !reflowPdf ? <PdfView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} /> : null}
-          {bytes && !error && (format === "txt" || format === "docx" || reflowPdf) ? <FlowView key={format} bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} onNoText={() => setNoText(true)} format={format === "pdf" ? "pdf" : format === "docx" ? "docx" : "txt"} /> : null}
+          {bytes && !error && format === "pdf" && !(reflowPdf && reflowed) ? <PdfView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} /> : null}
+          {!error && format === "pdf" && reflowPdf && reflowed ? <FlowView key="pdf-text" bytes={EMPTY} ready={reflowed} format="pdf" start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} /> : null}
+          {bytes && !error && (format === "txt" || format === "docx") ? <FlowView key={format} bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} format={format} /> : null}
         </div>
       </main>
+
+      {fitting !== null && ready && !error ? (
+        <p role="status" className="pointer-events-none absolute inset-x-0 bottom-[calc(3.9rem+env(safe-area-inset-bottom))] z-10 mx-auto w-fit rounded-full border px-3 py-1 text-[12px] tabular-nums shadow-sm backdrop-blur" style={{ background: t.dark ? "rgb(34 32 46 / 0.8)" : "rgb(255 255 255 / 0.8)", borderColor: t.line, color: t.muted }}>
+          Fitting pages to your screen · {pct(fitting)}
+        </p>
+      ) : null}
 
       {!ready && !error ? (
         <div role="status" className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 px-8 text-center">

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { FLOW_MAX_BLOCKS, docxBlocks, textBlocks, type FlowBlock } from "@/lib/books/flow";
+import { docxBlocks, textBlocks, type FlowBlock } from "@/lib/books/flow";
 import { READER_FONTS, clamp01, type ViewProps } from "./reader-types";
 
 /**
@@ -9,22 +9,8 @@ import { READER_FONTS, clamp01, type ViewProps } from "./reader-types";
  */
 const GAP = 48;
 
-/** Thrown for a PDF without real text (a scan): the shell shows its pages instead. */
-export const NO_TEXT = "no-text";
-
-async function blocksOf(bytes: Uint8Array, format: "txt" | "docx" | "pdf"): Promise<FlowBlock[]> {
+async function blocksOf(bytes: Uint8Array, format: "txt" | "docx"): Promise<FlowBlock[]> {
   if (format === "txt") return textBlocks(new TextDecoder("utf-8").decode(bytes));
-  if (format === "pdf") {
-    const [{ openPdf, pdfTextPages }, { hasReadableText, reflow }] = await Promise.all([import("@/lib/books/pdf"), import("@/lib/books/pdf-reflow")]);
-    const doc = await openPdf(bytes.slice());
-    try {
-      const pages = await pdfTextPages(doc);
-      if (!hasReadableText(pages)) throw new Error(NO_TEXT);
-      return reflow(pages).slice(0, FLOW_MAX_BLOCKS);
-    } finally {
-      await doc.destroy();
-    }
-  }
   const { unzipSync } = await import("fflate");
   const part = unzipSync(bytes, { filter: (f) => f.name === "word/document.xml" && f.originalSize < 64 * 1024 * 1024 })["word/document.xml"];
   if (!part) throw new Error("no document");
@@ -33,7 +19,8 @@ async function blocksOf(bytes: Uint8Array, format: "txt" | "docx" | "pdf"): Prom
   return docxBlocks(doc);
 }
 
-export default function FlowView({ bytes, format, startProgress, prefs, register, onState, onTap, onReady, onError, onNoText }: ViewProps & { format: "txt" | "docx" | "pdf"; onNoText?: () => void }) {
+/** `ready`: blocks already made (a PDF reflowed by the shell, maybe from this device's cache); then `bytes` is unused. */
+export default function FlowView({ bytes, format, ready, startProgress, prefs, register, onState, onTap, onReady, onError }: ViewProps & { format: "txt" | "docx" | "pdf"; ready?: FlowBlock[] }) {
   const frame = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [blocks, setBlocks] = useState<FlowBlock[] | null>(null);
@@ -41,29 +28,25 @@ export default function FlowView({ bytes, format, startProgress, prefs, register
   const [total, setTotal] = useState(1);
   const [page, setPage] = useState(0);
   const fraction = useRef(clamp01(startProgress));
-  const latest = useRef({ onState, onReady, onError, onNoText });
+  const latest = useRef({ onState, onReady, onError });
   useEffect(() => {
-    latest.current = { onState, onReady, onError, onNoText };
+    latest.current = { onState, onReady, onError };
   });
 
   useEffect(() => {
     let dead = false;
-    blocksOf(bytes, format)
+    (ready ? Promise.resolve(ready) : format === "pdf" ? Promise.reject(new Error("no blocks")) : blocksOf(bytes, format))
       .then((b) => {
         if (dead) return;
         if (!b.length) return latest.current.onError("This file has no words to read.");
         setBlocks(b);
         latest.current.onReady();
       })
-      .catch((e: unknown) => {
-        if (dead) return;
-        if (e instanceof Error && e.message === NO_TEXT && latest.current.onNoText) return latest.current.onNoText();
-        latest.current.onError(format === "pdf" ? "We couldn't open this PDF. It may be damaged or password-protected." : "We couldn't open this file. It may be damaged.");
-      });
+      .catch(() => !dead && latest.current.onError("We couldn't open this file. It may be damaged."));
     return () => {
       dead = true;
     };
-  }, [bytes, format]);
+  }, [bytes, format, ready]);
 
   useEffect(() => {
     const el = frame.current;
