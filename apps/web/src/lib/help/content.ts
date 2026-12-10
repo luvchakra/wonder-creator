@@ -771,7 +771,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Each book appears as a cover with its title and author, read from the file. Use the ⋯ on a cover to change the title and author, send it to your Kindle, or remove it.",
           "Choose a cover to read full screen. Tap or click the edges, swipe, or use the arrow keys to turn the page; tap the middle to show the bars. Contents jumps between chapters, and Page and text changes the paper (Paper, White, Sepia, Night), the text size and the typeface.",
           "Your place is kept: the last book you opened is offered as Continue reading.",
-          "To send books to a Kindle, open Settings › Books & Kindle and enter your Kindle address (it ends in @kindle.com). Then, in your Amazon account under Manage Your Content and Devices › Preferences › Personal Document Settings, add the sender address shown in Settings to your Approved Personal Document E-mail List.",
+          "To send books to a Kindle, open Settings › Books & Kindle and enter your Kindle address (the one Amazon gives your Kindle, ending in kindle.com). Then, in your Amazon account under Manage Your Content and Devices › Preferences › Personal Document Settings, add the sender address shown in Settings to your Approved Personal Document E-mail List.",
           "With an address saved, each new book is sent as soon as it is added. Under each cover you see Sending to Kindle, Sent to Kindle, or Not sent with Try again.",
         ],
         notes: [
