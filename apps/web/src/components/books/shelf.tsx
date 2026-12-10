@@ -330,6 +330,11 @@ function BookCard({ book, priority, kindle, onSend, onEdit, onRemove }: { book: 
           <>
             <Loader2 className="size-3.5 shrink-0 motion-safe:animate-spin" aria-hidden /> <span role="status">Sending to Kindle…</span>
           </>
+        ) : k.status === "failed" && k.error === "not_connected" && !kindle.sender ? (
+          // Trying again can't help until a mailbox is connected, so say why instead of offering it.
+          <>
+            <CircleAlert className="size-3.5 shrink-0 text-danger" aria-hidden /> <span className="text-danger">{kindleErrorMessage("not_connected")}</span>
+          </>
         ) : k.status === "failed" ? (
           <button type="button" onClick={onSend} title={kindleErrorMessage(k.error, kindle.maxBytes)} className="relative inline-flex items-center gap-1 text-left text-danger before:absolute before:-inset-x-1 before:-inset-y-3 before:content-[''] hover:underline">
             <CircleAlert className="size-3.5 shrink-0" aria-hidden />

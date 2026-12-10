@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { checkBudget, readJson, withApi } from "@/lib/api";
 import { mailContactMessage } from "@/lib/contact-mail";
+import { platformEnv } from "@/lib/platform-connections";
 import { CONTACT_TOPICS } from "@/lib/contact-topics";
 import { clientIp } from "@/lib/request-ip";
 import { serviceClient, serviceConfigured } from "@/lib/supabase/service";
@@ -45,7 +46,7 @@ export const POST = withApi(
 
     const id = saved.data.id;
     after(async () => {
-      const sent = await mailContactMessage({ name: b.name, email: b.email, topic: b.topic, message: b.message, page: b.page });
+      const sent = await mailContactMessage({ name: b.name, email: b.email, topic: b.topic, message: b.message, page: b.page }, await platformEnv());
       if (sent.sent) {
         const done = await service.from("contact_messages").update({ notified_at: new Date().toISOString() }).eq("id", id);
         if (done.error) log("warn", "contact.notified_at_failed", { requestId });

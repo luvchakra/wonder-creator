@@ -32,6 +32,7 @@ the gap listed) · **Not started**.
 | 24 | Domain events | Done | Immutable `domain_events`, reserved lifecycle events emitted only by the database, idempotent consumer table |
 
 ## Asset dependencies (owner action)
+- Outgoing mailbox for Send to Kindle and Contact (10 Dec 2026): production had no `SMTP_*`, so every send failed "not connected". Set it in Settings › Platform connections › Email (migration …101), then add the sender to Amazon's Approved Personal Document E-mail List.
 - Official vector logo files and a dark-background logo variant (current logo files are raster crops of the board).
 - Full-resolution originals of the background set.
 
