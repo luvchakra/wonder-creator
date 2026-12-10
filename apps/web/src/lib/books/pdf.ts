@@ -95,13 +95,16 @@ export async function pdfTextLayer(doc: PdfDoc, n: number, layer: HTMLElement, s
 
 /**
  * Every page's text runs, for reflowing (see `pdf-reflow.ts`). Positions are in points from the page's top-left.
- * It gives the page back to the browser every few pages, so reading or scrolling stays smooth while a long book is
- * read in the background, and reports how far it has got.
+ * It gives the page back to the browser every few pages (unless `pause` is false, in a worker), so reading stays smooth
+ * while a long book is read in the background, and reports how far it has got. `from`..`to` (from 1) limit the pages.
  */
-export async function pdfTextPages(doc: PdfDoc, onProgress?: (fraction: number) => void, signal?: AbortSignal): Promise<TextPage[]> {
+export async function pdfTextPages(doc: PdfDoc, onProgress?: (fraction: number) => void, signal?: AbortSignal, range?: { from: number; to: number; pause?: boolean }): Promise<TextPage[]> {
   const pages: TextPage[] = [];
+  const from = range?.from ?? 1;
+  const to = Math.min(doc.numPages, range?.to ?? doc.numPages);
+  const pause = range?.pause ?? true;
   let lastYield = performance.now();
-  for (let n = 1; n <= doc.numPages; n++) {
+  for (let n = from; n <= to; n++) {
     if (signal?.aborted) throw new DOMException("aborted", "AbortError");
     const page = await doc.getPage(n);
     const vp = page.getViewport({ scale: 1 });
@@ -115,8 +118,8 @@ export async function pdfTextPages(doc: PdfDoc, onProgress?: (fraction: number) 
     }
     pages.push({ width: vp.width, height: vp.height, runs });
     if (performance.now() - lastYield > 24) {
-      onProgress?.(n / doc.numPages);
-      await new Promise((r) => setTimeout(r, 0));
+      onProgress?.((n - from + 1) / (to - from + 1));
+      if (pause) await new Promise((r) => setTimeout(r, 0));
       lastYield = performance.now();
     }
   }

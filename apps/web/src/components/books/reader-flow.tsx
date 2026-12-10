@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { docxBlocks, textBlocks, type FlowBlock } from "@/lib/books/flow";
-import { READER_FONTS, clamp01, type ViewProps } from "./reader-types";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { docxBlocks, sectionsOf, textBlocks, type FlowBlock } from "@/lib/books/flow";
+import { READER_FONTS, clamp01, type TocItem, type ViewProps } from "./reader-types";
 
 /**
  * A text file, a Word document or a PDF's reflowed words, set as pages (docs/books.md › Reader): the words flow through columns the width of
@@ -20,18 +20,36 @@ async function blocksOf(bytes: Uint8Array, format: "txt" | "docx"): Promise<Flow
 }
 
 /** `ready`: blocks already made (a PDF reflowed by the shell, maybe from this device's cache); then `bytes` is unused. */
-export default function FlowView({ bytes, format, ready, startProgress, prefs, register, onState, onTap, onReady, onError }: ViewProps & { format: "txt" | "docx" | "pdf"; ready?: FlowBlock[] }) {
+export default function FlowView({ bytes, format, ready, startProgress, prefs, register, onState, onToc, onTap, onReady, onError }: ViewProps & { format: "txt" | "docx" | "pdf"; ready?: FlowBlock[] }) {
   const frame = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [blocks, setBlocks] = useState<FlowBlock[] | null>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
-  const [total, setTotal] = useState(1);
+  // The section on screen; `seq` changes on every jump, so a jump within the same section is laid out again.
+  const [at, setAt] = useState({ sec: 0, seq: 0 });
   const [page, setPage] = useState(0);
-  const fraction = useRef(clamp01(startProgress));
-  const latest = useRef({ onState, onReady, onError });
+  const [pages, setPages] = useState(1);
+  // Where to land in the section once it is laid out, as a fraction of it (1: its last page).
+  const frac = useRef(0);
+  const latest = useRef({ onState, onReady, onError, onToc });
   useEffect(() => {
-    latest.current = { onState, onReady, onError };
+    latest.current = { onState, onReady, onError, onToc };
   });
+
+  const sections = useMemo(() => (blocks ? sectionsOf(blocks) : []), [blocks]);
+  const total = sections.length ? sections[sections.length - 1]!.off + sections[sections.length - 1]!.len : 1;
+  const locate = (fraction: number) => {
+    const target = clamp01(fraction) * total;
+    let lo = 0;
+    let hi = sections.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (sections[mid]!.off <= target) lo = mid;
+      else hi = mid - 1;
+    }
+    const s = sections[lo];
+    return { sec: lo, frac: s && s.len ? Math.min(1, Math.max(0, (target - s.off) / s.len)) : 0 };
+  };
 
   useEffect(() => {
     let dead = false;
@@ -48,6 +66,25 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
     };
   }, [bytes, format, ready]);
 
+  // Open where the creator left off, and offer the chapters as contents.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!blocks || !sections.length || opened.current) return;
+    opened.current = true;
+    const { sec, frac: f } = locate(startProgress);
+    frac.current = f;
+    setAt((a) => ({ sec, seq: a.seq + 1 }));
+    const level = blocks.some((b) => b.kind === "h1") ? "h1" : "h2";
+    const toc: TocItem[] = [];
+    let s = 0;
+    blocks.forEach((b, i) => {
+      while (s < sections.length - 1 && sections[s]!.end <= i) s++;
+      if (b.kind === level && toc.length < 500) toc.push({ label: b.text.slice(0, 120), href: `#s${s}`, depth: 0 });
+    });
+    if (toc.length >= 2) latest.current.onToc(toc);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blocks, sections]);
+
   useEffect(() => {
     const el = frame.current;
     if (!el) return;
@@ -59,46 +96,80 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
   const spread = box.w >= 1000;
   const step = box.w + GAP;
 
-  // Count the pages once the words are laid out, and stay at the same place in the book when the layout changes.
+  // Count the section's pages once its words are laid out, and land at the right place in it. A layout effect, so the
+  // new page and its count are on screen together, never a frame of the old page in between.
   useLayoutEffect(() => {
     if (!blocks || !inner.current || !box.w) return;
-    const pages = Math.max(1, Math.ceil((inner.current.scrollWidth + GAP) / step));
-    setTotal(pages);
-    setPage(Math.min(pages - 1, Math.round(fraction.current * (pages - 1))));
-  }, [blocks, box.w, box.h, step, prefs.size, prefs.font]);
+    const n = Math.max(1, Math.ceil((inner.current.scrollWidth + GAP) / step));
+    setPages(n);
+    setPage(Math.min(n - 1, Math.floor(frac.current * n + 1e-6)));
+  }, [blocks, at, box.w, box.h, step, prefs.size, prefs.font]);
 
-  useEffect(() => {
-    if (!blocks) return;
-    const progress = total > 1 ? page / (total - 1) : 1;
-    latest.current.onState({ progress, position: progress.toFixed(4), label: `Page ${page + 1} of ${total}` });
-  }, [blocks, page, total]);
+  const sec = sections[at.sec];
+  // Pages are counted at the size of the first chapter laid out at this text size and screen: a near count for the
+  // whole book, as a Kindle gives, that stays the same from chapter to chapter and only ever goes up as you read.
+  const perPage = useRef({ key: "", chars: 0 });
+  useLayoutEffect(() => {
+    if (!sec) return;
+    const read = sec.off + (page / pages) * sec.len;
+    const progress = Math.min(1, read / total);
+    const key = `${box.w}x${box.h}:${prefs.size}:${prefs.font}`;
+    if (perPage.current.key !== key || (!perPage.current.chars && pages >= 3)) perPage.current = { key, chars: pages >= 3 || sections.length === 1 ? sec.len / pages : 0 };
+    const per = perPage.current.chars || sec.len / pages || 1;
+    const now = Math.floor(read / per) + 1;
+    const all = Math.max(now, Math.ceil(total / per));
+    latest.current.onState({ progress: page === pages - 1 && sec === sections[sections.length - 1] ? 1 : progress, position: progress.toFixed(6), label: `Page ${now} of ${all}` });
+  }, [sec, page, pages, total, sections, box.w, box.h, prefs.size, prefs.font]);
 
-  const at = useRef(0);
+  const cur = useRef({ sec: 0, page: 0, pages: 1 });
   useEffect(() => {
-    at.current = page;
-  }, [page]);
+    cur.current = { sec: at.sec, page, pages };
+  }, [at.sec, page, pages]);
   useEffect(() => {
-    const go = (n: number) => {
-      const to = Math.min(total - 1, Math.max(0, n));
-      fraction.current = total > 1 ? to / (total - 1) : 0;
-      setPage(to);
+    if (!sections.length) return;
+    const jump = (s: number, f: number) => {
+      frac.current = f;
+      setAt((a) => ({ sec: s, seq: a.seq + 1 }));
     };
-    register({ prev: () => go(at.current - 1), next: () => go(at.current + 1), goTo: (f) => go(Math.round(clamp01(f) * (total - 1))) });
+    const turn = (d: 1 | -1) => {
+      const c = cur.current;
+      const to = c.page + d;
+      if (to >= 0 && to < c.pages) {
+        frac.current = to / c.pages;
+        setPage(to);
+      } else if (d > 0 && c.sec < sections.length - 1) jump(c.sec + 1, 0);
+      else if (d < 0 && c.sec > 0) jump(c.sec - 1, 1);
+    };
+    register({
+      prev: () => turn(-1),
+      next: () => turn(1),
+      goTo: (f) => {
+        const l = locate(f);
+        jump(l.sec, l.frac);
+      },
+      goToHref: (href) => {
+        const s = Number(/^#s(\d+)$/.exec(href)?.[1]);
+        if (Number.isInteger(s) && s >= 0 && s < sections.length) jump(s, 0);
+      },
+    });
     return () => register(null);
-  }, [register, total]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [register, sections]);
 
   const stack = READER_FONTS[prefs.font].stack ?? READER_FONTS.serif.stack;
+  const shown = blocks && sec ? blocks.slice(sec.start, sec.end) : [];
   return (
     // `overflow: clip` (and the reset) so nothing, such as a selection dragged past the edge, can scroll the pages sideways.
     <div ref={frame} className="size-full overflow-clip" onScroll={(e) => (e.currentTarget.scrollLeft = 0)} onClick={() => !window.getSelection()?.toString() && onTap()}>
       <div
         ref={inner}
+        key={at.sec}
         className="h-full"
         // The width is set in whole pixels and the columns are counted, not sized: each page is then exactly `step` wide,
         // so turning to page 300 lands as exactly on the margin as page 1 (a measured width can be a fraction of a pixel).
         style={{ width: box.w || undefined, columnCount: spread ? 2 : 1, columnGap: GAP, columnFill: "auto", transform: `translateX(${-page * step}px)`, fontFamily: stack, fontSize: `${(18 * prefs.size) / 100}px`, lineHeight: 1.65 }}
       >
-        {blocks?.map((b, i) =>
+        {shown.map((b, i) =>
           b.kind === "p" ? (
             <p key={i} className="mb-[0.9em] hyphens-auto [overflow-wrap:anywhere]" style={{ orphans: 2, widows: 2 }}>
               {b.text}

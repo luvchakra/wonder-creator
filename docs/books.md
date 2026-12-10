@@ -122,10 +122,22 @@ on the margin like page 1; Escape toggles the controls. The page-turn zones are 
   plain fields and shown with its source (CC BY-SA). No entry → "No definition found"; unreachable → Try again.
 * **Opening fast** (`lib/books/local-cache.ts`): the book's file and its reflowed pages are kept on the device in
   IndexedDB (the 3 most recent files, the 12 most recent reflows; keyed by book, checked against its size and
-  `REFLOW_VERSION`). A PDF reflowed before opens straight from the device without downloading or reading the file. The
-  first time, the original pages show as soon as the file is in, the words are reflowed in the background (yielding
-  to the page every ~24ms, "Fitting pages to your screen · N%"), and the view switches at the same place when ready.
+  `REFLOW_VERSION`). When each was last read is kept in a separate small store, so a read never rewrites a book and
+  choosing what to let go of never reads one. Reflowed pages are stored and handed between threads packed into two
+  strings (`packBlocks`). A PDF reflowed before opens straight from the device without downloading or reading the
+  file. The first time, the original pages show as soon as the file is in, and the words are reflowed in background
+  workers (`reflow.worker.ts`: one per spare core, up to 4, fewer for very large files; each reads a slice of the pages,
+  the first gathers them over message ports and sets the book), with "Fitting pages to your screen · N%"; the view
+  switches at the same place when ready. Where workers can't run, it reflows on the page, a few pages at a time.
   Removing a book forgets it on the device; signing out deletes the whole cache. Best effort: no IndexedDB, no cache.
+* **Long books** (`sectionsOf` in `lib/books/flow.ts`): text is laid out one section at a time, a chapter or about
+  30,000 characters, never the whole book (a seven-book collection laid out at once takes seconds on a phone and makes
+  each turn heavy). Places are counted in characters, so progress, the slider and the saved place don't depend on the
+  section. "Page N of M" is a near count from the first section laid out at the current size and screen, steady
+  across chapters. Chapters (`h1`, else `h2`) are the Contents. Up to 200,000 paragraphs.
+* **Swipe turns**: after a swipe the old page stays where the finger left it until the new page is laid out (layout
+  effects, so both land in one frame), then the new one slides in from that side; nothing comes at the end of the
+  book, so it springs back.
 * Each format's engine (`epubjs`, pdf.js through `unpdf`, `fflate`) loads only when that format opens.
 
 ## Send to Kindle
