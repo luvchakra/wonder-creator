@@ -9,11 +9,11 @@ export const metadata = { title: "From what's trending" };
 /** Trend Kit (docs/trend-kit.md): a topic in, three Reels and a YouTube video out, made the way the trending ones are. */
 export default async function TrendsPage() {
   const { db } = await requireSession();
-  const runs = await listTrendRuns(db, { limit: 20 });
+  const [runs, connected] = await Promise.all([listTrendRuns(db, { limit: 20 }), trendReadiness()]);
   return (
     <div className="mx-auto max-w-3xl">
       <PageTitle art={KIT.painted.coralLeaves} title="Make from what's trending" subtitle="Give a topic and get three Reels and a YouTube video, made the way the trending ones are." />
-      <TrendsHome runs={runs} connected={trendReadiness()} />
+      <TrendsHome runs={runs} connected={connected} />
     </div>
   );
 }

@@ -115,6 +115,13 @@ export function SettingsView(props: Props) {
             </span>
           </Link>
         ) : null}
+        {props.platformAdmin ? (
+          <Link href="/settings/connections" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
+            <span className={NAV_PILL}>
+              <Plug className="size-4" aria-hidden /> Platform connections
+            </span>
+          </Link>
+        ) : null}
         {/* Where connecting sources lives now that Home no longer advertises it (fewer buttons, owner 4 Oct 2026). */}
         <Link href="/sources" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
           <span className={NAV_PILL}>

@@ -11,7 +11,7 @@ export default async function TrendRunPage({ params }: { params: Promise<{ id: s
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { db } = await requireSession();
-  const run = await trendRunView(db, serviceClient(), id);
+  const [run, connected] = await Promise.all([trendRunView(db, serviceClient(), id), trendReadiness()]);
   if (!run) notFound();
-  return <TrendRun initial={run} connected={trendReadiness()} />;
+  return <TrendRun initial={run} connected={connected} />;
 }

@@ -22,9 +22,9 @@ test.describe("Quick Capture", () => {
     const [greet, note] = await Promise.all([page.getByRole("heading", { level: 1 }).boundingBox(), quick.getByRole("button", { name: "Quick note" }).boundingBox()]);
     expect(note!.x).toBeGreaterThan(greet!.x + greet!.width / 2);
     expect(note!.y).toBeLessThan(greet!.y + greet!.height);
-    // No lists of captures or scraps on Home: two doors.
-    const doors = page.getByRole("navigation", { name: "Your captures and Scrapbook" });
-    await expect(doors.getByRole("link")).toHaveCount(2);
+    // No lists of captures or scraps on Home: four doors (captures, Scrapbook, Books, Trending).
+    const doors = page.getByRole("navigation", { name: "Your captures, Scrapbook, Books and Trending" });
+    await expect(doors.getByRole("link")).toHaveCount(4);
     await expect(page.getByRole("list", { name: "Recent captures" })).toHaveCount(0);
     await doors.getByRole("link", { name: /My captures/ }).click();
     await expect(page).toHaveURL(/\/captures$/);
@@ -192,7 +192,7 @@ test.describe("Quick Capture", () => {
     await closeSheet(page);
 
     // The door opens all of them, by day, with one row of filters.
-    await page.getByRole("navigation", { name: "Your captures and Scrapbook" }).getByRole("link", { name: /My captures/ }).click();
+    await page.getByRole("navigation", { name: "Your captures, Scrapbook, Books and Trending" }).getByRole("link", { name: /My captures/ }).click();
     await expect(page).toHaveURL(/\/captures$/);
     await expect(page.getByRole("heading", { name: "My captures", level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Today", level: 2 })).toBeVisible();

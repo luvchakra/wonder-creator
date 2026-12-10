@@ -2807,6 +2807,25 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"platform_connections": {
+                  Row: {
+                    "display": string,"name": string,"updated_at": string,"updated_by": string | null,"vault_secret_id": string
+                  }
+                  Insert: {
+                    "display": string,"name": string,"updated_at"?: string,"updated_by"?: string | null,"vault_secret_id": string
+                  }
+                  Update: {
+                    "display"?: string,"name"?: string,"updated_at"?: string,"updated_by"?: string | null,"vault_secret_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "platform_connections_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "creators"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"platform_moderators": {
                   Row: {
                     "appointed_at": string,"creator_id": string
@@ -5028,6 +5047,19 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"platform_connection_clear":
+{ Args: { "p_creator": string,"p_name": string }; Returns: undefined
+                           },
+"platform_connection_store":
+{ Args: { "p_creator": string,"p_display": string,"p_name": string,"p_value": string }; Returns: {
+              "display": string,"name": string,"updated_at": string
+            }[]
+                           },
+"platform_connection_values":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "display": string,"name": string,"updated_at": string,"value": string
+            }[]
+                           },
 "project_open_items_of":
 { Args: { "p_project": string }; Returns: Json
                            },

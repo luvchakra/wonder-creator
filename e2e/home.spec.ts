@@ -54,7 +54,7 @@ test.describe("Home Canvas", () => {
     await expect(page.locator("[data-primary-action]")).toHaveCount(1);
     await expect(page.getByRole("link", { name: "Continue Creating" })).toHaveCount(0);
     // My Scrapbook is a door under the greeting.
-    await page.getByRole("navigation", { name: "Your captures and Scrapbook" }).getByRole("link", { name: /My Scrapbook/ }).click();
+    await page.getByRole("navigation", { name: "Your captures, Scrapbook, Books and Trending" }).getByRole("link", { name: /My Scrapbook/ }).click();
     await expect(page).toHaveURL(/\/scrapbook$/);
   });
 
@@ -63,7 +63,10 @@ test.describe("Home Canvas", () => {
     await page.goto("/");
     // My Scrapbook is no longer listed on Home (owner, 21 Oct 2026): a door to it, beside My captures.
     await expect(page.getByRole("region", { name: "My Scrapbook" })).toHaveCount(0);
-    await expect(page.getByRole("navigation", { name: "Your captures and Scrapbook" }).getByRole("link", { name: /My Scrapbook/ })).toHaveAttribute("href", "/scrapbook");
+    await expect(page.getByRole("navigation", { name: "Your captures, Scrapbook, Books and Trending" }).getByRole("link", { name: /My Scrapbook/ })).toHaveAttribute("href", "/scrapbook");
+    // Books and the reel generator are doors too (owner, 10 Dec 2026).
+    await expect(page.getByRole("navigation", { name: "Your captures, Scrapbook, Books and Trending" }).getByRole("link", { name: /Books/ })).toHaveAttribute("href", "/books");
+    await expect(page.getByRole("navigation", { name: "Your captures, Scrapbook, Books and Trending" }).getByRole("link", { name: /Trending/ })).toHaveAttribute("href", "/trends");
     for (const name of ["My Communities", "My Testimonials"]) await expect(page.getByRole("region", { name })).toHaveCount(1);
     await expect(page.getByRole("region", { name: "My Testimonials" })).toContainText("Nobody has written one yet");
   });

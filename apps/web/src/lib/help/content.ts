@@ -337,7 +337,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         summary: "Give a topic and get three Reels and a YouTube video, made the way the trending ones are, with titles, captions and tags.",
         keywords: ["trending", "trend", "reel", "reels", "youtube", "instagram", "shorts", "topic", "script", "caption", "hashtags", "tags", "thumbnail", "download", "viral"],
         steps: [
-          "Open Create from the Palette and choose “Make from what’s trending”.",
+          "On Home, under the greeting, choose Trending (or open Create from the Palette and choose “Make from what’s trending”).",
           "Type a topic and choose Find trends. Wonder Creator looks at what is trending on that topic on YouTube and Instagram and notes how those videos are made: the hook, the pacing, the look, the on-screen words, the voice and the music.",
           "It writes three new Reels and one YouTube video in that style, and makes the first Reel straight away.",
           "Look at the first Reel and the scripts. If you’re happy, choose Make the rest. The other two Reels, the YouTube video and two thumbnails for it are then made. Nothing more is made until you say so.",
@@ -767,7 +767,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         summary: "A private shelf for your books: read them full screen here, and have them sent to your Kindle.",
         keywords: ["books", "shelf", "kindle", "send to kindle", "epub", "pdf", "reader", "read", "ebook", "library", "cover", "approved email"],
         steps: [
-          "Open Books from the Palette on Materials or on Me. Choose Add books, or drop files anywhere on the page. EPUB, PDF, Word (.docx), RTF and text files up to 50 MB are accepted.",
+          "On Home, under the greeting, choose Books (it is also in the Palette on Materials and on Me). Choose Add books, or drop files anywhere on the page. EPUB, PDF, Word (.docx), RTF and text files up to 50 MB are accepted.",
           "Each book appears as a cover with its title and author, read from the file. Use the ⋯ on a cover to change the title and author, send it to your Kindle, or remove it.",
           "Choose a cover to read full screen. Tap or click the edges, swipe, or use the arrow keys to turn the page; tap the middle to show the bars. Contents jumps between chapters, and Page and text changes the paper (Paper, White, Sepia, Night), the text size and the typeface.",
           "Your place is kept: the last book you opened is offered as Continue reading.",

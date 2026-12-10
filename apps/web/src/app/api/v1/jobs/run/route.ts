@@ -89,7 +89,7 @@ async function run(req: NextRequest) {
     }
   }
   // Trend Kit: clips whose hand-over between passes broke, then rendered videos past their keep time (docs/trend-kit.md).
-  const trends = await advanceTrendRenders(trendDeps(), { deadlineAt: Date.now() + 60_000 }).catch(() => ({ pending: -1 }));
+  const trends = await advanceTrendRenders(await trendDeps(), { deadlineAt: Date.now() + 60_000 }).catch(() => ({ pending: -1 }));
   const trendMediaRemoved = await sweepTrendMedia(service).catch((e) => {
     log("warn", "jobs.trend_sweep_failed", { error: e instanceof Error ? e.name : "unknown" });
     return 0;

@@ -7,9 +7,9 @@ import { trendReadiness } from "@/lib/trends";
 
 /** GET /api/v1/trend-runs/:id — the run, its trends, style, scripts, render progress and thumbnails. Read-only (polled). */
 export const GET = withApi<{ id: string }>(async ({ db }, { id }) => {
-  const run = await trendRunView(db, serviceClient(), requireUuid(id, "run"));
+  const [run, connected] = await Promise.all([trendRunView(db, serviceClient(), requireUuid(id, "run")), trendReadiness()]);
   if (!run) throw new DomainError("not_found", "We couldn't find that topic.");
-  return { run, connected: trendReadiness() };
+  return { run, connected };
 });
 
 /** DELETE /api/v1/trend-runs/:id — the run and everything stored for it. */
