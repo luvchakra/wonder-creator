@@ -1,16 +1,30 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { docxBlocks, textBlocks, type FlowBlock } from "@/lib/books/flow";
+import { FLOW_MAX_BLOCKS, docxBlocks, textBlocks, type FlowBlock } from "@/lib/books/flow";
 import { READER_FONTS, clamp01, type ViewProps } from "./reader-types";
 
 /**
- * A text file or a Word document, set as pages (docs/books.md › Reader): the words flow through columns the width of
+ * A text file, a Word document or a PDF's reflowed words, set as pages (docs/books.md › Reader): the words flow through columns the width of
  * the page, and a page turn slides one column on. Only plain text is rendered — never the file's own markup.
  */
 const GAP = 48;
 
-async function blocksOf(bytes: Uint8Array, format: "txt" | "docx"): Promise<FlowBlock[]> {
+/** Thrown for a PDF without real text (a scan): the shell shows its pages instead. */
+export const NO_TEXT = "no-text";
+
+async function blocksOf(bytes: Uint8Array, format: "txt" | "docx" | "pdf"): Promise<FlowBlock[]> {
   if (format === "txt") return textBlocks(new TextDecoder("utf-8").decode(bytes));
+  if (format === "pdf") {
+    const [{ openPdf, pdfTextPages }, { hasReadableText, reflow }] = await Promise.all([import("@/lib/books/pdf"), import("@/lib/books/pdf-reflow")]);
+    const doc = await openPdf(bytes.slice());
+    try {
+      const pages = await pdfTextPages(doc);
+      if (!hasReadableText(pages)) throw new Error(NO_TEXT);
+      return reflow(pages).slice(0, FLOW_MAX_BLOCKS);
+    } finally {
+      await doc.destroy();
+    }
+  }
   const { unzipSync } = await import("fflate");
   const part = unzipSync(bytes, { filter: (f) => f.name === "word/document.xml" && f.originalSize < 64 * 1024 * 1024 })["word/document.xml"];
   if (!part) throw new Error("no document");
@@ -19,7 +33,7 @@ async function blocksOf(bytes: Uint8Array, format: "txt" | "docx"): Promise<Flow
   return docxBlocks(doc);
 }
 
-export default function FlowView({ bytes, format, startProgress, prefs, register, onState, onTap, onReady, onError }: ViewProps & { format: "txt" | "docx" }) {
+export default function FlowView({ bytes, format, startProgress, prefs, register, onState, onTap, onReady, onError, onNoText }: ViewProps & { format: "txt" | "docx" | "pdf"; onNoText?: () => void }) {
   const frame = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [blocks, setBlocks] = useState<FlowBlock[] | null>(null);
@@ -27,9 +41,9 @@ export default function FlowView({ bytes, format, startProgress, prefs, register
   const [total, setTotal] = useState(1);
   const [page, setPage] = useState(0);
   const fraction = useRef(clamp01(startProgress));
-  const latest = useRef({ onState, onReady, onError });
+  const latest = useRef({ onState, onReady, onError, onNoText });
   useEffect(() => {
-    latest.current = { onState, onReady, onError };
+    latest.current = { onState, onReady, onError, onNoText };
   });
 
   useEffect(() => {
@@ -41,7 +55,11 @@ export default function FlowView({ bytes, format, startProgress, prefs, register
         setBlocks(b);
         latest.current.onReady();
       })
-      .catch(() => !dead && latest.current.onError("We couldn't open this file. It may be damaged."));
+      .catch((e: unknown) => {
+        if (dead) return;
+        if (e instanceof Error && e.message === NO_TEXT && latest.current.onNoText) return latest.current.onNoText();
+        latest.current.onError(format === "pdf" ? "We couldn't open this PDF. It may be damaged or password-protected." : "We couldn't open this file. It may be damaged.");
+      });
     return () => {
       dead = true;
     };
@@ -92,7 +110,7 @@ export default function FlowView({ bytes, format, startProgress, prefs, register
     <div ref={frame} className="size-full overflow-hidden" onClick={() => !window.getSelection()?.toString() && onTap()}>
       <div
         ref={inner}
-        className="h-full motion-safe:transition-transform motion-safe:duration-200"
+        className="h-full"
         style={{ columnWidth: column || undefined, columnGap: GAP, columnFill: "auto", transform: `translateX(${-page * step}px)`, fontFamily: stack, fontSize: `${(18 * prefs.size) / 100}px`, lineHeight: 1.65 }}
       >
         {blocks?.map((b, i) =>

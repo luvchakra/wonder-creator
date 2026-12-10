@@ -1,6 +1,6 @@
 "use client";
 import { KIT, cn } from "@wonder/ui";
-import { ChevronLeft, ChevronRight, List, Loader2, Maximize2, Minimize2, Minus, Plus, Type, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, List, Loader2, Maximize2, Minimize2, Type, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BackLink } from "@/components/back-link";
@@ -8,7 +8,7 @@ import type { BookFormat } from "@/lib/books/formats";
 import { lookupWord } from "@/lib/books/dictionary";
 import { LookUp } from "./look-up";
 import { useFullscreen } from "./use-fullscreen";
-import { DEFAULT_PREFS, READER_FONTS, READER_THEMES, SIZE_MAX, SIZE_MIN, SIZE_STEP, cleanPrefs, type ReaderFont, type ReaderHandle, type ReaderPrefs, type ReaderState, type ReaderTheme, type TocItem } from "./reader-types";
+import { DEFAULT_PREFS, READER_FONTS, READER_THEMES, TEXT_SIZES, cleanPrefs, nearestSize, type ReaderFont, type ReaderHandle, type ReaderPrefs, type ReaderState, type ReaderTheme, type TocItem } from "./reader-types";
 
 /**
  * The reader (docs/books.md › Reader): a book, full screen, and nothing else. It covers the app chrome instead of
@@ -37,7 +37,11 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
   const [state, setState] = useState<ReaderState>({ progress, position: position ?? "", label: "" });
   const handle = useRef<ReaderHandle | null>(null);
   // Where the book opens: fixed for this visit, so saving the place never restarts the view.
-  const [start] = useState({ position, progress });
+  const [start, setStart] = useState({ position, progress });
+  // A PDF reads as reflowed text (like a Kindle) unless the creator chose its pages, or it has no real text (a scan).
+  const [noText, setNoText] = useState(false);
+  const reflowPdf = format === "pdf" && prefs.pdf === "text" && !noText;
+  const textual = format !== "pdf" || reflowPdf;
   const t = READER_THEMES[prefs.theme];
 
   // The device's reading preferences.
@@ -247,10 +251,10 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
 
       {/* The page. Its margins never move when the bars come and go. */}
       <main ref={mainRef} className="absolute inset-x-0 bottom-[calc(2.5rem+env(safe-area-inset-bottom))] top-[calc(3rem+env(safe-area-inset-top))] select-text">
-        <div ref={pageRef} className={cn("mx-auto size-full", format === "pdf" ? "max-w-[1100px] px-0 sm:px-4" : "max-w-[1180px] px-5 sm:px-10")}>
+        <div ref={pageRef} className={cn("mx-auto size-full", format === "pdf" && !reflowPdf ? "max-w-[1100px] px-0 sm:px-4" : "max-w-[1180px] px-5 sm:px-10")}>
           {bytes && !error && format === "epub" ? <EpubView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onWord={onWord} onReady={onReady} onError={setError} /> : null}
-          {bytes && !error && format === "pdf" ? <PdfView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} /> : null}
-          {bytes && !error && (format === "txt" || format === "docx") ? <FlowView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} format={format} /> : null}
+          {bytes && !error && format === "pdf" && !reflowPdf ? <PdfView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} /> : null}
+          {bytes && !error && (format === "txt" || format === "docx" || reflowPdf) ? <FlowView key={format} bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} onNoText={() => setNoText(true)} format={format === "pdf" ? "pdf" : format === "docx" ? "docx" : "txt"} /> : null}
         </div>
       </main>
 
@@ -366,17 +370,55 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
               </button>
             ))}
           </div>
-          {format !== "pdf" ? (
+          {format === "pdf" && !noText ? (
+            <>
+              <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.1em]" style={{ color: t.muted }}>PDF</p>
+              <div role="radiogroup" aria-label="PDF" className="mt-1.5 flex gap-1.5">
+                {(
+                  [
+                    ["text", "Fill the screen"],
+                    ["page", "Original pages"],
+                  ] as const
+                ).map(([k, label]) => {
+                  const on = prefs.pdf === k;
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => {
+                        if (on) return;
+                        // Open the other view at the same place in the book.
+                        setStart({ position: null, progress: state.progress });
+                        setReady(false);
+                        change({ pdf: k });
+                      }}
+                      className={cn("relative h-9 flex-1 rounded-full border px-2 text-[13px] before:absolute before:-inset-y-1 before:inset-x-0 before:content-['']", on && "font-semibold")}
+                      style={{ borderColor: on ? t.link : t.line, color: on ? t.link : undefined }}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          ) : null}
+          {textual ? (
             <>
               <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.1em]" style={{ color: t.muted }}>Text size</p>
-              <div className="mt-1 flex items-center gap-2">
-                <button type="button" aria-label="Smaller text" disabled={prefs.size <= SIZE_MIN} onClick={() => change({ size: prefs.size - SIZE_STEP })} className={cn(iconBtn, "border disabled:opacity-40")} style={{ borderColor: t.line }}>
-                  <Minus className="size-4" aria-hidden />
-                </button>
-                <span className="flex-1 text-center text-[14px] tabular-nums" aria-live="polite">{prefs.size}%</span>
-                <button type="button" aria-label="Larger text" disabled={prefs.size >= SIZE_MAX} onClick={() => change({ size: prefs.size + SIZE_STEP })} className={cn(iconBtn, "border disabled:opacity-40")} style={{ borderColor: t.line }}>
-                  <Plus className="size-4" aria-hidden />
-                </button>
+              <div role="radiogroup" aria-label="Text size" className="mt-1.5 grid grid-cols-4 gap-1.5">
+                {TEXT_SIZES.map((o, i) => {
+                  const on = nearestSize(prefs.size) === o.size;
+                  return (
+                    <button key={o.size} type="button" role="radio" aria-checked={on} aria-label={o.label} onClick={() => change({ size: o.size })} className={cn("flex min-h-11 flex-col items-center justify-end gap-0.5 rounded-xl border px-1 pb-1 pt-1.5 text-[11px]", on && "font-semibold")} style={{ borderColor: on ? t.link : t.line, color: on ? t.link : undefined }}>
+                      <span aria-hidden className="font-display leading-none" style={{ fontSize: `${13 + i * 4}px` }}>
+                        Aa
+                      </span>
+                      <span>{o.label}</span>
+                    </button>
+                  );
+                })}
               </div>
               <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.1em]" style={{ color: t.muted }}>Typeface</p>
               <div role="radiogroup" aria-label="Typeface" className="mt-1.5 flex gap-1.5">
