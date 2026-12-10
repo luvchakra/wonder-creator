@@ -1,0 +1,157 @@
+"use client";
+import { Button, ConfirmDialog, Input } from "@wonder/ui";
+import { useState } from "react";
+import { api, errorMessage } from "@/lib/client";
+
+type Name = "youtube_api_key" | "instagram_access_token" | "instagram_user_id" | "video_model" | "video_api_key";
+type View = { name: Name; secret: boolean; source: "settings" | "environment" | "none"; display: string | null; updatedAt: string | null };
+
+const GROUPS: { title: string; hint: string; items: { name: Name; label: string; placeholder: string; help: string }[] }[] = [
+  {
+    title: "YouTube",
+    hint: "Finds what's trending on YouTube.",
+    items: [{ name: "youtube_api_key", label: "API key", placeholder: "AIza…", help: "Google Cloud › APIs & Services: enable YouTube Data API v3, then Credentials › Create credentials › API key." }],
+  },
+  {
+    title: "Instagram",
+    hint: "Finds trending Reels on Instagram. Optional: YouTube alone is enough to start.",
+    items: [
+      { name: "instagram_access_token", label: "Access token", placeholder: "Long-lived token", help: "From a Meta app with Instagram Graph API access, for an Instagram professional account." },
+      { name: "instagram_user_id", label: "Account id", placeholder: "1784…", help: "The numeric id of that Instagram professional account." },
+    ],
+  },
+  {
+    title: "Video",
+    hint: "Makes the Reels and the YouTube video. Each clip is billed; one topic is 21 clips.",
+    items: [
+      { name: "video_model", label: "Model", placeholder: "veo-3.1-generate-preview", help: "A Veo model id from Google's current list that can extend a video." },
+      { name: "video_api_key", label: "API key (optional)", placeholder: "AIza…", help: "Leave empty to use the Gemini key the app already has." },
+    ],
+  },
+];
+
+const SOURCE: Record<View["source"], string> = { settings: "saved here", environment: "from the server's environment", none: "" };
+
+/** One row per value: what's set now (a mask for secrets), a field to replace it, and Clear for values saved here. */
+export function ConnectionsForm({ initial }: { initial: View[] }) {
+  const [views, setViews] = useState(initial);
+  const [drafts, setDrafts] = useState<Partial<Record<Name, string>>>({});
+  const [busy, setBusy] = useState<Name | null>(null);
+  const [errors, setErrors] = useState<Partial<Record<Name, string>>>({});
+  const [line, setLine] = useState<string | null>(null);
+  const [clearing, setClearing] = useState<Name | null>(null);
+
+  const byName = new Map(views.map((v) => [v.name, v]));
+
+  async function save(name: Name) {
+    setBusy(name);
+    setErrors((e) => ({ ...e, [name]: undefined }));
+    setLine(null);
+    try {
+      const r = await api<{ connections: View[] }>("/api/v1/admin/platform-connections", { method: "POST", json: { name, value: drafts[name] ?? "" } });
+      setViews(r.connections);
+      setDrafts((d) => ({ ...d, [name]: "" }));
+      setLine("Saved. It's used from the next request (within half a minute everywhere).");
+    } catch (err) {
+      setErrors((e) => ({ ...e, [name]: errorMessage(err) }));
+    } finally {
+      setBusy(null);
+    }
+  }
+  async function clear(name: Name) {
+    setBusy(name);
+    try {
+      const r = await api<{ connections: View[] }>("/api/v1/admin/platform-connections", { method: "DELETE", json: { name } });
+      setViews(r.connections);
+      setLine("Cleared.");
+    } catch (err) {
+      setErrors((e) => ({ ...e, [name]: errorMessage(err) }));
+    } finally {
+      setBusy(null);
+      setClearing(null);
+    }
+  }
+
+  return (
+    <div className="mt-4 space-y-3">
+      {GROUPS.map((g) => (
+        <section key={g.title} aria-labelledby={`pc-${g.title}`} className="rounded-2xl border border-border-soft bg-surface/90 p-3 sm:p-4">
+          <h2 id={`pc-${g.title}`} className="text-[15px] font-semibold text-ink">
+            {g.title}
+          </h2>
+          <p className="text-[13px] text-ink-muted">{g.hint}</p>
+          <div className="mt-2 divide-y divide-border-soft">
+            {g.items.map((it) => {
+              const v = byName.get(it.name);
+              const id = `pc-${it.name}`;
+              const err = errors[it.name];
+              return (
+                <form
+                  key={it.name}
+                  className="py-2.5"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void save(it.name);
+                  }}
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                    <label htmlFor={id} className="text-[14px] font-medium text-ink">
+                      {it.label}
+                    </label>
+                    <span className="text-[12.5px] text-ink-muted">
+                      {v?.display ? (
+                        <>
+                          <span className="font-mono text-ink">{v.display}</span> · {SOURCE[v.source]}
+                        </>
+                      ) : (
+                        "Not set"
+                      )}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex gap-2">
+                    <Input
+                      id={id}
+                      type={v?.secret ? "password" : "text"}
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={drafts[it.name] ?? ""}
+                      onChange={(e) => setDrafts((d) => ({ ...d, [it.name]: e.target.value }))}
+                      placeholder={v?.source === "settings" ? "Paste to replace" : it.placeholder}
+                      aria-describedby={`${id}-help`}
+                      aria-invalid={err ? true : undefined}
+                      className="min-w-0 flex-1"
+                    />
+                    <Button type="submit" size="sm" loading={busy === it.name} disabled={!(drafts[it.name] ?? "").trim()}>
+                      Save
+                    </Button>
+                    {v?.source === "settings" ? (
+                      <Button type="button" variant="ghost" size="sm" className="text-danger" onClick={() => setClearing(it.name)}>
+                        Clear
+                      </Button>
+                    ) : null}
+                  </div>
+                  <p id={`${id}-help`} className={err ? "mt-1 text-[12.5px] text-danger" : "mt-1 text-[12px] text-ink-subtle"} role={err ? "alert" : undefined}>
+                    {err ?? it.help}
+                  </p>
+                </form>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+      <p role="status" aria-live="polite" className="min-h-5 text-[14px] text-ink">
+        {line}
+      </p>
+      <ConfirmDialog
+        open={!!clearing}
+        onOpenChange={(o) => (o ? null : setClearing(null))}
+        destructive
+        busy={!!clearing && busy === clearing}
+        title="Clear this value?"
+        body="It stops being used at once. If the server's environment has one, that is used instead."
+        confirmLabel="Clear"
+        onConfirm={() => clearing && void clear(clearing)}
+      />
+    </div>
+  );
+}

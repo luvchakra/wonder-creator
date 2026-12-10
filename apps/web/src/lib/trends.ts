@@ -16,6 +16,7 @@ import { after } from "next/server";
 import sharp from "sharp";
 import { providerFor } from "./brain";
 import { ownOrigin } from "./own-origin";
+import { platformEnv } from "./platform-connections";
 import { serviceClient } from "./supabase/service";
 
 /**
@@ -34,22 +35,25 @@ export async function toThumbnail(bytes: Uint8Array) {
   return { bytes: new Uint8Array(out.data), width: out.info.width, height: out.info.height };
 }
 
-export function trendDeps(model: CreativeModelProvider = selectProvider()): TrendDeps {
+/** Keys come from Settings › Platform connections, with the environment as the fallback (platform-connections.ts). */
+export async function trendDeps(model: CreativeModelProvider = selectProvider()): Promise<TrendDeps> {
+  const env = await platformEnv();
   return {
     service: serviceClient(),
     model,
-    video: selectVideoProvider(),
+    video: selectVideoProvider(env),
     images: selectImageProvider(),
     imageModel: resolveImageModel({ qualityIntent: "standard", purpose: "hero" }),
-    sources: selectTrendSources(),
+    sources: selectTrendSources(env),
     toThumbnail,
   };
 }
 
 /** What's connected, for the page's honest "not connected" notes (names no technology). */
-export function trendReadiness() {
-  const sources = selectTrendSources();
-  return { youtube: !!sources.youtube, instagram: !!sources.instagram, video: selectVideoProvider().live, thumbnails: selectImageProvider().live };
+export async function trendReadiness() {
+  const env = await platformEnv();
+  const sources = selectTrendSources(env);
+  return { youtube: !!sources.youtube, instagram: !!sources.instagram, video: selectVideoProvider(env).live, thumbnails: selectImageProvider().live };
 }
 
 async function chain(runId?: string) {
@@ -73,7 +77,7 @@ async function chain(runId?: string) {
 export async function trendPass(opts: { runId?: string; creatorId?: string; prepare?: boolean; thumbnails?: boolean }) {
   const deadlineAt = Date.now() + PASS_MS;
   const model = opts.prepare && opts.creatorId ? (await providerFor(opts.creatorId)).provider : selectProvider();
-  const deps = trendDeps(model);
+  const deps = await trendDeps(model);
   try {
     if (opts.prepare && opts.runId) await prepareTrendRun(deps, opts.runId);
     if (opts.thumbnails && opts.runId) await runTrendThumbnails(deps, opts.runId);
@@ -82,6 +86,11 @@ export async function trendPass(opts: { runId?: string; creatorId?: string; prep
   } catch (e) {
     log("warn", "trends.pass_failed", { runId: opts.runId, error: e instanceof Error ? e.name : "unknown" });
   }
+}
+
+/** The video provider alone, for a confirm (same source of keys as a pass). */
+export async function trendVideoProvider() {
+  return selectVideoProvider(await platformEnv());
 }
 
 export function trendPassAfter(opts: Parameters<typeof trendPass>[0]) {

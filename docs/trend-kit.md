@@ -73,6 +73,11 @@ song; no real people, brands or logos. This is a rights rule, not a limitation t
 
 ## Configuration
 
+A platform administrator sets the YouTube, Instagram and video values in **Settings › Platform connections** (owner,
+10 Dec 2026), with no redeploy. They are kept in Supabase Vault (migration …100, `apps/web/src/lib/platform-connections.ts`);
+secrets come back only as a mask, and every save and clear is audited. A saved value wins; the environment variables
+below are the fallback. `CRON_SECRET` and `WONDERCREATOR_APP_ORIGIN` stay in the environment.
+
 | Variable | Purpose |
 | --- | --- |
 | `WONDERCREATOR_YOUTUBE_API_KEY` | YouTube Data API v3 key |

@@ -1,9 +1,9 @@
 import { audit, log } from "@wonder/core";
-import { confirmTrendRun, selectImageProvider, selectVideoProvider } from "@wonder/creator-brain";
+import { confirmTrendRun, selectImageProvider } from "@wonder/creator-brain";
 import { after } from "next/server";
 import { checkBudget, requireUuid, withApi } from "@/lib/api";
 import { serviceClient } from "@/lib/supabase/service";
-import { trendPassAfter } from "@/lib/trends";
+import { trendPassAfter, trendVideoProvider } from "@/lib/trends";
 
 export const maxDuration = 300;
 
@@ -15,7 +15,7 @@ export const POST = withApi<{ id: string }>(
   async ({ db, creatorId }, { id }) => {
     const runId = requireUuid(id, "run");
     await checkBudget(`trendconfirm:${creatorId}`, 5, 24 * 60 * 60_000);
-    await confirmTrendRun({ service: serviceClient(), video: selectVideoProvider(), images: selectImageProvider() }, creatorId, runId);
+    await confirmTrendRun({ service: serviceClient(), video: await trendVideoProvider(), images: selectImageProvider() }, creatorId, runId);
     trendPassAfter({ runId, thumbnails: true });
     after(() => audit(db, { action: "trend_run.confirmed", objectType: "trend_run", objectId: runId }).catch(() => log("warn", "trends.audit_failed", {})));
     return { ok: true };
