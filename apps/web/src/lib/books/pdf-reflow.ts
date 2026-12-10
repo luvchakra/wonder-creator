@@ -21,7 +21,7 @@ export interface TextPage {
   runs: TextRun[];
 }
 
-interface Line {
+export interface Line {
   text: string;
   x0: number;
   x1: number;
@@ -90,7 +90,7 @@ export function linesOf(page: TextPage): Line[] {
  * A page number or running head: a short line in the outer margin of the page, a bare number near the top or bottom,
  * or a short line that repeats on many pages near the top or bottom (a book or chapter title over every page).
  */
-function isFurniture(l: Line, page: TextPage, body: number, repeated: Set<string>): boolean {
+function isFurniture(l: Line, page: { height: number }, body: number, repeated: Set<string>): boolean {
   const edge = l.y < page.height * 0.2 || l.y > page.height * 0.8;
   if (edge && l.text.length <= 70 && repeated.has(furnitureKey(l.text))) return true;
   if (/^[\divxlc]{1,6}$/i.test(l.text)) return edge;
@@ -114,9 +114,22 @@ function join(a: string, b: string): string {
   return `${a} ${b}`;
 }
 
+/** A page as lines: the per-page half of reflowing, which can run on many pages at once in separate workers. */
+export interface PageLines {
+  width: number;
+  height: number;
+  lines: Line[];
+}
+export const pageLines = (p: TextPage): PageLines => ({ width: p.width, height: p.height, lines: linesOf(p) });
+
 /** The book's words as headings and paragraphs. Pages with almost no text (pictures, scans) give nothing. */
 export function reflow(pages: TextPage[]): FlowBlock[] {
-  const perPage = pages.map((p) => ({ page: p, lines: linesOf(p) }));
+  return reflowLines(pages.map(pageLines));
+}
+
+/** `reflow`, from pages already made into lines. */
+export function reflowLines(pages: PageLines[]): FlowBlock[] {
+  const perPage = pages.map((p) => ({ page: p, lines: p.lines }));
   const all = perPage.flatMap((p) => p.lines);
   const repeated = repeatedLines(perPage.map((p) => p.lines));
   const body = median(all.filter((l) => l.text.length > 30).map((l) => l.size)) || median(all.map((l) => l.size));
@@ -180,5 +193,10 @@ export function reflow(pages: TextPage[]): FlowBlock[] {
 export function hasReadableText(pages: TextPage[]): boolean {
   if (!pages.length) return false;
   const withText = pages.filter((p) => p.runs.reduce((n, r) => n + r.str.trim().length, 0) > 200).length;
+  return withText >= Math.max(1, Math.ceil(pages.length * 0.5));
+}
+export function hasReadableLines(pages: PageLines[]): boolean {
+  if (!pages.length) return false;
+  const withText = pages.filter((p) => p.lines.reduce((n, l) => n + l.text.length, 0) > 200).length;
   return withText >= Math.max(1, Math.ceil(pages.length * 0.5));
 }

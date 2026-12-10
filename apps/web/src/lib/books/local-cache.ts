@@ -15,18 +15,30 @@ export type CacheStore = "files" | "reflow";
 interface Entry<T> {
   id: string;
   version: string;
-  at: number;
   value: T;
 }
+// When each entry was last read, kept apart from the (large) values so that remembering a read or choosing what to let
+// go of never reads or writes a whole book again.
+interface Seen {
+  key: string;
+  store: CacheStore;
+  id: string;
+  at: number;
+}
+const STORES: CacheStore[] = ["files", "reflow"];
 
 let opening: Promise<IDBDatabase | null> | null = null;
 function db(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === "undefined") return Promise.resolve(null);
   opening ??= new Promise((resolve) => {
     try {
-      const req = indexedDB.open(DB, 1);
+      const req = indexedDB.open(DB, 2);
       req.onupgradeneeded = () => {
-        for (const s of ["files", "reflow"]) if (!req.result.objectStoreNames.contains(s)) req.result.createObjectStore(s, { keyPath: "id" });
+        const d = req.result;
+        // Version 1 kept the time inside each value: start afresh (it is only a cache).
+        for (const s of Array.from(d.objectStoreNames)) d.deleteObjectStore(s);
+        for (const s of STORES) d.createObjectStore(s, { keyPath: "id" });
+        d.createObjectStore("seen", { keyPath: "key" });
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => resolve(null);
@@ -43,6 +55,7 @@ const done = <T>(req: IDBRequest<T>) =>
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => resolve(null);
   });
+const seen = (store: CacheStore, id: string): Seen => ({ key: `${store}:${id}`, store, id, at: Date.now() });
 
 /** The cached value for this book, if it was stored for the same version. */
 export async function cacheGet<T>(store: CacheStore, id: string, version: string): Promise<T | null> {
@@ -52,19 +65,14 @@ export async function cacheGet<T>(store: CacheStore, id: string, version: string
     const entry = (await done(d.transaction(store).objectStore(store).get(id))) as Entry<T> | undefined | null;
     if (!entry || entry.version !== version) return null;
     // Remember it as recently read, without waiting.
-    void cacheTouch(store, entry);
+    try {
+      d.transaction("seen", "readwrite").objectStore("seen").put(seen(store, id));
+    } catch {
+      /* best effort */
+    }
     return entry.value;
   } catch {
     return null;
-  }
-}
-
-async function cacheTouch<T>(store: CacheStore, entry: Entry<T>) {
-  try {
-    const d = await db();
-    d?.transaction(store, "readwrite").objectStore(store).put({ ...entry, at: Date.now() });
-  } catch {
-    /* best effort */
   }
 }
 
@@ -73,13 +81,17 @@ export async function cachePut<T>(store: CacheStore, id: string, version: string
   try {
     const d = await db();
     if (!d) return;
-    const os = d.transaction(store, "readwrite").objectStore(store);
-    await done(os.put({ id, version, at: Date.now(), value } satisfies Entry<T>));
-    const all = ((await done(d.transaction(store).objectStore(store).getAll())) ?? []) as Entry<unknown>[];
+    const tx = d.transaction([store, "seen"], "readwrite");
+    tx.objectStore("seen").put(seen(store, id));
+    await done(tx.objectStore(store).put({ id, version, value } satisfies Entry<T>));
+    const all = (((await done(d.transaction("seen").objectStore("seen").getAll())) ?? []) as Seen[]).filter((e) => e.store === store);
     const old = all.sort((a, b) => b.at - a.at).slice(KEEP[store]);
     if (old.length) {
-      const w = d.transaction(store, "readwrite").objectStore(store);
-      for (const e of old) w.delete(e.id);
+      const w = d.transaction([store, "seen"], "readwrite");
+      for (const e of old) {
+        w.objectStore(store).delete(e.id);
+        w.objectStore("seen").delete(e.key);
+      }
     }
   } catch {
     /* a full disk or a private window: no cache */
@@ -91,9 +103,11 @@ export async function cacheForget(id: string): Promise<void> {
   try {
     const d = await db();
     if (!d) return;
-    const tx = d.transaction(["files", "reflow"], "readwrite");
-    tx.objectStore("files").delete(id);
-    tx.objectStore("reflow").delete(id);
+    const tx = d.transaction([...STORES, "seen"], "readwrite");
+    for (const s of STORES) {
+      tx.objectStore(s).delete(id);
+      tx.objectStore("seen").delete(`${s}:${id}`);
+    }
   } catch {
     /* best effort */
   }

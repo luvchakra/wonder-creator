@@ -2,11 +2,11 @@
 import { KIT, cn } from "@wonder/ui";
 import { ChevronLeft, ChevronRight, List, Loader2, Maximize2, Minimize2, Plus, Type, X } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BackLink } from "@/components/back-link";
 import type { BookFormat } from "@/lib/books/formats";
 import { lookupWord } from "@/lib/books/dictionary";
-import { FLOW_MAX_BLOCKS, type FlowBlock } from "@/lib/books/flow";
+import { FLOW_MAX_BLOCKS, packBlocks, unpackBlocks, type FlowBlock, type PackedBlocks } from "@/lib/books/flow";
 import { cacheGet, cachePut } from "@/lib/books/local-cache";
 import { LookUp } from "./look-up";
 import { useFullscreen } from "./use-fullscreen";
@@ -29,7 +29,7 @@ const EMPTY = new Uint8Array(0);
 const pct = (p: number) => `${Math.round(p * 100)}%`;
 
 /** Bump when `pdf-reflow.ts` changes what it makes, so books reflowed by an older version are made again. */
-const REFLOW_VERSION = "2";
+const REFLOW_VERSION = "3";
 
 /** Trying a found book before it is on the shelf: Close instead of Back, Save to shelf instead of Full screen, no place kept. */
 export interface ReaderPreview {
@@ -88,9 +88,10 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
   useEffect(() => {
     if (format !== "pdf") return;
     let dead = false;
-    void cacheGet<FlowBlock[]>("reflow", id, reflowKey).then((b) => {
+    void cacheGet<PackedBlocks>("reflow", id, reflowKey).then((packed) => {
       if (dead) return;
-      if (b?.length) setReflowed(b);
+      const b = packed ? unpackBlocks(packed) : [];
+      if (b.length) setReflowed(b);
       setChecked(true);
     });
     return () => {
@@ -129,22 +130,34 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
     const ctl = new AbortController();
     void (async () => {
       try {
-        const [{ openPdf, pdfTextPages }, { hasReadableText, reflow }] = await Promise.all([import("@/lib/books/pdf"), import("@/lib/books/pdf-reflow")]);
-        const doc = await openPdf(bytes.slice());
-        try {
-          setFitting(0);
-          const pages = await pdfTextPages(doc, setFitting, ctl.signal);
-          if (!hasReadableText(pages)) return setNoText(true);
-          const blocks = reflow(pages).slice(0, FLOW_MAX_BLOCKS);
-          if (ctl.signal.aborted) return;
-          // Carry on from where the original pages had got to.
-          setStart({ position: null, progress: where.current });
-          setReady(false);
-          setReflowed(blocks);
-          void cachePut("reflow", id, reflowKey, blocks);
-        } finally {
-          await doc.destroy();
-        }
+        // In background workers, several at once; where those can't run, here, a few pages at a time.
+        const read = async (): Promise<PackedBlocks | null> => {
+          try {
+            const { reflowInWorkers } = await import("@/lib/books/reflow-in-workers");
+            return await reflowInWorkers(bytes, setFitting, ctl.signal);
+          } catch (e) {
+            if (ctl.signal.aborted) throw e;
+          }
+          const [{ openPdf, pdfTextPages }, { hasReadableText, reflow }] = await Promise.all([import("@/lib/books/pdf"), import("@/lib/books/pdf-reflow")]);
+          const doc = await openPdf(bytes.slice());
+          try {
+            const pages = await pdfTextPages(doc, setFitting, ctl.signal);
+            return hasReadableText(pages) ? packBlocks(reflow(pages)) : null;
+          } finally {
+            await doc.destroy();
+          }
+        };
+        setFitting(0);
+        const found = await read();
+        if (ctl.signal.aborted) return;
+        if (!found) return setNoText(true);
+        const blocks = unpackBlocks(found).slice(0, FLOW_MAX_BLOCKS);
+        // Carry on from where the original pages had got to.
+        setStart({ position: null, progress: where.current });
+        setReady(false);
+        setToc([]);
+        setReflowed(blocks);
+        void cachePut("reflow", id, reflowKey, found);
       } catch {
         /* the original pages stay */
       } finally {
@@ -224,17 +237,31 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
   // a swipe, a key), never for a jump through the slider or the contents, and not at all under reduced motion.
   const pageRef = useRef<HTMLDivElement>(null);
   const turning = useRef<1 | -1 | null>(null);
+  // A swipe that turned: the old page waits where the finger left it until the new one is there, then the new one
+  // slides in from that side. Never a frame of the old page snapping back.
+  const swiped = useRef<{ dir: 1 | -1; timer: number } | null>(null);
   const lastProgress = useRef<number | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const before = lastProgress.current;
     lastProgress.current = state.progress;
     const asked = turning.current;
     turning.current = null;
+    const el = pageRef.current;
+    const swipe = swiped.current;
+    if (swipe && el && before !== null && state.progress !== before) {
+      swiped.current = null;
+      window.clearTimeout(swipe.timer);
+      el.style.transform = "";
+      el.style.opacity = "";
+      el.style.willChange = "";
+      if (typeof el.animate === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        el.animate([{ transform: `translateX(${swipe.dir * Math.min(120, el.clientWidth * 0.3)}px)`, opacity: 0.35 }, { transform: "translateX(0)", opacity: 1 }], { duration: 220, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
+      return;
+    }
     if (before === null || !state.position) return;
     const delta = state.progress - before;
     // A swipe inside the book's own frames turns without telling the shell: read the direction from the move.
     const dir = asked ?? (delta !== 0 && Math.abs(delta) < 0.05 ? (delta > 0 ? 1 : -1) : null);
-    const el = pageRef.current;
     if (!dir || !el || typeof el.animate !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     el.animate(
       [
@@ -275,6 +302,7 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
         }
         if (g.active && el && !reduceMotion()) {
           const w = el.clientWidth || 400;
+          el.style.willChange = "transform, opacity";
           el.style.transform = `translateX(${dx}px)`;
           el.style.opacity = String(1 - Math.min(0.45, (Math.abs(dx) / w) * 0.7));
         }
@@ -285,16 +313,29 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
       const sideways = Math.abs(dx) > Math.abs(dy) * 1.2;
       const turns = sideways && (Math.abs(dx) > 30 || (Math.abs(dx) > 12 && speed > 0.25));
       const from = el?.style.transform;
-      if (el) {
+      const springBack = () => {
+        if (!el) return;
+        const at = el.style.transform;
         el.style.transform = "";
         el.style.opacity = "";
-      }
+        el.style.willChange = "";
+        if (at && typeof el.animate === "function") el.animate([{ transform: at }, { transform: "translateX(0)" }], { duration: 180, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
+      };
       if (turns) {
         swipedAt.current = Date.now();
+        if (el && from) {
+          // Held until the new page arrives (see above); at the end of the book nothing comes, so it springs back.
+          if (swiped.current) window.clearTimeout(swiped.current.timer);
+          const dir = dx < 0 ? 1 : -1;
+          swiped.current = { dir, timer: window.setTimeout(() => {
+            swiped.current = null;
+            springBack();
+          }, 900) };
+        }
         turn(dx < 0 ? 1 : -1);
-      } else if (el && from && typeof el.animate === "function") {
+      } else {
         if (g.active) swipedAt.current = Date.now();
-        el.animate([{ transform: from }, { transform: "translateX(0)" }], { duration: 180, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
+        springBack();
       }
     },
     [turn],
@@ -502,12 +543,12 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
           <input
             type="range"
             min={0}
-            max={1000}
+            max={10000}
             step={1}
-            value={Math.round(state.progress * 1000)}
+            value={Math.round(state.progress * 10000)}
             aria-label="Place in the book"
             aria-valuetext={`${pct(state.progress)} read`}
-            onChange={(e) => handle.current?.goTo(Number(e.target.value) / 1000)}
+            onChange={(e) => handle.current?.goTo(Number(e.target.value) / 10000)}
             className="h-11 min-w-[96px] flex-1 cursor-pointer"
             style={{ accentColor: t.link }}
           />

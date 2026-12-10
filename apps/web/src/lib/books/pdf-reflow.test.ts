@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasReadableText, linesOf, reflow, type TextPage, type TextRun } from "./pdf-reflow";
+import { hasReadableLines, hasReadableText, linesOf, pageLines, reflow, reflowLines, type TextPage, type TextRun } from "./pdf-reflow";
 
 /** A Letter page set like a novel: 11pt body on 15pt leading, 72pt margins, 432pt measure; each line one or more runs. */
 function page(lines: { text: string; indent?: boolean; short?: boolean; size?: number; gapBefore?: number }[], extras: TextRun[] = []): TextPage {
@@ -74,5 +74,14 @@ describe("Reflowing a PDF's words", () => {
     expect(hasReadableText([words, words, scan])).toBe(true);
     expect(hasReadableText([scan, scan, words])).toBe(false);
     expect(hasReadableText([])).toBe(false);
+  });
+});
+
+describe("reflowLines", () => {
+  it("gives the same book from lines made apart (in workers) as from whole pages", () => {
+    const page = (y0: number) => ({ width: 400, height: 600, runs: Array.from({ length: 20 }, (_, i) => ({ str: `Line ${i} of some words that run to the margin here`, x: i % 5 === 0 ? 70 : 50, y: y0 + i * 14, size: 10, width: 300 })) });
+    const pages = [page(60), page(60), page(60)];
+    expect(reflowLines(pages.map(pageLines))).toEqual(reflow(pages));
+    expect(hasReadableLines(pages.map(pageLines))).toBe(hasReadableText(pages));
   });
 });
