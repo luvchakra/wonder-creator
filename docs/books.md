@@ -14,7 +14,7 @@ to their Kindle. It is private. Nobody else ever sees a book, its cover, or that
 * `/books/{id}` — the reader, full screen over the app chrome (music keeps playing).
 * Settings › **Books & Kindle** — the Kindle address, the sender to approve in Amazon, and automatic sending. A quiet
   line on the shelf links there; the setup itself lives in Settings.
-* Reached from the Palette on Materials and on Me (`Books`). It is not a fifth global destination.
+* Reached from a door on Home (owner, 10 Dec 2026) and from the Palette on Materials and on Me (`Books`). It is not a fifth global destination.
 
 ## Files
 
