@@ -80,6 +80,8 @@ export interface ViewProps {
   onTap(): void;
   /** Text selected inside a view the shell can't see into (the EPUB's frames), for Look up. */
   onWord?(text: string): void;
+  /** A finger moving on a view the shell can't see into (the EPUB's frames): offsets in px from where it went down. */
+  onDrag?(phase: "start" | "move" | "end", dx: number, dy: number, ms: number): void;
   onReady(): void;
   onError(message: string): void;
 }

@@ -135,7 +135,7 @@ export default function PdfView({ bytes, start, startProgress, prefs, register, 
 
   const t = READER_THEMES[prefs.theme];
   return (
-    <div ref={frame} className="flex size-full justify-center overflow-y-auto overflow-x-hidden" onClick={onTap}>
+    <div ref={frame} className="flex size-full justify-center overflow-y-auto overflow-x-clip" onScroll={(e) => (e.currentTarget.scrollLeft = 0)} onClick={onTap}>
       <div className="relative my-auto shrink-0">
         <canvas
           ref={canvas}

@@ -31,12 +31,12 @@ function applyPrefs(r: Rendition, prefs: ReaderPrefs) {
   r.themes.override("font-family", stack ?? "", !!stack);
 }
 
-export default function EpubView({ bytes, start, prefs, register, onState, onToc, onTap, onWord, onReady, onError }: ViewProps) {
+export default function EpubView({ bytes, start, prefs, register, onState, onToc, onTap, onWord, onDrag, onReady, onError }: ViewProps) {
   const el = useRef<HTMLDivElement>(null);
   const rendition = useRef<Rendition | null>(null);
-  const latest = useRef({ prefs, onState, onToc, onTap, onWord, onReady, onError });
+  const latest = useRef({ prefs, onState, onToc, onTap, onWord, onDrag, onReady, onError });
   useEffect(() => {
-    latest.current = { prefs, onState, onToc, onTap, onWord, onReady, onError };
+    latest.current = { prefs, onState, onToc, onTap, onWord, onDrag, onReady, onError };
   });
 
   useEffect(() => {
@@ -86,18 +86,22 @@ export default function EpubView({ bytes, start, prefs, register, onState, onToc
           const text = contents?.window?.getSelection?.()?.toString() ?? "";
           if (text) latest.current.onWord?.(text);
         });
-        let touch: { x: number; y: number } | null = null;
+        // A swipe in the page: the shell moves the page with the finger and decides whether it turns.
+        let touch: { x: number; y: number; t: number } | null = null;
         r.on("touchstart", (e: TouchEvent) => {
-          const t = e.changedTouches[0];
-          touch = t ? { x: t.screenX, y: t.screenY } : null;
+          const t = e.touches.length === 1 ? e.touches[0] : undefined;
+          touch = t ? { x: t.screenX, y: t.screenY, t: e.timeStamp } : null;
+          if (touch) latest.current.onDrag?.("start", 0, 0, 0);
+        });
+        r.on("touchmove", (e: TouchEvent) => {
+          const t = e.touches[0];
+          if (touch && t) latest.current.onDrag?.("move", t.screenX - touch.x, t.screenY - touch.y, e.timeStamp - touch.t);
         });
         r.on("touchend", (e: TouchEvent) => {
           const t = e.changedTouches[0];
           if (!touch || !t) return;
-          const dx = t.screenX - touch.x;
-          const dy = t.screenY - touch.y;
+          latest.current.onDrag?.("end", t.screenX - touch.x, t.screenY - touch.y, e.timeStamp - touch.t);
           touch = null;
-          if (Math.abs(dx) > 50 && Math.abs(dy) < 60) void (dx < 0 ? r.next() : r.prev());
         });
 
         register({
