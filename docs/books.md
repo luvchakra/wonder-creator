@@ -66,6 +66,8 @@ arrow keys, Page Up/Down or Space turn the page; Escape toggles the bars. The pa
   `KINDLE_FROM_EMAIL`, else the mailbox (`SMTP_USER`).
 * **Sending** uses the operator's mailbox over SMTP — the same one the Contact page uses (`SMTP_HOST`, `SMTP_PORT`,
   `SMTP_USER`, `SMTP_PASS`; `lib/books/kindle-mail.ts`). One book per email, as an attachment named after its title.
+  A platform administrator sets the mailbox in Settings › Platform connections › Email (Vault, migration …101); a
+  saved value wins over the environment variable of the same name. Contact-page notes read the same values.
 * **Automatic.** With an address saved and automatic sending on, each new book is sent after the upload response
   (`after()`); nothing waits on the mail server. `POST /api/v1/books/{id}/kindle` sends, or sends again, on request.
 * **State per book**: `none → sending → sent | failed`, shown under the cover in words and an icon. A failure carries a
@@ -77,7 +79,7 @@ arrow keys, Page Up/Down or Space turn the page; Escape toggles the bars. The pa
 * **Size.** Amazon's limit is 50 MB. If the mailbox provider takes less per message, set
   `KINDLE_MAX_ATTACHMENT_MB`; larger books then say "too large to email" instead of failing at the mail server.
 * **Not connected.** Without a mailbox, Settings says "Sending to Kindle isn't connected" and a send fails with that
-  reason. The shelf and the reader work regardless (invariant 7).
+  reason. The shelf says so under the cover, without Try again, until a mailbox is connected. The shelf and the reader work regardless (invariant 7).
 * Logs never contain a title, a file name or a Kindle address.
 
 ## Rules

@@ -3,7 +3,7 @@ import { Button, ConfirmDialog, Input } from "@wonder/ui";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 
-type Name = "youtube_api_key" | "instagram_access_token" | "instagram_user_id" | "video_model" | "video_api_key";
+type Name = "youtube_api_key" | "instagram_access_token" | "instagram_user_id" | "video_model" | "video_api_key" | "smtp_host" | "smtp_port" | "smtp_user" | "smtp_pass" | "kindle_from_email";
 type View = { name: Name; secret: boolean; source: "settings" | "environment" | "none"; display: string | null; updatedAt: string | null };
 
 const GROUPS: { title: string; hint: string; items: { name: Name; label: string; placeholder: string; help: string }[] }[] = [
@@ -26,6 +26,17 @@ const GROUPS: { title: string; hint: string; items: { name: Name; label: string;
     items: [
       { name: "video_model", label: "Model", placeholder: "veo-3.1-generate-preview", help: "A Veo model id from Google's current list that can extend a video." },
       { name: "video_api_key", label: "API key (optional)", placeholder: "AIza…", help: "Leave empty to use the Gemini key the app already has." },
+    ],
+  },
+  {
+    title: "Email",
+    hint: "The mailbox that sends books to Kindle and passes on Contact-page notes.",
+    items: [
+      { name: "smtp_host", label: "Mail server", placeholder: "smtpout.secureserver.net", help: "Your mail provider's outgoing (SMTP) server." },
+      { name: "smtp_port", label: "Port (optional)", placeholder: "465", help: "465 unless your provider says 587." },
+      { name: "smtp_user", label: "Mailbox", placeholder: "hello@yourdomain.com", help: "The address you sign in to the mailbox with." },
+      { name: "smtp_pass", label: "Password", placeholder: "Mailbox or app password", help: "Gmail and Outlook need an app password, not your normal one." },
+      { name: "kindle_from_email", label: "Send books from (optional)", placeholder: "Same as the mailbox", help: "Only if the mailbox may send as another address. Add the sending address to Amazon's Approved Personal Document E-mail List." },
     ],
   },
 ];
@@ -112,7 +123,7 @@ export function ConnectionsForm({ initial }: { initial: View[] }) {
                     <Input
                       id={id}
                       type={v?.secret ? "password" : "text"}
-                      autoComplete="off"
+                      autoComplete={v?.secret ? "new-password" : "off"}
                       spellCheck={false}
                       value={drafts[it.name] ?? ""}
                       onChange={(e) => setDrafts((d) => ({ ...d, [it.name]: e.target.value }))}

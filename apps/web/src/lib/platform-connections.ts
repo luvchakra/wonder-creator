@@ -4,7 +4,7 @@ import { cache } from "react";
 import { serviceClient, serviceConfigured } from "@/lib/supabase/service";
 
 /**
- * Platform connections (owner, 10 Dec 2026): the keys behind Trend Kit, set by a platform administrator in Settings ›
+ * Platform connections (owner, 10 Dec 2026): the keys behind Trend Kit and the outgoing mailbox, set by a platform administrator in Settings ›
  * Platform connections instead of in the hosting dashboard. Values live in Supabase Vault (migration …100) and are read
  * here with the service role. A saved value wins; the matching environment variable is the fallback. Nothing here ever
  * goes to a browser except `display` (a mask for secrets, the value itself for ids and model names).
@@ -16,6 +16,12 @@ export const PLATFORM_CONNECTIONS = [
   { name: "instagram_user_id", env: "WONDERCREATOR_INSTAGRAM_USER_ID", secret: false, group: "instagram" },
   { name: "video_model", env: "WONDERCREATOR_VIDEO_MODEL", secret: false, group: "video" },
   { name: "video_api_key", env: "WONDERCREATOR_VIDEO_API_KEY", secret: true, group: "video" },
+  // The outgoing mailbox: Send to Kindle and Contact-page notes (migration …101).
+  { name: "smtp_host", env: "SMTP_HOST", secret: false, group: "mail" },
+  { name: "smtp_port", env: "SMTP_PORT", secret: false, group: "mail" },
+  { name: "smtp_user", env: "SMTP_USER", secret: false, group: "mail" },
+  { name: "smtp_pass", env: "SMTP_PASS", secret: true, group: "mail" },
+  { name: "kindle_from_email", env: "KINDLE_FROM_EMAIL", secret: false, group: "mail" },
 ] as const;
 
 export type PlatformConnectionName = (typeof PLATFORM_CONNECTIONS)[number]["name"];
@@ -27,6 +33,11 @@ const SHAPES: Record<PlatformConnectionName, RegExp> = {
   instagram_user_id: /^\d{5,30}$/,
   video_model: /^[a-z0-9][a-z0-9._-]{2,99}$/,
   video_api_key: /^[A-Za-z0-9_-]{20,200}$/,
+  smtp_host: /^(?=.{3,253}$)[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/,
+  smtp_port: /^(25|465|587|2525)$/,
+  smtp_user: /^[^\s@<>]{1,64}@[^\s@<>]+\.[^\s@<>]+$|^[A-Za-z0-9._+-]{1,128}$/,
+  smtp_pass: /^\S{1,500}$/,
+  kindle_from_email: /^[^\s@<>]{1,64}@[^\s@<>]+\.[^\s@<>]+$/,
 };
 const SHAPE_HELP: Record<PlatformConnectionName, string> = {
   youtube_api_key: "That doesn't look like a Google API key.",
@@ -34,6 +45,11 @@ const SHAPE_HELP: Record<PlatformConnectionName, string> = {
   instagram_user_id: "The Instagram account id is a number.",
   video_model: "Use the model id exactly as Google lists it, e.g. veo-3.1-generate-preview.",
   video_api_key: "That doesn't look like a Google API key.",
+  smtp_host: "Use the mail server's name, e.g. smtpout.secureserver.net or smtp.gmail.com.",
+  smtp_port: "Use 465 (SSL) or 587 (STARTTLS), as your mail provider says.",
+  smtp_user: "Use the mailbox's sign-in, usually its full email address.",
+  smtp_pass: "A password here can't contain spaces. For a Gmail app password, leave the spaces out.",
+  kindle_from_email: "That doesn't look like an email address.",
 };
 
 /** A secret is shown as its last four characters only; anything else is shown whole. */
