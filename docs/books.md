@@ -8,7 +8,10 @@ kindle email automatically" and "make it a beautiful catalog of books with beaut
 A creator's own **shelf**: books they upload, shown as a catalogue of covers, read full screen in the app, and emailed
 to their Kindle. It is private. Nobody else ever sees a book, its cover, or that it exists.
 
-* `/books` — the shelf. One dominant action (**Add books**; files can also be dropped anywhere on the page). The last
+* `/books` — the shelf. One dominant action, **Add books**: on a touch-only device it opens the device's file picker
+  (several files at once); with a mouse it opens a small sheet whose drop zone is also the Browse button. Files, or
+  folders of them (books inside only, three levels deep), can also be dropped anywhere on the page. A name that is
+  plainly not a book is named and left out before uploading (the server still decides from the bytes). The last
   book opened and not finished is the one hero, **Continue reading**. A cover is one link into the reader. Rare actions
   (send to Kindle again, title and author, remove) are in the cover's ⋯ menu.
 * `/books/{id}` — the reader, full screen over the app chrome (music keeps playing).
@@ -69,6 +72,8 @@ or Space turn the page; Escape toggles the controls. The page-turn zones are rea
   `KINDLE_FROM_EMAIL`, else the mailbox (`SMTP_USER`).
 * **Sending** uses the operator's mailbox over SMTP — the same one the Contact page uses (`SMTP_HOST`, `SMTP_PORT`,
   `SMTP_USER`, `SMTP_PASS`; `lib/books/kindle-mail.ts`). One book per email, as an attachment named after its title.
+  A platform administrator sets the mailbox in Settings › Platform connections › Email (Vault, migration …101); a
+  saved value wins over the environment variable of the same name. Contact-page notes read the same values.
 * **Automatic.** With an address saved and automatic sending on, each new book is sent after the upload response
   (`after()`); nothing waits on the mail server. `POST /api/v1/books/{id}/kindle` sends, or sends again, on request.
 * **State per book**: `none → sending → sent | failed`, shown under the cover in words and an icon. A failure carries a
@@ -80,7 +85,7 @@ or Space turn the page; Escape toggles the controls. The page-turn zones are rea
 * **Size.** Amazon's limit is 50 MB. If the mailbox provider takes less per message, set
   `KINDLE_MAX_ATTACHMENT_MB`; larger books then say "too large to email" instead of failing at the mail server.
 * **Not connected.** Without a mailbox, Settings says "Sending to Kindle isn't connected" and a send fails with that
-  reason. The shelf and the reader work regardless (invariant 7).
+  reason. The shelf says so under the cover, without Try again, until a mailbox is connected. The shelf and the reader work regardless (invariant 7).
 * Logs never contain a title, a file name or a Kindle address.
 
 ## Rules

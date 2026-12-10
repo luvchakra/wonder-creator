@@ -1,18 +1,20 @@
 "use client";
 import { Button, ConfirmDialog, Dialog, DialogContent, Field, Input, KIT, KitArt, Menu, MenuContent, MenuItem, MenuTrigger, cn } from "@wonder/ui";
-import { BookOpen, Check, CircleAlert, Loader2, MoreHorizontal, Pencil, Plus, Send, Trash2, X } from "lucide-react";
+import { BookOpen, Check, CircleAlert, Loader2, MoreHorizontal, Pencil, Plus, Send, Trash2, Upload, X } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { type Ref, useCallback, useEffect, useId, useRef, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
-import { BOOK_ACCEPT, BOOKS_PER_UPLOAD, FORMAT_LABEL, READABLE, kindleErrorMessage, sizeLabel } from "@/lib/books/formats";
+import { BOOK_ACCEPT, BOOK_MAX_BYTES, BOOKS_PER_UPLOAD, FORMATS_IN_WORDS, FORMAT_LABEL, chooseBooks, READABLE, kindleErrorMessage, sizeLabel } from "@/lib/books/formats";
 import type { Book, KindleSettings } from "@/lib/books/service";
+import { droppedFiles } from "@/lib/books/drop";
 import { uploadBook } from "@/lib/books/upload";
 import { usePoll } from "@/lib/use-poll";
 import { BookCover } from "./cover";
 
 /**
- * The shelf (docs/books.md): a creator's own books as a catalogue of covers. One dominant action (Add books — or drop
- * files anywhere); a cover is one link into the reader; everything rare (send again, rename, remove) is in the cover's
+ * The shelf (docs/books.md): a creator's own books as a catalogue of covers. One dominant action, Add books: on a phone
+ * it opens the device's picker; with a mouse it opens a drop zone that also browses. Files (and folders of them) can be
+ * dropped anywhere on the page too. A cover is one link into the reader; everything rare (send again, rename, remove) is in the cover's
  * menu. Each book says where it stands with the Kindle in words and an icon, never colour alone.
  */
 type Pending = { key: string; name: string };
@@ -20,6 +22,8 @@ type Pending = { key: string; name: string };
 /** The reader's address for a book. An id is only ever a UUID; anything else goes to the shelf. */
 const bookHref = (id: string) => (/^[0-9a-f-]{36}$/i.test(id) ? `/books/${encodeURIComponent(id)}` : "/books");
 const pct = (p: number) => `${Math.max(1, Math.round(p * 100))}%`;
+/** A touch screen with no mouse: nothing to drag from, so Add books goes straight to the picker. */
+const touchOnly = () => typeof window !== "undefined" && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 
 export function Shelf({ initial, next: initialNext, reading, kindle }: { initial: Book[]; next: string | null; reading: Book | null; kindle: KindleSettings }) {
   const [books, setBooks] = useState(initial);
@@ -31,15 +35,18 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
   const [editing, setEditing] = useState<Book | null>(null);
   const [removing, setRemoving] = useState<Book | null>(null);
   const [busy, setBusy] = useState(false);
+  const [choosing, setChoosing] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const depth = useRef(0);
 
   const add = useCallback(async (list: File[]) => {
-    const files = list.slice(0, BOOKS_PER_UPLOAD);
+    if (!list.length) return;
+    setChoosing(false);
+    const { books: files, problems: left } = chooseBooks(list, BOOKS_PER_UPLOAD);
+    if (left.length) setProblems((p) => [...p, ...left]);
     if (!files.length) return;
     const batch = files.map((f, i) => ({ key: `${Date.now()}-${i}`, name: f.name, file: f }));
     setPending((p) => [...batch.map(({ key, name }) => ({ key, name })), ...p]);
-    if (list.length > files.length) setProblems((p) => [...p, `Only the first ${BOOKS_PER_UPLOAD} were added. Add the rest in another go.`]);
     // One at a time: a phone's connection, and the server reading each book, are happier that way.
     for (const b of batch) {
       try {
@@ -74,7 +81,7 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
       e.preventDefault();
       depth.current = 0;
       setDragging(false);
-      void add(Array.from(e.dataTransfer!.files));
+      void droppedFiles(e.dataTransfer!).then(add);
     };
     window.addEventListener("dragenter", enter);
     window.addEventListener("dragleave", leave);
@@ -149,7 +156,7 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
         <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">Books</p>
         <h1 className="pr-24 font-display text-[30px] leading-tight text-ink sm:text-[40px]">Your shelf</h1>
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <Button size="sm" onClick={() => input.current?.click()}>
+          <Button size="sm" aria-haspopup="dialog" onClick={() => (touchOnly() ? input.current?.click() : setChoosing(true))}>
             <Plus className="size-4" aria-hidden /> Add books
           </Button>
           <Link href="/settings?section=kindle" className="relative inline-flex min-h-11 items-center gap-1.5 text-[13px] text-ink-muted hover:text-accent-ink">
@@ -165,19 +172,7 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
             )}
           </Link>
         </div>
-        <input
-          ref={input}
-          type="file"
-          multiple
-          accept={BOOK_ACCEPT}
-          className="sr-only"
-          aria-label="Add books"
-          tabIndex={-1}
-          onChange={(e) => {
-            void add(Array.from(e.target.files ?? []));
-            e.target.value = "";
-          }}
-        />
+        <BookPicker ref={input} onFiles={(f) => void add(f)} />
       </header>
 
       {problems.length ? (
@@ -235,12 +230,13 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
         </div>
       ) : null}
 
-      {dragging ? (
+      {dragging && !choosing ? (
         <div aria-hidden className="pointer-events-none fixed inset-3 z-[60] flex items-center justify-center rounded-3xl border-2 border-dashed border-accent bg-accent-softer/90">
           <p className="font-display text-[26px] text-accent-ink">Drop to add to your shelf</p>
         </div>
       ) : null}
 
+      <AddBooks open={choosing} onOpenChange={setChoosing} dragging={dragging} onFiles={(f) => void add(f)} />
       <EditBook
         book={editing}
         onClose={() => setEditing(null)}
@@ -330,6 +326,11 @@ function BookCard({ book, priority, kindle, onSend, onEdit, onRemove }: { book: 
           <>
             <Loader2 className="size-3.5 shrink-0 motion-safe:animate-spin" aria-hidden /> <span role="status">Sending to Kindle…</span>
           </>
+        ) : k.status === "failed" && k.error === "not_connected" && !kindle.sender ? (
+          // Trying again can't help until a mailbox is connected, so say why instead of offering it.
+          <>
+            <CircleAlert className="size-3.5 shrink-0 text-danger" aria-hidden /> <span className="text-danger">{kindleErrorMessage("not_connected")}</span>
+          </>
         ) : k.status === "failed" ? (
           <button type="button" onClick={onSend} title={kindleErrorMessage(k.error, kindle.maxBytes)} className="relative inline-flex items-center gap-1 text-left text-danger before:absolute before:-inset-x-1 before:-inset-y-3 before:content-[''] hover:underline">
             <CircleAlert className="size-3.5 shrink-0" aria-hidden />
@@ -374,6 +375,64 @@ function BookCard({ book, priority, kindle, onSend, onEdit, onRemove }: { book: 
         </span>
       ) : null}
     </li>
+  );
+}
+
+/** The device's file picker, several books at once. Hidden; a button opens it. */
+function BookPicker({ ref, onFiles }: { ref: Ref<HTMLInputElement>; onFiles: (files: File[]) => void }) {
+  return (
+    <input
+      ref={ref}
+      type="file"
+      multiple
+      accept={BOOK_ACCEPT}
+      className="sr-only"
+      aria-label="Add books"
+      tabIndex={-1}
+      onChange={(e) => {
+        onFiles(Array.from(e.target.files ?? []));
+        e.target.value = "";
+      }}
+    />
+  );
+}
+
+/**
+ * Add books, with a mouse: one drop zone that is also the Browse button. Dropping works through the page's own handler
+ * (anywhere, this zone included), so the zone only has to say so and light up.
+ */
+function AddBooks({ open, onOpenChange, dragging, onFiles }: { open: boolean; onOpenChange: (o: boolean) => void; dragging: boolean; onFiles: (files: File[]) => void }) {
+  const hint = useId();
+  // Its own picker, inside the dialog: focus going to one outside would close the dialog.
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent title="Add books" art={KIT.painted.lavenderSprig}>
+        <button
+          type="button"
+          onClick={() => input.current?.click()}
+          aria-describedby={hint}
+          className={cn(
+            "relative flex w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-dashed px-4 py-9 text-center transition-colors",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+            dragging ? "border-accent bg-accent-softer" : "border-border hover:border-accent/60 hover:bg-accent-softer/50",
+          )}
+        >
+          <KitArt art={KIT.wash.washLavender} className="pointer-events-none absolute inset-0 size-full object-cover opacity-40" />
+          <span className="relative inline-flex size-11 items-center justify-center rounded-full bg-surface/90 text-accent-ink shadow-[0_4px_12px_-6px_rgb(30_27_75/0.35)]">
+            <Upload className="size-5" aria-hidden />
+          </span>
+          <span className="relative font-display text-[20px] leading-snug text-ink">{dragging ? "Drop to add them" : "Drop books here"}</span>
+          <span className="relative text-[14px] text-ink-muted">
+            or <span className="font-medium text-accent-ink underline decoration-accent/40 underline-offset-4">browse your device</span>
+          </span>
+        </button>
+        <p id={hint} className="mt-3 text-[12.5px] text-ink-subtle">
+          {FORMATS_IN_WORDS} files, up to {Math.round(BOOK_MAX_BYTES / 1024 / 1024)} MB each and {BOOKS_PER_UPLOAD} at a time. A folder of books works too.
+        </p>
+        <BookPicker ref={input} onFiles={onFiles} />
+      </DialogContent>
+    </Dialog>
   );
 }
 
