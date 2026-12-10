@@ -1,7 +1,7 @@
 import { DomainError } from "@wonder/core";
 import { after } from "next/server";
 import { withApi } from "@/lib/api";
-import { addBook, claimKindleSend, deliverToKindle, getKindleSettings, listBooks } from "@/lib/books/service";
+import { addBook, kindleAfterAdd, listBooks } from "@/lib/books/service";
 import { track } from "@/lib/telemetry";
 
 // A book is read and checked here, and may then be emailed to a Kindle after the response.
@@ -31,15 +31,9 @@ export const POST = withApi(
     if (typeof path !== "string") throw new DomainError("validation", "Choose a book to add.");
     const book = await addBook(db, creatorId, { path, name: typeof name === "string" ? name : null, cover: cover instanceof File && cover.size > 0 ? new Uint8Array(await cover.arrayBuffer()) : null });
     track(db, "book_added", creatorId);
-    const settings = await getKindleSettings(db, creatorId);
-    const claim = settings.email && settings.autoSend ? await claimKindleSend(db, creatorId, book.id, { quiet: true }) : null;
-    if (claim) {
-      after(async () => {
-        const ok = await deliverToKindle(creatorId, book.id, claim.to);
-        track(db, "book_sent_to_kindle", creatorId, { ok });
-      });
-    }
-    return Response.json({ book: claim ? { ...book, kindle: { ...book.kindle, status: "sending" } } : book }, { status: 201 });
+    const { book: shown, deliver } = await kindleAfterAdd(db, creatorId, book);
+    if (deliver) after(async () => track(db, "book_sent_to_kindle", creatorId, { ok: await deliver() }));
+    return Response.json({ book: shown }, { status: 201 });
   },
   { feature: "books_enabled", rateLimit: 60 },
 );

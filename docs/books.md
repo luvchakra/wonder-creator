@@ -14,6 +14,8 @@ to their Kindle. It is private. Nobody else ever sees a book, its cover, or that
   plainly not a book is named and left out before uploading (the server still decides from the bytes). The last
   book opened and not finished is the one hero, **Continue reading**. A cover is one link into the reader. Rare actions
   (send to Kindle again, title and author, remove) are in the cover's ⋯ menu.
+* **Find a book** (owner, 10 Dec 2026: "add easy option to search pdf on internet, try it and save it if found good …
+  use ai to search right pdf books") — the shelf's second action, beside Add books. See *Find a free book* below.
 * `/books/{id}` — the reader, full screen over the app chrome (music keeps playing).
 * Settings › **Books & Kindle** — the Kindle address, the sender to approve in Amazon, and automatic sending. A quiet
   line on the shelf links there; the setup itself lives in Settings.
@@ -37,6 +39,40 @@ to their Kindle. It is private. Nobody else ever sees a book, its cover, or that
   by the browser at upload, is re-encoded by `sharp` (≤600×900 WebP, metadata stripped) before it is stored.
 * **Covers without a picture** get a painted jacket: a Vector Kit wash chosen by the title (stable per book), paper
   grain, and the title in Playfair. Never a grey box.
+
+## Find a free book
+
+A sheet on the shelf: one search box ("A title, an author, or what you'd like to read"), then results as rows (cover,
+title, author · year · language, source and format, and CreativeMind's few words on why it fits). A row is one button:
+it fetches the book and opens it in the reader to **try**; the reader then shows **Save to shelf** where Full screen
+usually is, and Close instead of Back. Saved books get "On your shelf" in the results and appear on the shelf; the
+sheet keeps its results while a book is being tried.
+
+* **Only legal, free sources**, fixed in the app (`lib/books/find.ts`): **Project Gutenberg** (OPDS search; the EPUB with
+  images) and **Internet Archive** scans of works that **Open Library lists as public domain** (`ebook_access:public`).
+  Lending-only, dark and encrypted items are refused (`access-restricted-item`, `is_dark`, ACS/LCP files); a work with
+  several scans uses the first one free to download, a text PDF first (the reader reflows it), then EPUB. Download
+  addresses are built on the server from a catalogue id (`gutenberg:<n>`, `ol:<work>`), never taken from the browser or
+  a model, and fetched through `safeFetch`. No shadow libraries or PDF sites, ever. Standard Ebooks is not searched: its
+  catalogue feeds need a patron account, and its books are on Gutenberg too.
+* **Nothing legal found** says so plainly: "No free copy of “…”" — only public-domain libraries are searched, so books
+  still in copyright aren't there.
+* **CreativeMind** (task `book_search`, light): turns the ask into one to three catalogue searches (fixing spelling,
+  naming the book a description points at, translating titles) and a short "Looking for …" line, then orders the merged
+  results and drops what doesn't answer the ask, with under twelve words on each. It sees only the ask and the
+  catalogue lines, which are fenced as untrusted; refs it invents are dropped. It never fetches, never picks a source,
+  and never decides what is legal. Without a live model (or when a call fails) the words go to the catalogues as typed
+  and results are ordered by shared words: no pretend intelligence. Uses the creator's own key when they chose one for
+  CreativeMind (`providerFor`). No provider keys are needed for the libraries.
+* **Trying** downloads the book into the creator's own `incoming/` folder (like an upload) and opens it from a short-lived
+  link; nothing is a book yet. Closing without saving deletes that file. **Saving** runs it through `addBook` — the
+  same byte checks, covers and Kindle sending as an upload. An Internet Archive scan takes the catalogue's title, author
+  and cover (Open Library); a Gutenberg EPUB carries its own.
+* Search: `GET /api/v1/books/find?q=`; try: `POST /api/v1/books/find {ref}`; discard: `DELETE /api/v1/books/find {path}`;
+  save: `POST /api/v1/books/find/save {ref, path?}`. Both sources are asked at once; one that can't be reached is named
+  under the results; both down → "We couldn't reach the free libraries".
+* What the creator searched for is sent to Gutenberg and Open Library (and to the AI provider) and nowhere else, and is
+  not stored or logged.
 
 ## Reader
 
@@ -128,6 +164,8 @@ or Space turn the page; Escape toggles the controls. The page-turn zones are rea
   `service.ts`; client helpers `upload.ts`, `pdf.ts`, `flow.ts`. Unit tests: `books.test.ts`.
 * API: `/api/v1/books` (list, add), `/api/v1/books/uploads`, `/api/v1/books/{id}` (rename, keep place, remove),
   `/api/v1/books/{id}/kindle` (send), `/api/v1/books/kindle` (settings). Flag `books_enabled`.
+* Find a free book: `lib/books/find.ts` (sources, parsing, ranking; tests `find.test.ts`), `lib/books/find-server.ts`,
+  `packages/creator-brain/src/books/find.ts` (CreativeMind), `components/books/find-books.tsx`.
 * UI: `components/books/` (`shelf.tsx`, `cover.tsx`, `reader*.tsx`); pages `(studio)/books`, `(studio)/books/[id]`;
   `settings/kindle-panel.tsx`.
 * End-to-end: `e2e/books.spec.ts`; fixtures built in memory by `tests/fixtures/books.ts`.

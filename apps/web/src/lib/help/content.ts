@@ -765,9 +765,10 @@ export const HELP_SECTIONS: HelpSection[] = [
         slug: "books",
         title: "Books and sending to your Kindle",
         summary: "A private shelf for your books: read them full screen here, and have them sent to your Kindle.",
-        keywords: ["books", "shelf", "kindle", "send to kindle", "epub", "pdf", "reader", "read", "ebook", "library", "cover", "approved email"],
+        keywords: ["books", "shelf", "kindle", "send to kindle", "epub", "pdf", "reader", "read", "ebook", "library", "cover", "approved email", "find a book", "free books", "search", "download", "public domain", "gutenberg"],
         steps: [
           "On Home, under the greeting, choose Books (it is also in the Palette on Materials and on Me). Choose Add books, then drop several books (or a folder of them) on it or browse your device and pick them; on a phone, Add books opens your files straight away. You can also drop books anywhere on the page. EPUB, PDF, Word (.docx), RTF and text files up to 50 MB each are accepted, 12 at a time.",
+          "To find a free book online, choose Find a book next to Add books and type a title, an author, or what you'd like to read (for example “the Roman emperor's diary”). CreativeMind works out which books you mean, when it's connected, and shows free copies from Project Gutenberg and the Internet Archive's public-domain collection. Choose one to read it first, then Save to shelf to keep it; it is sent to your Kindle like any new book.",
           "Each book appears as a cover with its title and author, read from the file. Use the ⋯ on a cover to change the title and author, send it to your Kindle, or remove it.",
           "Choose a cover to read. Tap or click the middle of the page and everything else fades away, filling the whole screen where your browser allows; tap again to bring the controls back. Tap or click the edges, swipe, or use the arrow keys to turn the page. Press and hold a word (or double-click it on a computer) to see what it means. A PDF's words are set as pages that fill your screen, like a Kindle; choose Original pages in Page and text to see it as printed. Contents jumps between chapters, and Page and text changes the paper (Paper, White, Sepia, Night), the text size (Small, Medium, Large, Extra large) and the typeface.",
           "Your place is kept: the last book you opened is offered as Continue reading.",
@@ -777,6 +778,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         notes: [
           "Your shelf is private: nobody else can see or open your books.",
           "Sent to Kindle means the email was handed over. If the book doesn’t arrive within a few minutes, check that the sender address is on your approved list in Amazon and that your Kindle is online.",
+          "Find a book only looks in free, legal libraries of books whose copyright has ended, so most recent books won't be there. When there's no free copy, it says so.",
           "Copy-protected books and Kindle’s older MOBI and AZW files can’t be added. RTF files are kept and sent, and read on your Kindle rather than here.",
           "If sending isn’t set up yet, Settings says “Sending to Kindle isn’t connected”. Your shelf and the reader still work.",
           "You can turn off Send new books automatically in Settings and send single books from the ⋯ on a cover.",

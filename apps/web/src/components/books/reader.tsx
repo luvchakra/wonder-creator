@@ -1,6 +1,6 @@
 "use client";
 import { KIT, cn } from "@wonder/ui";
-import { ChevronLeft, ChevronRight, List, Loader2, Maximize2, Minimize2, Type, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, List, Loader2, Maximize2, Minimize2, Plus, Type, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BackLink } from "@/components/back-link";
@@ -25,7 +25,14 @@ const FlowView = dynamic(() => import("./reader-flow"), { ssr: false, loading: O
 const PREFS_KEY = "wc.reader.prefs";
 const pct = (p: number) => `${Math.round(p * 100)}%`;
 
-export function Reader({ id, title, author, format, fileUrl, position, progress }: { id: string; title: string; author: string | null; format: BookFormat; fileUrl: string | null; position: string | null; progress: number }) {
+/** Trying a found book before it is on the shelf: Close instead of Back, Save to shelf instead of Full screen, no place kept. */
+export interface ReaderPreview {
+  onClose: () => void;
+  onSave: () => void;
+  saving: boolean;
+}
+
+export function Reader({ id, title, author, format, fileUrl, position, progress, preview }: { id: string | null; title: string; author: string | null; format: BookFormat; fileUrl: string | null; position: string | null; progress: number; preview?: ReaderPreview }) {
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
   const [error, setError] = useState<string | null>(fileUrl ? null : "We couldn't find this book's file.");
   const [attempt, setAttempt] = useState(0);
@@ -80,7 +87,7 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
   const pending = useRef<ReaderState | null>(null);
   const flush = useCallback(() => {
     const s = pending.current;
-    if (!s || !s.position || s.position === saved.current) return;
+    if (!id || !s || !s.position || s.position === saved.current) return;
     saved.current = s.position;
     pending.current = null;
     void fetch(`/api/v1/books/${id}`, { method: "PATCH", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ position: s.position, progress: Math.round(s.progress * 10000) / 10000 }) }).catch(() => undefined);
@@ -302,7 +309,13 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
       {/* The controls float over the page, Apple Books style, and fade away together. Nothing else sits on the page. */}
       <header className={cn(fade, "top-0 items-start pt-[calc(0.5rem+env(safe-area-inset-top))]", shown ? "opacity-100" : "opacity-0")}>
         <span className={cn(glassCls, "shrink-0", live)} style={glass}>
-          <BackLink variant="icon" home="/books" homeLabel="your shelf" onBeforeLeave={flush} className="text-current hover:bg-current/10" />
+          {preview ? (
+            <button type="button" aria-label="Close this book" onClick={preview.onClose} className={iconBtn}>
+              <X className="size-[18px]" aria-hidden />
+            </button>
+          ) : (
+            <BackLink variant="icon" home="/books" homeLabel="your shelf" onBeforeLeave={flush} className="text-current hover:bg-current/10" />
+          )}
         </span>
         <div className={cn(glassCls, "min-w-0 max-w-[min(30rem,62%)] px-4 py-1.5 text-center", live)} style={glass}>
           <h1 className="truncate font-display text-[15px] leading-tight">{title}</h1>
@@ -312,7 +325,14 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
             <p className="truncate text-[12px]" style={{ color: t.muted }}>{author}</p>
           ) : null}
         </div>
-        {full.supported ? (
+        {preview ? (
+          <span className={cn("shrink-0 rounded-full shadow-[0_10px_28px_-14px_rgb(0_0_0/0.5)]", live)}>
+            <button type="button" onClick={preview.onSave} disabled={preview.saving} aria-busy={preview.saving} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-accent px-4 text-[14px] font-semibold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-80">
+              {preview.saving ? <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden /> : <Plus className="size-4" aria-hidden />}
+              {preview.saving ? "Saving…" : "Save to shelf"}
+            </button>
+          </span>
+        ) : full.supported ? (
           <span className={cn(glassCls, "shrink-0", live)} style={glass}>
             <button type="button" aria-label={full.active ? "Exit full screen" : "Full screen"} aria-pressed={full.active} onClick={toggleFull} className={iconBtn}>
               {full.active ? <Minimize2 className="size-[18px]" aria-hidden /> : <Maximize2 className="size-[18px]" aria-hidden />}

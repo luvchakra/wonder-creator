@@ -135,7 +135,7 @@ const COVER_UPLOAD_MAX = 3 * 1024 * 1024;
  * Turn an uploaded file into a book on the shelf. `cover` is an optional picture of the first page that the browser
  * drew (a PDF carries no cover of its own); it is treated like any upload and re-encoded.
  */
-export async function addBook(db: Db, creatorId: string, input: { path: string; name?: string | null; cover?: Uint8Array | null }): Promise<Book> {
+export async function addBook(db: Db, creatorId: string, input: { path: string; name?: string | null; cover?: Uint8Array | null; meta?: { title: string; author: string | null } | null }): Promise<Book> {
   if (!isOwnIncomingPath(creatorId, input.path)) throw new DomainError("forbidden", "That upload doesn't belong to you.");
   const service = serviceClient();
   const storage = service.storage.from(MATERIAL_BUCKET);
@@ -172,7 +172,16 @@ export async function addBook(db: Db, creatorId: string, input: { path: string; 
     }
     const { data, error } = await db
       .from("creator_books")
-      .insert({ creator_id: creatorId, object_id: objectId, cover_object_id: coverId, title: info.title, author: info.author, format: info.format, size_bytes: info.size })
+      .insert({
+        creator_id: creatorId,
+        object_id: objectId,
+        cover_object_id: coverId,
+        // A found book's catalogue title and author (already plain strings) win over what a scan says about itself.
+        title: (input.meta?.title || info.title).slice(0, 200),
+        author: (input.meta ? input.meta.author : info.author)?.slice(0, 200) || null,
+        format: info.format,
+        size_bytes: info.size,
+      })
       .select(BOOK_COLUMNS)
       .single();
     if (error) throw error.code === "54000" ? new DomainError("validation", "Your shelf holds up to 500 books. Remove one to add another.") : fromDbError(error);
@@ -306,6 +315,17 @@ export async function claimKindleSend(db: Db, creatorId: string, id: string, opt
     throw new DomainError("conflict", "This book is already on its way to your Kindle.");
   }
   return { to: settings.email };
+}
+
+/**
+ * After a book lands on the shelf: when the creator has a Kindle address and automatic sending on, claim the send now
+ * (so the shelf shows "sending") and hand back the delivery to run after the response.
+ */
+export async function kindleAfterAdd(db: Db, creatorId: string, book: Book): Promise<{ book: Book; deliver: (() => Promise<boolean>) | null }> {
+  const settings = await getKindleSettings(db, creatorId);
+  const claim = settings.email && settings.autoSend ? await claimKindleSend(db, creatorId, book.id, { quiet: true }) : null;
+  if (!claim) return { book, deliver: null };
+  return { book: { ...book, kindle: { ...book.kindle, status: "sending" } }, deliver: () => deliverToKindle(creatorId, book.id, claim.to) };
 }
 
 /** Email a claimed book to the Kindle address and record how it went. Runs after the response; never throws. */

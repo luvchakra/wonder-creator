@@ -339,6 +339,14 @@ on a touch-only phone it opens the file picker directly. Dropped folders are ope
 named and skipped before upload. Verified in a browser at 1280px (sheet, drag highlight, drop of 3 files) and on an
 iPhone profile (picker, multiple).
 
+10 Dec 2026 (owner): **Find a book** beside Add books. Type a title, an author or what you'd like to read; CreativeMind
+(task `book_search`, when live) turns it into catalogue searches and orders the results; Project Gutenberg and Internet
+Archive scans of Open Library public-domain works are searched at once. A result opens in the reader to try (fetched
+into the creator's incoming folder), with Save to shelf there; saving goes through `addBook` and Kindle sending. No
+other sources; "No free copy of …" when nothing legal exists. Verified locally against the live libraries at 390px
+(offline AI): Meditations (Gutenberg EPUB) and Stoicism (Internet Archive text PDF, reflowed) tried and saved. No
+migration, no new keys.
+
 ## Next.js security upgrade (owner, 6 Dec 2026)
 `next` 16.3.8 → 16.5.0 for the critical advisories behind the red "Dependency audit" check (image optimisation and
 `use cache` remote code execution, Server Actions denial of service, cache disclosure), with `zod` 4.6.7 and `joi`
