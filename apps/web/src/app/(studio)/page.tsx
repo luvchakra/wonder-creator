@@ -12,6 +12,7 @@ import { HomeCommunities } from "@/components/home/home-communities";
 import { HomeTestimonials, preloadHomeTestimonials } from "@/components/home/home-testimonials";
 import { ConnectionActions, FoundConnection } from "@/components/home/connection-actions";
 import { HomeDoors } from "@/components/home/home-doors";
+import { HomeList, HomeRow, IconChip, ROW_CLASS, RowContent } from "@/components/home/home-row";
 import { QuickCapture } from "@/components/home/quick-capture";
 import { FromYourWorld } from "@/components/sources/from-your-world";
 import { SectionTitle } from "@/components/home/section-title";
@@ -139,14 +140,13 @@ async function HomeRest({ db, creator, home: homeP, world: worldP }: { db: Db; c
 
         {/* The last small step (start-small.md): made something and found a community, but not yet made anything with someone. One quiet link, once. */}
         {home.journey?.step === "collaborate" ? (
-          <TrackedLink event="home_together_opened" href="/rooms?new=1" className="flex min-h-14 items-center gap-3 rounded-2xl border border-border-soft bg-surface/90 px-3 py-2 shadow-[var(--shadow-card)] hover:bg-surface-muted">
-            <KitArt art={KIT.iconChip.users} sizes="2.25rem" className="size-9 shrink-0" />
-            <span className="min-w-0 flex-1">
-              <span className="block font-display text-[16px] leading-snug text-ink">Make something with someone</span>
-              <span className="block text-[12.5px] text-ink-muted">Start a Creative Room and invite a friend</span>
-            </span>
-            <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />
-          </TrackedLink>
+          <HomeList>
+            <li>
+              <TrackedLink event="home_together_opened" href="/rooms?new=1" className={ROW_CLASS}>
+                <RowContent icon={<KitArt art={KIT.iconChip.users} sizes="2rem" className="size-8" />} title="Make something with someone" hint="Start a Creative Room and invite a friend" />
+              </TrackedLink>
+            </li>
+          </HomeList>
         ) : null}
 
 
@@ -156,9 +156,9 @@ async function HomeRest({ db, creator, home: homeP, world: worldP }: { db: Db; c
 
         {/* The rest, as compact rows (owner board, 29 Sep 2026): what it is, one line of why, nothing more. */}
         {home.whileAway || home.yourQuestion || home.worldConnecting || home.dejavu || home.spark || home.couldHelp ? (
-          <div className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border-soft bg-surface/90 shadow-[var(--shadow-card)]">
+          <div className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border-soft bg-surface/85 shadow-[var(--shadow-card)]">
             {home.whileAway ? (
-              <Expandable id="while-away" label="While you were away" summary={home.whileAway.lines.map((l) => l.text).join(" · ")} count={home.whileAway.total} icon={<Sun className="size-5 text-orange" aria-hidden />}>
+              <Expandable id="while-away" label="While you were away" summary={home.whileAway.lines.map((l) => l.text).join(" · ")} count={home.whileAway.total} icon={<Sun className="size-4 text-orange" aria-hidden />}>
                 {home.whileAway.lines.map((l) => (
                   <li key={l.text}>
                     <Link href={l.href} className="flex min-h-11 items-center gap-2 text-[13.5px] leading-snug text-ink hover:underline">
@@ -174,7 +174,7 @@ async function HomeRest({ db, creator, home: homeP, world: worldP }: { db: Db; c
               <section id="question" aria-label="Your question">
                 <Link href={`/pulse/conversations/${home.yourQuestion.conversationId}`} className="block px-3 py-2 hover:bg-surface-muted">
                   <RowBody
-                    icon={<MessageCircle className="size-5 text-accent" aria-hidden />}
+                    icon={<MessageCircle className="size-4 text-accent" aria-hidden />}
                     title="Your question"
                     summary={`“${home.yourQuestion.title}” · ${home.yourQuestion.newReplies} new ${home.yourQuestion.newReplies === 1 ? "reply" : "replies"} · Catch up`}
                     chevron
@@ -189,14 +189,14 @@ async function HomeRest({ db, creator, home: homeP, world: worldP }: { db: Db; c
                   <FoundConnection id={home.worldConnecting.connectionId} text={home.worldConnecting.text} href={home.worldConnecting.href} why={home.worldConnecting.why ?? []} />
                 ) : home.worldConnecting.suggestion ? (
                   <div className="px-3 py-2">
-                    <RowBody icon={<Link2 className="size-5 text-accent" aria-hidden />} title="Your world is connecting" summary={home.worldConnecting.text} />
+                    <RowBody icon={<Link2 className="size-4 text-accent" aria-hidden />} title="Your world is connecting" summary={home.worldConnecting.text} />
                     <div className="pl-12">
                       <ConnectionActions {...home.worldConnecting.suggestion} />
                     </div>
                   </div>
                 ) : (
                   <TrackedLink event="home_connection_opened" href={home.worldConnecting.href} className="block px-3 py-2 hover:bg-surface-muted">
-                    <RowBody icon={<Link2 className="size-5 text-accent" aria-hidden />} title="Your world is connecting" summary={home.worldConnecting.text} chevron />
+                    <RowBody icon={<Link2 className="size-4 text-accent" aria-hidden />} title="Your world is connecting" summary={home.worldConnecting.text} chevron />
                   </TrackedLink>
                 )}
               </section>
@@ -206,7 +206,7 @@ async function HomeRest({ db, creator, home: homeP, world: worldP }: { db: Db; c
               <section id="dejavu" aria-label="A DejaVu surfaced">
                 <TrackedLink event="home_dejavu_opened" href={`/dejavu/${home.dejavu.id}`} className="block px-3 py-2 hover:bg-surface-muted">
                   <RowBody
-                    icon={<Check className="size-5 text-success" aria-hidden />}
+                    icon={<Check className="size-4 text-success" aria-hidden />}
                     title="A DejaVu surfaced"
                     summary={`${home.dejavu.name} · ${home.dejavu.newCount} new, ${home.dejavu.newCount + home.dejavu.olderCount} Moments`}
                     chevron
@@ -223,9 +223,9 @@ async function HomeRest({ db, creator, home: homeP, world: worldP }: { db: Db; c
                     icon={
                       home.spark.imageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img loading="lazy" decoding="async" src={home.spark.imageUrl} alt="" className="size-10 rounded-lg object-cover" />
+                        <img loading="lazy" decoding="async" width={32} height={32} src={home.spark.imageUrl} alt="" className="size-8 object-cover" />
                       ) : (
-                        <Sparkles className="size-5 text-orange" aria-hidden />
+                        <Sparkles className="size-4 text-orange" aria-hidden />
                       )
                     }
                     title="A little spark"
@@ -244,9 +244,9 @@ async function HomeRest({ db, creator, home: homeP, world: worldP }: { db: Db; c
                 count={home.couldHelp.items.length}
                 icon={
                   home.couldHelp.items[0]!.actor ? (
-                    <Avatar name={home.couldHelp.items[0]!.actor.name} src={home.couldHelp.items[0]!.actor.id ? home.avatars[home.couldHelp.items[0]!.actor.id] : null} size={36} />
+                    <Avatar name={home.couldHelp.items[0]!.actor.name} src={home.couldHelp.items[0]!.actor.id ? home.avatars[home.couldHelp.items[0]!.actor.id] : null} size={32} />
                   ) : (
-                    <Heart className="size-5 fill-pink text-pink" aria-hidden />
+                    <Heart className="size-4 fill-pink text-pink" aria-hidden />
                   )
                 }
               >
@@ -278,18 +278,26 @@ async function HomeRest({ db, creator, home: homeP, world: worldP }: { db: Db; c
         {home.rooms ? <RoomsGlance items={home.rooms} avatars={home.avatars} /> : null}
 
         {home.recent?.length ? (
-          <Module id="recent" label="Recent Creations">
-            <ul className="-my-1">
+          <section id="recent" aria-labelledby="recent-title" className="scroll-mt-20">
+            <SectionTitle id="recent-title" href="/creations">
+              Recent Creations
+            </SectionTitle>
+            <HomeList label="Recent Creations">
               {home.recent.map((r) => (
-                <li key={r.id}>
-                  <Link href={`/creations/${r.id}`} className="flex min-h-11 items-center gap-2 text-[14px] text-ink hover:underline">
-                    <span className="min-w-0 flex-1 truncate">{r.title}</span>
-                    <span className="text-[12.5px] text-ink-subtle">{r.typeLabel}</span>
-                  </Link>
-                </li>
+                <HomeRow
+                  key={r.id}
+                  href={`/creations/${r.id}`}
+                  icon={
+                    <IconChip>
+                      <Sparkles className="size-4 text-accent" aria-hidden />
+                    </IconChip>
+                  }
+                  title={r.title}
+                  hint={r.typeLabel}
+                />
               ))}
-            </ul>
-          </Module>
+            </HomeList>
+          </section>
         ) : null}
     </div>
   );
@@ -305,40 +313,39 @@ function ContinueRows({ items }: { items: HomeInProgressItem[] }) {
       <SectionTitle id="continue-title" href="/creations">
         My Creations
       </SectionTitle>
-      <ul aria-label="Creations in progress" className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border-soft bg-surface/90 shadow-[var(--shadow-card)]">
+      <HomeList label="Creations in progress">
         {items.map((c, i) => (
           <li key={c.id}>
-            <TrackedLink
-              event="home_continue_clicked"
-              href={c.href ?? `/creations/${c.id}/studio`}
-              {...(i === 0 ? { "data-primary-action": true } : {})}
-              className="flex min-h-12 items-center gap-2.5 px-3 py-1.5 hover:bg-surface-muted"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img loading="lazy" decoding="async" src={c.coverUrl ?? BACKGROUNDS.sunsetCoast} alt="" className="size-8 shrink-0 rounded-lg object-cover" />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-display text-[15.5px] leading-snug text-ink">{c.title}</span>
-                <span className={cn("block truncate text-[11.5px]", c.hint ? "text-accent-ink" : "text-ink-subtle")}>
-                  {c.typeLabel} · {c.hint ?? <>Edited <RelativeTime iso={c.updatedAt} /></>}
-                </span>
-              </span>
-              <ArrowRight className="size-4 shrink-0 text-accent" aria-hidden />
+            <TrackedLink event="home_continue_clicked" href={c.href ?? `/creations/${c.id}/studio`} {...(i === 0 ? { "data-primary-action": true } : {})} className={ROW_CLASS}>
+              <RowContent
+                icon={
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img loading="lazy" decoding="async" width={32} height={32} src={c.coverUrl ?? BACKGROUNDS.sunsetCoast} alt="" className="size-8 rounded-full object-cover" />
+                }
+                title={c.title}
+                hint={
+                  <>
+                    {c.typeLabel} · {c.hint ?? <>Edited <RelativeTime iso={c.updatedAt} /></>}
+                  </>
+                }
+                hintClassName={c.hint ? "text-accent-ink" : undefined}
+              />
             </TrackedLink>
           </li>
         ))}
-      </ul>
+      </HomeList>
     </section>
   );
 }
 
-/** A compact row: a small picture or icon, what it is, one line of why. */
+/** A compact row: a small picture or icon, what it is, one line of why. Same size as every Home row (home-row.tsx). */
 function RowBody({ icon, title, summary, chevron, italic }: { icon: React.ReactNode; title: string; summary: string; chevron?: boolean; italic?: boolean }) {
   return (
-    <span className="flex min-h-12 items-center gap-3">
-      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-muted">{icon}</span>
+    <span className="flex min-h-[36px] min-w-0 flex-1 items-center gap-3">
+      <span className="inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-muted">{icon}</span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-medium text-ink">{title}</span>
-        <span className={cn("line-clamp-2 text-[12.5px] leading-snug text-ink-muted", italic && "font-display text-[13.5px] italic")}>{summary}</span>
+        <span className="block truncate font-display text-[16px] leading-snug text-ink">{title}</span>
+        <span className={cn("block truncate text-[12.5px] text-ink-muted", italic && "font-display text-[13.5px] italic")}>{summary}</span>
       </span>
       {chevron ? <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden /> : null}
     </span>
@@ -351,11 +358,11 @@ function Expandable({ id, label, summary, count, icon, children }: { id: string;
     <section id={id} aria-label={label} className="scroll-mt-20">
       <details className="group">
         <summary className="flex cursor-pointer list-none items-center px-3 py-2 hover:bg-surface-muted [&::-webkit-details-marker]:hidden">
-          <span className="flex min-h-12 min-w-0 flex-1 items-center gap-3">
-            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-muted">{icon}</span>
+          <span className="flex min-h-[36px] min-w-0 flex-1 items-center gap-3">
+            <span className="inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-muted">{icon}</span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-medium text-ink">{label}</span>
-              <span className="line-clamp-1 text-[12.5px] text-ink-muted">{summary}</span>
+              <span className="block truncate font-display text-[16px] leading-snug text-ink">{label}</span>
+              <span className="block truncate text-[12.5px] text-ink-muted">{summary}</span>
             </span>
           </span>
           <span className="ml-2 inline-flex items-center gap-0.5 text-[12.5px] text-ink-subtle">
@@ -363,19 +370,8 @@ function Expandable({ id, label, summary, count, icon, children }: { id: string;
             <ChevronRight className="size-4 transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden />
           </span>
         </summary>
-        <ul className="px-3 pb-2 pl-16">{children}</ul>
+        <ul className="px-3 pb-2 pl-14">{children}</ul>
       </details>
-    </section>
-  );
-}
-
-function Module({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 rounded-2xl border border-border-soft bg-surface/90 px-3 py-2.5 shadow-[var(--shadow-card)]">
-      <h2 id={`${id}-title`} className="text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-subtle">
-        {label}
-      </h2>
-      <div className="mt-1">{children}</div>
     </section>
   );
 }
@@ -384,20 +380,23 @@ function Module({ id, label, children }: { id: string; label: string; children: 
 function WorthHearing({ w, avatars }: { w: NonNullable<HomePayload["worthHearing"]>; avatars: Record<string, string> }) {
   if (w.kind === "conversation")
     return (
-      <Link href={`/pulse/conversations/${w.conversationId}`} className="block px-3 pb-1.5 hover:bg-surface-muted">
-        <RowBody icon={<MessageCircle className="size-5 text-accent" aria-hidden />} title={w.title} summary={`${w.reason} · ${w.replyCount} ${w.replyCount === 1 ? "reply" : "replies"}`} chevron />
-      </Link>
+      <li>
+        <Link href={`/pulse/conversations/${w.conversationId}`} className={ROW_CLASS}>
+        <RowBody icon={<MessageCircle className="size-4 text-accent" aria-hidden />} title={w.title} summary={`${w.reason} · ${w.replyCount} ${w.replyCount === 1 ? "reply" : "replies"}`} chevron />
+        </Link>
+      </li>
     );
   const person = w.kind === "huddle" ? { name: w.participantName, id: w.participantId } : { name: w.authorName, id: w.authorId };
   return (
-    <Link href={w.kind === "huddle" ? `/huddles/${w.huddleId}` : `/scrapbook/${w.postId}`} className="block px-3 pb-1.5 hover:bg-surface-muted">
+    <li>
+    <Link href={w.kind === "huddle" ? `/huddles/${w.huddleId}` : `/scrapbook/${w.postId}`} className={ROW_CLASS}>
       <RowBody
         icon={
           w.kind === "post" && w.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img loading="lazy" decoding="async" src={w.imageUrl} alt="" className="size-10 rounded-full object-cover" />
+            <img loading="lazy" decoding="async" src={w.imageUrl} alt="" width={32} height={32} className="size-8 rounded-full object-cover" />
           ) : (
-            <Avatar name={person.name} src={person.id ? avatars[person.id] : null} size={40} />
+            <Avatar name={person.name} src={person.id ? avatars[person.id] : null} size={32} />
           )
         }
         title={w.kind === "huddle" ? `Live Huddle · ${w.topic}` : w.authorName}
@@ -405,5 +404,6 @@ function WorthHearing({ w, avatars }: { w: NonNullable<HomePayload["worthHearing
         chevron
       />
     </Link>
+    </li>
   );
 }

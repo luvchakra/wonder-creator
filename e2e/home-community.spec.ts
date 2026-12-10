@@ -30,7 +30,8 @@ test.describe("Home: from Pulse", () => {
       const glance = page.getByRole("region", { name: "From Pulse" });
       // Maya's live Huddle shows once on Home: "the Communities row already carries it (she's followed), so the glance doesn't repeat it.
       await expect(page.getByText(`Light and shadow ${tag}`)).toHaveCount(1);
-      const work = glance.getByRole("list", { name: "New work from Pulse" });
+      // Full-width rows (owner, 10 Dec 2026): new work is a row in the From Pulse list.
+      const work = glance.getByRole("list", { name: "From Pulse" });
       await expect(work).toContainText(`Platform 3 at dawn ${tag}`);
       await expect(work).toContainText(`You follow Maya`);
       await expect(glance).toContainText(`Morning light in my garden ${tag}`);

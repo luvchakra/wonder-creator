@@ -2,9 +2,9 @@ import { cache } from "react";
 import { testimonialsOf } from "@wonder/creator-identity";
 import type { Db } from "@wonder/db";
 import { Avatar } from "@wonder/ui";
-import { ChevronRight } from "lucide-react";
-import Link from "next/link";
+import { Quote } from "lucide-react";
 import { avatarUrls } from "@/lib/avatars";
+import { HomeList, HomeRow, IconChip, RowContent } from "./home-row";
 import { SectionTitle } from "./section-title";
 
 const ROWS = 3;
@@ -31,31 +31,37 @@ export async function HomeTestimonials({ db, creator }: { db: Db; creator: { id:
       <SectionTitle id="home-testimonials-title" href={`${profile}?tab=community#testimonials`}>
         My Testimonials
       </SectionTitle>
-      <div className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border-soft bg-surface/90 shadow-[var(--shadow-card)]">
-        {shown.length ? (
-          <ul aria-label="Testimonials you show" className="divide-y divide-border-soft">
-            {shown.map((t) => (
-              <li key={t.id}>
-                <Link href={`${profile}?tab=community#testimonials`} className="flex min-h-11 items-center gap-2 px-3 py-1.5 hover:bg-surface-muted">
-                  <Avatar name={t.from.name} src={avatars[t.from.id]} size={24} />
-                  <span className="min-w-0 flex-1 truncate font-display text-[15px] italic leading-snug text-ink">{t.body}</span>
-                  <span className="shrink-0 text-[11.5px] text-ink-subtle">{t.from.name.split(" ")[0]}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="px-3 py-2 text-[12.5px] text-ink-subtle">{waiting ? "Nothing shown yet." : "Nobody has written one yet. Testimonials are short notes others write about you."}</p>
-        )}
+      <HomeList label="Testimonials you show">
+        {shown.map((t) => (
+          <HomeRow key={t.id} href={`${profile}?tab=community#testimonials`} icon={<Avatar name={t.from.name} src={avatars[t.from.id]} size={32} />} title={t.body} titleClassName="italic" hint={t.from.name} />
+        ))}
         {waiting ? (
-          <Link href="/me" className="flex min-h-11 items-center gap-2.5 px-3 py-1.5 text-[13.5px] text-ink hover:bg-surface-muted">
-            <span className="min-w-0 flex-1">
-              {waiting === 1 ? "1 testimonial" : `${waiting} testimonials`} waiting for you <span className="text-ink-subtle">· show or keep private</span>
-            </span>
-            <ChevronRight className="size-4 shrink-0 text-accent" aria-hidden />
-          </Link>
+          <HomeRow
+            href="/me"
+            icon={
+              <IconChip>
+                <Quote className="size-4 text-accent" aria-hidden />
+              </IconChip>
+            }
+            title={waiting === 1 ? "1 testimonial waiting for you" : `${waiting} testimonials waiting for you`}
+            hint="Show it on your profile or keep it private"
+          />
         ) : null}
-      </div>
+        {!shown.length && !waiting ? (
+          <li className="flex min-h-[52px] items-center gap-3 px-3 py-2">
+            <RowContent
+              icon={
+                <IconChip>
+                  <Quote className="size-4 text-ink-subtle" aria-hidden />
+                </IconChip>
+              }
+              title="Nobody has written one yet"
+              hint="Testimonials are short notes others write about you"
+              chevron={false}
+            />
+          </li>
+        ) : null}
+      </HomeList>
     </section>
   );
 }
