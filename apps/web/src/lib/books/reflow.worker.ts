@@ -29,6 +29,9 @@ async function slice(bytes: ArrayBuffer, index: number, of: number): Promise<Pag
 }
 
 self.onmessage = async (e: MessageEvent<ReflowJob>) => {
+  // Only the page that started this worker can message it; still, accept nothing from another origin, and only a job.
+  if (e.origin && e.origin !== self.location.origin) return;
+  if (!e.data || !(e.data.bytes instanceof ArrayBuffer) || !Number.isInteger(e.data.index) || !Number.isInteger(e.data.of)) return;
   const { bytes, index, of, port, ports = [] } = e.data;
   if (index > 0) {
     try {
