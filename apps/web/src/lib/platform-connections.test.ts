@@ -19,6 +19,18 @@ describe("platform connections", () => {
     expect(checkShape("video_model", "Veo 3")).not.toBeNull();
   });
 
+  it("checks the outgoing mailbox, and masks only its password", () => {
+    expect(checkShape("smtp_host", "smtpout.secureserver.net")).toBeNull();
+    expect(checkShape("smtp_host", "https://smtp.gmail.com")).not.toBeNull();
+    expect(checkShape("smtp_port", "465")).toBeNull();
+    expect(checkShape("smtp_port", "80")).not.toBeNull();
+    expect(checkShape("smtp_user", "hello@example.com")).toBeNull();
+    expect(checkShape("smtp_pass", "abcd efgh")).not.toBeNull();
+    expect(checkShape("kindle_from_email", "not an email")).not.toBeNull();
+    expect(displayFor("smtp_pass", "s3cret-pass")).toBe("••••••••pass");
+    expect(displayFor("smtp_user", "hello@example.com")).toBe("hello@example.com");
+  });
+
   it("falls back to the environment, masked, when nothing is saved", async () => {
     vi.stubEnv("WONDERCREATOR_YOUTUBE_API_KEY", `AIza${"x".repeat(31)}abcd`);
     const view = await platformConnectionsView();

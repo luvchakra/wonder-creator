@@ -32,6 +32,7 @@ the gap listed) · **Not started**.
 | 24 | Domain events | Done | Immutable `domain_events`, reserved lifecycle events emitted only by the database, idempotent consumer table |
 
 ## Asset dependencies (owner action)
+- Outgoing mailbox for Send to Kindle and Contact (10 Dec 2026): production had no `SMTP_*`, so every send failed "not connected". Set it in Settings › Platform connections › Email (migration …101), then add the sender to Amazon's Approved Personal Document E-mail List.
 - Official vector logo files and a dark-background logo variant (current logo files are raster crops of the board).
 - Full-resolution originals of the background set.
 
@@ -332,6 +333,11 @@ cover shows Sending, Sent or Not sent · Try again. Contract: `docs/books.md`. M
 `creator_kindle_settings`; RLS, column grants so only the server writes delivery state). Flag `books_enabled` (stage B).
 Owner: nothing new to configure if the Contact mailbox is already set (`SMTP_*`); optionally `KINDLE_FROM_EMAIL` and
 `KINDLE_MAX_ATTACHMENT_MB` (set it to the mailbox provider's per-message limit if that is under 50 MB).
+
+10 Dec 2026 (owner): Add books takes several books at once. With a mouse it opens a sheet whose drop zone also browses;
+on a touch-only phone it opens the file picker directly. Dropped folders are opened (books only); non-book names are
+named and skipped before upload. Verified in a browser at 1280px (sheet, drag highlight, drop of 3 files) and on an
+iPhone profile (picker, multiple).
 
 ## Next.js security upgrade (owner, 6 Dec 2026)
 `next` 16.3.8 → 16.5.0 for the critical advisories behind the red "Dependency audit" check (image optimisation and

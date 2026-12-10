@@ -2,12 +2,26 @@ import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeDocx, makeEpub, makePdf } from "../../../../../tests/fixtures/books";
 import { smtpSink } from "../smtp-sink.testing";
-import { attachmentName, effectiveKindleStatus, kindleAddress, kindleErrorMessage, kindleMaxBytes, sizeLabel, titleFromFilename } from "./formats";
+import { attachmentName, chooseBooks, effectiveKindleStatus, looksLikeBook, kindleAddress, kindleErrorMessage, kindleMaxBytes, sizeLabel, titleFromFilename } from "./formats";
 import { textBlocks } from "./flow";
 import { inspectBook, readEpub, resolveIn, xmlText } from "./inspect";
 import { kindleSender, sendToKindle } from "./kindle-mail";
 
 const cover = () => sharp({ create: { width: 60, height: 90, channels: 3, background: "#8b5cf6" } }).png().toBuffer();
+
+describe("choosing what to add", () => {
+  it("knows a book by its name, any case", () => {
+    expect(["a.epub", "B.PDF", "c.docx", "d.rtf", "e.txt"].every(looksLikeBook)).toBe(true);
+    expect(["photo.jpg", "notes", "book.epub.zip", ".DS_Store"].some(looksLikeBook)).toBe(false);
+  });
+  it("keeps books, names what isn't one, and stops at the limit", () => {
+    const f = (name: string) => ({ name });
+    expect(chooseBooks([f("a.pdf"), f("cat.png")])).toEqual({ books: [f("a.pdf")], problems: ["“cat.png” isn't a book file. Add EPUB, PDF, Word, RTF or text files."] });
+    const many = chooseBooks([f("x.zip"), f("y.mp3"), ...Array.from({ length: 5 }, (_, i) => f(`${i}.epub`))], 3);
+    expect(many.books.map((b) => b.name)).toEqual(["0.epub", "1.epub", "2.epub"]);
+    expect(many.problems).toEqual(["2 files weren't book files and were left out. Add EPUB, PDF, Word, RTF or text files.", "Only the first 3 books were added. Add the rest in another go."]);
+  });
+});
 
 describe("Kindle addresses and limits", () => {
   it("accepts only Send to Kindle addresses, tidied", () => {

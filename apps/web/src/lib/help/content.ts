@@ -767,12 +767,12 @@ export const HELP_SECTIONS: HelpSection[] = [
         summary: "A private shelf for your books: read them full screen here, and have them sent to your Kindle.",
         keywords: ["books", "shelf", "kindle", "send to kindle", "epub", "pdf", "reader", "read", "ebook", "library", "cover", "approved email"],
         steps: [
-          "On Home, under the greeting, choose Books (it is also in the Palette on Materials and on Me). Choose Add books, or drop files anywhere on the page. EPUB, PDF, Word (.docx), RTF and text files up to 50 MB are accepted.",
+          "On Home, under the greeting, choose Books (it is also in the Palette on Materials and on Me). Choose Add books, then drop several books (or a folder of them) on it or browse your device and pick them; on a phone, Add books opens your files straight away. You can also drop books anywhere on the page. EPUB, PDF, Word (.docx), RTF and text files up to 50 MB each are accepted, 12 at a time.",
           "Each book appears as a cover with its title and author, read from the file. Use the ⋯ on a cover to change the title and author, send it to your Kindle, or remove it.",
           "Choose a cover to read full screen. Tap or click the edges, swipe, or use the arrow keys to turn the page; tap the middle to show the bars. Contents jumps between chapters, and Page and text changes the paper (Paper, White, Sepia, Night), the text size and the typeface.",
           "Your place is kept: the last book you opened is offered as Continue reading.",
           "To send books to a Kindle, open Settings › Books & Kindle and enter your Kindle address (the one Amazon gives your Kindle, ending in kindle.com). Then, in your Amazon account under Manage Your Content and Devices › Preferences › Personal Document Settings, add the sender address shown in Settings to your Approved Personal Document E-mail List.",
-          "With an address saved, each new book is sent as soon as it is added. Under each cover you see Sending to Kindle, Sent to Kindle, or Not sent with Try again.",
+          "With an address saved, each new book is sent as soon as it is added. Under each cover you see Sending to Kindle, Sent to Kindle, Not sent with Try again, or Sending to Kindle isn’t connected.",
         ],
         notes: [
           "Your shelf is private: nobody else can see or open your books.",

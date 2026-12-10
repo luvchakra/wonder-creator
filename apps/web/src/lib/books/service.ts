@@ -10,6 +10,7 @@ import { serviceClient } from "../supabase/service";
 import { BOOK_MAX_BYTES, BOOKS_PER_UPLOAD, effectiveKindleStatus, kindleAddress, kindleMaxBytes, SENDING_STALE_MS, type BookFormat, type KindleError, type KindleStatus } from "./formats";
 import { inspectBook } from "./inspect";
 import { kindleSender, sendToKindle } from "./kindle-mail";
+import { platformEnv } from "../platform-connections";
 
 /**
  * Books (docs/books.md): a creator's private shelf. The browser uploads straight to the creator's own incoming folder
@@ -241,7 +242,9 @@ export interface KindleSettings {
 export async function getKindleSettings(db: Db, creatorId: string): Promise<KindleSettings> {
   const { data, error } = await db.from("creator_kindle_settings").select("kindle_email, auto_send").eq("creator_id", creatorId).maybeSingle();
   if (error) throw fromDbError(error);
-  return { email: data?.kindle_email ?? null, autoSend: data?.auto_send ?? true, sender: kindleSender(), maxBytes: kindleMaxBytes(process.env) };
+  // The mailbox may be set in Settings › Platform connections (saved wins) or in the environment.
+  const env = await platformEnv();
+  return { email: data?.kindle_email ?? null, autoSend: data?.auto_send ?? true, sender: kindleSender(env), maxBytes: kindleMaxBytes(env) };
 }
 
 export const kindleSettingsSchema = z.object({ email: z.string().max(254).nullable(), autoSend: z.boolean().optional() });
@@ -316,7 +319,7 @@ export async function deliverToKindle(creatorId: string, id: string, to: string)
       await setKindleState(creatorId, id, { kindle_status: "failed", kindle_error: "file_missing" });
       return false;
     }
-    const result = await sendToKindle({ to, title: book.title, format: book.format as BookFormat, bytes: new Uint8Array(await dl.data.arrayBuffer()) });
+    const result = await sendToKindle({ to, title: book.title, format: book.format as BookFormat, bytes: new Uint8Array(await dl.data.arrayBuffer()) }, await platformEnv());
     if (result.sent) await setKindleState(creatorId, id, { kindle_status: "sent", kindle_error: null, kindle_sent_at: new Date().toISOString(), kindle_sent_to: to });
     else await setKindleState(creatorId, id, { kindle_status: "failed", kindle_error: result.error });
     return result.sent;
