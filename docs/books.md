@@ -53,14 +53,25 @@ or Space turn the page; Escape toggles the controls. The page-turn zones are rea
   (`allow-same-origin` only; scripts are also stripped from each chapter). The book's own stylesheets and fonts load as
   `blob:` URLs, which is why the CSP's `style-src` and `font-src` include `blob:`. Contents list from the book's
   navigation. Exact percentages once the book has been measured in the background; a chapter-based estimate until then.
-* **PDF** — one page at a time; the whole page on wide screens, full width and scrolling on phones. Night and Sepia
-  tint the page.
+* **PDF** — one page at a time, made to fill the screen without distorting anything (`lib/books/page-trim.ts`): the
+  page's empty margins are trimmed to the book's typical text block (the median ink box of up to seven sample pages,
+  widened for any page whose ink goes beyond it, so the text keeps one size from page to page and nothing is cut). A
+  page number or running head (one thin line in the outer margin, set apart by a gap) is left out; a chapter title is
+  taller and stays. What remains is fitted at one scale for both directions; on a phone a very tall block fills the
+  width and scrolls rather than shrink. The page's paper melts into the reader's (multiply on light papers; inverted
+  and lightened at Night). An invisible text layer over the drawing makes its words selectable for Look up.
 * **Word and text** — only the words are rendered (headings and paragraphs as plain text), set as pages.
 * **RTF** — kept and sent to Kindle; it does not open here ("Kindle only" on the cover).
 * **Paper** (Paper, White, Sepia, Night), **text size** (80–200%) and **typeface** (the book's own, Serif, Sans) are
   the reader's own named palette (`components/books/reader-types.ts`), remembered on the device.
 * **Place**: saved to the shelf a moment after each turn and on leaving (`reading_position`, `reading_progress`,
   `last_read_at`). Back returns to where the creator came from (`BackLink`).
+* **Page turns** animate: the new page swings in from the side it came from, hinged at the spine (≤280ms, Web
+  Animations), for an edge, a swipe or a key, never for a slider or contents jump; none under reduced motion.
+* **Look up**: press and hold a word (double-click on a computer) and a small card shows its meaning, also on the
+  page-turn zones (a held press there selects the word underneath instead of turning). `GET /api/v1/books/define`
+  sends only that one word, through `safeFetch`, to the Free Dictionary API (Wiktionary); the answer is parsed into
+  plain fields and shown with its source (CC BY-SA). No entry → "No definition found"; unreachable → Try again.
 * Each format's engine (`epubjs`, pdf.js through `unpdf`, `fflate`) loads only when that format opens.
 
 ## Send to Kindle

@@ -31,12 +31,12 @@ function applyPrefs(r: Rendition, prefs: ReaderPrefs) {
   r.themes.override("font-family", stack ?? "", !!stack);
 }
 
-export default function EpubView({ bytes, start, prefs, register, onState, onToc, onTap, onReady, onError }: ViewProps) {
+export default function EpubView({ bytes, start, prefs, register, onState, onToc, onTap, onWord, onReady, onError }: ViewProps) {
   const el = useRef<HTMLDivElement>(null);
   const rendition = useRef<Rendition | null>(null);
-  const latest = useRef({ prefs, onState, onToc, onTap, onReady, onError });
+  const latest = useRef({ prefs, onState, onToc, onTap, onWord, onReady, onError });
   useEffect(() => {
-    latest.current = { prefs, onState, onToc, onTap, onReady, onError };
+    latest.current = { prefs, onState, onToc, onTap, onWord, onReady, onError };
   });
 
   useEffect(() => {
@@ -80,6 +80,11 @@ export default function EpubView({ bytes, start, prefs, register, onState, onToc
           if (e.key === "ArrowRight" || e.key === "PageDown") void r.next();
           if (e.key === "ArrowLeft" || e.key === "PageUp") void r.prev();
           if (e.key === "Escape") latest.current.onTap();
+        });
+        // Pressing and holding a word (or double-clicking it) selects it: the shell looks it up.
+        r.on("selected", (_cfi: string, contents: { window?: Window } | undefined) => {
+          const text = contents?.window?.getSelection?.()?.toString() ?? "";
+          if (text) latest.current.onWord?.(text);
         });
         let touch: { x: number; y: number } | null = null;
         r.on("touchstart", (e: TouchEvent) => {
