@@ -16,22 +16,24 @@ const DOORS = [
 ] as const;
 
 export function HomeDoors() {
+  // A simple list of full-width rows (owner, 10 Dec 2026: "each item as horizontal item stretching across mobile
+  // screen"): one surface, divided rows, each row one link.
   return (
-    <nav aria-label="Your captures, Scrapbook, Books and Trending" className="grid grid-cols-2 gap-2.5">
-      {DOORS.map((d) => (
-        <Link
-          key={d.href}
-          href={d.href}
-          className="group flex min-h-14 items-center gap-2 rounded-2xl border border-border-soft bg-surface/85 px-2.5 py-2 sm:gap-2.5 sm:px-3 shadow-[var(--shadow-card)] backdrop-blur-[2px] hover:bg-surface"
-        >
-          <KitArt art={d.art} sizes="2.25rem" className="size-8 shrink-0 sm:size-9" />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate font-display text-[15px] leading-snug sm:text-[16px] text-ink">{d.title}</span>
-            <span className="block truncate text-[12px] text-ink-muted">{d.hint}</span>
-          </span>
-          <ChevronRight className="hidden size-4 shrink-0 text-ink-subtle sm:block transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
-        </Link>
-      ))}
+    <nav aria-label="Your captures, Scrapbook, Books and Trending">
+      <ul className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border-soft bg-surface/85 shadow-[var(--shadow-card)] backdrop-blur-[2px]">
+        {DOORS.map((d) => (
+          <li key={d.href}>
+            <Link href={d.href} className="group flex min-h-[52px] items-center gap-3 px-3 py-2 hover:bg-surface focus-visible:bg-surface">
+              <KitArt art={d.art} sizes="2rem" className="size-8 shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-display text-[16px] leading-snug text-ink">{d.title}</span>
+                <span className="block truncate text-[12.5px] text-ink-muted">{d.hint}</span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }
