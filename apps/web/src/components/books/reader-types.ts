@@ -22,8 +22,19 @@ export interface ReaderPrefs {
   font: ReaderFont;
   /** Text size in percent of the book's own (80–200). */
   size: number;
+  /** A PDF as reflowed text that fills the screen (like a Kindle), or as its original pages. */
+  pdf: "text" | "page";
 }
-export const DEFAULT_PREFS: ReaderPrefs = { theme: "paper", font: "book", size: 100 };
+export const DEFAULT_PREFS: ReaderPrefs = { theme: "paper", font: "book", size: 100, pdf: "text" };
+
+/** The text sizes offered, in percent. A size saved before these existed shows as the nearest. */
+export const TEXT_SIZES = [
+  { label: "Small", size: 90 },
+  { label: "Medium", size: 100 },
+  { label: "Large", size: 120 },
+  { label: "Extra large", size: 150 },
+] as const;
+export const nearestSize = (size: number) => TEXT_SIZES.reduce((a, b) => (Math.abs(b.size - size) < Math.abs(a.size - size) ? b : a)).size;
 export const SIZE_MIN = 80;
 export const SIZE_MAX = 200;
 export const SIZE_STEP = 10;
@@ -31,7 +42,7 @@ export const SIZE_STEP = 10;
 export function cleanPrefs(raw: unknown): ReaderPrefs {
   const p = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const size = typeof p.size === "number" && Number.isFinite(p.size) ? Math.min(SIZE_MAX, Math.max(SIZE_MIN, Math.round(p.size / SIZE_STEP) * SIZE_STEP)) : DEFAULT_PREFS.size;
-  return { theme: typeof p.theme === "string" && p.theme in READER_THEMES ? (p.theme as ReaderTheme) : DEFAULT_PREFS.theme, font: typeof p.font === "string" && p.font in READER_FONTS ? (p.font as ReaderFont) : DEFAULT_PREFS.font, size };
+  return { theme: typeof p.theme === "string" && p.theme in READER_THEMES ? (p.theme as ReaderTheme) : DEFAULT_PREFS.theme, font: typeof p.font === "string" && p.font in READER_FONTS ? (p.font as ReaderFont) : DEFAULT_PREFS.font, size, pdf: p.pdf === "page" ? "page" : "text" };
 }
 
 export interface TocItem {

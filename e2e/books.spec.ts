@@ -50,8 +50,8 @@ test.describe("Books", () => {
     await page.getByRole("button", { name: "Page and text" }).click();
     await page.getByRole("radio", { name: "Night" }).click();
     await expect(page.locator("[data-reader-theme='night']")).toBeVisible();
-    await page.getByRole("button", { name: "Larger text" }).click();
-    await expect(page.getByText("110%")).toBeVisible();
+    await page.getByRole("radio", { name: "Large", exact: true }).click();
+    await expect(page.getByRole("radio", { name: "Large", exact: true })).toHaveAttribute("aria-checked", "true");
     const saved = page.waitForResponse((r) => r.url().includes("/api/v1/books/") && r.request().method() === "PATCH");
     await page.keyboard.press("ArrowRight");
     await saved;
@@ -67,7 +67,7 @@ test.describe("Books", () => {
     await expect(page.locator("[data-reader-theme='night']")).toBeVisible();
     await page.goto("/books");
 
-    // A PDF reads page by page; a Word document is set as pages of plain text.
+    // A PDF without real text (like a scan) reads page by page; a Word document is set as pages of plain text.
     await page.getByRole("link", { name: /Read A Field Guide/ }).click();
     await expect(page.getByRole("img", { name: "Page 1 of 5" })).toBeVisible({ timeout: 30_000 });
     await page.getByRole("button", { name: "Next page" }).click();

@@ -53,7 +53,15 @@ or Space turn the page; Escape toggles the controls. The page-turn zones are rea
   (`allow-same-origin` only; scripts are also stripped from each chapter). The book's own stylesheets and fonts load as
   `blob:` URLs, which is why the CSP's `style-src` and `font-src` include `blob:`. Contents list from the book's
   navigation. Exact percentages once the book has been measured in the background; a chapter-based estimate until then.
-* **PDF** — one page at a time, made to fill the screen without distorting anything (`lib/books/page-trim.ts`): the
+* **PDF, Fill the screen** (the default, like a Kindle) — the PDF's words are taken out of its pages and set as the
+  reader's own pages (`lib/books/pdf-reflow.ts`), so they fill the screen top to bottom and follow the text size and
+  typeface. Runs on a baseline become lines; page numbers and running heads (short lines in the outer margins, bare
+  numbers, or short lines repeated near the top or bottom of many pages) are left out; larger type becomes headings;
+  paragraphs are found by indents, gaps and short last lines and carried over page breaks; a word broken at a line's
+  end is mended. Pictures are not part of this view. A PDF with real text on fewer than half its pages (a scan) shows
+  its original pages instead, and offers no switch. **Page and text › PDF › Original pages** shows the pages as
+  printed (below); the choice is remembered on the device and switching keeps the place in the book.
+* **PDF, Original pages** — one page at a time, made to fill the screen without distorting anything (`lib/books/page-trim.ts`): the
   page's empty margins are trimmed to the book's typical text block (the median ink box of up to seven sample pages,
   widened for any page whose ink goes beyond it, so the text keeps one size from page to page and nothing is cut). A
   page number or running head (one thin line in the outer margin, set apart by a gap) is left out; a chapter title is
@@ -62,7 +70,8 @@ or Space turn the page; Escape toggles the controls. The page-turn zones are rea
   and lightened at Night). An invisible text layer over the drawing makes its words selectable for Look up.
 * **Word and text** — only the words are rendered (headings and paragraphs as plain text), set as pages.
 * **RTF** — kept and sent to Kindle; it does not open here ("Kindle only" on the cover).
-* **Paper** (Paper, White, Sepia, Night), **text size** (80–200%) and **typeface** (the book's own, Serif, Sans) are
+* **Paper** (Paper, White, Sepia, Night), **text size** (Small 90%, Medium 100%, Large 120%, Extra large 150%; a size
+  saved earlier shows as the nearest) and **typeface** (the book's own, Serif, Sans) are
   the reader's own named palette (`components/books/reader-types.ts`), remembered on the device.
 * **Place**: saved to the shelf a moment after each turn and on leaving (`reading_position`, `reading_progress`,
   `last_read_at`). Back returns to where the creator came from (`BackLink`).

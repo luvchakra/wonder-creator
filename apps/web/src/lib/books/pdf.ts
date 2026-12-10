@@ -1,5 +1,6 @@
 "use client";
 import { inkBoxes, type Box } from "./page-trim";
+import type { TextPage } from "./pdf-reflow";
 
 /**
  * PDF pages in the browser (the reader, and a first-page cover at upload). pdf.js is loaded only when a PDF is on
@@ -90,6 +91,25 @@ export async function pdfTextLayer(doc: PdfDoc, n: number, layer: HTMLElement, s
     spans.push(span);
   }
   layer.replaceChildren(...spans);
+}
+
+/** Every page's text runs, for reflowing (see `pdf-reflow.ts`). Positions are in points from the page's top-left. */
+export async function pdfTextPages(doc: PdfDoc): Promise<TextPage[]> {
+  const pages: TextPage[] = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    const page = await doc.getPage(n);
+    const vp = page.getViewport({ scale: 1 });
+    const { items } = await page.getTextContent();
+    const runs = [];
+    for (const it of items) {
+      const tr = it.transform;
+      if (!it.str || !tr || tr.length < 6) continue;
+      const [x, y] = vp.convertToViewportPoint(tr[4]!, tr[5]!) as [number, number];
+      runs.push({ str: it.str, x, y, size: Math.hypot(tr[2]!, tr[3]!), width: it.width ?? 0 });
+    }
+    pages.push({ width: vp.width, height: vp.height, runs });
+  }
+  return pages;
 }
 
 /** The first page as a small picture, for a PDF's cover. Null when it can't be drawn. */
