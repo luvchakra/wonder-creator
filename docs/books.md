@@ -8,7 +8,10 @@ kindle email automatically" and "make it a beautiful catalog of books with beaut
 A creator's own **shelf**: books they upload, shown as a catalogue of covers, read full screen in the app, and emailed
 to their Kindle. It is private. Nobody else ever sees a book, its cover, or that it exists.
 
-* `/books` — the shelf. One dominant action (**Add books**; files can also be dropped anywhere on the page). The last
+* `/books` — the shelf. One dominant action, **Add books**: on a touch-only device it opens the device's file picker
+  (several files at once); with a mouse it opens a small sheet whose drop zone is also the Browse button. Files, or
+  folders of them (books inside only, three levels deep), can also be dropped anywhere on the page. A name that is
+  plainly not a book is named and left out before uploading (the server still decides from the bytes). The last
   book opened and not finished is the one hero, **Continue reading**. A cover is one link into the reader. Rare actions
   (send to Kindle again, title and author, remove) are in the cover's ⋯ menu.
 * `/books/{id}` — the reader, full screen over the app chrome (music keeps playing).

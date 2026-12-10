@@ -26,6 +26,32 @@ export const BOOK_MAX_BYTES = 50 * MB;
 export const KINDLE_MAX_BYTES = 50 * MB;
 export const BOOKS_PER_UPLOAD = 12;
 
+/** Every format a shelf takes, in words, for the picker and drop zone. */
+export const FORMATS_IN_WORDS = "EPUB, PDF, Word, RTF or text";
+
+/**
+ * Does the name look like a book this shelf takes? Only to spare an upload of something plainly not a book (a photo, a
+ * zip) and to skip the clutter in a dropped folder; the server still decides from the bytes.
+ */
+export function looksLikeBook(name: string): boolean {
+  const ext = /\.([a-z0-9]{1,5})$/i.exec(name)?.[1]?.toLowerCase();
+  return !!ext && (Object.values(FORMAT_EXT) as string[]).includes(ext);
+}
+
+/**
+ * Sort what was dropped or picked into books to add and a word about the rest: plainly-not-book files are named, and
+ * anything past the per-upload limit is left for another go.
+ */
+export function chooseBooks<F extends { name: string }>(files: F[], max = BOOKS_PER_UPLOAD): { books: F[]; problems: string[] } {
+  const ok = files.filter((f) => looksLikeBook(f.name));
+  const not = files.filter((f) => !looksLikeBook(f.name));
+  const problems: string[] = [];
+  if (not.length === 1) problems.push(`“${not[0]!.name}” isn't a book file. Add ${FORMATS_IN_WORDS} files.`);
+  else if (not.length > 1) problems.push(`${not.length} files weren't book files and were left out. Add ${FORMATS_IN_WORDS} files.`);
+  if (ok.length > max) problems.push(`Only the first ${max} books were added. Add the rest in another go.`);
+  return { books: ok.slice(0, max), problems };
+}
+
 export const KINDLE_STATUSES = ["none", "sending", "sent", "failed"] as const;
 export type KindleStatus = (typeof KINDLE_STATUSES)[number];
 export const KINDLE_ERRORS = ["too_large", "not_connected", "no_address", "send_failed", "file_missing"] as const;
