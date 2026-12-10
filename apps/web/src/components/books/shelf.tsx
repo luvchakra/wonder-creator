@@ -1,6 +1,7 @@
 "use client";
 import { Button, ConfirmDialog, Dialog, DialogContent, Field, Input, KIT, KitArt, Menu, MenuContent, MenuItem, MenuTrigger, cn } from "@wonder/ui";
-import { BookOpen, Check, CircleAlert, Loader2, MoreHorizontal, Pencil, Plus, Send, Trash2, Upload, X } from "lucide-react";
+import { BookOpen, Check, CircleAlert, Loader2, MoreHorizontal, Pencil, Plus, Search, Send, Trash2, Upload, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { type Ref, useCallback, useEffect, useId, useRef, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
@@ -11,6 +12,9 @@ import { droppedFiles } from "@/lib/books/drop";
 import { uploadBook } from "@/lib/books/upload";
 import { usePoll } from "@/lib/use-poll";
 import { BookCover } from "./cover";
+
+// The search sheet and its reader load only when Find a book is opened (docs/performance.md).
+const FindBooks = dynamic(() => import("./find-books").then((m) => m.FindBooks), { ssr: false });
 
 /**
  * The shelf (docs/books.md): a creator's own books as a catalogue of covers. One dominant action, Add books: on a phone
@@ -37,6 +41,8 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
   const [removing, setRemoving] = useState<Book | null>(null);
   const [busy, setBusy] = useState(false);
   const [choosing, setChoosing] = useState(false);
+  const [finding, setFinding] = useState(false);
+  const [findOpened, setFindOpened] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const depth = useRef(0);
 
@@ -161,6 +167,17 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
           <Button size="sm" aria-haspopup="dialog" onClick={() => (touchOnly() ? input.current?.click() : setChoosing(true))}>
             <Plus className="size-4" aria-hidden /> Add books
           </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            aria-haspopup="dialog"
+            onClick={() => {
+              setFindOpened(true);
+              setFinding(true);
+            }}
+          >
+            <Search className="size-4" aria-hidden /> Find a book
+          </Button>
           <Link href="/settings?section=kindle" className="relative inline-flex min-h-11 items-center gap-1.5 text-[13px] text-ink-muted hover:text-accent-ink">
             <Send className="size-3.5 shrink-0" aria-hidden />
             {kindle.email ? (
@@ -238,6 +255,7 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
         </div>
       ) : null}
 
+      {findOpened ? <FindBooks open={finding} onOpenChange={setFinding} onAdded={(book) => setBooks((all) => [book, ...all.filter((b) => b.id !== book.id)])} /> : null}
       <AddBooks open={choosing} onOpenChange={setChoosing} dragging={dragging} onFiles={(f) => void add(f)} />
       <EditBook
         book={editing}

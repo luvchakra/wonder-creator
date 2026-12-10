@@ -17,3 +17,4 @@ export * from "./orchestration";
 export * from "./images";
 export * from "./studio";
 export * from "./trends";
+export * from "./books";
