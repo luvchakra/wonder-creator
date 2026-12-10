@@ -29,7 +29,7 @@ const EMPTY = new Uint8Array(0);
 const pct = (p: number) => `${Math.round(p * 100)}%`;
 
 /** Bump when `pdf-reflow.ts` changes what it makes, so books reflowed by an older version are made again. */
-const REFLOW_VERSION = "1";
+const REFLOW_VERSION = "2";
 
 export function Reader({ id, title, author, format, fileUrl, version, position, progress }: { id: string; title: string; author: string | null; format: BookFormat; fileUrl: string | null; version: string; position: string | null; progress: number }) {
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
