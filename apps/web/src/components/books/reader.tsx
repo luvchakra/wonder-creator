@@ -5,6 +5,8 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BackLink } from "@/components/back-link";
 import type { BookFormat } from "@/lib/books/formats";
+import { lookupWord } from "@/lib/books/dictionary";
+import { LookUp } from "./look-up";
 import { useFullscreen } from "./use-fullscreen";
 import { DEFAULT_PREFS, READER_FONTS, READER_THEMES, SIZE_MAX, SIZE_MIN, SIZE_STEP, cleanPrefs, type ReaderFont, type ReaderHandle, type ReaderPrefs, type ReaderState, type ReaderTheme, type TocItem } from "./reader-types";
 
@@ -101,11 +103,72 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
     panelRef.current = panel;
   }, [panel]);
 
+  // Look up: a word pressed and held (or double-clicked) shows its meaning.
+  const [word, setWord] = useState<string | null>(null);
+  const wordRef = useRef<string | null>(null);
+  useEffect(() => {
+    wordRef.current = word;
+  }, [word]);
+  const onWord = useCallback((text: string) => {
+    const w = lookupWord(text);
+    if (w && w !== wordRef.current) setWord(w);
+  }, []);
+  const mainRef = useRef<HTMLElement>(null);
+  // A press held on a page-turn zone means the word under it (the zones cover the outer quarters of the text).
+  const holdWord = useCallback((x: number, y: number) => {
+    const text = selectWordAt(x, y);
+    if (text) onWord(text);
+  }, [onWord]);
+  useEffect(() => {
+    // PDF and text pages select in this document; the EPUB's frames report through onWord.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onChange = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const sel = document.getSelection();
+        if (!sel || sel.isCollapsed || !sel.anchorNode || !mainRef.current?.contains(sel.anchorNode)) return;
+        onWord(sel.toString());
+      }, 450);
+    };
+    document.addEventListener("selectionchange", onChange);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("selectionchange", onChange);
+    };
+  }, [onWord]);
+
+  // The page turn: the new page swings in from the side it came from, hinged at the spine. Only for a turn (an edge,
+  // a swipe, a key), never for a jump through the slider or the contents, and not at all under reduced motion.
+  const pageRef = useRef<HTMLDivElement>(null);
+  const turning = useRef<1 | -1 | null>(null);
+  const lastProgress = useRef<number | null>(null);
+  useEffect(() => {
+    const before = lastProgress.current;
+    lastProgress.current = state.progress;
+    const asked = turning.current;
+    turning.current = null;
+    if (before === null || !state.position) return;
+    const delta = state.progress - before;
+    // A swipe inside the book's own frames turns without telling the shell: read the direction from the move.
+    const dir = asked ?? (delta !== 0 && Math.abs(delta) < 0.05 ? (delta > 0 ? 1 : -1) : null);
+    const el = pageRef.current;
+    if (!dir || !el || typeof el.animate !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.animate(
+      [
+        { transformOrigin: dir > 0 ? "0% 50%" : "100% 50%", transform: `perspective(1600px) translateX(${dir * 36}px) rotateY(${dir * -14}deg)`, opacity: 0.25 },
+        { transformOrigin: dir > 0 ? "0% 50%" : "100% 50%", transform: "perspective(1600px) translateX(0) rotateY(0deg)", opacity: 1 },
+      ],
+      { duration: 260, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" },
+    );
+  }, [state.position, state.progress]);
+
   const turn = useCallback((dir: 1 | -1) => {
+    turning.current = dir;
     if (dir > 0) handle.current?.next();
     else handle.current?.prev();
     setBars(false);
     setPanel("none");
+    setWord(null);
   }, []);
 
   useEffect(() => {
@@ -114,7 +177,8 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
       if (el && /^(input|textarea|select)$/i.test(el.tagName)) return;
       if (e.key === "Escape") {
         // Escape closes what is open; with nothing open it shows or hides the bars.
-        if (panelRef.current !== "none") setPanel("none");
+        if (wordRef.current) setWord(null);
+        else if (panelRef.current !== "none") setPanel("none");
         else setBars((b) => !b);
         return;
       }
@@ -152,6 +216,7 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
   const onTap = useCallback(() => {
     const hide = showing.current;
     setPanel("none");
+    setWord(null);
     setBars(!hide);
     if (hide && !stayWindowed.current) void enterFull();
   }, [enterFull]);
@@ -181,9 +246,9 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
       {t.grain ? <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60 mix-blend-multiply" style={{ backgroundImage: `url(${KIT.texture.texturePaper.svg})`, backgroundSize: "512px" }} /> : null}
 
       {/* The page. Its margins never move when the bars come and go. */}
-      <main className="absolute inset-x-0 bottom-[calc(2.5rem+env(safe-area-inset-bottom))] top-[calc(3rem+env(safe-area-inset-top))] select-text">
-        <div className={cn("mx-auto size-full", format === "pdf" ? "max-w-[1100px] px-0 sm:px-4" : "max-w-[1180px] px-5 sm:px-10")}>
-          {bytes && !error && format === "epub" ? <EpubView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} /> : null}
+      <main ref={mainRef} className="absolute inset-x-0 bottom-[calc(2.5rem+env(safe-area-inset-bottom))] top-[calc(3rem+env(safe-area-inset-top))] select-text">
+        <div ref={pageRef} className={cn("mx-auto size-full", format === "pdf" ? "max-w-[1100px] px-0 sm:px-4" : "max-w-[1180px] px-5 sm:px-10")}>
+          {bytes && !error && format === "epub" ? <EpubView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onWord={onWord} onReady={onReady} onError={setError} /> : null}
           {bytes && !error && format === "pdf" ? <PdfView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} /> : null}
           {bytes && !error && (format === "txt" || format === "docx") ? <FlowView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} format={format} /> : null}
         </div>
@@ -225,8 +290,8 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
       {/* Page turns: the outer quarters of the screen. Real buttons, so a keyboard or a screen reader can turn too. */}
       {ready && !error ? (
         <>
-          <Edge dir={-1} onTurn={turn} />
-          <Edge dir={1} onTurn={turn} />
+          <Edge dir={-1} onTurn={turn} onHold={holdWord} />
+          <Edge dir={1} onTurn={turn} onHold={holdWord} />
         </>
       ) : null}
 
@@ -331,6 +396,8 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
         </section>
       ) : null}
 
+      {word ? <LookUp word={word} theme={t} onClose={() => setWord(null)} /> : null}
+
       {panel === "contents" ? (
         <nav aria-label="Contents" className="absolute inset-y-0 right-0 z-30 flex w-[min(22rem,88vw)] flex-col border-l pt-[env(safe-area-inset-top)] shadow-[-18px_0_44px_-20px_rgb(0_0_0/0.45)]" style={{ background: t.dark ? "#1b1926" : "#fffdf9", borderColor: t.line, color: t.ink }}>
           <div className="flex h-12 shrink-0 items-center justify-between pl-4 pr-1.5">
@@ -368,14 +435,46 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
 }
 
 /** A page-turn zone: an outer quarter of the screen. A tap, a click or a sideways swipe that starts on it turns the page. */
-function Edge({ dir, onTurn }: { dir: 1 | -1; onTurn: (dir: 1 | -1) => void }) {
+function Edge({ dir, onTurn, onHold }: { dir: 1 | -1; onTurn: (dir: 1 | -1) => void; onHold: (x: number, y: number) => void }) {
   const swipe = useRef<{ x: number; y: number } | null>(null);
+  const hold = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
+  const held = useRef(false);
   const Icon = dir > 0 ? ChevronRight : ChevronLeft;
+  const cancelHold = () => {
+    if (hold.current) clearTimeout(hold.current.timer);
+    hold.current = null;
+  };
   return (
     <button
       type="button"
+      data-page-edge=""
       aria-label={dir > 0 ? "Next page" : "Previous page"}
-      onClick={() => onTurn(dir)}
+      onClick={() => {
+        // The click that ends a held press is not a turn.
+        if (held.current) return void (held.current = false);
+        onTurn(dir);
+      }}
+      onPointerDown={(e) => {
+        cancelHold();
+        held.current = false;
+        const { clientX: x, clientY: y } = e;
+        hold.current = {
+          x,
+          y,
+          timer: setTimeout(() => {
+            hold.current = null;
+            held.current = true;
+            onHold(x, y);
+          }, 500),
+        };
+      }}
+      onPointerMove={(e) => {
+        const h = hold.current;
+        if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10) cancelHold();
+      }}
+      onPointerUp={cancelHold}
+      onPointerCancel={cancelHold}
+      onContextMenu={(e) => held.current && e.preventDefault()}
       onTouchStart={(e) => {
         const p = e.changedTouches[0];
         swipe.current = p ? { x: p.clientX, y: p.clientY } : null;
@@ -392,9 +491,52 @@ function Edge({ dir, onTurn }: { dir: 1 | -1; onTurn: (dir: 1 | -1) => void }) {
           onTurn(dx < 0 ? 1 : -1);
         }
       }}
-      className={cn("group absolute bottom-[calc(2.5rem+env(safe-area-inset-bottom))] top-[calc(3rem+env(safe-area-inset-top))] z-10 flex w-[22%] max-w-[180px] items-center focus-visible:outline-none", dir > 0 ? "right-0 justify-end pr-1" : "left-0 justify-start pl-1")}
+      className={cn("group absolute bottom-[calc(2.5rem+env(safe-area-inset-bottom))] [-webkit-touch-callout:none] top-[calc(3rem+env(safe-area-inset-top))] z-10 flex w-[22%] max-w-[180px] items-center focus-visible:outline-none", dir > 0 ? "right-0 justify-end pr-1" : "left-0 justify-start pl-1")}
     >
       <Icon className="size-7 opacity-0 motion-safe:transition-opacity group-hover:opacity-40 group-focus-visible:opacity-70" aria-hidden />
     </button>
   );
+}
+
+/**
+ * Select the word under a point, looking through the page-turn zones and into the EPUB's frames, and return it.
+ * Null when there is no text there.
+ */
+function selectWordAt(x: number, y: number): string | null {
+  const edges = [...document.querySelectorAll<HTMLElement>("[data-page-edge]")];
+  edges.forEach((e) => (e.style.pointerEvents = "none"));
+  try {
+    let doc: Document = document;
+    let px = x;
+    let py = y;
+    const under = document.elementFromPoint(x, y);
+    if (under instanceof HTMLIFrameElement && under.contentDocument) {
+      const r = under.getBoundingClientRect();
+      doc = under.contentDocument;
+      px = x - r.left;
+      py = y - r.top;
+    }
+    const d = doc as Document & { caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null; caretRangeFromPoint?: (x: number, y: number) => Range | null };
+    const pos = d.caretPositionFromPoint?.(px, py);
+    const range = pos ? null : d.caretRangeFromPoint?.(px, py);
+    const node = pos?.offsetNode ?? range?.startContainer;
+    const at = pos?.offset ?? range?.startOffset ?? 0;
+    if (!node || node.nodeType !== Node.TEXT_NODE) return null;
+    const text = node.textContent ?? "";
+    const isWord = (c: string | undefined) => !!c && /[\p{L}\p{M}'’-]/u.test(c);
+    let a = at;
+    let b = at;
+    while (a > 0 && isWord(text[a - 1])) a--;
+    while (b < text.length && isWord(text[b])) b++;
+    if (a === b) return null;
+    const sel = doc.getSelection();
+    const word = doc.createRange();
+    word.setStart(node, a);
+    word.setEnd(node, b);
+    sel?.removeAllRanges();
+    sel?.addRange(word);
+    return text.slice(a, b);
+  } finally {
+    edges.forEach((e) => (e.style.pointerEvents = ""));
+  }
 }

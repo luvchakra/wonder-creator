@@ -67,6 +67,8 @@ export interface ViewProps {
   onToc(toc: TocItem[]): void;
   /** A tap in the middle of the page: show or hide the bars. */
   onTap(): void;
+  /** Text selected inside a view the shell can't see into (the EPUB's frames), for Look up. */
+  onWord?(text: string): void;
   onReady(): void;
   onError(message: string): void;
 }
