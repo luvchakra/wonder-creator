@@ -45,7 +45,8 @@ test.describe("Books", () => {
     await page.getByRole("navigation", { name: "Contents" }).getByRole("button", { name: "Chapter 3" }).click();
     await expect(page.frameLocator("iframe").first().getByRole("heading", { name: "Chapter 3" })).toBeVisible();
     await page.getByRole("button", { name: "Next page" }).click();
-    await page.keyboard.press("Escape"); // bring the bars back
+    await page.keyboard.press("Escape"); // bring the controls back
+    await expect(page.getByRole("button", { name: /full screen/i })).toBeVisible();
     await page.getByRole("button", { name: "Page and text" }).click();
     await page.getByRole("radio", { name: "Night" }).click();
     await expect(page.locator("[data-reader-theme='night']")).toBeVisible();

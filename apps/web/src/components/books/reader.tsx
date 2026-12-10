@@ -1,17 +1,19 @@
 "use client";
 import { KIT, cn } from "@wonder/ui";
-import { ChevronLeft, ChevronRight, List, Loader2, Minus, Plus, Type, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, List, Loader2, Maximize2, Minimize2, Minus, Plus, Type, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BackLink } from "@/components/back-link";
 import type { BookFormat } from "@/lib/books/formats";
+import { useFullscreen } from "./use-fullscreen";
 import { DEFAULT_PREFS, READER_FONTS, READER_THEMES, SIZE_MAX, SIZE_MIN, SIZE_STEP, cleanPrefs, type ReaderFont, type ReaderHandle, type ReaderPrefs, type ReaderState, type ReaderTheme, type TocItem } from "./reader-types";
 
 /**
- * The reader (docs/books.md › Reader): a book, full screen, and nothing else — like a Kindle page. It covers the app
- * chrome instead of leaving the app layout, so music keeps playing. Tap or click the middle to show the bars; the
- * edges, a swipe, or the arrow keys turn the page. Paper, text size and typeface are the reader's own and remembered
- * on the device; the place in the book is saved to the shelf. Each format's engine loads only when that format opens.
+ * The reader (docs/books.md › Reader): a book, full screen, and nothing else. It covers the app chrome instead of
+ * leaving the app layout, so music keeps playing. Tap or click the middle: the floating controls fade away and the
+ * reader takes the whole screen where the browser allows it; tap again and they fade back. The edges, a swipe, or the
+ * arrow keys turn the page. Paper, text size and typeface are the reader's own and remembered on the device; the place
+ * in the book is saved to the shelf. Each format's engine loads only when that format opens.
  */
 const Opening = () => null;
 const EpubView = dynamic(() => import("./reader-epub"), { ssr: false, loading: Opening });
@@ -132,19 +134,50 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
     handle.current = h;
   }, []);
 
+  // A tap in the middle: hiding the controls also takes the whole screen (where the browser allows it), unless the
+  // creator has left full screen during this visit; showing them leaves full screen alone.
+  const root = useRef<HTMLDivElement>(null);
+  const full = useFullscreen(root);
+  const stayWindowed = useRef(false);
+  const wasFull = useRef(false);
+  useEffect(() => {
+    if (wasFull.current && !full.active) stayWindowed.current = true;
+    wasFull.current = full.active;
+  }, [full.active]);
+  const showing = useRef(true);
+  useEffect(() => {
+    showing.current = bars || panel !== "none";
+  }, [bars, panel]);
+  const { enter: enterFull, exit: exitFull } = full;
   const onTap = useCallback(() => {
+    const hide = showing.current;
     setPanel("none");
-    setBars((b) => !b);
-  }, []);
+    setBars(!hide);
+    if (hide && !stayWindowed.current) void enterFull();
+  }, [enterFull]);
+  const toggleFull = () => {
+    if (full.active) {
+      stayWindowed.current = true;
+      void exitFull();
+    } else {
+      stayWindowed.current = false;
+      void enterFull();
+      setBars(false);
+      setPanel("none");
+    }
+  };
   const onReady = useCallback(() => setReady(true), []);
 
-  const barBase = "absolute inset-x-0 z-20 motion-safe:transition-[opacity,transform] motion-safe:duration-200 focus-within:translate-y-0 focus-within:opacity-100";
-  const barSurface = { background: t.dark ? "rgb(28 26 38 / 0.94)" : "rgb(255 255 255 / 0.9)", borderColor: t.line, color: t.ink };
+  // One fade for all the controls; hidden, they ignore taps but come back for a keyboard (focus-within).
+  const fade = "pointer-events-none absolute inset-x-0 z-20 flex justify-between gap-2 px-3 motion-safe:transition-opacity motion-safe:duration-[240ms] focus-within:opacity-100";
+  const glass = { background: t.dark ? "rgb(34 32 46 / 0.74)" : "rgb(255 255 255 / 0.74)", borderColor: t.line, color: t.ink };
+  const glassCls = "rounded-full border shadow-[0_10px_28px_-14px_rgb(0_0_0/0.4)] backdrop-blur-xl backdrop-saturate-150";
   const iconBtn = "inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-current/10 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-current";
   const shown = bars || panel !== "none" || !ready;
+  const live = shown ? "pointer-events-auto" : "pointer-events-none focus-within:pointer-events-auto";
 
   return (
-    <div className="fixed inset-0 z-[70] select-none overflow-hidden" style={{ background: t.bg, color: t.ink }} data-reader-theme={prefs.theme}>
+    <div ref={root} className="fixed inset-0 z-[70] select-none overflow-hidden" style={{ background: t.bg, color: t.ink }} data-reader-theme={prefs.theme}>
       {t.grain ? <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60 mix-blend-multiply" style={{ backgroundImage: `url(${KIT.texture.texturePaper.svg})`, backgroundSize: "512px" }} /> : null}
 
       {/* The page. Its margins never move when the bars come and go. */}
@@ -197,38 +230,33 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
         </>
       ) : null}
 
-      {/* The running head and foot, always there and always quiet. */}
-      <p aria-hidden className="pointer-events-none absolute inset-x-16 top-[calc(0.9rem+env(safe-area-inset-top))] truncate text-center font-display text-[13px] italic" style={{ color: t.muted }}>
-        {state.label && format === "epub" ? state.label : title}
-      </p>
-      <p className="pointer-events-none absolute inset-x-6 bottom-[calc(0.7rem+env(safe-area-inset-bottom))] flex justify-between gap-4 text-[12px] tabular-nums" style={{ color: t.muted }}>
-        <span className="truncate">{format === "epub" ? "" : state.label}</span>
-        <span>{ready ? pct(state.progress) : ""}</span>
-      </p>
-
-      {/* Top bar */}
-      <header className={cn(barBase, "top-0 border-b pt-[env(safe-area-inset-top)] backdrop-blur", shown ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0 focus-within:pointer-events-auto")} style={barSurface}>
-        <div className="mx-auto flex h-12 max-w-[1180px] items-center gap-1 px-1.5">
+      {/* The controls float over the page, Apple Books style, and fade away together. Nothing else sits on the page. */}
+      <header className={cn(fade, "top-0 items-start pt-[calc(0.5rem+env(safe-area-inset-top))]", shown ? "opacity-100" : "opacity-0")}>
+        <span className={cn(glassCls, "shrink-0", live)} style={glass}>
           <BackLink variant="icon" home="/books" homeLabel="your shelf" onBeforeLeave={flush} className="text-current hover:bg-current/10" />
-          <div className="min-w-0 flex-1 px-1">
-            <h1 className="truncate font-display text-[16px] leading-tight">{title}</h1>
-            {author ? <p className="truncate text-[12px]" style={{ color: t.muted }}>{author}</p> : null}
-          </div>
-          {toc.length ? (
-            <button type="button" aria-label="Contents" aria-expanded={panel === "contents"} onClick={() => setPanel((p) => (p === "contents" ? "none" : "contents"))} className={iconBtn}>
-              <List className="size-5" aria-hidden />
-            </button>
+        </span>
+        <div className={cn(glassCls, "min-w-0 max-w-[min(30rem,62%)] px-4 py-1.5 text-center", live)} style={glass}>
+          <h1 className="truncate font-display text-[15px] leading-tight">{title}</h1>
+          {format === "epub" && state.label ? (
+            <p className="truncate text-[12px]" style={{ color: t.muted }}>{state.label}</p>
+          ) : author ? (
+            <p className="truncate text-[12px]" style={{ color: t.muted }}>{author}</p>
           ) : null}
-          <button type="button" aria-label="Page and text" aria-expanded={panel === "display"} onClick={() => setPanel((p) => (p === "display" ? "none" : "display"))} className={iconBtn}>
-            <Type className="size-5" aria-hidden />
-          </button>
         </div>
+        {full.supported ? (
+          <span className={cn(glassCls, "shrink-0", live)} style={glass}>
+            <button type="button" aria-label={full.active ? "Exit full screen" : "Full screen"} aria-pressed={full.active} onClick={toggleFull} className={iconBtn}>
+              {full.active ? <Minimize2 className="size-[18px]" aria-hidden /> : <Maximize2 className="size-[18px]" aria-hidden />}
+            </button>
+          </span>
+        ) : (
+          <span aria-hidden className="size-11 shrink-0" />
+        )}
       </header>
 
-      {/* Bottom bar: where you are, and a way to move through the whole book. */}
-      <footer className={cn(barBase, "bottom-0 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur", shown && ready ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0 focus-within:pointer-events-auto")} style={barSurface}>
-        <div className="mx-auto flex h-12 max-w-[760px] items-center gap-3 px-4">
-          <span className="min-w-0 flex-1 truncate text-[12.5px]" style={{ color: t.muted }}>
+      <footer className={cn(fade, "bottom-0 items-end pb-[calc(0.5rem+env(safe-area-inset-bottom))]", shown && ready ? "opacity-100" : "opacity-0")}>
+        <div className={cn(glassCls, "flex h-11 min-w-0 max-w-[560px] flex-1 items-center gap-3 pl-4 pr-3 sm:mx-auto", live)} style={glass}>
+          <span className="hidden min-w-0 max-w-[40%] truncate text-[12.5px] sm:block" style={{ color: t.muted }}>
             {state.label || title}
           </span>
           <input
@@ -240,15 +268,28 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
             aria-label="Place in the book"
             aria-valuetext={`${pct(state.progress)} read`}
             onChange={(e) => handle.current?.goTo(Number(e.target.value) / 1000)}
-            className="h-11 w-[46%] min-w-[120px] cursor-pointer"
+            className="h-11 min-w-[96px] flex-1 cursor-pointer"
             style={{ accentColor: t.link }}
           />
-          <span className="w-10 text-right text-[12.5px] tabular-nums">{pct(state.progress)}</span>
+          <span className="text-right text-[12.5px] tabular-nums" style={{ color: t.muted }}>
+            {format !== "epub" && state.label ? <span className="sm:hidden">{state.label.replace(/^Page /, "")}</span> : null}
+            <span className={cn(format !== "epub" && state.label && "hidden sm:inline")}>{pct(state.progress)}</span>
+          </span>
+        </div>
+        <div className={cn(glassCls, "flex shrink-0", live)} style={glass}>
+          {toc.length ? (
+            <button type="button" aria-label="Contents" aria-expanded={panel === "contents"} onClick={() => setPanel((p) => (p === "contents" ? "none" : "contents"))} className={iconBtn}>
+              <List className="size-5" aria-hidden />
+            </button>
+          ) : null}
+          <button type="button" aria-label="Page and text" aria-expanded={panel === "display"} onClick={() => setPanel((p) => (p === "display" ? "none" : "display"))} className={iconBtn}>
+            <Type className="size-5" aria-hidden />
+          </button>
         </div>
       </footer>
 
       {panel === "display" ? (
-        <section aria-label="Page and text" className="absolute right-2 top-[calc(3.25rem+env(safe-area-inset-top))] z-30 w-[min(20rem,calc(100vw-1rem))] rounded-2xl border p-3 shadow-[0_18px_44px_-16px_rgb(0_0_0/0.45)]" style={{ background: t.dark ? "#211f2d" : "#ffffff", borderColor: t.line, color: t.ink }}>
+        <section aria-label="Page and text" className="absolute bottom-[calc(3.75rem+env(safe-area-inset-bottom))] right-3 z-30 w-[min(20rem,calc(100vw-1rem))] rounded-2xl border p-3 shadow-[0_18px_44px_-16px_rgb(0_0_0/0.45)]" style={{ background: t.dark ? "#211f2d" : "#ffffff", borderColor: t.line, color: t.ink }}>
           <p className="text-[11px] font-semibold uppercase tracking-[0.1em]" style={{ color: t.muted }}>Paper</p>
           <div role="radiogroup" aria-label="Paper" className="mt-1.5 grid grid-cols-4 gap-2">
             {(Object.keys(READER_THEMES) as ReaderTheme[]).map((k) => (

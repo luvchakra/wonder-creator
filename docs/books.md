@@ -40,8 +40,14 @@ to their Kindle. It is private. Nobody else ever sees a book, its cover, or that
 
 ## Reader
 
-Kindle-like: the page and nothing else. Tap or click the middle to show the bars; the outer quarters, a swipe, the
-arrow keys, Page Up/Down or Space turn the page; Escape toggles the bars. The page-turn zones are real buttons.
+Apple Books–like: the page and nothing else. The controls float over the page as translucent pills (Back, the title and
+Full screen at the top; the place slider, Contents and Page and text at the bottom) and fade in and out together.
+Tapping or clicking the middle hides them and takes the whole screen through the Fullscreen API where the browser has
+it for pages (not iPhone Safari, where hiding the controls is the whole effect); tapping again brings the controls back
+without leaving full screen. Once the creator leaves full screen (the button or the browser's Escape), taps stop
+re-entering it for that visit; the Full screen button turns it back on. Leaving the reader ends full screen. There is no
+running head or page number while the controls are hidden. The outer quarters, a swipe, the arrow keys, Page Up/Down
+or Space turn the page; Escape toggles the controls. The page-turn zones are real buttons.
 
 * **EPUB** — paginated (two pages side by side from 1000px), in **sandboxed frames where scripts never run**
   (`allow-same-origin` only; scripts are also stripped from each chapter). The book's own stylesheets and fonts load as
