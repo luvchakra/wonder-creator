@@ -374,4 +374,4 @@ The same 7 tests had failed since the 7 Dec nightly (on 9d48a7d); the 8 and 9 De
 - Material Details: "Added to …" / "Removed from …" now shows inside Details, under Collections, where the action is; it was hidden behind the sheet.
 - WAV material: the owner gets the voice editor (since the 21 Oct voice editor); the spec checks its player instead of a visible `<audio controls>`.
 - Help: the Kindle address hint no longer writes "@kindle.com", which the no-contact-address check reads as an email address.
-- Books: "Blocked script execution in 'about:srcdoc'" comes from Playwright's trace recorder in the reader's sandboxed frames (reproduced with a bare sandboxed frame; gone with `--trace off`). The console guard allows that one message.
+- Books: the Kindle spec expects "Sending to Kindle isn’t connected." without Try again (PR 217 changed the shelf). "Blocked script execution in 'about:srcdoc'" comes from Playwright's trace recorder in the reader's sandboxed frames (reproduced with a bare sandboxed frame; gone with `--trace off`). The console guard allows that one message.

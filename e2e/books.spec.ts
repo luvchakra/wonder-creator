@@ -125,7 +125,10 @@ test.describe("Books", () => {
     await page.getByRole("button", { name: /More for The Harbour/ }).click();
     await page.getByRole("menuitem", { name: "Send to Kindle" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "Sending to Kindle isn't connected" })).toBeVisible();
+    // After a reload the cover says why, without Try again, until a mailbox is connected (docs/books.md).
     await page.reload();
-    await expect(page.getByRole("button", { name: /Not sent · Try again/ })).toBeVisible();
+    const harbour = page.getByRole("listitem").filter({ hasText: "The Harbour" });
+    await expect(harbour.getByText("Sending to Kindle isn't connected.")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Try again/ })).toHaveCount(0);
   });
 });
