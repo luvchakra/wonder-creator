@@ -83,7 +83,10 @@ it for pages (not iPhone Safari, where hiding the controls is the whole effect);
 without leaving full screen. Once the creator leaves full screen (the button or the browser's Escape), taps stop
 re-entering it for that visit; the Full screen button turns it back on. Leaving the reader ends full screen. There is no
 running head or page number while the controls are hidden. The outer quarters, a swipe, the arrow keys, Page Up/Down
-or Space turn the page; Escape toggles the controls. The page-turn zones are real buttons.
+or Space turn the page. A swipe follows the finger as soon as it moves sideways and turns on a 30px drag or a quick
+flick (12px at 0.25px/ms); less springs back; vertical moves and long presses are left alone. Word, text and reflowed
+PDF pages are laid out at a whole-pixel width with counted columns and `overflow: clip`, so page 300 starts exactly
+on the margin like page 1; Escape toggles the controls. The page-turn zones are real buttons.
 
 * **EPUB** — paginated (two pages side by side from 1000px), in **sandboxed frames where scripts never run**
   (`allow-same-origin` only; scripts are also stripped from each chapter). The book's own stylesheets and fonts load as
@@ -117,6 +120,12 @@ or Space turn the page; Escape toggles the controls. The page-turn zones are rea
   page-turn zones (a held press there selects the word underneath instead of turning). `GET /api/v1/books/define`
   sends only that one word, through `safeFetch`, to the Free Dictionary API (Wiktionary); the answer is parsed into
   plain fields and shown with its source (CC BY-SA). No entry → "No definition found"; unreachable → Try again.
+* **Opening fast** (`lib/books/local-cache.ts`): the book's file and its reflowed pages are kept on the device in
+  IndexedDB (the 3 most recent files, the 12 most recent reflows; keyed by book, checked against its size and
+  `REFLOW_VERSION`). A PDF reflowed before opens straight from the device without downloading or reading the file. The
+  first time, the original pages show as soon as the file is in, the words are reflowed in the background (yielding
+  to the page every ~24ms, "Fitting pages to your screen · N%"), and the view switches at the same place when ready.
+  Removing a book forgets it on the device; signing out deletes the whole cache. Best effort: no IndexedDB, no cache.
 * Each format's engine (`epubjs`, pdf.js through `unpdf`, `fflate`) loads only when that format opens.
 
 ## Send to Kindle

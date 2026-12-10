@@ -172,7 +172,8 @@ export function FindBooks({ open, onOpenChange, onAdded }: { open: boolean; onOp
 
       {trying ? (
         <Reader
-          id={null}
+          id={`found:${trying.book.ref}`}
+          version={trying.path}
           title={trying.book.title}
           author={trying.book.author}
           format={trying.book.format}

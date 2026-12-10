@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BackLink } from "@/components/back-link";
 import type { BookFormat } from "@/lib/books/formats";
 import { lookupWord } from "@/lib/books/dictionary";
+import { FLOW_MAX_BLOCKS, type FlowBlock } from "@/lib/books/flow";
+import { cacheGet, cachePut } from "@/lib/books/local-cache";
 import { LookUp } from "./look-up";
 import { useFullscreen } from "./use-fullscreen";
 import { DEFAULT_PREFS, READER_FONTS, READER_THEMES, TEXT_SIZES, cleanPrefs, nearestSize, type ReaderFont, type ReaderHandle, type ReaderPrefs, type ReaderState, type ReaderTheme, type TocItem } from "./reader-types";
@@ -23,7 +25,11 @@ const PdfView = dynamic(() => import("./reader-pdf"), { ssr: false, loading: Ope
 const FlowView = dynamic(() => import("./reader-flow"), { ssr: false, loading: Opening });
 
 const PREFS_KEY = "wc.reader.prefs";
+const EMPTY = new Uint8Array(0);
 const pct = (p: number) => `${Math.round(p * 100)}%`;
+
+/** Bump when `pdf-reflow.ts` changes what it makes, so books reflowed by an older version are made again. */
+const REFLOW_VERSION = "2";
 
 /** Trying a found book before it is on the shelf: Close instead of Back, Save to shelf instead of Full screen, no place kept. */
 export interface ReaderPreview {
@@ -32,7 +38,8 @@ export interface ReaderPreview {
   saving: boolean;
 }
 
-export function Reader({ id, title, author, format, fileUrl, position, progress, preview }: { id: string | null; title: string; author: string | null; format: BookFormat; fileUrl: string | null; position: string | null; progress: number; preview?: ReaderPreview }) {
+export function Reader({ id, title, author, format, fileUrl, version, position, progress, preview }: { id: string; title: string; author: string | null; format: BookFormat; fileUrl: string | null; version: string; position: string | null; progress: number; preview?: ReaderPreview }) {
+  const trial = !!preview;
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
   const [error, setError] = useState<string | null>(fileUrl ? null : "We couldn't find this book's file.");
   const [attempt, setAttempt] = useState(0);
@@ -71,27 +78,92 @@ export function Reader({ id, title, author, format, fileUrl, position, progress,
       return next;
     });
 
-  // The file itself, straight from storage through a short-lived link.
+  // Opening fast (docs/books.md › Reader › Opening fast). A PDF reflowed before opens straight from this device,
+  // without downloading or reading the file. Otherwise the file comes from this device's cache or from storage; a PDF
+  // then shows its original pages at once while its words are reflowed in the background, and switches when ready.
+  const [reflowed, setReflowed] = useState<FlowBlock[] | null>(null);
+  const [checked, setChecked] = useState(format !== "pdf");
+  const [fitting, setFitting] = useState<number | null>(null);
+  const reflowKey = `${version}:${REFLOW_VERSION}`;
   useEffect(() => {
-    if (!fileUrl) return;
+    if (format !== "pdf") return;
+    let dead = false;
+    void cacheGet<FlowBlock[]>("reflow", id, reflowKey).then((b) => {
+      if (dead) return;
+      if (b?.length) setReflowed(b);
+      setChecked(true);
+    });
+    return () => {
+      dead = true;
+    };
+  }, [format, id, reflowKey]);
+
+  const needFile = checked && !(reflowPdf && reflowed);
+  useEffect(() => {
+    if (!fileUrl || !needFile || bytes) return;
     const ctl = new AbortController();
-    fetch(fileUrl, { signal: ctl.signal })
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("fetch"))))
-      .then((b) => setBytes(new Uint8Array(b)))
-      .catch(() => !ctl.signal.aborted && setError("We couldn't load this book. Check your connection and try again."));
+    void (async () => {
+      const local = await cacheGet<Uint8Array>("files", id, version);
+      if (ctl.signal.aborted) return;
+      if (local) return setBytes(local);
+      try {
+        const r = await fetch(fileUrl, { signal: ctl.signal });
+        if (!r.ok) throw new Error("fetch");
+        const b = new Uint8Array(await r.arrayBuffer());
+        setBytes(b);
+        void cachePut("files", id, version, b);
+      } catch {
+        if (!ctl.signal.aborted) setError("We couldn't load this book. Check your connection and try again.");
+      }
+    })();
     return () => ctl.abort();
-  }, [fileUrl, attempt]);
+  }, [fileUrl, attempt, needFile, bytes, id, version]);
+
+  const where = useRef(state.progress);
+  useEffect(() => {
+    where.current = state.progress;
+  }, [state.progress]);
+  const wantReflow = format === "pdf" && prefs.pdf === "text" && !noText && !reflowed && !!bytes;
+  useEffect(() => {
+    if (!wantReflow || !bytes) return;
+    const ctl = new AbortController();
+    void (async () => {
+      try {
+        const [{ openPdf, pdfTextPages }, { hasReadableText, reflow }] = await Promise.all([import("@/lib/books/pdf"), import("@/lib/books/pdf-reflow")]);
+        const doc = await openPdf(bytes.slice());
+        try {
+          setFitting(0);
+          const pages = await pdfTextPages(doc, setFitting, ctl.signal);
+          if (!hasReadableText(pages)) return setNoText(true);
+          const blocks = reflow(pages).slice(0, FLOW_MAX_BLOCKS);
+          if (ctl.signal.aborted) return;
+          // Carry on from where the original pages had got to.
+          setStart({ position: null, progress: where.current });
+          setReady(false);
+          setReflowed(blocks);
+          void cachePut("reflow", id, reflowKey, blocks);
+        } finally {
+          await doc.destroy();
+        }
+      } catch {
+        /* the original pages stay */
+      } finally {
+        if (!ctl.signal.aborted) setFitting(null);
+      }
+    })();
+    return () => ctl.abort();
+  }, [wantReflow, bytes, id, reflowKey]);
 
   // Keep the place: a moment after each turn, and when the page is left.
   const saved = useRef(position ?? "");
   const pending = useRef<ReaderState | null>(null);
   const flush = useCallback(() => {
     const s = pending.current;
-    if (!id || !s || !s.position || s.position === saved.current) return;
+    if (trial || !s || !s.position || s.position === saved.current) return;
     saved.current = s.position;
     pending.current = null;
     void fetch(`/api/v1/books/${id}`, { method: "PATCH", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ position: s.position, progress: Math.round(s.progress * 10000) / 10000 }) }).catch(() => undefined);
-  }, [id]);
+  }, [id, trial]);
   useEffect(() => {
     if (!ready) return;
     pending.current = state;
@@ -182,6 +254,76 @@ export function Reader({ id, title, author, format, fileUrl, position, progress,
     setWord(null);
   }, []);
 
+  // Swiping: the page follows the finger as soon as it moves sideways, and turns on a short drag or a quick flick;
+  // anything less springs back. Vertical moves (scrolling a tall PDF page) and long presses are left alone.
+  const swipedAt = useRef(0);
+  const gesture = useRef<{ active: boolean; dead: boolean } | null>(null);
+  const reduceMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const onDrag = useCallback(
+    (phase: "start" | "move" | "end", dx: number, dy: number, ms: number) => {
+      const el = pageRef.current;
+      if (phase === "start") {
+        gesture.current = { active: false, dead: false };
+        return;
+      }
+      const g = gesture.current;
+      if (!g || g.dead) return;
+      if (phase === "move") {
+        if (!g.active) {
+          if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) g.active = true;
+          else if (Math.abs(dy) > 12) g.dead = true;
+        }
+        if (g.active && el && !reduceMotion()) {
+          const w = el.clientWidth || 400;
+          el.style.transform = `translateX(${dx}px)`;
+          el.style.opacity = String(1 - Math.min(0.45, (Math.abs(dx) / w) * 0.7));
+        }
+        return;
+      }
+      gesture.current = null;
+      const speed = Math.abs(dx) / Math.max(1, ms);
+      const sideways = Math.abs(dx) > Math.abs(dy) * 1.2;
+      const turns = sideways && (Math.abs(dx) > 30 || (Math.abs(dx) > 12 && speed > 0.25));
+      const from = el?.style.transform;
+      if (el) {
+        el.style.transform = "";
+        el.style.opacity = "";
+      }
+      if (turns) {
+        swipedAt.current = Date.now();
+        turn(dx < 0 ? 1 : -1);
+      } else if (el && from && typeof el.animate === "function") {
+        if (g.active) swipedAt.current = Date.now();
+        el.animate([{ transform: from }, { transform: "translateX(0)" }], { duration: 180, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
+      }
+    },
+    [turn],
+  );
+  const finger = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
+  const fingerHandlers = {
+    onPointerDown: (e: React.PointerEvent) => {
+      // Only a finger on the page itself: never the controls, the slider or an open card.
+      if (e.pointerType !== "touch" || !e.isPrimary || (e.target as Element).closest("header,footer,nav,section,input")) return;
+      finger.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
+      onDrag("start", 0, 0, 0);
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      const f = finger.current;
+      if (f && f.id === e.pointerId) onDrag("move", e.clientX - f.x, e.clientY - f.y, e.timeStamp - f.t);
+    },
+    onPointerUp: (e: React.PointerEvent) => {
+      const f = finger.current;
+      if (!f || f.id !== e.pointerId) return;
+      finger.current = null;
+      onDrag("end", e.clientX - f.x, e.clientY - f.y, e.timeStamp - f.t);
+    },
+    onPointerCancel: () => {
+      if (!finger.current) return;
+      finger.current = null;
+      onDrag("end", 0, 0, 1);
+    },
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
@@ -225,6 +367,8 @@ export function Reader({ id, title, author, format, fileUrl, position, progress,
   }, [bars, panel]);
   const { enter: enterFull, exit: exitFull } = full;
   const onTap = useCallback(() => {
+    // The lift at the end of a swipe is not a tap.
+    if (Date.now() - swipedAt.current < 450) return;
     const hide = showing.current;
     setPanel("none");
     setWord(null);
@@ -253,17 +397,24 @@ export function Reader({ id, title, author, format, fileUrl, position, progress,
   const live = shown ? "pointer-events-auto" : "pointer-events-none focus-within:pointer-events-auto";
 
   return (
-    <div ref={root} className="fixed inset-0 z-[70] select-none overflow-hidden" style={{ background: t.bg, color: t.ink }} data-reader-theme={prefs.theme}>
+    <div ref={root} className="fixed inset-0 z-[70] select-none overflow-hidden" style={{ background: t.bg, color: t.ink, touchAction: "pan-y pinch-zoom" }} data-reader-theme={prefs.theme} {...fingerHandlers}>
       {t.grain ? <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60 mix-blend-multiply" style={{ backgroundImage: `url(${KIT.texture.texturePaper.svg})`, backgroundSize: "512px" }} /> : null}
 
       {/* The page. Its margins never move when the bars come and go. */}
       <main ref={mainRef} className="absolute inset-x-0 bottom-[calc(2.5rem+env(safe-area-inset-bottom))] top-[calc(3rem+env(safe-area-inset-top))] select-text">
         <div ref={pageRef} className={cn("mx-auto size-full", format === "pdf" && !reflowPdf ? "max-w-[1100px] px-0 sm:px-4" : "max-w-[1180px] px-5 sm:px-10")}>
-          {bytes && !error && format === "epub" ? <EpubView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onWord={onWord} onReady={onReady} onError={setError} /> : null}
-          {bytes && !error && format === "pdf" && !reflowPdf ? <PdfView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} /> : null}
-          {bytes && !error && (format === "txt" || format === "docx" || reflowPdf) ? <FlowView key={format} bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} onNoText={() => setNoText(true)} format={format === "pdf" ? "pdf" : format === "docx" ? "docx" : "txt"} /> : null}
+          {bytes && !error && format === "epub" ? <EpubView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onWord={onWord} onDrag={onDrag} onReady={onReady} onError={setError} /> : null}
+          {bytes && !error && format === "pdf" && !(reflowPdf && reflowed) ? <PdfView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} /> : null}
+          {!error && format === "pdf" && reflowPdf && reflowed ? <FlowView key="pdf-text" bytes={EMPTY} ready={reflowed} format="pdf" start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} /> : null}
+          {bytes && !error && (format === "txt" || format === "docx") ? <FlowView key={format} bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} format={format} /> : null}
         </div>
       </main>
+
+      {fitting !== null && ready && !error ? (
+        <p role="status" className="pointer-events-none absolute inset-x-0 bottom-[calc(3.9rem+env(safe-area-inset-bottom))] z-10 mx-auto w-fit rounded-full border px-3 py-1 text-[12px] tabular-nums shadow-sm backdrop-blur" style={{ background: t.dark ? "rgb(34 32 46 / 0.8)" : "rgb(255 255 255 / 0.8)", borderColor: t.line, color: t.muted }}>
+          Fitting pages to your screen · {pct(fitting)}
+        </p>
+      ) : null}
 
       {!ready && !error ? (
         <div role="status" className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 px-8 text-center">
@@ -301,8 +452,8 @@ export function Reader({ id, title, author, format, fileUrl, position, progress,
       {/* Page turns: the outer quarters of the screen. Real buttons, so a keyboard or a screen reader can turn too. */}
       {ready && !error ? (
         <>
-          <Edge dir={-1} onTurn={turn} onHold={holdWord} />
-          <Edge dir={1} onTurn={turn} onHold={holdWord} />
+          <Edge dir={-1} onTurn={turn} onHold={holdWord} swiped={swipedAt} />
+          <Edge dir={1} onTurn={turn} onHold={holdWord} swiped={swipedAt} />
         </>
       ) : null}
 
@@ -496,9 +647,8 @@ export function Reader({ id, title, author, format, fileUrl, position, progress,
   );
 }
 
-/** A page-turn zone: an outer quarter of the screen. A tap, a click or a sideways swipe that starts on it turns the page. */
-function Edge({ dir, onTurn, onHold }: { dir: 1 | -1; onTurn: (dir: 1 | -1) => void; onHold: (x: number, y: number) => void }) {
-  const swipe = useRef<{ x: number; y: number } | null>(null);
+/** A page-turn zone: an outer quarter of the screen. A tap or a click turns the page; a press held on it looks up the word underneath. */
+function Edge({ dir, onTurn, onHold, swiped }: { dir: 1 | -1; onTurn: (dir: 1 | -1) => void; onHold: (x: number, y: number) => void; swiped: { current: number } }) {
   const hold = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
   const held = useRef(false);
   const Icon = dir > 0 ? ChevronRight : ChevronLeft;
@@ -514,6 +664,8 @@ function Edge({ dir, onTurn, onHold }: { dir: 1 | -1; onTurn: (dir: 1 | -1) => v
       onClick={() => {
         // The click that ends a held press is not a turn.
         if (held.current) return void (held.current = false);
+        // The lift at the end of a swipe already turned (or sprang back): it is not also a tap.
+        if (Date.now() - swiped.current < 450) return;
         onTurn(dir);
       }}
       onPointerDown={(e) => {
@@ -537,22 +689,6 @@ function Edge({ dir, onTurn, onHold }: { dir: 1 | -1; onTurn: (dir: 1 | -1) => v
       onPointerUp={cancelHold}
       onPointerCancel={cancelHold}
       onContextMenu={(e) => held.current && e.preventDefault()}
-      onTouchStart={(e) => {
-        const p = e.changedTouches[0];
-        swipe.current = p ? { x: p.clientX, y: p.clientY } : null;
-      }}
-      onTouchEnd={(e) => {
-        const p = e.changedTouches[0];
-        const s = swipe.current;
-        swipe.current = null;
-        if (!p || !s) return;
-        const dx = p.clientX - s.x;
-        if (Math.abs(dx) > 50 && Math.abs(p.clientY - s.y) < 60) {
-          // The swipe decides the direction; the click that would follow is not a second turn.
-          e.preventDefault();
-          onTurn(dx < 0 ? 1 : -1);
-        }
-      }}
       className={cn("group absolute bottom-[calc(2.5rem+env(safe-area-inset-bottom))] [-webkit-touch-callout:none] top-[calc(3rem+env(safe-area-inset-top))] z-10 flex w-[22%] max-w-[180px] items-center focus-visible:outline-none", dir > 0 ? "right-0 justify-end pr-1" : "left-0 justify-start pl-1")}
     >
       <Icon className="size-7 opacity-0 motion-safe:transition-opacity group-hover:opacity-40 group-focus-visible:opacity-70" aria-hidden />

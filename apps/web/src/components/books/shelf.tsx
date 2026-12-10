@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { type Ref, useCallback, useEffect, useId, useRef, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
+import { cacheForget } from "@/lib/books/local-cache";
 import { BOOK_ACCEPT, BOOK_MAX_BYTES, BOOKS_PER_UPLOAD, FORMATS_IN_WORDS, FORMAT_LABEL, chooseBooks, READABLE, kindleErrorMessage, sizeLabel } from "@/lib/books/formats";
 import type { Book, KindleSettings } from "@/lib/books/service";
 import { droppedFiles } from "@/lib/books/drop";
@@ -143,6 +144,7 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
     setBusy(true);
     try {
       await api(`/api/v1/books/${removing.id}`, { method: "DELETE" });
+      void cacheForget(removing.id);
       setBooks((all) => all.filter((b) => b.id !== removing.id));
       setRemoving(null);
     } catch (e) {

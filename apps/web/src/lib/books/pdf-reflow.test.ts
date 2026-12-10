@@ -51,6 +51,23 @@ describe("Reflowing a PDF's words", () => {
     ]);
   });
 
+  it("puts a drop cap back at the start of its word, and the lines beside it stay text", () => {
+    // "S" set three lines tall beside "eamus dressed…", its baseline on the third line.
+    const runs: TextRun[] = [
+      { str: "PROFESSOR UMBRIDGE", x: 72, y: 120, size: 20, width: 260 },
+      { str: "eamus dressed at top speed next morning and left the", x: 110, y: 170, size: 11, width: 430 },
+      { str: "dormitory before Harry had even put on his socks. And", x: 110, y: 185, size: 11, width: 430 },
+      { str: "S", x: 72, y: 200, size: 46, width: 30 },
+      { str: "then he was gone, the door swinging behind him as he", x: 110, y: 200, size: 11, width: 430 },
+      { str: "went, and nobody said a word about it at breakfast.", x: 72, y: 215, size: 11, width: 400 },
+    ];
+    const blocks = reflow([{ width: 612, height: 792, runs }]);
+    expect(blocks).toEqual([
+      { kind: "h1", text: "PROFESSOR UMBRIDGE" },
+      { kind: "p", text: "Seamus dressed at top speed next morning and left the dormitory before Harry had even put on his socks. And then he was gone, the door swinging behind him as he went, and nobody said a word about it at breakfast." },
+    ]);
+  });
+
   it("only reflows a book with real text on most pages, so a scanned book keeps its pages", () => {
     const words = page([{ text: "x".repeat(250) }]);
     const scan: TextPage = { width: 612, height: 792, runs: [] };
