@@ -47,7 +47,10 @@ it for pages (not iPhone Safari, where hiding the controls is the whole effect);
 without leaving full screen. Once the creator leaves full screen (the button or the browser's Escape), taps stop
 re-entering it for that visit; the Full screen button turns it back on. Leaving the reader ends full screen. There is no
 running head or page number while the controls are hidden. The outer quarters, a swipe, the arrow keys, Page Up/Down
-or Space turn the page; Escape toggles the controls. The page-turn zones are real buttons.
+or Space turn the page. A swipe follows the finger as soon as it moves sideways and turns on a 30px drag or a quick
+flick (12px at 0.25px/ms); less springs back; vertical moves and long presses are left alone. Word, text and reflowed
+PDF pages are laid out at a whole-pixel width with counted columns and `overflow: clip`, so page 300 starts exactly
+on the margin like page 1; Escape toggles the controls. The page-turn zones are real buttons.
 
 * **EPUB** — paginated (two pages side by side from 1000px), in **sandboxed frames where scripts never run**
   (`allow-same-origin` only; scripts are also stripped from each chapter). The book's own stylesheets and fonts load as

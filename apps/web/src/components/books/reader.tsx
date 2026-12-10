@@ -175,6 +175,76 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
     setWord(null);
   }, []);
 
+  // Swiping: the page follows the finger as soon as it moves sideways, and turns on a short drag or a quick flick;
+  // anything less springs back. Vertical moves (scrolling a tall PDF page) and long presses are left alone.
+  const swipedAt = useRef(0);
+  const gesture = useRef<{ active: boolean; dead: boolean } | null>(null);
+  const reduceMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const onDrag = useCallback(
+    (phase: "start" | "move" | "end", dx: number, dy: number, ms: number) => {
+      const el = pageRef.current;
+      if (phase === "start") {
+        gesture.current = { active: false, dead: false };
+        return;
+      }
+      const g = gesture.current;
+      if (!g || g.dead) return;
+      if (phase === "move") {
+        if (!g.active) {
+          if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) g.active = true;
+          else if (Math.abs(dy) > 12) g.dead = true;
+        }
+        if (g.active && el && !reduceMotion()) {
+          const w = el.clientWidth || 400;
+          el.style.transform = `translateX(${dx}px)`;
+          el.style.opacity = String(1 - Math.min(0.45, (Math.abs(dx) / w) * 0.7));
+        }
+        return;
+      }
+      gesture.current = null;
+      const speed = Math.abs(dx) / Math.max(1, ms);
+      const sideways = Math.abs(dx) > Math.abs(dy) * 1.2;
+      const turns = sideways && (Math.abs(dx) > 30 || (Math.abs(dx) > 12 && speed > 0.25));
+      const from = el?.style.transform;
+      if (el) {
+        el.style.transform = "";
+        el.style.opacity = "";
+      }
+      if (turns) {
+        swipedAt.current = Date.now();
+        turn(dx < 0 ? 1 : -1);
+      } else if (el && from && typeof el.animate === "function") {
+        if (g.active) swipedAt.current = Date.now();
+        el.animate([{ transform: from }, { transform: "translateX(0)" }], { duration: 180, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
+      }
+    },
+    [turn],
+  );
+  const finger = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
+  const fingerHandlers = {
+    onPointerDown: (e: React.PointerEvent) => {
+      // Only a finger on the page itself: never the controls, the slider or an open card.
+      if (e.pointerType !== "touch" || !e.isPrimary || (e.target as Element).closest("header,footer,nav,section,input")) return;
+      finger.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
+      onDrag("start", 0, 0, 0);
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      const f = finger.current;
+      if (f && f.id === e.pointerId) onDrag("move", e.clientX - f.x, e.clientY - f.y, e.timeStamp - f.t);
+    },
+    onPointerUp: (e: React.PointerEvent) => {
+      const f = finger.current;
+      if (!f || f.id !== e.pointerId) return;
+      finger.current = null;
+      onDrag("end", e.clientX - f.x, e.clientY - f.y, e.timeStamp - f.t);
+    },
+    onPointerCancel: () => {
+      if (!finger.current) return;
+      finger.current = null;
+      onDrag("end", 0, 0, 1);
+    },
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
@@ -218,6 +288,8 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
   }, [bars, panel]);
   const { enter: enterFull, exit: exitFull } = full;
   const onTap = useCallback(() => {
+    // The lift at the end of a swipe is not a tap.
+    if (Date.now() - swipedAt.current < 450) return;
     const hide = showing.current;
     setPanel("none");
     setWord(null);
@@ -246,13 +318,13 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
   const live = shown ? "pointer-events-auto" : "pointer-events-none focus-within:pointer-events-auto";
 
   return (
-    <div ref={root} className="fixed inset-0 z-[70] select-none overflow-hidden" style={{ background: t.bg, color: t.ink }} data-reader-theme={prefs.theme}>
+    <div ref={root} className="fixed inset-0 z-[70] select-none overflow-hidden" style={{ background: t.bg, color: t.ink, touchAction: "pan-y pinch-zoom" }} data-reader-theme={prefs.theme} {...fingerHandlers}>
       {t.grain ? <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60 mix-blend-multiply" style={{ backgroundImage: `url(${KIT.texture.texturePaper.svg})`, backgroundSize: "512px" }} /> : null}
 
       {/* The page. Its margins never move when the bars come and go. */}
       <main ref={mainRef} className="absolute inset-x-0 bottom-[calc(2.5rem+env(safe-area-inset-bottom))] top-[calc(3rem+env(safe-area-inset-top))] select-text">
         <div ref={pageRef} className={cn("mx-auto size-full", format === "pdf" && !reflowPdf ? "max-w-[1100px] px-0 sm:px-4" : "max-w-[1180px] px-5 sm:px-10")}>
-          {bytes && !error && format === "epub" ? <EpubView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onWord={onWord} onReady={onReady} onError={setError} /> : null}
+          {bytes && !error && format === "epub" ? <EpubView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onWord={onWord} onDrag={onDrag} onReady={onReady} onError={setError} /> : null}
           {bytes && !error && format === "pdf" && !reflowPdf ? <PdfView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} /> : null}
           {bytes && !error && (format === "txt" || format === "docx" || reflowPdf) ? <FlowView key={format} bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} onNoText={() => setNoText(true)} format={format === "pdf" ? "pdf" : format === "docx" ? "docx" : "txt"} /> : null}
         </div>
@@ -294,8 +366,8 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
       {/* Page turns: the outer quarters of the screen. Real buttons, so a keyboard or a screen reader can turn too. */}
       {ready && !error ? (
         <>
-          <Edge dir={-1} onTurn={turn} onHold={holdWord} />
-          <Edge dir={1} onTurn={turn} onHold={holdWord} />
+          <Edge dir={-1} onTurn={turn} onHold={holdWord} swiped={swipedAt} />
+          <Edge dir={1} onTurn={turn} onHold={holdWord} swiped={swipedAt} />
         </>
       ) : null}
 
@@ -476,9 +548,8 @@ export function Reader({ id, title, author, format, fileUrl, position, progress 
   );
 }
 
-/** A page-turn zone: an outer quarter of the screen. A tap, a click or a sideways swipe that starts on it turns the page. */
-function Edge({ dir, onTurn, onHold }: { dir: 1 | -1; onTurn: (dir: 1 | -1) => void; onHold: (x: number, y: number) => void }) {
-  const swipe = useRef<{ x: number; y: number } | null>(null);
+/** A page-turn zone: an outer quarter of the screen. A tap or a click turns the page; a press held on it looks up the word underneath. */
+function Edge({ dir, onTurn, onHold, swiped }: { dir: 1 | -1; onTurn: (dir: 1 | -1) => void; onHold: (x: number, y: number) => void; swiped: { current: number } }) {
   const hold = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
   const held = useRef(false);
   const Icon = dir > 0 ? ChevronRight : ChevronLeft;
@@ -494,6 +565,8 @@ function Edge({ dir, onTurn, onHold }: { dir: 1 | -1; onTurn: (dir: 1 | -1) => v
       onClick={() => {
         // The click that ends a held press is not a turn.
         if (held.current) return void (held.current = false);
+        // The lift at the end of a swipe already turned (or sprang back): it is not also a tap.
+        if (Date.now() - swiped.current < 450) return;
         onTurn(dir);
       }}
       onPointerDown={(e) => {
@@ -517,22 +590,6 @@ function Edge({ dir, onTurn, onHold }: { dir: 1 | -1; onTurn: (dir: 1 | -1) => v
       onPointerUp={cancelHold}
       onPointerCancel={cancelHold}
       onContextMenu={(e) => held.current && e.preventDefault()}
-      onTouchStart={(e) => {
-        const p = e.changedTouches[0];
-        swipe.current = p ? { x: p.clientX, y: p.clientY } : null;
-      }}
-      onTouchEnd={(e) => {
-        const p = e.changedTouches[0];
-        const s = swipe.current;
-        swipe.current = null;
-        if (!p || !s) return;
-        const dx = p.clientX - s.x;
-        if (Math.abs(dx) > 50 && Math.abs(p.clientY - s.y) < 60) {
-          // The swipe decides the direction; the click that would follow is not a second turn.
-          e.preventDefault();
-          onTurn(dx < 0 ? 1 : -1);
-        }
-      }}
       className={cn("group absolute bottom-[calc(2.5rem+env(safe-area-inset-bottom))] [-webkit-touch-callout:none] top-[calc(3rem+env(safe-area-inset-top))] z-10 flex w-[22%] max-w-[180px] items-center focus-visible:outline-none", dir > 0 ? "right-0 justify-end pr-1" : "left-0 justify-start pl-1")}
     >
       <Icon className="size-7 opacity-0 motion-safe:transition-opacity group-hover:opacity-40 group-focus-visible:opacity-70" aria-hidden />

@@ -74,7 +74,6 @@ export default function FlowView({ bytes, format, startProgress, prefs, register
   }, []);
 
   const spread = box.w >= 1000;
-  const column = spread ? Math.floor((box.w - GAP) / 2) : box.w;
   const step = box.w + GAP;
 
   // Count the pages once the words are laid out, and stay at the same place in the book when the layout changes.
@@ -107,11 +106,14 @@ export default function FlowView({ bytes, format, startProgress, prefs, register
 
   const stack = READER_FONTS[prefs.font].stack ?? READER_FONTS.serif.stack;
   return (
-    <div ref={frame} className="size-full overflow-hidden" onClick={() => !window.getSelection()?.toString() && onTap()}>
+    // `overflow: clip` (and the reset) so nothing, such as a selection dragged past the edge, can scroll the pages sideways.
+    <div ref={frame} className="size-full overflow-clip" onScroll={(e) => (e.currentTarget.scrollLeft = 0)} onClick={() => !window.getSelection()?.toString() && onTap()}>
       <div
         ref={inner}
         className="h-full"
-        style={{ columnWidth: column || undefined, columnGap: GAP, columnFill: "auto", transform: `translateX(${-page * step}px)`, fontFamily: stack, fontSize: `${(18 * prefs.size) / 100}px`, lineHeight: 1.65 }}
+        // The width is set in whole pixels and the columns are counted, not sized: each page is then exactly `step` wide,
+        // so turning to page 300 lands as exactly on the margin as page 1 (a measured width can be a fraction of a pixel).
+        style={{ width: box.w || undefined, columnCount: spread ? 2 : 1, columnGap: GAP, columnFill: "auto", transform: `translateX(${-page * step}px)`, fontFamily: stack, fontSize: `${(18 * prefs.size) / 100}px`, lineHeight: 1.65 }}
       >
         {blocks?.map((b, i) =>
           b.kind === "p" ? (
