@@ -51,8 +51,9 @@ test.describe("CreatorSend & material", () => {
     await expect(card).toContainText("Audio");
     await card.click();
 
-    const audio = page.locator("main audio[controls]");
-    await expect(audio).toBeVisible();
+    // The owner gets the voice editor (its own play button over a hidden player), as for a voice note.
+    await expect(page.getByRole("toolbar", { name: "Edit the voice note" })).toBeVisible();
+    const audio = page.locator("main audio");
     await expect(audio).toHaveAttribute("src", /.+/);
     // The signed URL really serves playable audio.
     await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => (a.error ? -1 : a.readyState))).toBeGreaterThanOrEqual(HTML_MEDIA_HAVE_METADATA);

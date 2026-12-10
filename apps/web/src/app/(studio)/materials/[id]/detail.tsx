@@ -378,6 +378,12 @@ export function MaterialDetail({
               ) : (
                 <p className="text-[13px] text-ink-muted">Not in a collection yet.</p>
               )}
+              {/* Details covers the page, so what an action here did is said here. */}
+              {msg ? (
+                <p role="status" className="text-[13px] text-success-ink">
+                  {msg}
+                </p>
+              ) : null}
               {addable.length ? (
                 <div className="flex gap-2">
                   <label htmlFor="collection" className="sr-only">

@@ -56,7 +56,9 @@ export interface ConsoleGuard {
 
 function createConsoleGuard(): ConsoleGuard {
   const errors: string[] = [];
-  const allowed: RegExp[] = [];
+  // Playwright's trace recorder runs a script in every frame. In a sandboxed frame without allow-scripts (the Books
+  // reader's EPUB pages) Chromium blocks it and logs this: the test's own tooling, never the app's.
+  const allowed: RegExp[] = [/console.error: Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed and the 'allow-scripts' permission is not set\./];
   const watched = new WeakSet<BrowserContext>();
   const attach = (page: Page, label: string) => {
     page.on("console", (msg: ConsoleMessage) => {

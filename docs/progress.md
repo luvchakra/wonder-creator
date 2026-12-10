@@ -365,3 +365,13 @@ the two research rows merged into one "Based on N trending videos", moved below 
 "Copy". "Run" no longer appears in the interface: "Your topics", "Delete this topic". Shorter intro lines on `/trends`.
 Checked with fixture data at 390 and 1280px; the local database could not be started in this environment (image
 registry blocked), so no end-to-end run.
+
+## Nightly end-to-end back to green (10 Dec 2026)
+
+The same 7 tests had failed since the 7 Dec nightly (on 9d48a7d); the 8 and 9 Dec "green" runs had skipped the suite because main hadn't moved.
+- Voice note waveform: the editor reads the just-recorded `blob:` URL with `fetch`, which `connect-src` refused. `blob:` added (only the page's own object URLs).
+- Quick note: the editor focuses itself on open (React's `autoFocus` doesn't cover a contenteditable, so the sheet focused its first button).
+- Material Details: "Added to …" / "Removed from …" now shows inside Details, under Collections, where the action is; it was hidden behind the sheet.
+- WAV material: the owner gets the voice editor (since the 21 Oct voice editor); the spec checks its player instead of a visible `<audio controls>`.
+- Help: the Kindle address hint no longer writes "@kindle.com", which the no-contact-address check reads as an email address.
+- Books: the Kindle spec expects "Sending to Kindle isn’t connected." without Try again (PR 217 changed the shelf). "Blocked script execution in 'about:srcdoc'" comes from Playwright's trace recorder in the reader's sandboxed frames (reproduced with a bare sandboxed frame; gone with `--trace off`). The console guard allows that one message.

@@ -16,7 +16,8 @@ const csp = [
   `img-src 'self' data: blob: https: ${supabaseUrl}`,
   `media-src 'self' blob: ${supabaseUrl}`,
   "font-src 'self' blob:",
-  `connect-src 'self' ${supabaseUrl} ${supabaseWs} ${livekit} ${livekit.replace(/^wss/, "https")} ${livekitCloud}`.replace(/\s+/g, " ").trim(),
+  // blob: so a voice note just recorded can be read back for its waveform (fetch of the page's own object URL).
+  `connect-src 'self' blob: ${supabaseUrl} ${supabaseWs} ${livekit} ${livekit.replace(/^wss/, "https")} ${livekitCloud}`.replace(/\s+/g, " ").trim(),
   "frame-src https://www.youtube-nocookie.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",

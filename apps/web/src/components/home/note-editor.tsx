@@ -44,6 +44,12 @@ export function NoteEditor({
     }
   }, [value]);
 
+  // Ready to type the moment it opens. React's autoFocus only covers form fields, and the sheet would otherwise focus its
+  // first button; focus already inside the sheet is left where it is.
+  useEffect(() => {
+    ref.current?.focus();
+  }, []);
+
   useEffect(() => {
     const update = () => {
       const el = ref.current;
@@ -112,7 +118,6 @@ export function NoteEditor({
         contentEditable
         suppressContentEditableWarning
         spellCheck
-        autoFocus
         onInput={emit}
         onPaste={(e) => {
           e.preventDefault();
