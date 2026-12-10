@@ -333,6 +333,11 @@ cover shows Sending, Sent or Not sent · Try again. Contract: `docs/books.md`. M
 Owner: nothing new to configure if the Contact mailbox is already set (`SMTP_*`); optionally `KINDLE_FROM_EMAIL` and
 `KINDLE_MAX_ATTACHMENT_MB` (set it to the mailbox provider's per-message limit if that is under 50 MB).
 
+10 Dec 2026 (owner): Add books takes several books at once. With a mouse it opens a sheet whose drop zone also browses;
+on a touch-only phone it opens the file picker directly. Dropped folders are opened (books only); non-book names are
+named and skipped before upload. Verified in a browser at 1280px (sheet, drag highlight, drop of 3 files) and on an
+iPhone profile (picker, multiple).
+
 ## Next.js security upgrade (owner, 6 Dec 2026)
 `next` 16.3.8 → 16.5.0 for the critical advisories behind the red "Dependency audit" check (image optimisation and
 `use cache` remote code execution, Server Actions denial of service, cache disclosure), with `zod` 4.6.7 and `joi`
