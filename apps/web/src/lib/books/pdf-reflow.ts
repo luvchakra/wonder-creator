@@ -35,13 +35,26 @@ const median = (ns: number[]) => {
   return s[s.length >> 1]!;
 };
 
-/** Runs on one baseline become a line, with spaces where the PDF left a gap. */
+/**
+ * A drop cap: a chapter's first letter set several lines tall (one or two characters, far larger than the text
+ * around it). It belongs at the start of the first line beside it, not on a line of its own.
+ */
+function isDropCap(r: TextRun, body: number): boolean {
+  return r.size > body * 1.8 && /^[\p{P}]?\p{L}[\p{P}]?$/u.test(r.str.trim());
+}
+
+/** Runs on one baseline become a line, with spaces where the PDF left a gap; a drop cap rejoins its word. */
 export function linesOf(page: TextPage): Line[] {
-  const runs = page.runs.filter((r) => r.str.length && r.size > 0).sort((a, b) => a.y - b.y || a.x - b.x);
+  const all = page.runs.filter((r) => r.str.length && r.size > 0);
+  // The page's usual text size, by how much text is set in it.
+  const weighted = all.flatMap((r) => Array<number>(Math.min(50, r.str.length)).fill(r.size));
+  const body = median(weighted) || 0;
+  const caps = all.filter((r) => isDropCap(r, body));
+  const runs = all.filter((r) => !caps.includes(r)).sort((a, b) => a.y - b.y || a.x - b.x);
   const rows: TextRun[][] = [];
   for (const r of runs) {
     const row = rows[rows.length - 1];
-    if (row && Math.abs(row[0]!.y - r.y) < Math.max(row[0]!.size, r.size) * 0.45) row.push(r);
+    if (row && Math.abs(row[0]!.y - r.y) < Math.min(row[0]!.size, r.size) * 0.45) row.push(r);
     else rows.push([r]);
   }
   const lines: Line[] = [];
@@ -59,7 +72,18 @@ export function linesOf(page: TextPage): Line[] {
     if (!text) continue;
     lines.push({ text, x0: row[0]!.x, x1: end, y: row[0]!.y, size: median(row.map((r) => r.size)) });
   }
-  return lines;
+  for (const cap of caps) {
+    // The first line to its right, within its height.
+    const next = lines.filter((l) => l.x0 >= cap.x + cap.width * 0.5 && l.y >= cap.y - cap.size * 1.15 && l.y <= cap.y + cap.size * 0.2).sort((a, b) => a.y - b.y);
+    const beside = next[0];
+    const letter = cap.str.trim();
+    if (beside) {
+      beside.text = letter + beside.text;
+      // The lines set in beside the cap are not indented: they run on from the first.
+      for (const l of next) l.x0 = Math.min(l.x0, cap.x);
+    } else lines.push({ text: letter, x0: cap.x, x1: cap.x + cap.width, y: cap.y, size: cap.size });
+  }
+  return lines.sort((a, b) => a.y - b.y || a.x0 - b.x0);
 }
 
 /**

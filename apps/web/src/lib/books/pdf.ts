@@ -93,10 +93,16 @@ export async function pdfTextLayer(doc: PdfDoc, n: number, layer: HTMLElement, s
   layer.replaceChildren(...spans);
 }
 
-/** Every page's text runs, for reflowing (see `pdf-reflow.ts`). Positions are in points from the page's top-left. */
-export async function pdfTextPages(doc: PdfDoc): Promise<TextPage[]> {
+/**
+ * Every page's text runs, for reflowing (see `pdf-reflow.ts`). Positions are in points from the page's top-left.
+ * It gives the page back to the browser every few pages, so reading or scrolling stays smooth while a long book is
+ * read in the background, and reports how far it has got.
+ */
+export async function pdfTextPages(doc: PdfDoc, onProgress?: (fraction: number) => void, signal?: AbortSignal): Promise<TextPage[]> {
   const pages: TextPage[] = [];
+  let lastYield = performance.now();
   for (let n = 1; n <= doc.numPages; n++) {
+    if (signal?.aborted) throw new DOMException("aborted", "AbortError");
     const page = await doc.getPage(n);
     const vp = page.getViewport({ scale: 1 });
     const { items } = await page.getTextContent();
@@ -108,7 +114,13 @@ export async function pdfTextPages(doc: PdfDoc): Promise<TextPage[]> {
       runs.push({ str: it.str, x, y, size: Math.hypot(tr[2]!, tr[3]!), width: it.width ?? 0 });
     }
     pages.push({ width: vp.width, height: vp.height, runs });
+    if (performance.now() - lastYield > 24) {
+      onProgress?.(n / doc.numPages);
+      await new Promise((r) => setTimeout(r, 0));
+      lastYield = performance.now();
+    }
   }
+  onProgress?.(1);
   return pages;
 }
 

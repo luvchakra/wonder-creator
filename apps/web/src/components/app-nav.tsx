@@ -8,6 +8,7 @@ import { useContextStrip } from "./creative-palette";
 import { MessagesButton } from "./messages-button";
 import { NotificationsButton } from "./notifications";
 import { NavSearch } from "./nav-search";
+import { clearBookCache } from "@/lib/books/local-cache";
 
 /**
  * The top bar (UI redesign §6): logo, the Context Strip, search, messages, notifications and your account — nothing else. There is no module tab
@@ -19,6 +20,8 @@ export function AppNav({ me }: { me: { name: string; handle: string | null; avat
   const strip = useContextStrip();
 
   async function signOut() {
+    // Books kept on this device for fast opening go with the session.
+    await clearBookCache();
     await fetch("/auth/sign-out", { method: "POST" });
     router.replace("/sign-in");
     router.refresh();

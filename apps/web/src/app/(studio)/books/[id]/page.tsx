@@ -18,5 +18,5 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
   const { book, fileUrl } = found;
   // An RTF is kept for the Kindle; there is nothing to open here.
   if (!READABLE.includes(book.format)) redirect("/books");
-  return <Reader id={book.id} title={book.title} author={book.author} format={book.format} fileUrl={fileUrl} position={book.position} progress={book.progress} />;
+  return <Reader id={book.id} title={book.title} author={book.author} format={book.format} fileUrl={fileUrl} version={String(book.sizeBytes)} position={book.position} progress={book.progress} />;
 }
