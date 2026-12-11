@@ -1,6 +1,6 @@
 "use client";
 import { KIT, cn } from "@wonder/ui";
-import { ChevronLeft, ChevronRight, List, Loader2, Maximize2, Minimize2, Plus, Type, X } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Headphones, List, Loader2, Maximize2, Minimize2, Pause, Play, Plus, Type, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BackLink } from "@/components/back-link";
@@ -8,9 +8,10 @@ import type { BookFormat } from "@/lib/books/formats";
 import { lookupWord } from "@/lib/books/dictionary";
 import { FLOW_MAX_BLOCKS, packBlocks, unpackBlocks, type FlowBlock, type PackedBlocks } from "@/lib/books/flow";
 import { cacheGet, cachePut } from "@/lib/books/local-cache";
+import { SPEEDS } from "@/lib/books/read-aloud";
 import { LookUp } from "./look-up";
 import { useFullscreen } from "./use-fullscreen";
-import { DEFAULT_PREFS, READER_FONTS, READER_THEMES, TEXT_SIZES, cleanPrefs, nearestSize, type ReaderFont, type ReaderHandle, type ReaderPrefs, type ReaderState, type ReaderTheme, type TocItem } from "./reader-types";
+import { DEFAULT_PREFS, READER_FONTS, READER_THEMES, TEXT_SIZES, cleanPrefs, nearestSize, type ReaderFont, type ReaderHandle, type ReaderPrefs, type ReaderState, type ReaderTheme, type SpeechState, type TocItem } from "./reader-types";
 
 /**
  * The reader (docs/books.md › Reader): a book, full screen, and nothing else. It covers the app chrome instead of
@@ -497,9 +498,66 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
     return () => window.removeEventListener("keydown", onKey);
   }, [turn]);
 
+  const [canListen, setCanListen] = useState(false);
+  const [speech, setSpeech] = useState<SpeechState>("off");
   const register = useCallback((h: ReaderHandle | null) => {
     handle.current = h;
+    setCanListen(!!h?.speech && typeof window !== "undefined" && "speechSynthesis" in window);
+    if (!h) setSpeech("off");
   }, []);
+
+  // Listening (docs/books.md › Reader › Listen): the device's own voice reads from the first words on the page, the
+  // pages turn with it, and Read goes back to the page where it got to. The speed is remembered on this device.
+  const [rate, setRate] = useState(1);
+  useEffect(() => {
+    const saved = Number(localStorage.getItem("wc-reader-rate"));
+    if ((SPEEDS as readonly number[]).includes(saved)) setRate(saved); // eslint-disable-line react-hooks/set-state-in-effect
+  }, []);
+  const nextRate = () => {
+    const r = SPEEDS[(SPEEDS.indexOf(rate as (typeof SPEEDS)[number]) + 1) % SPEEDS.length]!;
+    setRate(r);
+    localStorage.setItem("wc-reader-rate", String(r));
+    handle.current?.speech?.setRate(r);
+  };
+  useEffect(() => {
+    if (speech !== "playing") return;
+    // Keep the screen on while listening (a sleeping phone may stop the voice), where the browser allows it.
+    let lock: { release(): Promise<void> } | null = null;
+    let gone = false;
+    const nav = navigator as Navigator & { wakeLock?: { request(type: "screen"): Promise<{ release(): Promise<void> }> } };
+    void nav.wakeLock
+      ?.request("screen")
+      .then((l) => (gone ? void l.release() : (lock = l)))
+      .catch(() => undefined);
+    return () => {
+      gone = true;
+      void lock?.release().catch(() => undefined);
+    };
+  }, [speech]);
+  useEffect(() => {
+    // The phone's lock screen and headphone buttons can pause and carry on.
+    const ms = typeof navigator !== "undefined" ? navigator.mediaSession : undefined;
+    if (!ms || speech === "off") return;
+    try {
+      ms.metadata = new MediaMetadata({ title, artist: author ?? "" });
+      ms.playbackState = speech === "playing" ? "playing" : "paused";
+      ms.setActionHandler("play", () => handle.current?.speech?.resume());
+      ms.setActionHandler("pause", () => handle.current?.speech?.pause());
+      ms.setActionHandler("stop", () => handle.current?.speech?.stop());
+    } catch {
+      /* not every action is supported everywhere */
+    }
+    return () => {
+      try {
+        ms.setActionHandler("play", null);
+        ms.setActionHandler("pause", null);
+        ms.setActionHandler("stop", null);
+        ms.playbackState = "none";
+      } catch {
+        /* as above */
+      }
+    };
+  }, [speech, title, author]);
 
   // A tap in the middle: hiding the controls also takes the whole screen (where the browser allows it), unless the
   // creator has left full screen during this visit; showing them leaves full screen alone.
@@ -555,10 +613,25 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
         <div ref={pageRef} className={cn("mx-auto size-full", format === "pdf" && !reflowPdf ? "max-w-[1100px] px-0 sm:px-4" : "max-w-[1180px] px-5 sm:px-10")}>
           {bytes && !error && format === "epub" ? <EpubView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onWord={onWord} onDrag={onDrag} onPinch={onPinch} onReady={onReady} onError={setError} /> : null}
           {bytes && !error && format === "pdf" && !(reflowPdf && reflowed) ? <PdfView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} /> : null}
-          {!error && format === "pdf" && reflowPdf && reflowed ? <FlowView key="pdf-text" bytes={EMPTY} ready={reflowed} format="pdf" start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} /> : null}
-          {bytes && !error && (format === "txt" || format === "docx") ? <FlowView key={format} bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} format={format} /> : null}
+          {!error && format === "pdf" && reflowPdf && reflowed ? <FlowView key="pdf-text" bytes={EMPTY} ready={reflowed} format="pdf" start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} onSpeech={setSpeech} /> : null}
+          {bytes && !error && (format === "txt" || format === "docx") ? <FlowView key={format} bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} onSpeech={setSpeech} format={format} /> : null}
         </div>
       </main>
+
+      {speech !== "off" ? (
+        <div role="group" aria-label="Listening" className={cn(glassCls, "absolute left-1/2 z-20 flex h-11 -translate-x-1/2 items-center gap-0.5 px-1 motion-safe:transition-[bottom] motion-safe:duration-200", shown && ready ? "bottom-[calc(3.6rem+env(safe-area-inset-bottom))]" : "bottom-[calc(0.125rem+env(safe-area-inset-bottom))]")} style={glass}>
+          <button type="button" aria-label={speech === "playing" ? "Pause" : "Play"} onClick={() => (speech === "playing" ? handle.current?.speech?.pause() : handle.current?.speech?.resume())} className={iconBtn}>
+            {speech === "playing" ? <Pause className="size-5" aria-hidden /> : <Play className="size-5" aria-hidden />}
+          </button>
+          <button type="button" aria-label={`Speed ${rate} times, change`} onClick={nextRate} className="h-11 min-w-11 rounded-full px-2 text-[13px] font-semibold tabular-nums hover:bg-current/10">
+            {rate}×
+          </button>
+          <button type="button" onClick={() => handle.current?.speech?.stop()} className="flex h-11 items-center gap-1.5 rounded-full pl-2.5 pr-3.5 text-[13.5px] font-medium hover:bg-current/10">
+            <BookOpen className="size-[18px]" aria-hidden />
+            Read
+          </button>
+        </div>
+      ) : null}
 
       {pinchTo ? (
         <p role="status" className="pointer-events-none absolute inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] z-20 mx-auto w-fit rounded-full border px-3.5 py-1.5 text-[13px] font-medium shadow-sm backdrop-blur" style={{ background: t.dark ? "rgb(34 32 46 / 0.85)" : "rgb(255 255 255 / 0.85)", borderColor: t.line, color: t.ink }}>
@@ -673,6 +746,20 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
           </span>
         </div>
         <div className={cn(glassCls, "flex shrink-0", live)} style={glass}>
+          {canListen && speech === "off" ? (
+            <button
+              type="button"
+              aria-label="Listen"
+              onClick={() => {
+                setPanel("none");
+                setWord(null);
+                handle.current?.speech?.start(rate);
+              }}
+              className={iconBtn}
+            >
+              <Headphones className="size-5" aria-hidden />
+            </button>
+          ) : null}
           {toc.length ? (
             <button type="button" aria-label="Contents" aria-expanded={panel === "contents"} onClick={() => setPanel((p) => (p === "contents" ? "none" : "contents"))} className={iconBtn}>
               <List className="size-5" aria-hidden />

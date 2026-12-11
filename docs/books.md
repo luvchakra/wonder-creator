@@ -140,6 +140,14 @@ on the margin like page 1; Escape toggles the controls. The page-turn zones are 
   settles on a page with a 240ms transform transition. No fading or snapping. At a chapter's end the next chapter is
   laid out on arrival; at either end of the book the strip only gives a little. EPUB and original PDF pages keep the
   shell's slide: the old page waits where the finger left it until the new page is laid out, then the new one slides in.
+* **Listen** (`lib/books/read-aloud.ts`, `SpeechControl` in FlowView): the device's own voices (Web Speech
+  `speechSynthesis`) read the words aloud, so no text goes to a voice service and nothing is charged; no voice → no
+  Listen button. It starts at the first words on the page (caret position at the page's top-left), speaks a sentence at
+  a time (`chunkEnd`), marks it with the CSS Custom Highlight API, and turns the page (or lays out the next chapter)
+  when the spoken word moves on, so Read (stop) leaves the page where the voice got to. A turn the reader makes moves
+  the voice to the new page. Pause is cancel-and-remember (Android ignores `pause()`). Speed 0.8–2× is kept on the
+  device. While playing: a screen wake lock and Media Session play/pause/stop. Text views only (txt, docx, reflowed
+  PDFs); not EPUB or original PDF pages yet.
 * **Pinch for text size** (text views and EPUB): two fingers cancel any swipe and press-and-hold; spreading about a
   sixth wider steps up one size (Small › Medium › Large › Extra large), pinching in steps down. The page scales a
   little under the fingers, a "Text size · Large" pill shows the size it will take, and it is set on lifting (the
