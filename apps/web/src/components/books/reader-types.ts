@@ -64,6 +64,9 @@ export interface ReaderHandle {
   next(): void;
   goTo(fraction: number): void;
   goToHref?(href: string): void;
+  /** Views that slide their own pages: follow a finger `dx` px sideways, then settle on the next (1), previous (-1) or same (0) page. */
+  drag?(dx: number): void;
+  settle?(dir: 1 | -1 | 0): void;
 }
 
 export interface ViewProps {
@@ -81,7 +84,9 @@ export interface ViewProps {
   /** Text selected inside a view the shell can't see into (the EPUB's frames), for Look up. */
   onWord?(text: string): void;
   /** A finger moving on a view the shell can't see into (the EPUB's frames): offsets in px from where it went down. */
-  onDrag?(phase: "start" | "move" | "end", dx: number, dy: number, ms: number): void;
+  onDrag?(phase: "start" | "move" | "end" | "cancel", dx: number, dy: number, ms: number): void;
+  /** Two fingers on the page: pinching out (scale > 1) or in changes the text size when they lift. */
+  onPinch?(phase: "start" | "move" | "end", scale: number): void;
   onReady(): void;
   onError(message: string): void;
 }

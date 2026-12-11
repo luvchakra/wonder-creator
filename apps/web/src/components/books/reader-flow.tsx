@@ -29,6 +29,8 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
   const [at, setAt] = useState({ sec: 0, seq: 0 });
   const [page, setPage] = useState(0);
   const [pages, setPages] = useState(1);
+  // Which layout `pages` was counted for: the page count waits for the count of the layout on screen.
+  const [measured, setMeasured] = useState("");
   // Where to land in the section once it is laid out, as a fraction of it (1: its last page).
   const frac = useRef(0);
   const latest = useRef({ onState, onReady, onError, onToc });
@@ -102,6 +104,7 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
     if (!blocks || !inner.current || !box.w) return;
     const n = Math.max(1, Math.ceil((inner.current.scrollWidth + GAP) / step));
     setPages(n);
+    setMeasured(`${at.sec}:${at.seq}:${box.w}x${box.h}:${prefs.size}:${prefs.font}`);
     setPage(Math.min(n - 1, Math.floor(frac.current * n + 1e-6)));
   }, [blocks, at, box.w, box.h, step, prefs.size, prefs.font]);
 
@@ -110,7 +113,7 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
   // whole book, as a Kindle gives, that stays the same from chapter to chapter and only ever goes up as you read.
   const perPage = useRef({ key: "", chars: 0 });
   useLayoutEffect(() => {
-    if (!sec) return;
+    if (!sec || measured !== `${at.sec}:${at.seq}:${box.w}x${box.h}:${prefs.size}:${prefs.font}`) return;
     const read = sec.off + (page / pages) * sec.len;
     const progress = Math.min(1, read / total);
     const key = `${box.w}x${box.h}:${prefs.size}:${prefs.font}`;
@@ -119,30 +122,61 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
     const now = Math.floor(read / per) + 1;
     const all = Math.max(now, Math.ceil(total / per));
     latest.current.onState({ progress: page === pages - 1 && sec === sections[sections.length - 1] ? 1 : progress, position: progress.toFixed(6), label: `Page ${now} of ${all}` });
-  }, [sec, page, pages, total, sections, box.w, box.h, prefs.size, prefs.font]);
+  }, [sec, page, pages, total, sections, box.w, box.h, prefs.size, prefs.font, measured, at.sec, at.seq]);
 
-  const cur = useRef({ sec: 0, page: 0, pages: 1 });
+  const cur = useRef({ sec: 0, page: 0, pages: 1, step: 1 });
   useEffect(() => {
-    cur.current = { sec: at.sec, page, pages };
-  }, [at.sec, page, pages]);
+    cur.current = { sec: at.sec, page, pages, step };
+  }, [at.sec, page, pages, step]);
   useEffect(() => {
     if (!sections.length) return;
     const jump = (s: number, f: number) => {
       frac.current = f;
       setAt((a) => ({ sec: s, seq: a.seq + 1 }));
     };
-    const turn = (d: 1 | -1) => {
+    // The pages of a section sit side by side, so a turn is a slide: the next page is already there, beside this one.
+    const slide = (el: HTMLElement) => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      el.style.transition = "transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1)";
+      const end = () => {
+        el.style.transition = "";
+        el.removeEventListener("transitionend", end);
+      };
+      el.addEventListener("transitionend", end);
+      window.setTimeout(end, 400);
+    };
+    const turn = (d: 1 | -1 | 0) => {
       const c = cur.current;
+      const el = inner.current;
       const to = c.page + d;
-      if (to >= 0 && to < c.pages) {
+      if (d !== 0 && to >= 0 && to < c.pages) {
+        if (el) {
+          slide(el);
+          el.style.transform = `translateX(${-to * c.step}px)`;
+        }
         frac.current = to / c.pages;
         setPage(to);
-      } else if (d > 0 && c.sec < sections.length - 1) jump(c.sec + 1, 0);
+        return;
+      }
+      if (el) el.style.transform = `translateX(${-c.page * c.step}px)`;
+      // The next chapter is laid out when it is reached.
+      if (d > 0 && c.sec < sections.length - 1) jump(c.sec + 1, 0);
       else if (d < 0 && c.sec > 0) jump(c.sec - 1, 1);
+      else if (el) slide(el);
     };
     register({
       prev: () => turn(-1),
       next: () => turn(1),
+      drag: (dx) => {
+        const c = cur.current;
+        const el = inner.current;
+        if (!el) return;
+        // At either end of the book the page only gives a little.
+        const end = (dx > 0 && c.page === 0 && c.sec === 0) || (dx < 0 && c.page === c.pages - 1 && c.sec === sections.length - 1);
+        el.style.transition = "";
+        el.style.transform = `translateX(${-c.page * c.step + (end ? dx * 0.25 : dx)}px)`;
+      },
+      settle: (d) => turn(d),
       goTo: (f) => {
         const l = locate(f);
         jump(l.sec, l.frac);
@@ -164,7 +198,7 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
       <div
         ref={inner}
         key={at.sec}
-        className="h-full"
+        className="h-full will-change-transform"
         // The width is set in whole pixels and the columns are counted, not sized: each page is then exactly `step` wide,
         // so turning to page 300 lands as exactly on the margin as page 1 (a measured width can be a fraction of a pixel).
         style={{ width: box.w || undefined, columnCount: spread ? 2 : 1, columnGap: GAP, columnFill: "auto", transform: `translateX(${-page * step}px)`, fontFamily: stack, fontSize: `${(18 * prefs.size) / 100}px`, lineHeight: 1.65 }}

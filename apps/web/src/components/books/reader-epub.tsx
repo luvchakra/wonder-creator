@@ -31,12 +31,12 @@ function applyPrefs(r: Rendition, prefs: ReaderPrefs) {
   r.themes.override("font-family", stack ?? "", !!stack);
 }
 
-export default function EpubView({ bytes, start, prefs, register, onState, onToc, onTap, onWord, onDrag, onReady, onError }: ViewProps) {
+export default function EpubView({ bytes, start, prefs, register, onState, onToc, onTap, onWord, onDrag, onPinch, onReady, onError }: ViewProps) {
   const el = useRef<HTMLDivElement>(null);
   const rendition = useRef<Rendition | null>(null);
-  const latest = useRef({ prefs, onState, onToc, onTap, onWord, onDrag, onReady, onError });
+  const latest = useRef({ prefs, onState, onToc, onTap, onWord, onDrag, onPinch, onReady, onError });
   useEffect(() => {
-    latest.current = { prefs, onState, onToc, onTap, onWord, onDrag, onReady, onError };
+    latest.current = { prefs, onState, onToc, onTap, onWord, onDrag, onPinch, onReady, onError };
   });
 
   useEffect(() => {
@@ -50,7 +50,11 @@ export default function EpubView({ bytes, start, prefs, register, onState, onToc
         // Its stylesheets, fonts and pictures are handed to the frames as blob: URLs (allowed for those in the CSP).
         book = ePub(bytes.slice().buffer as ArrayBuffer, { replacements: "blobUrl" });
         // Scripts would never run in the sandbox; taking them out of each chapter keeps the console quiet too.
-        (book.spine as unknown as { hooks: { content: { register(fn: (doc: Document) => void): void } } }).hooks.content.register((doc) => doc.querySelectorAll("script").forEach((s) => s.remove()));
+        (book.spine as unknown as { hooks: { content: { register(fn: (doc: Document) => void): void } } }).hooks.content.register((doc) => {
+          doc.querySelectorAll("script").forEach((s) => s.remove());
+          // Pinching sets the text size here, so the browser's own zoom stays out of the book's pages.
+          doc.documentElement.style.touchAction = "pan-y";
+        });
         const r = book.renderTo(el.current, { width: "100%", height: "100%", flow: "paginated", spread: "auto", minSpreadWidth: 1000, allowScriptedContent: false });
         rendition.current = r;
         applyPrefs(r, latest.current.prefs);
@@ -87,17 +91,35 @@ export default function EpubView({ bytes, start, prefs, register, onState, onToc
           if (text) latest.current.onWord?.(text);
         });
         // A swipe in the page: the shell moves the page with the finger and decides whether it turns.
+        // Two fingers: a pinch for the text size, never a swipe.
         let touch: { x: number; y: number; t: number } | null = null;
+        let pinch: number | null = null;
+        const spread = (e: TouchEvent) => Math.hypot(e.touches[0]!.screenX - e.touches[1]!.screenX, e.touches[0]!.screenY - e.touches[1]!.screenY);
         r.on("touchstart", (e: TouchEvent) => {
-          const t = e.touches.length === 1 ? e.touches[0] : undefined;
+          if (e.touches.length === 2) {
+            if (touch) latest.current.onDrag?.("cancel", 0, 0, 0);
+            touch = null;
+            pinch = Math.max(1, spread(e));
+            latest.current.onPinch?.("start", 1);
+            return;
+          }
+          const t = e.touches.length === 1 && pinch === null ? e.touches[0] : undefined;
           touch = t ? { x: t.screenX, y: t.screenY, t: e.timeStamp } : null;
           if (touch) latest.current.onDrag?.("start", 0, 0, 0);
         });
         r.on("touchmove", (e: TouchEvent) => {
+          if (pinch !== null) return void (e.touches.length >= 2 && latest.current.onPinch?.("move", spread(e) / pinch));
           const t = e.touches[0];
           if (touch && t) latest.current.onDrag?.("move", t.screenX - touch.x, t.screenY - touch.y, e.timeStamp - touch.t);
         });
         r.on("touchend", (e: TouchEvent) => {
+          if (pinch !== null) {
+            if (e.touches.length < 2) {
+              pinch = null;
+              latest.current.onPinch?.("end", 1);
+            }
+            return;
+          }
           const t = e.changedTouches[0];
           if (!touch || !t) return;
           latest.current.onDrag?.("end", t.screenX - touch.x, t.screenY - touch.y, e.timeStamp - touch.t);

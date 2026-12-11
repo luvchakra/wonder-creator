@@ -247,6 +247,8 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
     const asked = turning.current;
     turning.current = null;
     const el = pageRef.current;
+    // A view that slides its own pages (text, reflowed PDFs) has already moved.
+    if (handle.current?.settle) return;
     const swipe = swiped.current;
     if (swipe && el && before !== null && state.progress !== before) {
       swiped.current = null;
@@ -287,8 +289,23 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
   const gesture = useRef<{ active: boolean; dead: boolean } | null>(null);
   const reduceMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const onDrag = useCallback(
-    (phase: "start" | "move" | "end", dx: number, dy: number, ms: number) => {
+    (phase: "start" | "move" | "end" | "cancel", dx: number, dy: number, ms: number) => {
       const el = pageRef.current;
+      const own = handle.current?.settle ? handle.current : null;
+      if (phase === "cancel") {
+        // A second finger: this is a pinch, not a swipe.
+        const g = gesture.current;
+        gesture.current = null;
+        if (g?.active) {
+          if (own) own.settle?.(0);
+          else if (el) {
+            el.style.transform = "";
+            el.style.opacity = "";
+            el.style.willChange = "";
+          }
+        }
+        return;
+      }
       if (phase === "start") {
         gesture.current = { active: false, dead: false };
         return;
@@ -300,7 +317,8 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
           if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) g.active = true;
           else if (Math.abs(dy) > 12) g.dead = true;
         }
-        if (g.active && el && !reduceMotion()) {
+        if (g.active && own) own.drag?.(dx);
+        else if (g.active && el && !reduceMotion()) {
           const w = el.clientWidth || 400;
           el.style.willChange = "transform, opacity";
           el.style.transform = `translateX(${dx}px)`;
@@ -312,6 +330,16 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
       const speed = Math.abs(dx) / Math.max(1, ms);
       const sideways = Math.abs(dx) > Math.abs(dy) * 1.2;
       const turns = sideways && (Math.abs(dx) > 30 || (Math.abs(dx) > 12 && speed > 0.25));
+      if (own) {
+        if (g.active || turns) swipedAt.current = Date.now();
+        if (turns) {
+          setBars(false);
+          setPanel("none");
+          setWord(null);
+        }
+        own.settle?.(turns ? (dx < 0 ? 1 : -1) : 0);
+        return;
+      }
       const from = el?.style.transform;
       const springBack = () => {
         if (!el) return;
@@ -340,25 +368,106 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
     },
     [turn],
   );
+  // Pinching changes the text size, a step at a time (Small, Medium, Large, Extra large), the same setting as in Page and
+  // text: the page grows or shrinks a little under the fingers, the size it will take shows, and it is set on lifting.
+  // A pinch never turns the page or looks up a word.
+  const pinching = useRef<{ from: number; to: number } | null>(null);
+  const [pinchTo, setPinchTo] = useState<string | null>(null);
+  const pinchTimer = useRef<number | undefined>(undefined);
+  const sizeRef = useRef(prefs.size);
+  useEffect(() => {
+    sizeRef.current = prefs.size;
+  }, [prefs.size]);
+  const setSize = useCallback((size: number) => change({ size }), []);
+  const onPinch = useCallback((phase: "start" | "move" | "end", scale: number) => {
+    const el = pageRef.current;
+    if (phase === "start") {
+      onDrag("cancel", 0, 0, 0);
+      const i = Math.max(0, TEXT_SIZES.findIndex((o) => o.size === nearestSize(sizeRef.current)));
+      pinching.current = { from: i, to: i };
+      window.getSelection()?.removeAllRanges();
+      setWord(null);
+      window.clearTimeout(pinchTimer.current);
+      setPinchTo(TEXT_SIZES[i]!.label);
+      return;
+    }
+    const p = pinching.current;
+    if (!p) return;
+    if (phase === "move") {
+      // One pinch, one step: about a sixth wider for the next size up, a sixth narrower for the next size down.
+      const step = scale > 1.15 ? 1 : scale < 0.87 ? -1 : 0;
+      const to = Math.min(TEXT_SIZES.length - 1, Math.max(0, p.from + step));
+      if (to !== p.to) {
+        p.to = to;
+        setPinchTo(TEXT_SIZES[to]!.label);
+      }
+      if (el && !reduceMotion()) {
+        el.style.transformOrigin = "50% 40%";
+        el.style.transform = `scale(${Math.min(1.15, Math.max(0.88, scale))})`;
+      }
+      return;
+    }
+    pinching.current = null;
+    swipedAt.current = Date.now();
+    // Whatever a finger may have started selecting is not a word to look up.
+    window.getSelection()?.removeAllRanges();
+    setWord(null);
+    if (el) {
+      el.style.transform = "";
+      el.style.transformOrigin = "";
+    }
+    if (p.to !== p.from) setSize(TEXT_SIZES[p.to]!.size);
+    pinchTimer.current = window.setTimeout(() => setPinchTo(null), 700);
+  }, [onDrag, setSize]);
+
   const finger = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
+  const touches = useRef(new Map<number, { x: number; y: number }>());
+  const pinchFrom = useRef<number | null>(null);
+  const spread = () => {
+    const [a, b] = [...touches.current.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  };
   const fingerHandlers = {
     onPointerDown: (e: React.PointerEvent) => {
       // Only a finger on the page itself: never the controls, the slider or an open card.
-      if (e.pointerType !== "touch" || !e.isPrimary || (e.target as Element).closest("header,footer,nav,section,input")) return;
+      if (e.pointerType !== "touch" || (e.target as Element).closest("header,footer,nav,section,input")) return;
+      touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touches.current.size === 2 && textual) {
+        finger.current = null;
+        pinchFrom.current = Math.max(1, spread());
+        onPinch("start", 1);
+        return;
+      }
+      if (!e.isPrimary) return;
       finger.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
       onDrag("start", 0, 0, 0);
     },
     onPointerMove: (e: React.PointerEvent) => {
+      if (touches.current.has(e.pointerId)) touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinchFrom.current !== null) return void (touches.current.size >= 2 && onPinch("move", spread() / pinchFrom.current));
       const f = finger.current;
       if (f && f.id === e.pointerId) onDrag("move", e.clientX - f.x, e.clientY - f.y, e.timeStamp - f.t);
     },
     onPointerUp: (e: React.PointerEvent) => {
+      touches.current.delete(e.pointerId);
+      if (pinchFrom.current !== null) {
+        if (touches.current.size < 2) {
+          pinchFrom.current = null;
+          onPinch("end", 1);
+        }
+        return;
+      }
       const f = finger.current;
       if (!f || f.id !== e.pointerId) return;
       finger.current = null;
       onDrag("end", e.clientX - f.x, e.clientY - f.y, e.timeStamp - f.t);
     },
-    onPointerCancel: () => {
+    onPointerCancel: (e: React.PointerEvent) => {
+      touches.current.delete(e.pointerId);
+      if (pinchFrom.current !== null && touches.current.size < 2) {
+        pinchFrom.current = null;
+        onPinch("end", 1);
+      }
       if (!finger.current) return;
       finger.current = null;
       onDrag("end", 0, 0, 1);
@@ -438,18 +547,24 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
   const live = shown ? "pointer-events-auto" : "pointer-events-none focus-within:pointer-events-auto";
 
   return (
-    <div ref={root} className="fixed inset-0 z-[70] select-none overflow-hidden" style={{ background: t.bg, color: t.ink, touchAction: "pan-y pinch-zoom" }} data-reader-theme={prefs.theme} {...fingerHandlers}>
+    <div ref={root} className="fixed inset-0 z-[70] select-none overflow-hidden" style={{ background: t.bg, color: t.ink, touchAction: textual ? "pan-y" : "pan-y pinch-zoom" }} data-reader-theme={prefs.theme} {...fingerHandlers}>
       {t.grain ? <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60 mix-blend-multiply" style={{ backgroundImage: `url(${KIT.texture.texturePaper.svg})`, backgroundSize: "512px" }} /> : null}
 
       {/* The page. Its margins never move when the bars come and go. */}
       <main ref={mainRef} className="absolute inset-x-0 bottom-[calc(2.5rem+env(safe-area-inset-bottom))] top-[calc(3rem+env(safe-area-inset-top))] select-text">
         <div ref={pageRef} className={cn("mx-auto size-full", format === "pdf" && !reflowPdf ? "max-w-[1100px] px-0 sm:px-4" : "max-w-[1180px] px-5 sm:px-10")}>
-          {bytes && !error && format === "epub" ? <EpubView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onWord={onWord} onDrag={onDrag} onReady={onReady} onError={setError} /> : null}
+          {bytes && !error && format === "epub" ? <EpubView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onWord={onWord} onDrag={onDrag} onPinch={onPinch} onReady={onReady} onError={setError} /> : null}
           {bytes && !error && format === "pdf" && !(reflowPdf && reflowed) ? <PdfView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} /> : null}
           {!error && format === "pdf" && reflowPdf && reflowed ? <FlowView key="pdf-text" bytes={EMPTY} ready={reflowed} format="pdf" start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} /> : null}
           {bytes && !error && (format === "txt" || format === "docx") ? <FlowView key={format} bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} format={format} /> : null}
         </div>
       </main>
+
+      {pinchTo ? (
+        <p role="status" className="pointer-events-none absolute inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] z-20 mx-auto w-fit rounded-full border px-3.5 py-1.5 text-[13px] font-medium shadow-sm backdrop-blur" style={{ background: t.dark ? "rgb(34 32 46 / 0.85)" : "rgb(255 255 255 / 0.85)", borderColor: t.line, color: t.ink }}>
+          Text size · {pinchTo}
+        </p>
+      ) : null}
 
       {fitting !== null && ready && !error ? (
         <p role="status" className="pointer-events-none absolute inset-x-0 bottom-[calc(3.9rem+env(safe-area-inset-bottom))] z-10 mx-auto w-fit rounded-full border px-3 py-1 text-[12px] tabular-nums shadow-sm backdrop-blur" style={{ background: t.dark ? "rgb(34 32 46 / 0.8)" : "rgb(255 255 255 / 0.8)", borderColor: t.line, color: t.muted }}>
@@ -493,8 +608,8 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
       {/* Page turns: the outer quarters of the screen. Real buttons, so a keyboard or a screen reader can turn too. */}
       {ready && !error ? (
         <>
-          <Edge dir={-1} onTurn={turn} onHold={holdWord} swiped={swipedAt} />
-          <Edge dir={1} onTurn={turn} onHold={holdWord} swiped={swipedAt} />
+          <Edge dir={-1} onTurn={turn} onHold={holdWord} swiped={swipedAt} pinching={pinching} />
+          <Edge dir={1} onTurn={turn} onHold={holdWord} swiped={swipedAt} pinching={pinching} />
         </>
       ) : null}
 
@@ -689,7 +804,7 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
 }
 
 /** A page-turn zone: an outer quarter of the screen. A tap or a click turns the page; a press held on it looks up the word underneath. */
-function Edge({ dir, onTurn, onHold, swiped }: { dir: 1 | -1; onTurn: (dir: 1 | -1) => void; onHold: (x: number, y: number) => void; swiped: { current: number } }) {
+function Edge({ dir, onTurn, onHold, swiped, pinching }: { dir: 1 | -1; onTurn: (dir: 1 | -1) => void; onHold: (x: number, y: number) => void; swiped: { current: number }; pinching: { current: unknown } }) {
   const hold = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
   const held = useRef(false);
   const Icon = dir > 0 ? ChevronRight : ChevronLeft;
@@ -705,8 +820,8 @@ function Edge({ dir, onTurn, onHold, swiped }: { dir: 1 | -1; onTurn: (dir: 1 | 
       onClick={() => {
         // The click that ends a held press is not a turn.
         if (held.current) return void (held.current = false);
-        // The lift at the end of a swipe already turned (or sprang back): it is not also a tap.
-        if (Date.now() - swiped.current < 450) return;
+        // The lift at the end of a swipe or a pinch already did its work: it is not also a tap.
+        if (pinching.current || Date.now() - swiped.current < 450) return;
         onTurn(dir);
       }}
       onPointerDown={(e) => {
@@ -718,6 +833,7 @@ function Edge({ dir, onTurn, onHold, swiped }: { dir: 1 | -1; onTurn: (dir: 1 | 
           y,
           timer: setTimeout(() => {
             hold.current = null;
+            if (pinching.current) return;
             held.current = true;
             onHold(x, y);
           }, 500),

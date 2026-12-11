@@ -135,9 +135,16 @@ on the margin like page 1; Escape toggles the controls. The page-turn zones are 
   each turn heavy). Places are counted in characters, so progress, the slider and the saved place don't depend on the
   section. "Page N of M" is a near count from the first section laid out at the current size and screen, steady
   across chapters. Chapters (`h1`, else `h2`) are the Contents. Up to 200,000 paragraphs.
-* **Swipe turns**: after a swipe the old page stays where the finger left it until the new page is laid out (layout
-  effects, so both land in one frame), then the new one slides in from that side; nothing comes at the end of the
-  book, so it springs back.
+* **Swipe turns**: text views (txt, docx, reflowed PDFs) slide their own pages (`ReaderHandle.drag`/`settle`): a
+  section's pages sit side by side, so the finger moves the strip and the next page comes in beside this one, then it
+  settles on a page with a 240ms transform transition. No fading or snapping. At a chapter's end the next chapter is
+  laid out on arrival; at either end of the book the strip only gives a little. EPUB and original PDF pages keep the
+  shell's slide: the old page waits where the finger left it until the new page is laid out, then the new one slides in.
+* **Pinch for text size** (text views and EPUB): two fingers cancel any swipe and press-and-hold; spreading about a
+  sixth wider steps up one size (Small › Medium › Large › Extra large), pinching in steps down. The page scales a
+  little under the fingers, a "Text size · Large" pill shows the size it will take, and it is set on lifting (the
+  same setting as Page and text; the place is kept). The reader sets `touch-action: pan-y` on text views (and inside
+  EPUB pages) so the browser's own zoom doesn't take the gesture; original PDF pages keep the browser's pinch zoom.
 * Each format's engine (`epubjs`, pdf.js through `unpdf`, `fflate`) loads only when that format opens.
 
 ## Send to Kindle
