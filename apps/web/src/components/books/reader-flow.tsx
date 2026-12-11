@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { docxBlocks, sectionsOf, textBlocks, type FlowBlock } from "@/lib/books/flow";
+import { chunkEnd, pickVoice, wordStart } from "@/lib/books/read-aloud";
 import { READER_FONTS, clamp01, type TocItem, type ViewProps } from "./reader-types";
 
 /**
@@ -20,7 +21,7 @@ async function blocksOf(bytes: Uint8Array, format: "txt" | "docx"): Promise<Flow
 }
 
 /** `ready`: blocks already made (a PDF reflowed by the shell, maybe from this device's cache); then `bytes` is unused. */
-export default function FlowView({ bytes, format, ready, startProgress, prefs, register, onState, onToc, onTap, onReady, onError }: ViewProps & { format: "txt" | "docx" | "pdf"; ready?: FlowBlock[] }) {
+export default function FlowView({ bytes, format, ready, startProgress, prefs, register, onState, onToc, onTap, onReady, onError, onSpeech }: ViewProps & { format: "txt" | "docx" | "pdf"; ready?: FlowBlock[] }) {
   const frame = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [blocks, setBlocks] = useState<FlowBlock[] | null>(null);
@@ -33,9 +34,9 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
   const [measured, setMeasured] = useState("");
   // Where to land in the section once it is laid out, as a fraction of it (1: its last page).
   const frac = useRef(0);
-  const latest = useRef({ onState, onReady, onError, onToc });
+  const latest = useRef({ onState, onReady, onError, onToc, onSpeech });
   useEffect(() => {
-    latest.current = { onState, onReady, onError, onToc };
+    latest.current = { onState, onReady, onError, onToc, onSpeech };
   });
 
   const sections = useMemo(() => (blocks ? sectionsOf(blocks) : []), [blocks]);
@@ -124,6 +125,30 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
     latest.current.onState({ progress: page === pages - 1 && sec === sections[sections.length - 1] ? 1 : progress, position: progress.toFixed(6), label: `Page ${now} of ${all}` });
   }, [sec, page, pages, total, sections, box.w, box.h, prefs.size, prefs.font, measured, at.sec, at.seq]);
 
+  // Reading aloud (see `read-aloud.ts`). `follow`: a place the voice has reached in a section not yet laid out;
+  // `restart`: the reader turned the page, so the voice carries on from the new page.
+  const voice = useRef({ on: false, playing: false, block: 0, offset: 0, spoken: 0, rate: 1, utter: null as SpeechSynthesisUtterance | null, follow: null as { block: number; at: number; from: number; to: number } | null, restart: false });
+  const show = useRef<(block: number, at: number, from: number, to: number) => void>(() => undefined);
+  const restartVoice = useRef<() => void>(() => undefined);
+  useLayoutEffect(() => {
+    const f = voice.current.follow;
+    if (!f || !sec || f.block < sec.start || f.block >= sec.end || measured !== `${at.sec}:${at.seq}:${box.w}x${box.h}:${prefs.size}:${prefs.font}`) return;
+    voice.current.follow = null;
+    show.current(f.block, f.at, f.from, f.to);
+  }, [sec, measured, at.sec, at.seq, box.w, box.h, prefs.size, prefs.font]);
+  useEffect(() => {
+    if (!voice.current.restart) return;
+    voice.current.restart = false;
+    restartVoice.current();
+  }, [page, at]);
+  useEffect(
+    () => () => {
+      if (voice.current.on) window.speechSynthesis?.cancel();
+      if (typeof CSS !== "undefined" && "highlights" in CSS) CSS.highlights.delete("book-reading");
+    },
+    [],
+  );
+
   const cur = useRef({ sec: 0, page: 0, pages: 1, step: 1 });
   useEffect(() => {
     cur.current = { sec: at.sec, page, pages, step };
@@ -164,9 +189,200 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
       else if (d < 0 && c.sec > 0) jump(c.sec - 1, 1);
       else if (el) slide(el);
     };
+    // Reading aloud. A turn the reader makes (not one the voice makes) moves the voice to the new page.
+    const v = voice.current;
+    const userTurn = () => {
+      if (v.on) v.restart = true;
+    };
+    const report = (state: "off" | "playing" | "paused") => latest.current.onSpeech?.(state);
+    const textNode = (block: number) => {
+      const s = sections[cur.current.sec];
+      if (!s || block < s.start || block >= s.end) return null;
+      const n = inner.current?.children[block - s.start]?.firstChild;
+      return n && n.nodeType === Node.TEXT_NODE ? (n as Text) : null;
+    };
+    const rangeOf = (node: Text, from: number, to: number) => {
+      const r = document.createRange();
+      r.setStart(node, Math.min(from, node.length));
+      r.setEnd(node, Math.min(Math.max(from, to), node.length));
+      return r;
+    };
+    // The page a place in this section is on, from where it is drawn in the strip of pages.
+    const pageOf = (node: Text, offset: number) => {
+      const el = inner.current;
+      if (!el) return null;
+      const r = rangeOf(node, offset, offset + 1);
+      const rect = r.getClientRects()[0] ?? r.getBoundingClientRect();
+      if (!rect || (!rect.width && !rect.height)) return null;
+      return Math.max(0, Math.min(cur.current.pages - 1, Math.floor((rect.left - el.getBoundingClientRect().left + 1) / cur.current.step)));
+    };
+    const highlight = (node: Text, from: number, to: number) => {
+      if (typeof CSS === "undefined" || !("highlights" in CSS) || typeof Highlight === "undefined") return;
+      CSS.highlights.set("book-reading", new Highlight(rangeOf(node, from, to)));
+    };
+    // Keep the page on the word being spoken (`at`), and mark the sentence (`from`..`to`).
+    show.current = (block, at, from, to) => {
+      const s = sections[cur.current.sec];
+      if (!s || block < s.start || block >= s.end) {
+        const target = sections.findIndex((x) => block >= x.start && block < x.end);
+        if (target < 0) return;
+        const t = sections[target]!;
+        let chars = 0;
+        for (let i = t.start; i < block; i++) chars += blocks![i]!.text.length + 1;
+        v.follow = { block, at, from, to };
+        jump(target, Math.min(1, (chars + at) / Math.max(1, t.len)));
+        return;
+      }
+      const node = textNode(block);
+      if (!node) return;
+      highlight(node, from, to);
+      const p = pageOf(node, at);
+      const c = cur.current;
+      if (p === null || p === c.page) return;
+      const el = inner.current;
+      if (el && Math.abs(p - c.page) === 1) slide(el);
+      if (el) el.style.transform = `translateX(${-p * c.step}px)`;
+      frac.current = p / c.pages;
+      setPage(p);
+    };
+    // The first words on the page: where the voice starts.
+    const firstOnPage = () => {
+      const s = sections[cur.current.sec];
+      const el = inner.current;
+      const fr = frame.current?.getBoundingClientRect();
+      if (!s || !el || !fr) return { block: s?.start ?? 0, offset: 0 };
+      const d = document as Document & { caretPositionFromPoint?(x: number, y: number): { offsetNode: Node; offset: number } | null; caretRangeFromPoint?(x: number, y: number): Range | null };
+      for (let y = fr.top + 6; y < fr.top + Math.min(260, fr.height); y += 10) {
+        const p = d.caretPositionFromPoint ? d.caretPositionFromPoint(fr.left + 3, y) : null;
+        const r = !p && d.caretRangeFromPoint ? d.caretRangeFromPoint(fr.left + 3, y) : null;
+        const node = p?.offsetNode ?? r?.startContainer;
+        const offset = p?.offset ?? r?.startOffset ?? 0;
+        if (!node || node.nodeType !== Node.TEXT_NODE || !node.parentElement || node.parentElement.parentElement !== el) continue;
+        const i = Array.prototype.indexOf.call(el.children, node.parentElement);
+        if (i >= 0) return { block: s.start + i, offset: wordStart(blocks![s.start + i]!.text, offset) };
+      }
+      for (let i = 0; i < el.children.length; i++)
+        for (const q of Array.from(el.children[i]!.getClientRects())) if (q.right > fr.left + 2 && q.left < fr.right - 2) return { block: s.start + i, offset: 0 };
+      return { block: s.start, offset: 0 };
+    };
+    let chosen: SpeechSynthesisVoice | null = null;
+    const choose = () => {
+      chosen = pickVoice(window.speechSynthesis?.getVoices() ?? [], navigator.language || "en-US");
+    };
+    const speakNext = () => {
+      const synth = window.speechSynthesis;
+      if (!v.on || !v.playing || !synth || !blocks) return;
+      while (v.block < blocks.length && v.offset >= blocks[v.block]!.text.length) {
+        v.block++;
+        v.offset = 0;
+      }
+      if (v.block >= blocks.length) return stopVoice();
+      if (!chosen) choose();
+      const block = v.block;
+      const text = blocks[block]!.text;
+      const from = v.offset;
+      const end = chunkEnd(text, from);
+      const u = new SpeechSynthesisUtterance(text.slice(from, end));
+      u.rate = v.rate;
+      if (chosen) {
+        u.voice = chosen;
+        u.lang = chosen.lang;
+      }
+      u.onstart = () => show.current(block, from, from, end);
+      // Words (where the voice reports them) keep the page turning in the middle of a long sentence.
+      u.onboundary = (e) => {
+        if (v.utter !== u || (e.name && e.name !== "word")) return;
+        v.spoken = from + e.charIndex;
+        show.current(block, from + e.charIndex, from, end);
+      };
+      u.onend = () => {
+        if (v.utter !== u) return;
+        v.utter = null;
+        v.offset = end;
+        v.spoken = end;
+        speakNext();
+      };
+      u.onerror = (e) => {
+        if (v.utter !== u) return;
+        v.utter = null;
+        if (e.error === "interrupted" || e.error === "canceled") return;
+        v.playing = false;
+        report("paused");
+      };
+      v.utter = u;
+      v.spoken = from;
+      synth.speak(u);
+    };
+    const hush = () => {
+      v.utter = null;
+      window.speechSynthesis?.cancel();
+    };
+    const stopVoice = () => {
+      v.on = false;
+      v.playing = false;
+      v.restart = false;
+      v.follow = null;
+      hush();
+      if (typeof CSS !== "undefined" && "highlights" in CSS) CSS.highlights.delete("book-reading");
+      report("off");
+    };
+    // Some voices ignore a new piece queued in the same moment as a cancel.
+    const startSoon = () => window.setTimeout(speakNext, 60);
+    restartVoice.current = () => {
+      if (!v.on) return;
+      hush();
+      const at = firstOnPage();
+      v.block = at.block;
+      v.offset = at.offset;
+      if (v.playing) startSoon();
+    };
+    const speech = {
+      start: (rate: number) => {
+        if (!window.speechSynthesis || !blocks) return;
+        v.rate = rate;
+        v.on = true;
+        v.playing = true;
+        const at = firstOnPage();
+        v.block = at.block;
+        v.offset = at.offset;
+        hush();
+        report("playing");
+        startSoon();
+      },
+      pause: () => {
+        if (!v.on) return;
+        v.playing = false;
+        hush();
+        v.offset = wordStart(blocks?.[v.block]?.text ?? "", v.spoken);
+        report("paused");
+      },
+      resume: () => {
+        if (!v.on) return;
+        v.playing = true;
+        report("playing");
+        startSoon();
+      },
+      stop: stopVoice,
+      setRate: (rate: number) => {
+        v.rate = rate;
+        if (!v.on || !v.playing) return;
+        hush();
+        v.offset = wordStart(blocks?.[v.block]?.text ?? "", v.spoken);
+        startSoon();
+      },
+    };
+    window.speechSynthesis?.addEventListener?.("voiceschanged", choose);
+
     register({
-      prev: () => turn(-1),
-      next: () => turn(1),
+      speech,
+      prev: () => {
+        userTurn();
+        turn(-1);
+      },
+      next: () => {
+        userTurn();
+        turn(1);
+      },
       drag: (dx) => {
         const c = cur.current;
         const el = inner.current;
@@ -176,17 +392,25 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
         el.style.transition = "";
         el.style.transform = `translateX(${-c.page * c.step + (end ? dx * 0.25 : dx)}px)`;
       },
-      settle: (d) => turn(d),
+      settle: (d) => {
+        if (d) userTurn();
+        turn(d);
+      },
       goTo: (f) => {
+        userTurn();
         const l = locate(f);
         jump(l.sec, l.frac);
       },
       goToHref: (href) => {
+        userTurn();
         const s = Number(/^#s(\d+)$/.exec(href)?.[1]);
         if (Number.isInteger(s) && s >= 0 && s < sections.length) jump(s, 0);
       },
     });
-    return () => register(null);
+    return () => {
+      window.speechSynthesis?.removeEventListener?.("voiceschanged", choose);
+      register(null);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [register, sections]);
 
@@ -195,6 +419,8 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
   return (
     // `overflow: clip` (and the reset) so nothing, such as a selection dragged past the edge, can scroll the pages sideways.
     <div ref={frame} className="size-full overflow-clip" onScroll={(e) => (e.currentTarget.scrollLeft = 0)} onClick={() => !window.getSelection()?.toString() && onTap()}>
+      {/* The words being read aloud. */}
+      <style>{"::highlight(book-reading){background-color:rgb(234 179 8 / 0.28);color:inherit}"}</style>
       <div
         ref={inner}
         key={at.sec}
