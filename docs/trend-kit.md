@@ -39,6 +39,11 @@ trends and rides along in every clip prompt. **Only the way they are made is use
 music, voice and people are never copied or downloaded: music is described by feel and generated fresh, never a named
 song; no real people, brands or logos. This is a rights rule, not a limitation to work around.
 
+The scripts call is tolerant of a wordy model: Gemini's structured output can't enforce string lengths, so text fields
+that run past their cap are clipped and extra list entries dropped, rather than failing the whole kit. A reply that is
+still unusable (cut off at the token cap, or the wrong shape) is asked for once more before the run shows "The scripts
+couldn't be written". Failures log `provider.structured_invalid` (field paths only) and `provider.finish_reason`.
+
 ## Rendering
 
 - A Reel is 4 clips (≈29 s, 9:16); the YouTube video is 9 clips (≈64 s, 16:9). The first clip is generated from the

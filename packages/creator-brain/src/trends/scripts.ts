@@ -1,3 +1,4 @@
+import { isDomainError, log } from "@wonder/core";
 import { fenceUntrusted, UNTRUSTED_POLICY } from "@wonder/core/server";
 import { z } from "zod";
 import type { CreativeModelProvider } from "../providers/types";
@@ -20,43 +21,62 @@ export const clipSeconds = (scenes: number) => (scenes <= 0 ? 0 : FIRST_CLIP_S +
 
 export const TREND_PROMPT_VERSION = "trend-kit-v1";
 
-const line = (n: number) => z.string().trim().max(n);
+/**
+ * A text field. The model is told the length, but Gemini's structured output can't enforce string lengths, so a
+ * longer answer is clipped rather than rejected: one wordy scene must never throw away the whole kit.
+ */
+const line = (n: number, describe?: string) =>
+  z
+    .string()
+    .trim()
+    .overwrite((s) => s.slice(0, n))
+    .describe(`${describe ? `${describe} ` : ""}Under ${n} characters.`);
+
+/** A list that keeps its first `n` entries instead of failing when the model writes more. */
+const upTo = <T extends z.ZodType>(item: T, n: number, describe: string, min = 0) =>
+  z
+    .array(item)
+    .min(min)
+    .overwrite((a) => a.slice(0, n))
+    .describe(describe);
 
 export const SceneSchema = z.object({
-  visual: line(400).describe("What the camera shows in this clip: subject, setting, framing, camera movement, light."),
-  onScreenText: line(120).describe("The words shown on screen, short; empty if none."),
-  voiceover: line(300).describe("Exactly what the voice says in this clip; empty if no voice."),
-  sound: line(200).describe("Music and sound effects under this clip."),
+  visual: line(400, "What the camera shows in this clip: subject, setting, framing, camera movement, light."),
+  onScreenText: line(120, "The words shown on screen, short; empty if none."),
+  voiceover: line(300, "Exactly what the voice says in this clip; empty if no voice."),
+  sound: line(200, "Music and sound effects under this clip."),
 });
 export type TrendScene = z.infer<typeof SceneSchema>;
 
 const ScriptFields = {
   title: line(100),
-  hook: line(200).describe("The first two seconds: what stops the scroll."),
-  scenes: z.array(SceneSchema).min(1).max(12),
-  caption: line(2200).describe("The post caption, ready to paste."),
-  hashtags: z.array(line(60)).max(30).describe("Hashtags without the # sign."),
-  tags: z.array(line(60)).max(30).describe("Search keywords / YouTube tags."),
+  hook: line(200, "The first two seconds: what stops the scroll."),
+  scenes: upTo(SceneSchema, 12, "The scenes, in order, exactly as many as asked.", 1),
+  caption: line(2200, "The post caption, ready to paste."),
+  hashtags: upTo(line(60), 30, "Hashtags without the # sign, at most 30."),
+  tags: upTo(line(60), 30, "Search keywords / YouTube tags, at most 30."),
 };
 
 export const ReelScriptSchema = z.object(ScriptFields);
 export const VideoScriptSchema = z.object({
   ...ScriptFields,
-  description: line(5000).describe("The YouTube description, ready to paste, with a short summary and chapters."),
-  thumbnails: z
-    .array(z.object({ concept: line(300).describe("What the thumbnail shows."), text: line(40).describe("Up to five bold words on the thumbnail; empty if none.") }))
-    .min(2)
-    .max(2),
+  description: line(5000, "The YouTube description, ready to paste, with a short summary and chapters."),
+  thumbnails: upTo(
+    z.object({ concept: line(300, "What the thumbnail shows."), text: line(40, "Up to five bold words on the thumbnail; empty if none.") }),
+    2,
+    "Exactly two different thumbnail ideas.",
+    2,
+  ),
 });
 
 export const TrendStyleSchema = z.object({
-  summary: line(400).describe("In two sentences: what the trending videos on this topic have in common."),
+  summary: line(400, "In two sentences: what the trending videos on this topic have in common."),
   hook: line(300),
-  pacing: line(300).describe("Cut rhythm, shot length, energy curve."),
-  visuals: line(300).describe("Framing, camera, light, colour, setting."),
-  onScreenText: line(300).describe("How on-screen text is used: size, placement, timing."),
-  voice: line(300).describe("Narration: who speaks, tone, speed, language."),
-  music: line(300).describe("Music feel: genre, tempo, mood — described, never a named song."),
+  pacing: line(300, "Cut rhythm, shot length, energy curve."),
+  visuals: line(300, "Framing, camera, light, colour, setting."),
+  onScreenText: line(300, "How on-screen text is used: size, placement, timing."),
+  voice: line(300, "Narration: who speaks, tone, speed, language."),
+  music: line(300, "Music feel: genre, tempo, mood — described, never a named song."),
   soundEffects: line(300),
   captionStyle: line(300),
 });
@@ -64,7 +84,7 @@ export type TrendStyle = z.infer<typeof TrendStyleSchema>;
 
 export const TrendKitSchema = z.object({
   style: TrendStyleSchema,
-  reels: z.array(ReelScriptSchema).min(3).max(3),
+  reels: upTo(ReelScriptSchema, 3, "Exactly three Reels.", 3),
   video: VideoScriptSchema,
 });
 export type TrendKit = z.infer<typeof TrendKitSchema>;
@@ -114,15 +134,28 @@ export function normalizeKit(kit: TrendKit): TrendKit {
   return { style: kit.style, reels: kit.reels.slice(0, 3).map((r) => tidy(r, REEL_SCENES)), video: tidy(kit.video, VIDEO_SCENES) };
 }
 
+/**
+ * One structured call. A reply that comes back unusable (cut off, or not the kit's shape) is asked for once more
+ * before the run fails; an unavailable provider is not, since a second try can't change that.
+ */
 export async function writeTrendKit(provider: CreativeModelProvider, topic: string, items: TrendItem[]): Promise<{ kit: TrendKit; model: string; provider: string }> {
-  const out = await provider.structured({
-    task: "trend_scripts",
-    system: TREND_KIT_SYSTEM,
-    messages: [{ role: "user", content: trendKitPrompt(topic, items) }],
-    schema: TrendKitSchema,
-    schemaName: "trend_kit",
-    hints: { title: topic, keywords: topic.split(/\s+/).filter(Boolean).slice(0, 5) },
-  });
+  const ask = () =>
+    provider.structured({
+      task: "trend_scripts",
+      system: TREND_KIT_SYSTEM,
+      messages: [{ role: "user", content: trendKitPrompt(topic, items) }],
+      schema: TrendKitSchema,
+      schemaName: "trend_kit",
+      hints: { title: topic, keywords: topic.split(/\s+/).filter(Boolean).slice(0, 5) },
+    });
+  let out: Awaited<ReturnType<typeof ask>>;
+  try {
+    out = await ask();
+  } catch (e) {
+    if (!isDomainError(e) || e.code !== "provider_failed") throw e;
+    log("warn", "trends.scripts_retry", { code: e.code });
+    out = await ask();
+  }
   return { kit: normalizeKit(out.value), model: out.model, provider: out.provider };
 }
 
