@@ -90,6 +90,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         keywords: ["navigation", "menu", "palette", "where is", "back", "top bar", "search", "home", "account menu", "move", "drag", "corner", "shortcut"],
         body: [
           "There are no rows of tabs. The top bar holds the logo (it takes you Home), search, messages, notifications and your account menu.",
+          "Home is a short menu under the greeting. The first card holds My captures, My Scrapbook, Books and Trending; the second holds My Creations, Creative Rooms, My Communities, Pulse and My Testimonials. Each opens its own page.",
           "The Palette is the painted button in the corner. Open it to see what you can do next on the page you’re on, then More… for the rest or Go to… for other places. Away from Home, the places include Home, Create, Materials, Explore and Me.",
           "Drag the Palette to either side and it stays where you leave it on this device. From the keyboard, hold Shift and use the arrow keys to move it.",
           "Back arrows return you to the page you came from, even after a few steps, rather than to a fixed parent page.",
@@ -797,7 +798,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Open Me from the Palette to see your profile: Overview, Creations, Moments and Pulse.",
           "Album: choose Add photos to show pictures on your profile, then add a caption to each and put them in order. Location and other hidden details are removed from the stored copy.",
           "Testimonials: someone who knows your work can choose Write a testimonial. It appears only after you choose Show on my profile; Keep private hides it, and you can change your mind any time. The writer can rewrite or Withdraw it.",
-          "Choose Follow on someone’s profile to see their new work first on Home. Your profile shows how many people follow you and whom you follow, and the lists open from there.",
+          "Choose Follow on someone’s profile to keep up with them. Your profile shows how many people follow you and whom you follow, and the lists open from there.",
         ],
         notes: [
           "Who may write you a testimonial is set in Settings › Privacy & Security: anyone who can see your profile, only people you’ve worked with, or nobody for now.",

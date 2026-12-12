@@ -17,13 +17,12 @@ test.describe("Approval Center", () => {
     await askForPoem(page, first);
     await askForPoem(page, second);
 
-    // Home lists each waiting request under "You could help", linking to its approval.
-    await page.goto("/");
-    const help = page.getByRole("region", { name: "You could help" });
-    // It opens in place (Home rows, phase 02): a summary first, the requests when asked for.
-    await help.getByText("You could help").click();
-    await expect(help.getByRole("link", { name: /Waiting for your OK/ })).toHaveCount(2);
-    await expect(help.getByRole("link", { name: /Waiting for your OK/ }).first()).toHaveAttribute("href", /^\/approvals\/[0-9a-f-]{36}$/);
+    // Home's "You could help" holds each waiting request, linking to its approval (read from Home's payload: Home itself
+    // is a menu of plain rows, owner 12 Dec 2026).
+    const home = (await (await page.request.get("/api/v1/home")).json()) as { couldHelp?: { items: Array<{ title: string; href: string; reason?: string | null }> } };
+    const waiting = (home.couldHelp?.items ?? []).filter((i) => /Waiting for your OK/.test(`${i.title} ${i.reason ?? ""}`));
+    expect(waiting).toHaveLength(2);
+    expect(waiting[0]!.href).toMatch(/^\/approvals\/[0-9a-f-]{36}$/);
     await page.goto("/approvals");
     await expect(page.getByRole("heading", { name: "Approvals", level: 1 })).toBeVisible();
     await expect(page.getByText("CreativeMind asks before acting on creative generation")).toBeVisible();

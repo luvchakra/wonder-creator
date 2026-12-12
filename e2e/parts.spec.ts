@@ -126,20 +126,21 @@ test.describe("Creative Room parts", () => {
     await b.goto(room);
     await b.getByRole("button", { name: "Accept" }).click();
 
-    // Not started yet: Home still shows it, and the row opens the Room.
-    await b.goto("/");
-    const rows = b.getByRole("list", { name: "Creations in progress" });
-    await expect(rows.getByRole("link", { name: /Tune · / })).toContainText("Not started yet");
-    await rows.getByRole("link", { name: /Tune · / }).click();
-    await expect(b).toHaveURL(room);
+    // Not started yet: it is still among the Creations in progress (Home's payload; Home itself is a menu of plain rows,
+    // owner 12 Dec 2026), and it opens the Room.
+    type Item = { title: string; typeLabel: string; hint: string | null; href?: string };
+    const inProgress = async () => ((await (await b.request.get("/api/v1/home")).json()) as { inProgress?: Item[] }).inProgress ?? [];
+    const waiting = (await inProgress()).find((i) => `${i.title} · ${i.typeLabel}`.includes("Tune"));
+    expect(waiting?.hint).toBe("Not started yet");
+    expect(new URL(waiting!.href!, b.url()).href).toBe(new URL(room, b.url()).href);
+    await b.goto(waiting!.href!);
 
     // Started: the row becomes the part's own Creation (no longer "Not started yet").
     await b.getByRole("region", { name: "The work" }).getByRole("button", { name: "Start Tune" }).click();
     await expect(b).toHaveURL(/\/creations\/[0-9a-f-]{36}\/audio$/);
-    await b.goto("/");
-    const started = b.getByRole("list", { name: "Creations in progress" });
-    await expect(started.getByRole("link", { name: new RegExp(`${title} · Tune`) })).toBeVisible();
-    await expect(started).not.toContainText("Not started yet");
+    const started = (await inProgress()).find((i) => `${i.title} · ${i.typeLabel}`.includes(`${title} · Tune`));
+    expect(started).toBeTruthy();
+    expect((await inProgress()).some((i) => i.hint === "Not started yet")).toBe(false);
   });
   test("words typed on a part reach the people on it without pressing Save — when the page is left", async ({ page, creator, openContext }) => {
     void creator;

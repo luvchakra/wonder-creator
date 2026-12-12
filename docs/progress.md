@@ -383,3 +383,23 @@ The same 7 tests had failed since the 7 Dec nightly (on 9d48a7d); the 8 and 9 De
 - WAV material: the owner gets the voice editor (since the 21 Oct voice editor); the spec checks its player instead of a visible `<audio controls>`.
 - Help: the Kindle address hint no longer writes "@kindle.com", which the no-contact-address check reads as an email address.
 - Books: the Kindle spec expects "Sending to Kindle isn’t connected." without Try again (PR 217 changed the shelf). "Blocked script execution in 'about:srcdoc'" comes from Playwright's trace recorder in the reader's sandboxed frames (reproduced with a bare sandboxed frame; gone with `--trace off`). The console guard allows that one message.
+
+## Home: a menu of plain rows (owner, 12 Dec 2026)
+
+"My creations, my communities, etc. should follow the same structure as the first four… no sub menus or any sub
+information." Home is now the greeting with Quick note and Voice note, then two cards of rows in the same style:
+My captures, My Scrapbook, Books, Trending; then My Creations, Creative Rooms, My Communities, Pulse and My
+Testimonials (when testimonials are on). Each row opens its page. Removed from Home: the Continue rows, the begin card
+("Make something from your note"), "Make something with someone", From your world, the module card (While you were
+away, Your question, Your world is connecting, A DejaVu surfaced, A little spark, You could help), the community list,
+From Pulse, New in your Creative Rooms, the testimonial rows and Recent Creations; their components went with them.
+`/api/v1/home` and the line under the greeting are unchanged, so the specs that checked those cards now read the
+payload (approvals, community, CreativeMind, parts, huddles, orchestration); `home-community.spec.ts` kept only its
+Following test, as `following.spec.ts`. Follow-up: the Home payload still computes the modules for the line alone; a
+lighter line query would save most of Home's reads. Local stack ran in the cloud container this time (dockerd started by
+hand); the touched specs pass locally.
+Full suite run locally on this branch: 205 passed. Also fixed here: the 11 Dec nightly's part 4 never started (image
+registry "Rate exceeded", then a port clash), so it hid one real failure on main: the iPhone install-banner accessibility
+check ran axe while "How to" was still mid-hover/fade (contrast 4.21 on blended colours). The check now waits for
+finite animations to settle and moves the mouse away first. The CreativeRadio placement spec now carries the music from
+Home to Creative Rooms (via Home's row) to check against a real primary button.

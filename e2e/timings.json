@@ -38,7 +38,7 @@
     "e2e/google-sign-in.spec.ts": 1.1,
     "e2e/help.spec.ts": 18.9,
     "e2e/home-capture.spec.ts": 54.6,
-    "e2e/home-community.spec.ts": 31.6,
+    "e2e/following.spec.ts": 8,
     "e2e/home.spec.ts": 27.2,
     "e2e/huddles.spec.ts": 65.7,
     "e2e/hydration.spec.ts": 16.2,

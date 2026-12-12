@@ -1,5 +1,6 @@
 import { KIT, KitArt } from "@wonder/ui";
-import { HomeList, HomeRow } from "./home-row";
+import { Quote } from "lucide-react";
+import { HomeList, HomeRow, IconChip } from "./home-row";
 
 /**
  * Doors under the greeting (owner, 21 Oct 2026: "only keep My Captures and My Scrapbook links"): what you caught and
@@ -20,6 +21,43 @@ export function HomeDoors() {
         {DOORS.map((d) => (
           <HomeRow key={d.href} href={d.href} icon={<KitArt art={d.art} sizes="2rem" className="size-8" />} title={d.title} hint={d.hint} />
         ))}
+      </HomeList>
+    </nav>
+  );
+}
+
+/**
+ * The rest of Home, in the same rows (owner, 12 Dec 2026: "my creations, my communities, etc. should follow the same
+ * structure as the first four… no sub menus or any sub information"). A second card of the same style: the work and the
+ * people, after the creator's own corner. Each row opens that place's page; nothing about what's inside is shown here.
+ */
+const PLACES = [
+  { href: "/creations", title: "My Creations", hint: "Everything you're making", art: KIT.iconChip.sparkles },
+  { href: "/rooms", title: "Creative Rooms", hint: "Make something with others", art: KIT.iconChip.home },
+  { href: "/pulse?filter=communities", title: "My Communities", hint: "People who make what you make", art: KIT.iconChip.users },
+  { href: "/pulse", title: "Pulse", hint: "Conversations, asks and people", art: KIT.iconChip.message },
+] as const;
+
+/** `testimonials` is where My Testimonials opens (the Profile), or null while the feature is off. */
+export function HomeMenu({ testimonials }: { testimonials: string | null }) {
+  return (
+    <nav aria-label="Your Creations, Rooms, Communities and Pulse">
+      <HomeList>
+        {PLACES.map((d) => (
+          <HomeRow key={d.href} href={d.href} icon={<KitArt art={d.art} sizes="2rem" className="size-8" />} title={d.title} hint={d.hint} />
+        ))}
+        {testimonials ? (
+          <HomeRow
+            href={testimonials}
+            icon={
+              <IconChip>
+                <Quote className="size-4 text-accent" aria-hidden />
+              </IconChip>
+            }
+            title="My Testimonials"
+            hint="What others wrote about you"
+          />
+        ) : null}
       </HomeList>
     </nav>
   );
