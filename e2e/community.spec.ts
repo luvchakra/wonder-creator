@@ -3,7 +3,7 @@ import { expect, newCreator, test, uid } from "./fixtures";
 // Phase 03 — Community + Open Conversations (docs/phases/03-community-open-conversations.md §21).
 
 test.describe("Community", () => {
-  test("a critique request: asked in the open, found under Help, answered, caught up on from Home — and nothing popular about it", async ({ page, creator, openContext }) => {
+  test("a critique request: asked in the open, found under Help, answered, caught up on — and nothing popular about it", async ({ page, creator, openContext }) => {
     void creator;
     const tag = uid();
     const title = `Does slide 3 feel too literal ${tag}?`;
@@ -36,11 +36,11 @@ test.describe("Community", () => {
     // No likes, follower counts or trending anywhere on it.
     await expect(other.getByText(/likes?|followers|trending|karma/i)).toHaveCount(0);
 
-    // Back home, the asker sees "Your question" and catches up in one tap.
-    await page.goto("/");
-    const question = page.getByRole("region", { name: "Your question" });
-    await expect(question).toContainText("1 new reply");
-    await question.getByRole("link").click();
+    // Home knows about "Your question" (its payload and line; Home itself is a menu of plain rows, owner 12 Dec 2026),
+    // and the conversation catches the asker up.
+    const q = ((await (await page.request.get("/api/v1/home")).json()) as { yourQuestion?: { conversationId: string; newReplies: number } }).yourQuestion;
+    expect(q?.newReplies).toBe(1);
+    await page.goto(`/pulse/conversations/${q!.conversationId}`);
     await expect(page).toHaveURL(url);
     await expect(page.getByRole("status").filter({ hasText: "Since you last read this" })).toContainText("1 new reply");
 
@@ -115,19 +115,18 @@ test.describe("Community", () => {
     await b.waitForURL(/\/summary$/);
   });
 
-  test("Home's You could help shows a request that fits what you're open to — with why", async ({ page, creator, openContext }) => {
+  test("You could help offers a request that fits what you're open to — with why", async ({ page, creator, openContext }) => {
     void creator;
     const tag = uid();
     expect((await page.request.patch("/api/v1/profile/open-to", { data: { preferences: ["feedback"] } })).ok()).toBe(true);
     const { page: asker } = await openContext("B");
     await newCreator(asker);
     await asker.request.post("/api/v1/open-conversations", { data: { intent: "critique", title: `Two openings for my short film ${tag}` } });
-    await page.goto("/");
-    const help = page.getByRole("region", { name: "You could help" });
-    await help.getByText("You could help").click();
-    const item = help.getByRole("link", { name: new RegExp(`Two openings for my short film ${tag}`) });
-    await expect(item).toContainText("would like feedback");
-    await expect(item).toContainText("You're open to giving feedback");
+    // Home is a menu (owner, 12 Dec 2026): You could help is read from Home's payload, not a card.
+    const home = (await (await page.request.get("/api/v1/home")).json()) as { couldHelp?: { items: Array<{ title: string; reason?: string | null }> } };
+    const item = (home.couldHelp?.items ?? []).find((i) => i.title.includes(`Two openings for my short film ${tag}`));
+    expect(`${item?.title} ${item?.reason}`).toContain("would like feedback");
+    expect(item?.reason).toContain("You're open to giving feedback");
   });
 
   test("Open to… is chosen in Settings and shown on the profile", async ({ page, creator }) => {

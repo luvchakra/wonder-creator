@@ -251,18 +251,16 @@ test.describe("Quick Capture", () => {
 });
 
 test.describe("Home orchestration", () => {
-  test("quiet when nothing needs attention: one calm line, Continue as the one action, no empty modules", async ({ page, creator }) => {
+  test("quiet when nothing needs attention: one calm line, and Home is only its menu", async ({ page, creator }) => {
     void creator;
     const title = `A Life in Moments ${uid()}`;
     await page.request.post("/api/v1/artifacts", { data: { artifactType: "carousel", title } });
     await page.goto("/");
     await expect(page.locator("[data-home-mode]")).toHaveAttribute("data-home-mode", "quiet");
     await expect(page.getByText("Nothing needs your attention.")).toBeVisible();
-    const cont = page.getByRole("list", { name: "Creations in progress" });
-    await expect(cont.getByRole("link", { name: new RegExp(title) })).toHaveAttribute("data-primary-action", "true");
+    // Home is a menu of plain rows (owner, 12 Dec 2026): the Creation isn't listed, and no module cards appear.
+    await expect(page.getByRole("main").getByText(title)).toHaveCount(0);
     for (const name of ["While you were away", "Your world is connecting", "A DejaVu surfaced", "A little spark", "You could help"]) await expect(page.getByRole("region", { name })).toHaveCount(0);
-    // One large action only.
-    await expect(page.locator("[data-primary-action]")).toHaveCount(1);
   });
 
   test("returning after days away: the world connecting across time, and a DejaVu surfacing — never changed on its own", async ({ page, creator }) => {
@@ -285,15 +283,14 @@ test.describe("Home orchestration", () => {
 
     await page.goto("/");
     await expect(page.locator("[data-home-mode]")).toHaveAttribute("data-home-mode", "return");
-    const connecting = page.getByRole("region", { name: "Your world is connecting" });
-    await expect(connecting).toContainText(/from \w+ and a new note share “(Railways|Dad) /);
-    const surfaced = page.getByRole("region", { name: "A DejaVu surfaced" });
-    await expect(surfaced).toContainText("1 new, 2 Moments");
-    // The navbar's one line follows the same priority; nothing was attached or changed by Home.
+    // Home is a menu (owner, 12 Dec 2026): what surfaced is in Home's payload and its one line, not in cards.
+    const home = (await (await page.request.get("/api/v1/home")).json()) as { worldConnecting?: { text: string; href: string }; dejavu?: { newCount: number; olderCount: number } };
+    expect(home.worldConnecting?.text).toMatch(/from \w+ and a new note share “(Railways|Dad) /);
+    expect(home.worldConnecting?.href).toMatch(/\/dejavu\/[0-9a-f-]{36}$/);
+    expect(home.dejavu).toMatchObject({ newCount: 1, olderCount: 1 });
+    // The one line follows the same priority; nothing was attached or changed by Home.
     await expect(page.getByText("A new connection was found").first()).toBeVisible();
     for (const id of threads) expect((await (await page.request.get(`/api/v1/dejavus/${id}`)).json()).dejavu.total).toBe(2);
-    await connecting.getByRole("link").click();
-    await expect(page).toHaveURL(/\/dejavu\/[0-9a-f-]{36}$/);
   });
 
   test("Home is one structured payload, not a feed", async ({ page, creator }) => {

@@ -7,10 +7,9 @@ test.describe("Personal Sources", () => {
       { title: "Sketches from Pune", text: "People, light, architecture —", place: "Pune", daysAgo: 2 },
       { title: "Lighthouse", text: "What if the lighthouse kept every name it ever saw,", daysAgo: 120 },
     ]);
-    // Home doesn't advertise setup (fewer buttons, owner 4 Oct 2026): nothing connected, no card. Sources live in Me.
+    // Home is a menu of plain rows (owner, 12 Dec 2026): sources live in Me, never as a card on Home.
     await page.goto("/");
-    const world = page.getByRole("region", { name: "From your world" });
-    await expect(world).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "From your world" })).toHaveCount(0);
     await page.goto("/sources");
     await expect(page.getByRole("heading", { name: "Connect your world" })).toBeVisible();
 
@@ -36,11 +35,11 @@ test.describe("Personal Sources", () => {
     await page.getByRole("button", { name: "Add selected to Materials · 1 item" }).click();
     await expect(page).toHaveURL(/\/materials\?tab=ideas/);
 
-    // Home now offers the next thing from your world, with a quiet Sync.
+    // Home stays a menu: the next thing from your world waits in Sources, not on a Home card.
     await page.goto("/");
-    await expect(world.getByText("An unfinished thought")).toBeVisible();
-    await expect(world.getByRole("button", { name: "Sync your sources" })).toBeVisible();
-    await world.getByRole("link", { name: "Explore" }).click();
+    await expect(page.getByRole("region", { name: "From your world" })).toHaveCount(0);
+    await page.goto("/sources");
+    await page.getByRole("link", { name: /An unfinished thought/ }).click();
     await page.getByRole("button", { name: "Not this one" }).click();
     await expect(page).toHaveURL(/\/sources$/);
     await expect(page.getByRole("link", { name: /An unfinished thought/ })).toHaveCount(0);

@@ -2,7 +2,7 @@ import { adminInsert, adminPatch, creatorIdOf, expect, newCreator, saveNote, tes
 
 // Phase 05 — CreativeMind orchestration (docs/creativemind-orchestration.md).
 test.describe("CreativeMind orchestration", () => {
-  test("Your world is connecting: a found connection says why it's here, and a dismissal is final", async ({ page, creator }) => {
+  test("A found connection says why it's here, and a dismissal is final", async ({ page, creator }) => {
     const tag = `waiting${uid().slice(0, 6)}`.toLowerCase();
     const me = await creatorIdOf(creator.id);
     const old = await saveNote(page, `An old note about the bench ${uid()}`);
@@ -13,26 +13,21 @@ test.describe("CreativeMind orchestration", () => {
       { material_id: fresh, creator_id: me, tag },
     ]);
 
-    // Home answers first; CreativeMind looks afterwards, so the connection shows on the next visit.
+    // Home answers first; CreativeMind looks afterwards, so the connection shows on the next visit. Home is a menu
+    // (owner, 12 Dec 2026), so the connection is read from Home's payload and announced in the line under the greeting.
+    type Card = { text: string; connectionId?: string; why?: string[] };
+    const found = async () => ((await (await page.request.get("/api/v1/home")).json()) as { worldConnecting?: Card }).worldConnecting ?? null;
     await page.goto("/");
-    await expect
-      .poll(
-        async () => {
-          await page.goto("/");
-          return page.getByRole("region", { name: "Your world is connecting" }).count();
-        },
-        { timeout: 45_000, intervals: [2_000, 4_000] },
-      )
-      .toBe(1);
-    const card = page.getByRole("region", { name: "Your world is connecting" });
-    await expect(card).toContainText(`are both about “${tag}”`);
-    await expect(card).not.toContainText("%");
-    await card.getByRole("button", { name: "Why am I seeing this?" }).click();
-    await expect(card.getByRole("list", { name: "Why this connection" })).toContainText(`Both are tagged “${tag}”`);
-    await card.getByRole("button", { name: "Dismiss" }).click();
-    await expect(page.getByText("Okay — it won't come back.")).toBeVisible();
-    await page.reload();
-    await expect(page.getByRole("region", { name: "Your world is connecting" }).filter({ hasText: tag })).toHaveCount(0);
+    await expect.poll(async () => (await found())?.connectionId ?? null, { timeout: 45_000, intervals: [2_000, 4_000] }).toBeTruthy();
+    const card = (await found())!;
+    expect(card.text).toContain(`are both about “${tag}”`);
+    expect(card.text).not.toContain("%");
+    expect(card.why!.join(" ")).toContain(`Both are tagged “${tag}”`);
+    await page.goto("/");
+    await expect(page.getByText("A new connection was found").first()).toBeVisible();
+    // A dismissal is final.
+    expect((await page.request.patch(`/api/v1/moment-connections/${card.connectionId}`, { data: { status: "dismissed" } })).ok()).toBe(true);
+    expect((await found())?.text ?? "").not.toContain(tag);
   });
 
   test("Conversation so far: points link to the replies they come from; a summary that fell behind says so", async ({ page, creator, openContext }) => {

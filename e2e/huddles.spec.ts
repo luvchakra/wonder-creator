@@ -57,12 +57,11 @@ test.describe("Huddles", () => {
     await expect(card).toBeVisible();
     await expect(card).toContainText(creatorA.firstName);
     await expect(card).toContainText("1 creator");
-    // Home shows a live Huddle that's relevant to you — here, one with someone B follows.
+    // Home's payload carries a live Huddle that's relevant to you — here, one with someone B follows. (Home itself is a
+    // menu of plain rows, owner 12 Dec 2026.)
     expect((await b.request.post(`/api/v1/creators/${await creatorIdOf(creatorA.id)}/follow`, { data: { on: true } })).ok()).toBe(true);
-    await b.goto("/");
-    const worth = b.getByRole("region", { name: "My Communities" });
-    await expect(worth).toContainText("Live Huddle");
-    await expect(worth.getByRole("link", { name: new RegExp(topic) })).toHaveAttribute("href", `/huddles/${huddleId}`);
+    const worth = ((await (await b.request.get("/api/v1/home")).json()) as { worthHearing?: { kind: string; topic?: string; huddleId?: string } }).worthHearing;
+    expect(worth).toMatchObject({ kind: "huddle", topic, huddleId });
     await b.goto("/huddles");
     await liveCard(b, topic).getByRole("link", { name: "Request to Join" }).click();
     await expect(b).toHaveURL(new RegExp(`/huddles/${huddleId}$`));

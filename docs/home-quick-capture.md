@@ -6,6 +6,12 @@ is a reference, never a runtime asset.
 
 ## Home
 
+> **Superseded on screen (owner, 12 Dec 2026):** Home renders only the greeting, its one line, Quick note and Voice
+> note, and two cards of plain menu rows (My captures, My Scrapbook, Books, Trending; My Creations, Creative Rooms, My
+> Communities, Pulse, My Testimonials), each opening its page (`components/home/home-doors.tsx`). The payload below
+> (`/api/v1/home`) still computes the mode, the line and the modules; none of the module cards or the community glance
+> are shown on Home any more.
+
 Home is the orchestration layer of the creator's life. It is not a feed, a dashboard or a chat.
 
 **Payload.** `buildHomePayload` (`apps/web/src/lib/home/payload.ts`) builds Home as structured slots. It is served to

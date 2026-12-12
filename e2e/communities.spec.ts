@@ -33,11 +33,11 @@ test.describe("Communities", () => {
     await expect(page.getByRole("button", { name: /Join community|Leave this community/ })).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: "Community" }).getByRole("link")).toHaveText(["Forum", "Creations", "Huddles", "Members"]);
 
-    // Someone else finds it by interest and looks before joining. Home invites them to find one.
+    // Someone else finds it by interest and looks before joining. Home's My Communities row is the way in.
     const { page: b } = await openContext("B");
     await newCreator(b);
     await b.goto("/");
-    await expect(b.getByRole("region", { name: "My Communities" }).getByRole("link", { name: /Find people who make what you make/ })).toHaveAttribute("href", "/pulse?filter=communities");
+    await expect(b.getByRole("navigation", { name: "Your Creations, Rooms, Communities and Pulse" }).getByRole("link", { name: /My Communities/ })).toHaveAttribute("href", "/pulse?filter=communities");
     await b.goto(`/pulse?filter=communities&q=${encodeURIComponent(tag)}`);
     await b.getByRole("link", { name }).click();
     await expect(b).toHaveURL(communityUrl);
@@ -46,9 +46,10 @@ test.describe("Communities", () => {
     await expect(b.getByText("Join to start topics and post.")).toBeVisible();
     await b.getByRole("button", { name: "Join community" }).click();
     await expect(b.getByRole("button", { name: "Start a topic" }).first()).toBeVisible();
-    // Home now shows it among their communities.
+    // Home's My Communities row leads to it among their communities.
     await b.goto("/");
-    await b.getByRole("region", { name: "My Communities" }).getByRole("list", { name: "Your communities" }).getByRole("link", { name }).click();
+    await b.getByRole("navigation", { name: "Your Creations, Rooms, Communities and Pulse" }).getByRole("link", { name: /My Communities/ }).click();
+    await b.getByRole("link", { name }).first().click();
     await expect(b).toHaveURL(communityUrl);
 
     // A member starts a topic; it opens with the community named above it.
