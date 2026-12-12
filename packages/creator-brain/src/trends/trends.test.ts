@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { GeminiProvider } from "../providers/gemini";
 import { OfflineProvider } from "../providers/offline";
 import { discoverTrends, hashtagFor, InstagramTrends, isoDurationSeconds, selectTrendSources, trendScore, YouTubeTrends } from "./discovery";
 import { clipPrompt, clipSeconds, normalizeKit, REEL_SCENES, trendKitPrompt, VIDEO_SCENES, writeTrendKit } from "./scripts";
@@ -127,6 +128,47 @@ describe("scripts", () => {
     const tidy = normalizeKit(messy);
     expect(tidy.reels[0].scenes).toHaveLength(REEL_SCENES);
     expect(tidy.reels[0].hashtags).toEqual(["tea", "chaitime"]);
+  });
+
+  it("keeps a Gemini kit whose fields run long, clipping them instead of failing the run", async () => {
+    const { kit } = await writeTrendKit(new OfflineProvider(), "breakfast", items);
+    const wordy = "A slow overhead shot of eggs sizzling in a cast-iron pan, steam curling into warm morning light. ".repeat(8);
+    const long = {
+      ...kit,
+      reels: [...kit.reels, kit.reels[0]].map((r) => ({
+        ...r,
+        scenes: r.scenes.map((sc) => ({ ...sc, visual: wordy, sound: wordy })),
+        hashtags: Array.from({ length: 40 }, (_, i) => `tag${i}`),
+      })),
+      video: { ...kit.video, thumbnails: [...kit.video.thumbnails, kit.video.thumbnails[0]] },
+    };
+    const reply = { candidates: [{ content: { parts: [{ text: JSON.stringify(long) }] }, finishReason: "STOP" }] };
+    const { f, calls } = recorder(() => json(reply));
+    const out = await writeTrendKit(new GeminiProvider({ apiKey: "k", fetch: f, retryDelays: [] }), "breakfast", items);
+    expect(calls).toHaveLength(1);
+    expect(out.kit.reels).toHaveLength(3);
+    expect(out.kit.reels[0].scenes[0].visual.length).toBe(400);
+    expect(out.kit.reels[0].scenes[0].sound.length).toBe(200);
+    expect(out.kit.reels[0].hashtags).toHaveLength(30);
+    expect(out.kit.video.thumbnails).toHaveLength(2);
+  });
+
+  it("asks once more when the reply comes back cut off", async () => {
+    const { kit } = await writeTrendKit(new OfflineProvider(), "breakfast", items);
+    const replies = [
+      { candidates: [{ content: { parts: [{ text: JSON.stringify(kit).slice(0, 500) }] }, finishReason: "MAX_TOKENS" }] },
+      { candidates: [{ content: { parts: [{ text: JSON.stringify(kit) }] }, finishReason: "STOP" }] },
+    ];
+    const { f, calls } = recorder(() => json(replies[Math.min(calls.length - 1, 1)]));
+    const out = await writeTrendKit(new GeminiProvider({ apiKey: "k", fetch: f, retryDelays: [] }), "breakfast", items);
+    expect(calls).toHaveLength(2);
+    expect(out.kit.reels).toHaveLength(3);
+  });
+
+  it("does not retry when the provider isn't available", async () => {
+    const { f, calls } = recorder(() => json({ error: { status: "PERMISSION_DENIED", message: "bad key" } }, 403));
+    await expect(writeTrendKit(new GeminiProvider({ apiKey: "k", fetch: f, retryDelays: [] }), "breakfast", items)).rejects.toMatchObject({ code: "provider_unavailable" });
+    expect(calls).toHaveLength(1);
   });
 
   it("builds an opening clip and a continuation clip", async () => {

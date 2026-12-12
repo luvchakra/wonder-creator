@@ -297,7 +297,11 @@ export class GeminiProvider implements CreativeModelProvider {
     } catch (e) {
       throw unexpected(e);
     }
-    return this.output(this.textOf(r), r);
+    const text = this.textOf(r);
+    const finish = r.candidates?.[0]?.finishReason;
+    // A reply cut off at the token cap fails to parse; say so for operators (never the content).
+    if (finish && finish !== "STOP") log("warn", "provider.finish_reason", { provider: "gemini", finishReason: finish, outputTokens: r.usageMetadata?.candidatesTokenCount ?? null });
+    return this.output(text, r);
   }
 
   async *stream(input: GenerateInput): AsyncIterable<GenerateChunk> {
@@ -351,10 +355,16 @@ export class GeminiProvider implements CreativeModelProvider {
     try {
       parsed = JSON.parse(out.text);
     } catch (e) {
+      log("warn", "provider.structured_invalid", { provider: "gemini", task: input.task, reason: "not_json", length: out.text.length });
       throw unexpected(e);
     }
     const result = input.schema.safeParse(parsed);
-    if (!result.success) throw unexpected(result.error);
+    if (!result.success) {
+      // Which fields broke the schema and how (paths and zod codes only, never the content).
+      const issues = result.error.issues.slice(0, 5).map((i) => `${i.path.join(".")}:${i.code}`);
+      log("warn", "provider.structured_invalid", { provider: "gemini", task: input.task, reason: "schema", issues });
+      throw unexpected(result.error);
+    }
     return { value: result.data, usage: out.usage, model: out.model, provider: out.provider };
   }
 

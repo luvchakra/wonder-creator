@@ -407,3 +407,11 @@ Home to Creative Rooms (via Home's row) to check against a real primary button.
 Same day (owner, arrows on a screenshot): Books and Trending swapped places with My Creations and My Communities. The
 first card is My captures, My Scrapbook, My Creations, My Communities; the second is Books, Creative Rooms, Trending,
 Pulse, My Testimonials.
+
+## Trend Kit: scripts no longer fail on a wordy reply (12 Dec 2026)
+
+Production run "breakfast" found 10 trends, then failed with "The scripts couldn't be written". Cause: the kit's zod
+schema capped every text field (`max(n)`), but Gemini's structured output drops string lengths, so one long scene
+description rejected the whole kit. Text now clips to its cap, extra list entries are dropped, the model is told each
+length, and an unusable reply is asked for once more. New logs `provider.structured_invalid` and
+`provider.finish_reason` name the failing fields (paths only, no content).
