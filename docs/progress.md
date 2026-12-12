@@ -403,3 +403,7 @@ registry "Rate exceeded", then a port clash), so it hid one real failure on main
 check ran axe while "How to" was still mid-hover/fade (contrast 4.21 on blended colours). The check now waits for
 finite animations to settle and moves the mouse away first. The CreativeRadio placement spec now carries the music from
 Home to Creative Rooms (via Home's row) to check against a real primary button.
+
+Same day (owner, arrows on a screenshot): Books and Trending swapped places with My Creations and My Communities. The
+first card is My captures, My Scrapbook, My Creations, My Communities; the second is Books, Creative Rooms, Trending,
+Pulse, My Testimonials.
