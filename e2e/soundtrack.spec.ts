@@ -120,7 +120,7 @@ test.describe("CreativeRadio", () => {
     await page.keyboard.press("Escape");
     // Home is a menu with no primary button (owner, 12 Dec 2026): carry the music to Creative Rooms, whose empty state
     // has one (New Creative Room), through Home's own row.
-    await page.getByRole("navigation", { name: "Your Creations, Rooms, Communities and Pulse" }).getByRole("link", { name: /Creative Rooms/ }).click();
+    await page.getByRole("navigation", { name: "Books, Rooms, Trending and Pulse" }).getByRole("link", { name: /Creative Rooms/ }).click();
     await expect(page).toHaveURL(/\/rooms$/);
     await page.getByRole("button", { name: /^Open audio player/ }).click();
     const mini = page.getByRole("region", { name: "CreativeRadio" });

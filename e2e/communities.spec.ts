@@ -37,7 +37,7 @@ test.describe("Communities", () => {
     const { page: b } = await openContext("B");
     await newCreator(b);
     await b.goto("/");
-    await expect(b.getByRole("navigation", { name: "Your Creations, Rooms, Communities and Pulse" }).getByRole("link", { name: /My Communities/ })).toHaveAttribute("href", "/pulse?filter=communities");
+    await expect(b.getByRole("navigation", { name: "Your captures, Scrapbook, Creations and Communities" }).getByRole("link", { name: /My Communities/ })).toHaveAttribute("href", "/pulse?filter=communities");
     await b.goto(`/pulse?filter=communities&q=${encodeURIComponent(tag)}`);
     await b.getByRole("link", { name }).click();
     await expect(b).toHaveURL(communityUrl);
@@ -48,7 +48,7 @@ test.describe("Communities", () => {
     await expect(b.getByRole("button", { name: "Start a topic" }).first()).toBeVisible();
     // Home's My Communities row leads to it among their communities.
     await b.goto("/");
-    await b.getByRole("navigation", { name: "Your Creations, Rooms, Communities and Pulse" }).getByRole("link", { name: /My Communities/ }).click();
+    await b.getByRole("navigation", { name: "Your captures, Scrapbook, Creations and Communities" }).getByRole("link", { name: /My Communities/ }).click();
     await b.getByRole("link", { name }).first().click();
     await expect(b).toHaveURL(communityUrl);
 

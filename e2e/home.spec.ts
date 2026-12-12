@@ -14,15 +14,16 @@ test.describe("Home Canvas", () => {
     await expect(page.locator('main img[src*="/brand/watercolor/floral-corner"]')).toHaveAttribute("aria-hidden", "true");
     await expect(page.getByRole("button", { name: "Open Creative Palette" }).locator('img[src*="/brand/kit/palette-button-master"]')).toHaveAttribute("alt", "");
 
-    const doors = page.getByRole("navigation", { name: "Your captures, Scrapbook, Books and Trending" });
-    await expect(doors.getByRole("link")).toHaveText([/My captures/, /My Scrapbook/, /Books/, /Trending/]);
+    const doors = page.getByRole("navigation", { name: "Your captures, Scrapbook, Creations and Communities" });
+    // Order (owner, 12 Dec 2026): the creator's own work and people first, then Books, Rooms, Trending and Pulse.
+    await expect(doors.getByRole("link")).toHaveText([/My captures/, /My Scrapbook/, /My Creations/, /My Communities/]);
     await expect(doors.getByRole("link", { name: /My Scrapbook/ })).toHaveAttribute("href", "/scrapbook");
-    await expect(doors.getByRole("link", { name: /Books/ })).toHaveAttribute("href", "/books");
-    await expect(doors.getByRole("link", { name: /Trending/ })).toHaveAttribute("href", "/trends");
+    await expect(doors.getByRole("link", { name: /My Communities/ })).toHaveAttribute("href", "/pulse?filter=communities");
 
-    const places = page.getByRole("navigation", { name: "Your Creations, Rooms, Communities and Pulse" });
-    await expect(places.getByRole("link")).toHaveText([/My Creations/, /Creative Rooms/, /My Communities/, /Pulse/, /My Testimonials/]);
-    await expect(places.getByRole("link", { name: /My Communities/ })).toHaveAttribute("href", "/pulse?filter=communities");
+    const places = page.getByRole("navigation", { name: "Books, Rooms, Trending and Pulse" });
+    await expect(places.getByRole("link")).toHaveText([/Books/, /Creative Rooms/, /Trending/, /Pulse/, /My Testimonials/]);
+    await expect(places.getByRole("link", { name: /Books/ })).toHaveAttribute("href", "/books");
+    await expect(places.getByRole("link", { name: /Trending/ })).toHaveAttribute("href", "/trends");
     await expect(places.getByRole("link", { name: /Creative Rooms/ })).toHaveAttribute("href", "/rooms");
     await expect(places.getByRole("link", { name: /Pulse/ })).toHaveAttribute("href", "/pulse");
     await expect(places.getByRole("link", { name: /My Testimonials/ })).toHaveAttribute("href", /\?tab=community#testimonials$/);
@@ -33,7 +34,7 @@ test.describe("Home Canvas", () => {
     for (const name of ["While you were away", "A little spark", "You could help", "My Communities", "My Testimonials", "From Pulse"]) await expect(page.getByRole("region", { name })).toHaveCount(0);
 
     // A row opens its page.
-    await places.getByRole("link", { name: /My Creations/ }).click();
+    await doors.getByRole("link", { name: /My Creations/ }).click();
     await expect(page).toHaveURL(/\/creations$/);
     await expect(page.getByRole("link", { name: new RegExp(title) }).first()).toBeVisible();
   });
