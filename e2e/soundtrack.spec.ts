@@ -118,15 +118,23 @@ test.describe("CreativeRadio", () => {
       .first()
       .click();
     await page.keyboard.press("Escape");
+    // Home is a menu with no primary button (owner, 12 Dec 2026): carry the music to Creative Rooms, whose empty state
+    // has one (New Creative Room), through Home's own row.
+    await page.getByRole("navigation", { name: "Your Creations, Rooms, Communities and Pulse" }).getByRole("link", { name: /Creative Rooms/ }).click();
+    await expect(page).toHaveURL(/\/rooms$/);
     await page.getByRole("button", { name: /^Open audio player/ }).click();
     const mini = page.getByRole("region", { name: "CreativeRadio" });
     await expect(mini).toBeVisible();
     await page.waitForTimeout(400); // placement settles on the next frame
     const p = (await mini.boundingBox())!;
-    // The begin card's primary action is a button since #172 (it opens the Make a new Creation sheet).
-    const cta = (await page.getByRole("button", { name: /New Creation/ }).boundingBox())!;
-    const overlaps = p.x < cta.x + cta.width && p.x + p.width > cta.x && p.y < cta.y + cta.height && p.y + p.height > cta.y;
-    expect(overlaps).toBe(false);
+    // The page's primary action (in its header and in the empty state).
+    const ctas = page.getByRole("main").getByRole("button", { name: "New Creative Room" });
+    await expect(ctas.first()).toBeVisible();
+    for (const b of await ctas.all()) {
+      const cta = (await b.boundingBox())!;
+      const overlaps = p.x < cta.x + cta.width && p.x + p.width > cta.x && p.y < cta.y + cta.height && p.y + p.height > cta.y;
+      expect(overlaps).toBe(false);
+    }
     const palette = (await page.getByRole("button", { name: "Open Creative Palette" }).boundingBox())!;
     expect(palette.y - (p.y + p.height)).toBeGreaterThanOrEqual(72);
   });

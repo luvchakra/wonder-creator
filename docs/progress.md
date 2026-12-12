@@ -398,3 +398,8 @@ payload (approvals, community, CreativeMind, parts, huddles, orchestration); `ho
 Following test, as `following.spec.ts`. Follow-up: the Home payload still computes the modules for the line alone; a
 lighter line query would save most of Home's reads. Local stack ran in the cloud container this time (dockerd started by
 hand); the touched specs pass locally.
+Full suite run locally on this branch: 205 passed. Also fixed here: the 11 Dec nightly's part 4 never started (image
+registry "Rate exceeded", then a port clash), so it hid one real failure on main: the iPhone install-banner accessibility
+check ran axe while "How to" was still mid-hover/fade (contrast 4.21 on blended colours). The check now waits for
+finite animations to settle and moves the mouse away first. The CreativeRadio placement spec now carries the music from
+Home to Creative Rooms (via Home's row) to check against a real primary button.

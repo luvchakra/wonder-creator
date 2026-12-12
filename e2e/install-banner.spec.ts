@@ -42,6 +42,9 @@ const banner = (page: Page) => page.getByRole("region", { name: "Install Wonder 
 const stored = (page: Page) => page.evaluate(() => localStorage.getItem("wc.install-banner"));
 
 async function seriousViolations(page: Page): Promise<string[]> {
+  // Check the settled page: mid-fade or mid-hover colours (e.g. "How to" just clicked) read as low contrast.
+  await page.mouse.move(0, 0);
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity));
   await page.addScriptTag({ content: axeSource });
   const violations = (await page.evaluate(async () => {
     const r = await (window as unknown as { axe: { run: (c: unknown, o: unknown) => Promise<{ violations: Array<{ id: string; impact: string | null; nodes: Array<{ target: string[] }> }> }> } }).axe.run(document, {
