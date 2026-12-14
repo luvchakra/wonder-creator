@@ -108,6 +108,13 @@ on the margin like page 1; Escape toggles the controls. The page-turn zones are 
   width and scrolls rather than shrink. The page's paper melts into the reader's (multiply on light papers; inverted
   and lightened at Night). An invisible text layer over the drawing makes its words selectable for Look up.
 * **Word and text** — only the words are rendered (headings and paragraphs as plain text), set as pages.
+* **Reading: Turn pages or Scroll** (Page and text › Reading; text views and EPUB; remembered on the device as
+  `flow`): Scroll sets the book as one column that scrolls down, a readable measure (38em) wide, with soft edges top
+  and bottom. Text views keep a window of up to four sections (`sectionsOf`) and lay out the next one as the reader
+  nears either end, letting go of one far behind while the words on screen stay put; "Page N of M" counts screenfuls
+  the same way pages are counted. EPUB uses the engine's `scrolled` flow with the continuous manager. There are no
+  page-turn zones or sideways swipes; Page Up/Down, Space and the arrow keys scroll, and Listen scrolls the spoken word
+  back into view. Switching opens the other view at the same place. Original PDF pages already scroll a tall page.
 * **RTF** — kept and sent to Kindle; it does not open here ("Kindle only" on the cover).
 * **Paper** (Paper, White, Sepia, Night), **text size** (Small 90%, Medium 100%, Large 120%, Extra large 150%; a size
   saved earlier shows as the nearest) and **typeface** (the book's own, Serif, Sans) are

@@ -57,6 +57,12 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
   const [noText, setNoText] = useState(false);
   const reflowPdf = format === "pdf" && prefs.pdf === "text" && !noText;
   const textual = format !== "pdf" || reflowPdf;
+  // Scrolling down through the book instead of turning pages (text views and EPUB).
+  const scrolling = textual && prefs.flow === "scroll";
+  const scrollingRef = useRef(scrolling);
+  useEffect(() => {
+    scrollingRef.current = scrolling;
+  }, [scrolling]);
   const t = READER_THEMES[prefs.theme];
 
   // The device's reading preferences.
@@ -248,8 +254,8 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
     const asked = turning.current;
     turning.current = null;
     const el = pageRef.current;
-    // A view that slides its own pages (text, reflowed PDFs) has already moved.
-    if (handle.current?.settle) return;
+    // A view that slides its own pages (text, reflowed PDFs) has already moved; a scrolled book has no pages to turn.
+    if (handle.current?.settle || scrollingRef.current) return;
     const swipe = swiped.current;
     if (swipe && el && before !== null && state.progress !== before) {
       swiped.current = null;
@@ -291,6 +297,8 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
   const reduceMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const onDrag = useCallback(
     (phase: "start" | "move" | "end" | "cancel", dx: number, dy: number, ms: number) => {
+      // A scrolled book moves with the browser's own scrolling: no sideways swipes.
+      if (scrollingRef.current) return void (gesture.current = null);
       const el = pageRef.current;
       const own = handle.current?.settle ? handle.current : null;
       if (phase === "cancel") {
@@ -486,6 +494,15 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
         else setBars((b) => !b);
         return;
       }
+      if (scrollingRef.current && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+        // The arrow keys scroll a few lines, as on any page.
+        const box = mainRef.current?.querySelector<HTMLElement>(".overflow-y-auto");
+        if (box && !box.contains(el)) {
+          e.preventDefault();
+          box.scrollBy({ top: e.key === "ArrowDown" ? 60 : -60 });
+        }
+        return;
+      }
       if (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && !e.shiftKey && el?.tagName !== "BUTTON" && el?.tagName !== "A")) {
         e.preventDefault();
         turn(1);
@@ -611,10 +628,10 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
       {/* The page. Its margins never move when the bars come and go. */}
       <main ref={mainRef} className="absolute inset-x-0 bottom-[calc(2.5rem+env(safe-area-inset-bottom))] top-[calc(3rem+env(safe-area-inset-top))] select-text">
         <div ref={pageRef} className={cn("mx-auto size-full", format === "pdf" && !reflowPdf ? "max-w-[1100px] px-0 sm:px-4" : "max-w-[1180px] px-5 sm:px-10")}>
-          {bytes && !error && format === "epub" ? <EpubView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onWord={onWord} onDrag={onDrag} onPinch={onPinch} onReady={onReady} onError={setError} /> : null}
+          {bytes && !error && format === "epub" ? <EpubView key={prefs.flow} bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onWord={onWord} onDrag={onDrag} onPinch={onPinch} onReady={onReady} onError={setError} /> : null}
           {bytes && !error && format === "pdf" && !(reflowPdf && reflowed) ? <PdfView bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} /> : null}
-          {!error && format === "pdf" && reflowPdf && reflowed ? <FlowView key="pdf-text" bytes={EMPTY} ready={reflowed} format="pdf" start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} onSpeech={setSpeech} /> : null}
-          {bytes && !error && (format === "txt" || format === "docx") ? <FlowView key={format} bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} onSpeech={setSpeech} format={format} /> : null}
+          {!error && format === "pdf" && reflowPdf && reflowed ? <FlowView key={`pdf-text-${prefs.flow}`} bytes={EMPTY} ready={reflowed} format="pdf" start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} onSpeech={setSpeech} /> : null}
+          {bytes && !error && (format === "txt" || format === "docx") ? <FlowView key={`${format}-${prefs.flow}`} bytes={bytes} start={start.position} startProgress={start.progress} prefs={prefs} register={register} onState={setState} onToc={setToc} onTap={onTap} onReady={onReady} onError={setError} onSpeech={setSpeech} format={format} /> : null}
         </div>
       </main>
 
@@ -679,7 +696,7 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
       ) : null}
 
       {/* Page turns: the outer quarters of the screen. Real buttons, so a keyboard or a screen reader can turn too. */}
-      {ready && !error ? (
+      {ready && !error && !scrolling ? (
         <>
           <Edge dir={-1} onTurn={turn} onHold={holdWord} swiped={swipedAt} pinching={pinching} />
           <Edge dir={1} onTurn={turn} onHold={holdWord} swiped={swipedAt} pinching={pinching} />
@@ -820,6 +837,36 @@ export function Reader({ id, title, author, format, fileUrl, version, position, 
           ) : null}
           {textual ? (
             <>
+              <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.1em]" style={{ color: t.muted }}>Reading</p>
+              <div role="radiogroup" aria-label="Reading" className="mt-1.5 flex gap-1.5">
+                {(
+                  [
+                    ["pages", "Turn pages"],
+                    ["scroll", "Scroll"],
+                  ] as const
+                ).map(([k, label]) => {
+                  const on = prefs.flow === k;
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => {
+                        if (on) return;
+                        // Open the other view at the same place in the book.
+                        setStart({ position: state.position || null, progress: state.progress });
+                        setReady(false);
+                        change({ flow: k });
+                      }}
+                      className={cn("relative h-9 flex-1 rounded-full border px-2 text-[13px] before:absolute before:-inset-y-1 before:inset-x-0 before:content-['']", on && "font-semibold")}
+                      style={{ borderColor: on ? t.link : t.line, color: on ? t.link : undefined }}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
               <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.1em]" style={{ color: t.muted }}>Text size</p>
               <div role="radiogroup" aria-label="Text size" className="mt-1.5 grid grid-cols-4 gap-1.5">
                 {TEXT_SIZES.map((o, i) => {

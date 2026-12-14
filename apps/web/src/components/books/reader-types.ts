@@ -24,8 +24,10 @@ export interface ReaderPrefs {
   size: number;
   /** A PDF as reflowed text that fills the screen (like a Kindle), or as its original pages. */
   pdf: "text" | "page";
+  /** Text views and EPUB: turn pages sideways (like a Kindle), or scroll down through the book. */
+  flow: "pages" | "scroll";
 }
-export const DEFAULT_PREFS: ReaderPrefs = { theme: "paper", font: "book", size: 100, pdf: "text" };
+export const DEFAULT_PREFS: ReaderPrefs = { theme: "paper", font: "book", size: 100, pdf: "text", flow: "pages" };
 
 /** The text sizes offered, in percent. A size saved before these existed shows as the nearest. */
 export const TEXT_SIZES = [
@@ -42,7 +44,7 @@ export const SIZE_STEP = 10;
 export function cleanPrefs(raw: unknown): ReaderPrefs {
   const p = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const size = typeof p.size === "number" && Number.isFinite(p.size) ? Math.min(SIZE_MAX, Math.max(SIZE_MIN, Math.round(p.size / SIZE_STEP) * SIZE_STEP)) : DEFAULT_PREFS.size;
-  return { theme: typeof p.theme === "string" && p.theme in READER_THEMES ? (p.theme as ReaderTheme) : DEFAULT_PREFS.theme, font: typeof p.font === "string" && p.font in READER_FONTS ? (p.font as ReaderFont) : DEFAULT_PREFS.font, size, pdf: p.pdf === "page" ? "page" : "text" };
+  return { theme: typeof p.theme === "string" && p.theme in READER_THEMES ? (p.theme as ReaderTheme) : DEFAULT_PREFS.theme, font: typeof p.font === "string" && p.font in READER_FONTS ? (p.font as ReaderFont) : DEFAULT_PREFS.font, size, pdf: p.pdf === "page" ? "page" : "text", flow: p.flow === "scroll" ? "scroll" : "pages" };
 }
 
 export interface TocItem {

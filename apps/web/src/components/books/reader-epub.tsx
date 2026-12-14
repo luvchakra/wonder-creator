@@ -55,7 +55,9 @@ export default function EpubView({ bytes, start, prefs, register, onState, onToc
           // Pinching sets the text size here, so the browser's own zoom stays out of the book's pages.
           doc.documentElement.style.touchAction = "pan-y";
         });
-        const r = book.renderTo(el.current, { width: "100%", height: "100%", flow: "paginated", spread: "auto", minSpreadWidth: 1000, allowScriptedContent: false });
+        // Scroll: the chapters stack in one column that scrolls down (the shell opens a new view when this changes).
+        const scrolled = latest.current.prefs.flow === "scroll";
+        const r = book.renderTo(el.current, scrolled ? { width: "100%", height: "100%", flow: "scrolled", manager: "continuous", spread: "none", allowScriptedContent: false } : { width: "100%", height: "100%", flow: "paginated", spread: "auto", minSpreadWidth: 1000, allowScriptedContent: false });
         rendition.current = r;
         applyPrefs(r, latest.current.prefs);
 

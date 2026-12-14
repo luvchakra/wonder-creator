@@ -6,7 +6,8 @@ import { READER_FONTS, clamp01, type TocItem, type ViewProps } from "./reader-ty
 
 /**
  * A text file, a Word document or a PDF's reflowed words, set as pages (docs/books.md › Reader): the words flow through columns the width of
- * the page, and a page turn slides one column on. Only plain text is rendered — never the file's own markup.
+ * the page, and a page turn slides one column on. Or, when the creator chooses Scroll, as one long column that scrolls
+ * down through the book, a few sections at a time. Only plain text is rendered — never the file's own markup.
  */
 const GAP = 48;
 
@@ -22,6 +23,8 @@ async function blocksOf(bytes: Uint8Array, format: "txt" | "docx"): Promise<Flow
 
 /** `ready`: blocks already made (a PDF reflowed by the shell, maybe from this device's cache); then `bytes` is unused. */
 export default function FlowView({ bytes, format, ready, startProgress, prefs, register, onState, onToc, onTap, onReady, onError, onSpeech }: ViewProps & { format: "txt" | "docx" | "pdf"; ready?: FlowBlock[] }) {
+  // Chosen when the view opens: the shell opens a new view when the creator switches.
+  const scroll = prefs.flow === "scroll";
   const frame = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [blocks, setBlocks] = useState<FlowBlock[] | null>(null);
@@ -34,6 +37,8 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
   const [measured, setMeasured] = useState("");
   // Where to land in the section once it is laid out, as a fraction of it (1: its last page).
   const frac = useRef(0);
+  // Scrolling: where to land once a jumped-to section is laid out.
+  const land = useRef<{ sec: number; frac: number } | null>(null);
   const latest = useRef({ onState, onReady, onError, onToc, onSpeech });
   useEffect(() => {
     latest.current = { onState, onReady, onError, onToc, onSpeech };
@@ -76,6 +81,7 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
     opened.current = true;
     const { sec, frac: f } = locate(startProgress);
     frac.current = f;
+    land.current = { sec, frac: f };
     setAt((a) => ({ sec, seq: a.seq + 1 }));
     const level = blocks.some((b) => b.kind === "h1") ? "h1" : "h2";
     const toc: TocItem[] = [];
@@ -102,19 +108,19 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
   // Count the section's pages once its words are laid out, and land at the right place in it. A layout effect, so the
   // new page and its count are on screen together, never a frame of the old page in between.
   useLayoutEffect(() => {
-    if (!blocks || !inner.current || !box.w) return;
+    if (scroll || !blocks || !inner.current || !box.w) return;
     const n = Math.max(1, Math.ceil((inner.current.scrollWidth + GAP) / step));
     setPages(n);
     setMeasured(`${at.sec}:${at.seq}:${box.w}x${box.h}:${prefs.size}:${prefs.font}`);
     setPage(Math.min(n - 1, Math.floor(frac.current * n + 1e-6)));
-  }, [blocks, at, box.w, box.h, step, prefs.size, prefs.font]);
+  }, [scroll, blocks, at, box.w, box.h, step, prefs.size, prefs.font]);
 
   const sec = sections[at.sec];
   // Pages are counted at the size of the first chapter laid out at this text size and screen: a near count for the
   // whole book, as a Kindle gives, that stays the same from chapter to chapter and only ever goes up as you read.
   const perPage = useRef({ key: "", chars: 0 });
   useLayoutEffect(() => {
-    if (!sec || measured !== `${at.sec}:${at.seq}:${box.w}x${box.h}:${prefs.size}:${prefs.font}`) return;
+    if (scroll || !sec || measured !== `${at.sec}:${at.seq}:${box.w}x${box.h}:${prefs.size}:${prefs.font}`) return;
     const read = sec.off + (page / pages) * sec.len;
     const progress = Math.min(1, read / total);
     const key = `${box.w}x${box.h}:${prefs.size}:${prefs.font}`;
@@ -123,7 +129,7 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
     const now = Math.floor(read / per) + 1;
     const all = Math.max(now, Math.ceil(total / per));
     latest.current.onState({ progress: page === pages - 1 && sec === sections[sections.length - 1] ? 1 : progress, position: progress.toFixed(6), label: `Page ${now} of ${all}` });
-  }, [sec, page, pages, total, sections, box.w, box.h, prefs.size, prefs.font, measured, at.sec, at.seq]);
+  }, [scroll, sec, page, pages, total, sections, box.w, box.h, prefs.size, prefs.font, measured, at.sec, at.seq]);
 
   // Reading aloud (see `read-aloud.ts`). `follow`: a place the voice has reached in a section not yet laid out;
   // `restart`: the reader turned the page, so the voice carries on from the new page.
@@ -149,14 +155,115 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
     [],
   );
 
+  // Scrolling: a window of sections (`win`) stacked in one column. Reaching near either end of it lays out the next
+  // section that way and lets go of one far behind, keeping the words on screen where they were (`anchor`).
+  // `seq`: the jump this window belongs to; a new jump starts with just its own section.
+  const [grown, setWin] = useState({ lo: 0, hi: 0, seq: -1 });
+  const win = grown.seq === at.seq ? grown : { lo: at.sec, hi: at.sec, seq: at.seq };
+  const winRef = useRef(win);
+  const anchor = useRef<{ sec: number; top: number } | null>(null);
+  const pos = useRef({ sec: 0, frac: 0 });
+  const lastReport = useRef({ label: "", progress: -1 });
+  const secEl = (s: number) => inner.current?.querySelector<HTMLElement>(`[data-sec="${s}"]`) ?? null;
+  const check = () => {
+    const f = frame.current;
+    const w = winRef.current;
+    if (!scroll || !f || !sections.length) return;
+    const top = f.scrollTop;
+    const h = f.clientHeight || 1;
+    let cur = w.lo;
+    let e = secEl(w.lo);
+    for (let s = w.lo + 1; s <= w.hi; s++) {
+      const x = secEl(s);
+      if (x && x.offsetTop <= top + 1) {
+        cur = s;
+        e = x;
+      }
+    }
+    if (!e) return;
+    const s = sections[cur]!;
+    const fr = Math.min(1, Math.max(0, (top - e.offsetTop) / Math.max(1, e.offsetHeight)));
+    pos.current = { sec: cur, frac: fr };
+    const read = s.off + fr * s.len;
+    const end = w.hi === sections.length - 1 && top + h >= f.scrollHeight - 2;
+    const progress = end ? 1 : Math.min(1, read / total);
+    // A "page" here is a screenful, counted like the page view's: from the first long section seen at this size and screen.
+    const key = `${f.clientWidth}x${h}:${prefs.size}:${prefs.font}`;
+    if (perPage.current.key !== key || !perPage.current.chars) perPage.current = { key, chars: e.offsetHeight >= h * 2 || sections.length === 1 ? (s.len * h) / Math.max(1, e.offsetHeight) : 0 };
+    const per = perPage.current.chars || (s.len * h) / Math.max(1, e.offsetHeight) || 1;
+    const now = Math.floor(read / per) + 1;
+    const label = `Page ${now} of ${Math.max(now, Math.ceil(total / per))}`;
+    // Only tell the shell when something it shows has changed: not on every pixel scrolled.
+    if (label !== lastReport.current.label || Math.abs(progress - lastReport.current.progress) > 0.0005 || (end && lastReport.current.progress !== 1)) {
+      lastReport.current = { label, progress };
+      latest.current.onState({ progress, position: progress.toFixed(6), label });
+    }
+    let { lo, hi } = w;
+    if (top + h * 3 > f.scrollHeight && hi < sections.length - 1) hi++;
+    if (top < h * 1.5 && lo > 0) lo--;
+    while (hi - lo > 3 && lo < cur) lo++;
+    while (hi - lo > 3 && hi > cur) hi--;
+    if (lo !== w.lo || hi !== w.hi) {
+      anchor.current = { sec: cur, top: e.offsetTop - top };
+      winRef.current = { lo, hi, seq: w.seq };
+      setWin({ lo, hi, seq: w.seq });
+    }
+  };
+  const checkRef = useRef(check);
+  useLayoutEffect(() => {
+    checkRef.current = check;
+  });
+  // A new text size, typeface or screen: stay on the same words.
+  useLayoutEffect(() => {
+    const f = frame.current;
+    const e = secEl(pos.current.sec);
+    if (!scroll || !f || !e || land.current) return;
+    f.scrollTop = e.offsetTop + pos.current.frac * e.offsetHeight;
+  }, [scroll, box.w, box.h, prefs.size, prefs.font]);
+  useLayoutEffect(() => {
+    const f = frame.current;
+    winRef.current = win;
+    if (!scroll || !f || !blocks) return;
+    if (land.current) {
+      const e = secEl(land.current.sec);
+      if (!e) return;
+      f.scrollTop = e.offsetTop + land.current.frac * e.offsetHeight;
+      land.current = null;
+      anchor.current = null;
+      const follow = voice.current.follow;
+      if (follow) {
+        voice.current.follow = null;
+        show.current(follow.block, follow.at, follow.from, follow.to);
+      }
+    } else if (anchor.current) {
+      const e = secEl(anchor.current.sec);
+      if (e) f.scrollTop = e.offsetTop - anchor.current.top;
+      anchor.current = null;
+    }
+    checkRef.current();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scroll, win.lo, win.hi, win.seq, blocks]);
+  const tick = useRef(0);
+  const onScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    if (!scroll) return void (e.currentTarget.scrollLeft = 0);
+    if (tick.current) return;
+    tick.current = requestAnimationFrame(() => {
+      tick.current = 0;
+      checkRef.current();
+    });
+  };
+  useEffect(() => () => cancelAnimationFrame(tick.current), []);
+
   const cur = useRef({ sec: 0, page: 0, pages: 1, step: 1 });
   useEffect(() => {
     cur.current = { sec: at.sec, page, pages, step };
   }, [at.sec, page, pages, step]);
   useEffect(() => {
     if (!sections.length) return;
+    // A jump (the slider, Contents, the voice) lays out just that section and lands in it.
     const jump = (s: number, f: number) => {
       frac.current = f;
+      if (scroll) land.current = { sec: s, frac: f };
       setAt((a) => ({ sec: s, seq: a.seq + 1 }));
     };
     // The pages of a section sit side by side, so a turn is a slide: the next page is already there, beside this one.
@@ -196,11 +303,10 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
     };
     const report = (state: "off" | "playing" | "paused") => latest.current.onSpeech?.(state);
     const textNode = (block: number) => {
-      const s = sections[cur.current.sec];
-      if (!s || block < s.start || block >= s.end) return null;
-      const n = inner.current?.children[block - s.start]?.firstChild;
+      const n = inner.current?.querySelector(`[data-b="${block}"]`)?.firstChild;
       return n && n.nodeType === Node.TEXT_NODE ? (n as Text) : null;
     };
+    const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const rangeOf = (node: Text, from: number, to: number) => {
       const r = document.createRange();
       r.setStart(node, Math.min(from, node.length));
@@ -223,7 +329,8 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
     // Keep the page on the word being spoken (`at`), and mark the sentence (`from`..`to`).
     show.current = (block, at, from, to) => {
       const s = sections[cur.current.sec];
-      if (!s || block < s.start || block >= s.end) {
+      const here = scroll ? !!textNode(block) : !!s && block >= s.start && block < s.end;
+      if (!here) {
         const target = sections.findIndex((x) => block >= x.start && block < x.end);
         if (target < 0) return;
         const t = sections[target]!;
@@ -236,6 +343,15 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
       const node = textNode(block);
       if (!node) return;
       highlight(node, from, to);
+      if (scroll) {
+        // Scroll the spoken word back into view when it nears the bottom (or is above the top), a fifth of the way down.
+        const f = frame.current;
+        if (!f) return;
+        const r = rangeOf(node, at, at + 1).getBoundingClientRect();
+        const fr = f.getBoundingClientRect();
+        if (r.height && (r.bottom > fr.bottom - 12 || r.top < fr.top)) f.scrollTo({ top: f.scrollTop + r.top - fr.top - fr.height * 0.2, behavior: reduce() ? "auto" : "smooth" });
+        return;
+      }
       const p = pageOf(node, at);
       const c = cur.current;
       if (p === null || p === c.page) return;
@@ -257,12 +373,12 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
         const r = !p && d.caretRangeFromPoint ? d.caretRangeFromPoint(fr.left + 3, y) : null;
         const node = p?.offsetNode ?? r?.startContainer;
         const offset = p?.offset ?? r?.startOffset ?? 0;
-        if (!node || node.nodeType !== Node.TEXT_NODE || !node.parentElement || node.parentElement.parentElement !== el) continue;
-        const i = Array.prototype.indexOf.call(el.children, node.parentElement);
-        if (i >= 0) return { block: s.start + i, offset: wordStart(blocks![s.start + i]!.text, offset) };
+        const b = node && node.nodeType === Node.TEXT_NODE && el.contains(node) ? Number(node.parentElement?.dataset.b) : NaN;
+        if (Number.isInteger(b) && blocks![b]) return { block: b, offset: wordStart(blocks![b]!.text, offset) };
       }
-      for (let i = 0; i < el.children.length; i++)
-        for (const q of Array.from(el.children[i]!.getClientRects())) if (q.right > fr.left + 2 && q.left < fr.right - 2) return { block: s.start + i, offset: 0 };
+      // The first block any of whose lines is on screen.
+      for (const p of Array.from(el.querySelectorAll<HTMLElement>("[data-b]")))
+        for (const q of Array.from(p.getClientRects())) if (q.right > fr.left + 2 && q.left < fr.right - 2 && q.bottom > fr.top + 2 && q.top < fr.bottom - 2) return { block: Number(p.dataset.b), offset: 0 };
       return { block: s.start, offset: 0 };
     };
     let chosen: SpeechSynthesisVoice | null = null;
@@ -373,6 +489,32 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
     };
     window.speechSynthesis?.addEventListener?.("voiceschanged", choose);
 
+    // Scrolling: a turn is a screenful, less a line or two so the reader keeps their place.
+    const by = (d: 1 | -1) => {
+      const f = frame.current;
+      if (!f) return;
+      f.scrollBy({ top: d * Math.max(80, f.clientHeight - (18 * prefs.size) / 100 * 1.65 * 2), behavior: reduce() ? "auto" : "smooth" });
+    };
+    if (scroll) {
+      register({
+        speech,
+        prev: () => by(-1),
+        next: () => by(1),
+        goTo: (f) => {
+          const l = locate(f);
+          jump(l.sec, l.frac);
+        },
+        goToHref: (href) => {
+          const s = Number(/^#s(\d+)$/.exec(href)?.[1]);
+          if (Number.isInteger(s) && s >= 0 && s < sections.length) jump(s, 0);
+        },
+      });
+      return () => {
+        window.speechSynthesis?.removeEventListener?.("voiceschanged", choose);
+        register(null);
+      };
+    }
+
     register({
       speech,
       prev: () => {
@@ -412,13 +554,38 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
       register(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [register, sections]);
+  }, [register, sections, scroll]);
 
   const stack = READER_FONTS[prefs.font].stack ?? READER_FONTS.serif.stack;
   const shown = blocks && sec ? blocks.slice(sec.start, sec.end) : [];
+  // The scrolled sections, kept as the same elements while only the place changes, so scrolling never re-renders them.
+  const column = useMemo(() => {
+    if (!scroll || !blocks) return null;
+    const out = [];
+    for (let s = win.lo; s <= win.hi && s < sections.length; s++) {
+      const x = sections[s]!;
+      out.push(
+        <div key={s} data-sec={s}>
+          {blocks.slice(x.start, x.end).map((b, i) => block(b, x.start + i))}
+        </div>,
+      );
+    }
+    return out;
+  }, [scroll, blocks, sections, win.lo, win.hi]);
+  const words = { fontFamily: stack, fontSize: `${(18 * prefs.size) / 100}px`, lineHeight: 1.65 };
+  if (scroll)
+    return (
+      <div ref={frame} className="size-full overflow-y-auto overflow-x-clip overscroll-contain [mask-image:linear-gradient(transparent,#000_0.75rem,#000_calc(100%-0.75rem),transparent)] [scrollbar-width:thin]" onScroll={onScroll} onClick={() => !window.getSelection()?.toString() && onTap()}>
+        <style>{"::highlight(book-reading){background-color:rgb(234 179 8 / 0.28);color:inherit}"}</style>
+        {/* One readable measure on a wide screen; the end of the book can come up to the middle of the screen. */}
+        <div ref={inner} className="relative mx-auto max-w-[38em] pb-[30vh]" style={words}>
+          {column}
+        </div>
+      </div>
+    );
   return (
     // `overflow: clip` (and the reset) so nothing, such as a selection dragged past the edge, can scroll the pages sideways.
-    <div ref={frame} className="size-full overflow-clip" onScroll={(e) => (e.currentTarget.scrollLeft = 0)} onClick={() => !window.getSelection()?.toString() && onTap()}>
+    <div ref={frame} className="size-full overflow-clip" onScroll={onScroll} onClick={() => !window.getSelection()?.toString() && onTap()}>
       {/* The words being read aloud. */}
       <style>{"::highlight(book-reading){background-color:rgb(234 179 8 / 0.28);color:inherit}"}</style>
       <div
@@ -427,24 +594,27 @@ export default function FlowView({ bytes, format, ready, startProgress, prefs, r
         className="h-full will-change-transform"
         // The width is set in whole pixels and the columns are counted, not sized: each page is then exactly `step` wide,
         // so turning to page 300 lands as exactly on the margin as page 1 (a measured width can be a fraction of a pixel).
-        style={{ width: box.w || undefined, columnCount: spread ? 2 : 1, columnGap: GAP, columnFill: "auto", transform: `translateX(${-page * step}px)`, fontFamily: stack, fontSize: `${(18 * prefs.size) / 100}px`, lineHeight: 1.65 }}
+        style={{ width: box.w || undefined, columnCount: spread ? 2 : 1, columnGap: GAP, columnFill: "auto", transform: `translateX(${-page * step}px)`, ...words }}
       >
-        {shown.map((b, i) =>
-          b.kind === "p" ? (
-            <p key={i} className="mb-[0.9em] hyphens-auto [overflow-wrap:anywhere]" style={{ orphans: 2, widows: 2 }}>
-              {b.text}
-            </p>
-          ) : b.kind === "h1" ? (
-            <h2 key={i} className="mb-[0.6em] mt-[0.4em] break-after-avoid text-[1.7em] font-semibold leading-tight [overflow-wrap:anywhere]">
-              {b.text}
-            </h2>
-          ) : (
-            <h3 key={i} className="mb-[0.5em] mt-[1em] break-after-avoid text-[1.25em] font-semibold leading-snug [overflow-wrap:anywhere]">
-              {b.text}
-            </h3>
-          ),
-        )}
+        {shown.map((b, i) => block(b, sec!.start + i))}
       </div>
     </div>
+  );
+}
+
+/** One heading or paragraph; `data-b` is its place in the book, for reading aloud. */
+function block(b: FlowBlock, i: number) {
+  return b.kind === "p" ? (
+    <p key={i} data-b={i} className="mb-[0.9em] hyphens-auto [overflow-wrap:anywhere]" style={{ orphans: 2, widows: 2 }}>
+      {b.text}
+    </p>
+  ) : b.kind === "h1" ? (
+    <h2 key={i} data-b={i} className="mb-[0.6em] mt-[0.4em] break-after-avoid text-[1.7em] font-semibold leading-tight [overflow-wrap:anywhere]">
+      {b.text}
+    </h2>
+  ) : (
+    <h3 key={i} data-b={i} className="mb-[0.5em] mt-[1em] break-after-avoid text-[1.25em] font-semibold leading-snug [overflow-wrap:anywhere]">
+      {b.text}
+    </h3>
   );
 }
