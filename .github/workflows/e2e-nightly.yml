@@ -130,6 +130,13 @@ jobs:
           mkdir -p e2e-results
           (cd apps/web && npx next start -p 3000 > ../../e2e-results/next.log 2>&1 &)
           npx wait-on http://localhost:3000/sign-in --timeout 120000
+      # --with-deps runs apt-get update over every source on the runner image, including Microsoft's package repo,
+      # which this job never installs from. That repo answering 403 failed part 2 of a run on 16 Dec 2026, so set it aside.
+      - name: Set aside apt sources the browser install doesn't need
+        run: |
+          for f in /etc/apt/sources.list.d/*; do
+            if grep -q packages.microsoft.com "$f"; then sudo mv "$f" "$RUNNER_TEMP/"; echo "Set aside $f"; fi
+          done
       - run: npx playwright install --with-deps chromium
       - name: Run part ${{ matrix.part }}/${{ matrix.of }} (~${{ matrix.minutes }} min measured)
         env:
