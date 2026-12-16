@@ -102,6 +102,11 @@ jobs:
           cache: npm
       - run: npm ci
       # A fresh local database for this part: nothing from another run or part, and never production data.
+      # The stack's host ports (54320-54329, supabase/config.toml) sit inside Linux's ephemeral port range, so an
+      # outbound connection made while the stack starts can take one and its container then fails to bind ("address
+      # already in use"; nightlies of 11 and 12 Dec 2026). Reserve them so the kernel never hands them out.
+      - name: Reserve the local stack's ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: npx supabase start
       - name: Configure app for the local stack
         run: |
@@ -163,6 +168,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The stack's host ports (54320-54329, supabase/config.toml) sit inside Linux's ephemeral port range, so an
+      # outbound connection made while the stack starts can take one and its container then fails to bind ("address
+      # already in use"; nightlies of 11 and 12 Dec 2026). Reserve them so the kernel never hands them out.
+      - name: Reserve the local stack's ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: npx supabase start
       - run: npm run test:db
       - name: Generated types are up to date
