@@ -57,7 +57,7 @@ export default function PrivacyNoticePage() {
       <h2>Who helps us</h2>
       <p>
         A small set of providers process data for us under contract — hosting, database, AI, live media and payments. They&rsquo;re listed, with what they receive and where, on our{" "}
-        <Link href="/legal/subprocessors" className="underline">subprocessors page</Link>. Card and bank details are entered on Stripe&rsquo;s or Razorpay&rsquo;s own pages and never reach our servers.
+        <Link href="/legal/subprocessors" className="underline">subprocessors page</Link>. Card and bank details are entered on the payment provider&rsquo;s own pages and never reach our servers.
         Links you paste (for example YouTube) are fetched to show a preview; mood music streams from its licensed source.
       </p>
 
