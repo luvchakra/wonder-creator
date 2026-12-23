@@ -2,7 +2,7 @@
 import { creationPath } from "@wonder/creator-studio/pages";
 import { BOOK_SECTIONS, SECTION, cardNumbers, lengthLabel, videoKind, type BookSection } from "@wonder/creator-studio/video-book";
 import { Button, ConfirmDialog, ErrorState, IconButton, Input, KIT, KitArt, Menu, MenuContent, MenuItem, MenuTrigger, Skeleton, buttonClasses, chipBase, cn } from "@wonder/ui";
-import { BookOpen, Clapperboard, Loader2, MoreHorizontal, Pencil, Plus, Sparkles, Star, Trash2, Volume2 } from "lucide-react";
+import { BookOpen, Clapperboard, Download, Loader2, MoreHorizontal, Pencil, Plus, Sparkles, Star, Trash2, Volume2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -35,6 +35,7 @@ export function Book({ initial, connected }: { initial: VideoBook; connected: { 
   const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState<"write" | "creation" | "delete" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState<{ done: number; total: number } | null>(null);
 
   const reload = useCallback(async () => {
     const res = await api<{ book: VideoBook }>(`/api/v1/video-books/${initial.id}`);
@@ -77,6 +78,24 @@ export function Book({ initial, connected }: { initial: VideoBook; connected: { 
       router.push(creationPath(artifact.id, artifact.artifactType));
     });
 
+  async function saveCopy() {
+    setSaving({ done: 0, total: 0 });
+    setError(null);
+    try {
+      const { saveBookCopy } = await import("@/lib/video-books/saved-book");
+      const url = URL.createObjectURL(await saveBookCopy(book, (done, total) => setSaving({ done, total })));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${book.title.replace(/[\\/:*?"<>|]+/g, " ").trim() || "Reference book"}.zip`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setSaving(null);
+    }
+  }
+
   return (
     <div className="mx-auto max-w-5xl">
       <div className="flex items-center justify-between">
@@ -96,6 +115,11 @@ export function Book({ initial, connected }: { initial: VideoBook; connected: { 
                 <Clapperboard className="size-4" aria-hidden /> Start a Video Creation
               </MenuItem>
             ) : null}
+            {saving ? null : (
+              <MenuItem onSelect={() => void saveCopy()}>
+                <Download className="size-4" aria-hidden /> Save a copy
+              </MenuItem>
+            )}
             <MenuItem destructive onSelect={() => setDeleting(true)}>
               <Trash2 className="size-4" aria-hidden /> Delete this book
             </MenuItem>
@@ -144,6 +168,12 @@ export function Book({ initial, connected }: { initial: VideoBook; connected: { 
               <Sparkles className="size-4" aria-hidden /> Fill from the story
             </Button>
           </div>
+        ) : null}
+        {saving ? (
+          <p className="flex items-center gap-2.5 rounded-2xl bg-accent-softer px-3 py-2.5 text-[14px] text-ink">
+            <Loader2 className="size-4 shrink-0 text-accent motion-safe:animate-spin" aria-hidden />
+            Saving a copy{saving.total ? `: ${saving.done} of ${saving.total} files` : ""}. Keep this page open.
+          </p>
         ) : null}
         {error ? <ErrorState title="That didn’t work" body={error} /> : null}
       </div>

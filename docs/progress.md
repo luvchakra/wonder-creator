@@ -422,3 +422,9 @@ Owner's request: their own teaser board as a feature. `/video-books` (docs/video
 story, name the characters; CreativeMind fills numbered cards (characters, locations, props, shots, voices, sounds), each
 with references, notes and a prompt to copy; the finished book prints or saves as a PDF; cuts are kept, newest first.
 Three new tables, flag `video_books_enabled`, new rows on Home and in Create, a Help topic.
+
+Same day (owner: "take the teaser data as a test data and put it in my account"): a book can be saved as one file and
+brought in as a new book (docs/video-books.md › Saved books). Tried with a real board: 79 cards and 159 files came in
+with nothing skipped (15 s against the local stack). Also fixed from seeing real content: a book's face is now its first
+shot frame however many pictures it has (it looked only at the first twelve), half-second shot lengths no longer round
+up, and prompts run the full width of the printed book.

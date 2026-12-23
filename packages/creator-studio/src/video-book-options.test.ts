@@ -51,6 +51,6 @@ describe("cards", () => {
     ]);
   });
   it("says a length plainly", () => {
-    expect([45, 60, 90].map(lengthLabel)).toEqual(["45 s", "1 min", "1 min 30 s"]);
+    expect([2.5, 45, 60, 90].map(lengthLabel)).toEqual(["2.5 s", "45 s", "1 min", "1 min 30 s"]);
   });
 });

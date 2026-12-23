@@ -94,12 +94,15 @@ function PrintCard({ card, number, book }: { card: BookCard; number: string; boo
           </p>
         ) : null}
         {card.notes ? <p className="mt-2 whitespace-pre-line">{card.notes}</p> : null}
-        <p className="mt-3 rounded-xl bg-accent-softer px-3 py-2 text-[12.5px] text-ink-muted">
+      </div>
+      {/* Prompts run the full width: a real one is long, and beside the picture it would fill the page. */}
+      <div className="col-span-full space-y-1.5 leading-relaxed">
+        <p className="rounded-xl bg-accent-softer px-3 py-2 text-[12.5px] text-ink-muted">
           <span className="font-medium text-ink">Prompt: </span>
           {itemPrompt(book, card, book.items)}
         </p>
         {card.section === "shot" ? (
-          <p className="mt-1.5 rounded-xl bg-accent-softer px-3 py-2 text-[12.5px] text-ink-muted">
+          <p className="rounded-xl bg-accent-softer px-3 py-2 text-[12.5px] text-ink-muted">
             <span className="font-medium text-ink">Video prompt: </span>
             {motionPrompt(book, card, book.items)}
           </p>
