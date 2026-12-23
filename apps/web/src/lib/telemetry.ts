@@ -48,6 +48,8 @@ export const TELEMETRY_EVENTS = [
   // Books (docs/books.md): a book reached the shelf; a Kindle email was attempted (`ok`).
   "book_added",
   "book_sent_to_kindle",
+  // Teasers & videos (docs/video-books.md): a reference book was started.
+  "video_book_started",
   "community_topic_started",
   "ask_community_sent",
   // CreatorPublish §21 — a signed-in visitor kept a published work as a reference.

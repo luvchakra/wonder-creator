@@ -20,7 +20,7 @@ export const HELP_SECTIONS: HelpSection[] = [
   /* ------------------------------------------------------------------------------------------------ Getting started */
   {
     id: "getting-started",
-    updated: "2026-10-16",
+    updated: "2026-12-23",
     title: "Getting started",
     blurb: "Your first five minutes, and how to find your way around.",
     topics: [
@@ -90,7 +90,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         keywords: ["navigation", "menu", "palette", "where is", "back", "top bar", "search", "home", "account menu", "move", "drag", "corner", "shortcut"],
         body: [
           "There are no rows of tabs. The top bar holds the logo (it takes you Home), search, messages, notifications and your account menu.",
-          "Home is a short menu under the greeting. The first card holds My captures, My Scrapbook, My Creations and My Communities; the second holds Books, Creative Rooms, Trending, Pulse and My Testimonials. Each opens its own page.",
+          "Home is a short menu under the greeting. The first card holds My captures, My Scrapbook, My Creations and My Communities; the second holds Books, Creative Rooms, Teasers & videos, Trending, Pulse and My Testimonials. Each opens its own page.",
           "The Palette is the painted button in the corner. Open it to see what you can do next on the page you’re on, then More… for the rest or Go to… for other places. Away from Home, the places include Home, Create, Materials, Explore and Me.",
           "Drag the Palette to either side and it stays where you leave it on this device. From the keyboard, hold Shift and use the arrow keys to move it.",
           "Back arrows return you to the page you came from, even after a few steps, rather than to a fixed parent page.",
@@ -311,7 +311,7 @@ export const HELP_SECTIONS: HelpSection[] = [
   /* ----------------------------------------------------------------------------------------------- Making Creations */
   {
     id: "creating",
-    updated: "2026-12-05",
+    updated: "2026-12-23",
     title: "Making a Creation",
     blurb: "Pick a format, shape it on the canvas, and keep every version.",
     topics: [
@@ -352,6 +352,31 @@ export const HELP_SECTIONS: HelpSection[] = [
           "You can start up to 5 topics a day.",
         ],
         links: [{ label: "Make from what’s trending", href: "/trends" }],
+      },
+      {
+        slug: "teasers-and-videos",
+        title: "Planning a teaser or video",
+        summary: "Put in your story and characters and get a reference book: every character, place, prop, shot, voice and sound, each with a prompt to copy.",
+        keywords: ["teaser", "trailer", "video", "film", "short film", "music video", "ad", "reel", "character", "characters", "scene", "scenes", "location", "prop", "shot", "storyboard", "reference book", "prompt", "voice", "sound", "pdf", "print", "cut"],
+        steps: [
+          "On Home, choose Teasers & videos (or open Create from the Palette and choose “Plan a teaser or video”).",
+          "Pick what you’re making: a teaser, trailer, short film, music video, Reel or Short, ad, explainer or any other video. Give it a title, tell the story or paste your script, and list your characters, one on each line.",
+          "Choose Make my reference book. CreativeMind writes the cards from your story: characters, locations, props, shots, voices, and sound and music. It takes a minute or two and carries on if you leave.",
+          "Open a card to add your own pictures or recordings, choose Make a picture, pick a direction for a voice or sound, add notes, or change any of the words. With more than one picture, the star marks the master: the one to follow.",
+          "On a shot, choose who and what is in it. Their descriptions go into its prompt, and their master pictures help keep faces and places the same.",
+          "Copy a card’s prompt into any picture, video, voice or sound tool, and add what you get back to the card.",
+          "Choose Open the reference book to see everything laid out, then Print or save as PDF.",
+          "Keep each version of the finished video under Your cuts. The newest is on top.",
+        ],
+        notes: [
+          "A reference book is private to you.",
+          "Your own words are never replaced. “Fill from the story” only adds cards to sections that are still empty and completes blank lines.",
+          "Wonder Creator doesn’t make the finished video here. The reference book is what you make it from, in the tools you like.",
+          "“Start a Video Creation”, in the menu on the book, turns your shots into a storyboard you can keep working on.",
+          "If CreativeMind isn’t connected, you add the cards yourself; the prompts still work. If image generation isn’t connected, add your own pictures.",
+          "The rough sounds are quick stand-ins to feel the timing. They aren’t saved.",
+        ],
+        links: [{ label: "Teasers & videos", href: "/video-books" }],
       },
       {
         slug: "working-table",
