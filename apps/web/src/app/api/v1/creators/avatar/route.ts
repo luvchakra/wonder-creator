@@ -3,11 +3,11 @@ import { DomainError, fromDbError, must } from "@wonder/core";
 import { inspectUpload } from "@wonder/core/server";
 import { setAvatar } from "@wonder/creator-identity";
 import { MATERIAL_BUCKET } from "@wonder/creator-library";
-import { withApi } from "@/lib/api";
+import { readForm, withApi } from "@/lib/api";
 import { serviceClient } from "@/lib/supabase/service";
 
 export const POST = withApi(async ({ db, creatorId, req }) => {
-  const form = await req.formData();
+  const form = await readForm(req);
   const file = form.get("file");
   if (!(file instanceof File)) throw new DomainError("validation", "Choose an image.");
   if (file.size > 5 * 1024 * 1024) throw new DomainError("payload_too_large", "Profile photos can be up to 5 MB.");

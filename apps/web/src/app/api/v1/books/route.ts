@@ -1,6 +1,6 @@
 import { DomainError } from "@wonder/core";
 import { after } from "next/server";
-import { withApi } from "@/lib/api";
+import { readForm, withApi } from "@/lib/api";
 import { addBook, kindleAfterAdd, listBooks } from "@/lib/books/service";
 import { track } from "@/lib/telemetry";
 
@@ -24,7 +24,7 @@ export const GET = withApi(
  */
 export const POST = withApi(
   async ({ db, creatorId, req }) => {
-    const form = await req.formData();
+    const form = await readForm(req);
     const path = form.get("path");
     const name = form.get("name");
     const cover = form.get("cover");

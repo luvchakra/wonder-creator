@@ -1,4 +1,3 @@
-import { timingSafeEqual } from "node:crypto";
 import { isDomainError, log } from "@wonder/core";
 import { advanceTrendRenders, indexStaleSubjects, runImageGeneration, runImageRevision, selectProvider, sweepTrendMedia } from "@wonder/creator-brain";
 import { processIntake } from "@wonder/creator-send";
@@ -8,17 +7,11 @@ import { mirrorSoundtrack } from "@wonder/creator-soundtrack/server";
 import { imageWorkerDeps } from "@/lib/images";
 import { runSyncJobs } from "@wonder/creator-sources/server";
 import { connectors } from "@/lib/sources";
+import { cronAuthorized } from "@/lib/cron-auth";
 import { serviceClient } from "@/lib/supabase/service";
 import { trendDeps } from "@/lib/trends";
 
 export const maxDuration = 300;
-
-function authorized(req: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET;
-  const got = req.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
-  if (!secret || got.length !== secret.length) return false;
-  return timingSafeEqual(Buffer.from(got), Buffer.from(secret));
-}
 
 /**
  * Durable background worker (Vercel Cron): retries pending intake jobs, cleans up stale Huddle
@@ -26,7 +19,7 @@ function authorized(req: NextRequest): boolean {
  * that are due, retries image generations, runs the retention purge and the daily financial reconciliation. Protected by CRON_SECRET.
  */
 async function run(req: NextRequest) {
-  if (!authorized(req)) return NextResponse.json({ error: { code: "forbidden" } }, { status: 403 });
+  if (!cronAuthorized(req)) return NextResponse.json({ error: { code: "forbidden" } }, { status: 403 });
   const service = serviceClient();
   const cleaned = await service.rpc("huddle_cleanup_stale", { p_timeout_seconds: 90 });
   const { data: jobs } = await service

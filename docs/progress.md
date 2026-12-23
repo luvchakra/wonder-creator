@@ -37,6 +37,7 @@ the gap listed) · **Not started**.
 - Full-resolution originals of the background set.
 
 ## Known follow-ups
+- Hostile tests across the whole app (23 Dec 2026, `docs/testing.md` › Hostile tests). Fixed with them: signed-out visitors could remove community replies; a refund confirmed before our request returned was recorded twice; reply counts fell short under load; 326 routes answered 500 to an unreadable `Origin`. Left as is: the same memory saved twice at the same instant is kept twice.
 - None open from P0. Optional providers stay off until configured: LiveKit (Huddle voice/video) and the malware
   hash-reputation check.
 

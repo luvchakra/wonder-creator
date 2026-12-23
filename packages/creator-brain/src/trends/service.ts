@@ -68,6 +68,7 @@ export function cleanTopic(raw: string): string {
 export async function createTrendRun(service: Db, creatorId: string, rawTopic: string): Promise<{ id: string }> {
   const topic = cleanTopic(rawTopic);
   const { data, error } = await service.from("trend_runs").insert({ creator_id: creatorId, topic }).select("id").single();
+  if (error?.code === "23514") throw new DomainError("validation", "Give a topic of at least two letters."); // only characters that can't be stored
   if (error || !data) throw new DomainError("internal", "That topic couldn't be started.", { cause: error });
   return { id: data.id };
 }

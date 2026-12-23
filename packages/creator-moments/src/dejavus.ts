@@ -74,7 +74,7 @@ export const archiveDejaVu = (db: Db, id: string) => updateDejaVu(db, id, { arch
 
 /** Search existing first (§11): name contains the text, most recently used first. */
 export async function searchDejaVus(db: Db, q: string, limit = 12): Promise<DejaVu[]> {
-  let query = db.from("dejavus").select("*").is("archived_at", null).order("last_used_at", { ascending: false }).limit(Math.min(limit, 50));
+  let query = db.from("dejavus").select("*").is("archived_at", null).order("last_used_at", { ascending: false }).limit(Math.min(Math.max(Math.trunc(limit), 1), 50));
   const term = normalizeDejaVuName(q);
   if (term) query = query.ilike("normalized_name", likeTerm(term));
   const { data, error } = await query;

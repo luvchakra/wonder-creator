@@ -86,7 +86,8 @@ export async function requestRefund(deps: PaymentDeps, orderId: string, raw: unk
   }
   const attached = await deps.service.rpc("payment_refund_attach", { p_refund: refund.id, p_ref: result.ref as string, p_failed: result.failed });
   if (attached.error) throw dbError(attached.error);
-  return { refundId: refund.id, status: result.failed ? "failed" : "pending" };
+  // The provider's webhook can beat this answer: the refund it recorded is then the one that stays.
+  return { refundId: (attached.data as { id?: string } | null)?.id ?? refund.id, status: result.failed ? "failed" : "pending" };
 }
 
 /**

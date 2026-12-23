@@ -50,7 +50,8 @@ const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"'
 export function xmlText(raw: string | undefined | null, max = 200): string {
   if (!raw) return "";
   // Tags go, again and again until none is left, so one split across another ("<scr<b>ipt>") can't come back together.
-  let text = raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
+  // Read far enough for the longest answer: an archive entry can hold megabytes of "<" to make the search slow.
+  let text = raw.slice(0, 20_000).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
   for (let before = ""; before !== text; ) {
     before = text;
     text = text.replace(/<[^>]*>/g, "");
@@ -60,7 +61,7 @@ export function xmlText(raw: string | undefined | null, max = 200): string {
     .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
       if (e[0] !== "#") return ENTITIES[e.toLowerCase()] ?? m;
       const code = e[1]?.toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-      return Number.isFinite(code) && code > 31 && code < 0x10ffff ? String.fromCodePoint(code) : "";
+      return Number.isFinite(code) && code > 31 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : "";
     })
     .replace(/[\u0000-\u001f\u007f]+/g, " ")
     .replace(/\s+/g, " ")
@@ -69,7 +70,14 @@ export function xmlText(raw: string | undefined | null, max = 200): string {
 }
 
 const attr = (tag: string, name: string) => new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i").exec(tag)?.slice(1).find((v) => v !== undefined) ?? null;
-const element = (xml: string, name: string) => new RegExp(`<(?:[a-z0-9]+:)?${name}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[a-z0-9]+:)?${name}>`, "i").exec(xml)?.[1] ?? null;
+/** What's inside the first `<name>…</name>`. Two steps, so a document of opening tags that never close is read once, not once per tag. */
+function element(xml: string, name: string): string | null {
+  const open = new RegExp(`<(?:[a-z0-9]+:)?${name}(?:\\s[^<>]*)?>`, "i").exec(xml);
+  if (!open) return null;
+  const rest = xml.slice(open.index + open[0].length);
+  const close = new RegExp(`</(?:[a-z0-9]+:)?${name}>`, "i").exec(rest);
+  return close ? rest.slice(0, close.index) : null;
+}
 
 function entries(bytes: Uint8Array, want: (name: string) => boolean): Record<string, Uint8Array> {
   try {
@@ -103,15 +111,15 @@ export function resolveIn(base: string, href: string): string | null {
 export function readEpub(bytes: Uint8Array): { title: string; author: string | null; cover: Uint8Array | null; protected: boolean } {
   const first = entries(bytes, (n) => n === "META-INF/container.xml" || n === "META-INF/rights.xml");
   const isProtected = "META-INF/rights.xml" in first;
-  const opfPath = attr(/<rootfile\s[^>]*>/i.exec(utf8(first["META-INF/container.xml"]))?.[0] ?? "", "full-path");
+  const opfPath = attr(/<rootfile\s[^<>]*>/i.exec(utf8(first["META-INF/container.xml"]))?.[0] ?? "", "full-path");
   if (!opfPath) return { title: "", author: null, cover: null, protected: isProtected };
   const opf = utf8(entries(bytes, (n) => n === opfPath)[opfPath]);
   const title = xmlText(element(opf, "title"));
   const author = xmlText(element(opf, "creator")) || null;
 
   // The cover: EPUB 3 marks the item (`properties="cover-image"`); EPUB 2 names its id in a <meta name="cover">.
-  const items = [...opf.matchAll(/<item\s[^>]*>/gi)].map((m) => m[0]);
-  const metaCover = [...opf.matchAll(/<meta\s[^>]*>/gi)].map((m) => m[0]).find((t) => attr(t, "name")?.toLowerCase() === "cover");
+  const items = [...opf.matchAll(/<item\s[^<>]*>/gi)].map((m) => m[0]);
+  const metaCover = [...opf.matchAll(/<meta\s[^<>]*>/gi)].map((m) => m[0]).find((t) => attr(t, "name")?.toLowerCase() === "cover");
   const coverId = metaCover ? attr(metaCover, "content") : null;
   const item =
     items.find((t) => (attr(t, "properties") ?? "").split(/\s+/).includes("cover-image")) ??

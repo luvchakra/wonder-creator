@@ -23,6 +23,15 @@ export function relativeTime(iso: string, now: Date = new Date()): string {
   return new Date(iso).toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" });
 }
 
+/** An `ilike` pattern for "contains this text": the text's own `%`, `_` and `\` are matched literally. */
+export const likePattern = (text: string): string => `%${escapeLike(text)}%`;
+
+/** Text to match literally, as a whole, with `ilike`. PostgREST reads `*` as `%`, so it matches any one character instead. */
+export const escapeLike = (text: string): string => text.replace(/[\\%_]/g, (c) => `\\${c}`).replaceAll("*", "_");
+
+/** `likePattern` for use inside `.or("column.ilike.…")`, quoted so commas, brackets and quotes in the text aren't syntax. */
+export const orLikePattern = (text: string): string => `"${likePattern(text).replace(/[\\"]/g, (c) => `\\${c}`)}"`;
+
 export function truncate(s: string, n: number): string {
   return s.length <= n ? s : `${s.slice(0, n - 1).trimEnd()}…`;
 }

@@ -6,7 +6,7 @@ import { selectProvider } from "@wonder/creator-brain";
 import { processIntake, receiveFile, receiveText, type IntakeDeps } from "@wonder/creator-send";
 import { after } from "next/server";
 import { z } from "zod";
-import { withApi } from "@/lib/api";
+import { readForm, withApi } from "@/lib/api";
 import { providerFor } from "@/lib/brain";
 import { serviceClient } from "@/lib/supabase/service";
 import { track } from "@/lib/telemetry";
@@ -30,7 +30,7 @@ export const POST = withApi(
     if (len > MAX_UPLOAD_BYTES + 64_000) throw new DomainError("payload_too_large", "That recording is too long to save in one go.");
     let input: { kind: "note"; clientId: string; text: string } | { kind: "voice"; clientId: string; file: File; seconds: number };
     if (multipart) {
-      const form = await req.formData();
+      const form = await readForm(req);
       const file = form.get("file");
       if (!(file instanceof File) || !file.size) throw new DomainError("validation", "There's no recording to save.");
       input = {

@@ -90,6 +90,9 @@ export interface ApiOptions {
   allowPendingMfa?: boolean;
 }
 
+/** Why, for the server log: an error's message, or a database error's code (its message can quote what was written). */
+const causeOf = (cause: unknown): string => (cause instanceof Error ? cause.message.slice(0, 200) : String((cause as { code?: unknown } | null | undefined)?.code ?? ""));
+
 function problem(status: number, code: string, message: string, requestId: string, details?: unknown, retryAfterS?: number) {
   const headers: Record<string, string> = { "x-request-id": requestId, "cache-control": "no-store" };
   if (status === 429) headers["retry-after"] = String(retryAfterS ?? 60);
@@ -114,7 +117,8 @@ export function withApi<P = Record<string, string>>(
       // request came from another site (Fetch Metadata), is refused. Server-to-server callers (webhooks) send neither.
       if (req.method !== "GET" && req.method !== "HEAD") {
         const origin = req.headers.get("origin");
-        if (origin && new URL(origin).host !== req.headers.get("host")) {
+        // `Origin: null` (a sandboxed frame, a privacy redirect) and a garbled one don't parse: they aren't this site either.
+        if (origin && (!URL.canParse(origin) || new URL(origin).host !== req.headers.get("host"))) {
           throw new DomainError("forbidden", "Cross-site requests are not allowed.");
         }
         const site = req.headers.get("sec-fetch-site");
@@ -172,7 +176,7 @@ export function withApi<P = Record<string, string>>(
         return problem(422, "validation", first?.message && !first.message.startsWith("Invalid") ? first.message : "Some details weren't valid.", requestId, e.issues.map((i) => ({ path: i.path.join("."), message: i.message })));
       }
       if (isDomainError(e)) {
-        if (e.status >= 500) log("error", "api.error", { requestId, route: req.nextUrl.pathname, code: e.code, ms, cause: String(e.cause ?? "") });
+        if (e.status >= 500) log("error", "api.error", { requestId, route: req.nextUrl.pathname, code: e.code, ms, cause: causeOf(e.cause) });
         return problem(e.status, e.code, e.message, requestId);
       }
       log("error", "api.unhandled", { requestId, route: req.nextUrl.pathname, ms, error: e instanceof Error ? e.message : String(e) });
@@ -187,15 +191,28 @@ export async function readJson(req: NextRequest, maxBytes = 1_000_000): Promise<
   const text = await req.text();
   if (text.length > maxBytes) throw new DomainError("payload_too_large", "That request is too large.");
   if (!text) return {};
+  let body: unknown;
   try {
-    return JSON.parse(text);
+    body = JSON.parse(text);
   } catch {
     throw new DomainError("validation", "The request body wasn't valid JSON.");
+  }
+  // Handlers read fields off the body before validating them; `null` has none.
+  if (body === null) throw new DomainError("validation", "The request body was empty.");
+  return body;
+}
+
+/** The request's form fields and files. Anything that isn't a form is the caller's mistake, not a server error. */
+export async function readForm(req: NextRequest): Promise<FormData> {
+  try {
+    return await req.formData();
+  } catch (e) {
+    throw new DomainError("validation", "That upload didn't arrive in one piece. Please try again.", { cause: e });
   }
 }
 
 export function requireUuid(v: string | undefined, what = "item"): string {
-  if (!v || !/^[0-9a-f-]{36}$/i.test(v)) throw new DomainError("not_found", `We couldn't find that ${what}.`);
+  if (!v || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(v)) throw new DomainError("not_found", `We couldn't find that ${what}.`);
   return v;
 }
 

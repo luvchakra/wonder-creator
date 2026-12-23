@@ -1,4 +1,4 @@
-import { DomainError, fromDbError, must } from "@wonder/core";
+import { DomainError, fromDbError, likePattern, must, orLikePattern } from "@wonder/core";
 import type { Db } from "@wonder/db";
 import { z } from "zod";
 import { attributionLine, licenseRights, type RightsState } from "@wonder/creator-library/source-rights";
@@ -556,7 +556,7 @@ export async function copyWorkingSet(db: Db, creatorId: string, fromSessionId: s
   return to.id;
 }
 
-const likeTerm = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+const likeTerm = likePattern;
 
 /**
  * "Bring in" search (§10–11): the creator's Materials, other Creations, Collections, this Creation's comments and the
@@ -601,7 +601,7 @@ export async function searchBringIn(db: Db, creatorId: string, sessionId: string
     .order("created_at", { ascending: false })
     .limit(only?.length === 1 ? 30 : 6);
   if (term) {
-    mq = mq.or(`title.ilike.${likeTerm(term)},text_content.ilike.${likeTerm(term)}`);
+    mq = mq.or(`title.ilike.${orLikePattern(term)},text_content.ilike.${orLikePattern(term)}`);
     aq = aq.ilike("title", likeTerm(term));
     cq = cq.ilike("name", likeTerm(term));
     kq = kq.ilike("body", likeTerm(term));
@@ -620,7 +620,7 @@ export async function searchBringIn(db: Db, creatorId: string, sessionId: string
     .limit(n);
   let pq = db.from("scrapbook_posts").select("id, creator_id, body, created_at").neq("body", "").order("created_at", { ascending: false }).limit(n);
   if (term) {
-    vq = vq.or(`title.ilike.${likeTerm(term)},body.ilike.${likeTerm(term)}`);
+    vq = vq.or(`title.ilike.${orLikePattern(term)},body.ilike.${orLikePattern(term)}`);
     rq = rq.ilike("body", likeTerm(term));
     pq = pq.ilike("body", likeTerm(term));
   }

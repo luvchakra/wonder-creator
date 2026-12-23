@@ -1,7 +1,7 @@
 import { DomainError } from "@wonder/core";
 import { saveTextOverlay } from "@wonder/creator-brain";
 import { z } from "zod";
-import { withApi } from "@/lib/api";
+import { readForm, withApi } from "@/lib/api";
 import { UUID } from "@/lib/carousel-jobs";
 import { deriveImages } from "@/lib/images";
 import { serviceClient } from "@/lib/supabase/service";
@@ -19,7 +19,7 @@ export const POST = withApi<{ id: string }>(
     if (!s?.asset_id) throw new DomainError("not_found", "This slide has no image yet.");
     const { data: a } = await db.from("image_generation_assets").select("generation_id").eq("id", s.asset_id).maybeSingle();
     if (!a) throw new DomainError("not_found", "This slide has no image yet.");
-    const form = await req.formData();
+    const form = await readForm(req);
     const file = form.get("file");
     if (!(file instanceof File)) throw new DomainError("validation", "The image didn't arrive. Please try again.");
     if (file.size > MAX_BYTES) throw new DomainError("payload_too_large", "That image is too large to keep.");
