@@ -37,6 +37,23 @@ lives in `ci.yml` › What changed. A change there means a partial lint or test 
 The fixed cost of each job (checkout, `npm ci`, ~25 s) is most of a PR run now. Changed-files lint and related tests
 matter most as the codebase grows: the whole lint is 68 s cold and the whole unit run grows with every test.
 
+## Hostile tests (23 Dec 2026)
+
+Owner: "write complicated tests with lot of negative scenarios as well … for the entire application." These find what to
+attack by themselves, so a new route, table or function is covered the day it is added:
+
+| File | What it does |
+|---|---|
+| `tests/db/permission-sweep.test.ts` | Asks the database for every table and function. Signed out: nothing readable, writable or callable but six public functions. Another creator: no row shown, changed, deleted or forged. Server-only functions refused. |
+| `tests/db/races.test.ts` | Requests that arrive together or in the wrong order: payments, refunds, replies, versions |
+| `e2e/api-hostile.spec.ts` | Every API route with bad ids, bodies, queries and origins; good requests with one bad field; a stranger who knows the address |
+| `apps/web/src/lib/api-routes.test.ts` | Every handler goes through `withApi`, `readJson` and `readForm` |
+
+**When the sweep fails on something you added:** a new `security definer` function that only the server calls goes on
+`SERVER_FUNCTIONS`, and needs `revoke execute … from public, anon, authenticated`. One for signed-in creators needs the
+revoke from `public, anon`. Add to `PUBLIC_FUNCTIONS` only if signed-out visitors are meant to call it. In SQL, compare
+owners with `is distinct from`: `<>` against a signed-out caller's null is null, not true, and the check never fires.
+
 ## Nightly end-to-end
 
 `.github/workflows/e2e-nightly.yml`:

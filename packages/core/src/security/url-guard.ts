@@ -40,17 +40,30 @@ export function isPrivateIPv4(ip: string): boolean {
   });
 }
 
+/** The eight 16-bit groups of an IPv6 address, however it was written (`::`, leading zeros, a dotted IPv4 tail). */
+function ipv6Groups(ip: string): number[] {
+  const dotted = ip.replace(/(\d+)\.(\d+)\.(\d+)\.(\d+)$/, (_m, a, b, c, d) => `${((+a << 8) | +b).toString(16)}:${((+c << 8) | +d).toString(16)}`);
+  const [head, tail] = dotted.split("::").map((part) => (part ? part.split(":").map((g) => parseInt(g, 16)) : []));
+  return tail ? [...head, ...Array<number>(8 - head.length - tail.length).fill(0), ...tail] : head;
+}
+
 export function isPrivateIPv6(ip: string): boolean {
-  const v = ip.toLowerCase().replace(/^\[|\]$/g, "");
-  if (v === "::" || v === "::1") return true;
-  const mapped = v.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-  if (mapped) return isPrivateIPv4(mapped[1]);
-  if (/^::ffff:[0-9a-f]{1,4}:[0-9a-f]{1,4}$/.test(v)) return true; // hex-mapped v4: refuse
-  const first = parseInt(v.split(":")[0] || "0", 16);
-  if ((first & 0xfe00) === 0xfc00) return true; // fc00::/7 unique local
-  if ((first & 0xffc0) === 0xfe80) return true; // fe80::/10 link local
-  if ((first & 0xff00) === 0xff00) return true; // multicast
-  if (v.startsWith("64:ff9b:") || v.startsWith("2001:db8") || v.startsWith("100::")) return true;
+  const v = ip.toLowerCase().replace(/^\[|\]$/g, "").replace(/%.*$/, "");
+  if (isIP(v) !== 6) return true;
+  const g = ipv6Groups(v);
+  const zero = (n: number) => g.slice(0, n).every((x) => x === 0);
+  const v4 = (hi: number, lo: number) => isPrivateIPv4(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+  if (zero(6)) return true; // ::, ::1 and the retired IPv4-compatible form
+  if (zero(5) && g[5] === 0xffff) return v4(g[6], g[7]); // ::ffff:a.b.c.d, IPv4 in IPv6 clothing
+  if (zero(4) && g[4] === 0xffff && g[5] === 0) return true; // ::ffff:0:a.b.c.d, translated IPv4
+  if ((g[0] & 0xfe00) === 0xfc00) return true; // fc00::/7 unique local
+  if ((g[0] & 0xffc0) === 0xfe80) return true; // fe80::/10 link local
+  if ((g[0] & 0xffc0) === 0xfec0) return true; // fec0::/10 site local (retired)
+  if ((g[0] & 0xff00) === 0xff00) return true; // multicast
+  if (g[0] === 0x64 && g[1] === 0xff9b) return true; // NAT64 gateways reach IPv4
+  if (g[0] === 0x2002) return v4(g[1], g[2]); // 6to4 carries an IPv4 address
+  if (g[0] === 0x2001 && (g[1] === 0 || g[1] === 0xdb8)) return true; // Teredo tunnels, documentation
+  if (g[0] === 0x100 && g[1] === 0 && g[2] === 0 && g[3] === 0) return true; // discard-only
   return false;
 }
 

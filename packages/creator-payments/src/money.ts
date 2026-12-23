@@ -12,8 +12,9 @@ export function currencyExponent(currency: string): number {
 
 /** 1250.5 INR → 125050. Rounds half away from zero at the minor unit. */
 export function toMinor(amount: number, currency: string): number {
-  const f = 10 ** currencyExponent(currency);
-  return Math.sign(amount) * Math.round(Math.abs(amount) * f + Number.EPSILON);
+  // Shift the decimal point in text: 1.005 × 100 is 100.49999999999999 in floating point.
+  const shifted = Number(`${Math.abs(amount).toFixed(8)}e${currencyExponent(currency)}`);
+  return Math.sign(amount) * Math.round(shifted);
 }
 
 export function fromMinor(minor: number, currency: string): number {

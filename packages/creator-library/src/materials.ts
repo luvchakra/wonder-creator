@@ -124,7 +124,11 @@ export async function listMaterials(
   else q = q.eq("status", "active");
   if (filter !== "all" && filter !== "archived") q = q.in("type", FILTER_TYPES[filter]);
   if (opts.ids) q = q.in("id", opts.ids);
-  if (opts.q?.trim()) q = q.textSearch("search", toTsQuery(opts.q), { config: "simple" });
+  if (opts.q?.trim()) {
+    const terms = toTsQuery(opts.q);
+    if (!terms) return []; // only punctuation or emoji: nothing can match
+    q = q.textSearch("search", terms, { config: "simple" });
+  }
   const { data, error } = await q;
   if (error) throw fromDbError(error);
   return (data ?? []).map(({ creative_material_tags, ...m }) => ({
@@ -156,7 +160,7 @@ export function toTsQuery(q: string): string {
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 8);
-  return terms.length ? terms.map((t) => `${t}:*`).join(" & ") : "''";
+  return terms.map((t) => `${t}:*`).join(" & ");
 }
 
 export async function getMaterial(db: Db, id: string) {

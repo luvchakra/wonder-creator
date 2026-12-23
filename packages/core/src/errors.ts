@@ -51,13 +51,19 @@ export class DomainError extends Error {
 
 export const isDomainError = (e: unknown): e is DomainError => e instanceof DomainError;
 
+/**
+ * What the database refused because of the value it was given: a bad parameter, a failed check, a malformed id, a
+ * missing reference, a character it can't store, an impossible date, a number or text that doesn't fit.
+ */
+const BAD_INPUT = new Set(["22023", "23514", "22P02", "23503", "22P05", "22021", "22007", "22008", "22003", "22001"]);
+
 /** Map a PostgREST / Postgres error to a DomainError without exposing internals. */
 export function fromDbError(error: { code?: string; message?: string } | null | undefined, fallback = "Something went wrong."): DomainError {
   const code = error?.code ?? "";
   if (code === "42501" || code === "PGRST301") return new DomainError("forbidden", "You don't have access to that.", { cause: error });
   if (code === "P0002" || code === "PGRST116") return new DomainError("not_found", "We couldn't find that.", { cause: error });
   if (code === "23505") return new DomainError("conflict", "That already exists.", { cause: error });
-  if (code === "22023" || code === "23514" || code === "22P02" || code === "23503") {
+  if (BAD_INPUT.has(code)) {
     return new DomainError("validation", "Some details weren't valid.", { cause: error });
   }
   return new DomainError("internal", fallback, { cause: error });

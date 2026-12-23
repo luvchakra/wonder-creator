@@ -1,5 +1,5 @@
 import { DomainError } from "@wonder/core";
-import { withApi } from "@/lib/api";
+import { readForm, withApi } from "@/lib/api";
 import { addAlbumPhoto, albumOf } from "@/lib/album";
 import { track } from "@/lib/telemetry";
 
@@ -16,7 +16,7 @@ export const GET = withApi(
 /** POST multipart `file` (+ `caption`) — add a photo to your album. Checked, resized, metadata stripped. */
 export const POST = withApi(
   async ({ db, creatorId, req }) => {
-    const form = await req.formData();
+    const form = await readForm(req);
     const file = form.get("file");
     if (!(file instanceof File)) throw new DomainError("validation", "Choose a photo.");
     const caption = form.get("caption");

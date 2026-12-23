@@ -172,7 +172,9 @@ export async function listArtifacts(db: Db, opts: { status?: ArtifactStatus[]; q
   if (opts.creatorId) q = q.eq("creator_id", opts.creatorId);
   if (opts.q?.trim()) {
     const { toTsQuery } = await import("@wonder/creator-library");
-    q = q.textSearch("search", toTsQuery(opts.q), { config: "simple" });
+    const terms = toTsQuery(opts.q);
+    if (!terms) return []; // only punctuation or emoji: nothing can match
+    q = q.textSearch("search", terms, { config: "simple" });
   }
   const { data, error } = await q;
   if (error) throw fromDbError(error);

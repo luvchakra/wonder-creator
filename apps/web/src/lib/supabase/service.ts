@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { DomainError } from "@wonder/core";
 import type { Database, Db } from "@wonder/db";
+import { storableFetch } from "./storable";
 
 /**
  * Service-role client. Bypasses RLS, so it is used ONLY for pipeline-owned state
@@ -13,6 +14,7 @@ export function serviceClient(): Db {
   if (!key) throw new DomainError("provider_unavailable", "Uploads and background processing aren't configured on this server yet.");
   return createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: storableFetch },
   });
 }
 

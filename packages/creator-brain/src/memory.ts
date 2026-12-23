@@ -1,4 +1,4 @@
-import { DomainError, fromDbError, must, publishEvent } from "@wonder/core";
+import { DomainError, escapeLike, fromDbError, must, publishEvent } from "@wonder/core";
 import type { Db, Enums, Tables } from "@wonder/db";
 import { z } from "zod";
 import type { CreativeModelProvider } from "./providers/types";
@@ -47,7 +47,7 @@ export async function addMemory(
 ): Promise<Memory | null> {
   const statement = m.statement.trim();
   // Avoid near-duplicates of an active memory.
-  const dup = await db.from("creative_memories").select("id").eq("status", "active").ilike("statement", statement.replace(/[%_]/g, "")).maybeSingle();
+  const dup = await db.from("creative_memories").select("id").eq("status", "active").ilike("statement", escapeLike(statement)).limit(1).maybeSingle();
   if (dup.data) return null;
   const row = must(
     await db
