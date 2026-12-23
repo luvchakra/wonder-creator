@@ -95,7 +95,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Drag the Palette to either side and it stays where you leave it on this device. From the keyboard, hold Shift and use the arrow keys to move it.",
           "Back arrows return you to the page you came from, even after a few steps, rather than to a fixed parent page.",
           "Explore opens onto Ideas, Materials, People, Pulse and Huddles.",
-          "Your account menu (your picture, top right) holds your profile, Scrapbook, Creative Memory, Creative Rooms, Publishing, Campaigns, Business, Settings, Get help and Sign out.",
+          "Your account menu (your picture, top right) holds your profile, Scrapbook, Creative Memory, Creative Rooms, Publishing, Campaigns, Business, Settings, Get help, Give feedback and Sign out.",
         ],
         notes: [
           "Search looks across your own world — your Materials, Creations, Creative Rooms (yours and the ones you’re on the crew of), Collections and references — and the conversations and people you can already see. Someone else’s private work never appears in your results.",
@@ -1203,7 +1203,7 @@ export const HELP_SECTIONS: HelpSection[] = [
   /* --------------------------------------------------------------------------------------------------- Reaching us */
   {
     id: "contact",
-    updated: "2026-10-21",
+    updated: "2026-12-23",
     title: "Reaching us",
     blurb: "The ways to get in touch are the ones that already exist in the product.",
     topics: [
@@ -1213,7 +1213,8 @@ export const HELP_SECTIONS: HelpSection[] = [
         summary: "Send a message, make a privacy request, or report a security problem.",
         keywords: ["contact", "support", "message", "email", "feedback", "idea", "founder", "team", "report a bug", "security report", "vulnerability", "privacy contact"],
         steps: [
-          "For a question, feedback or an idea, open Contact and use Send us a message. Choose what it’s about — A question, Help with my account, Feedback or an idea, Working together, My data and privacy, or A security issue. Add your name, your email and your message. We’ll reply to the email you give.",
+          "To tell us about a feature, how something works, an idea or an issue, use Give feedback in your account menu.",
+          "For a question, or if you can’t sign in, open Contact and use Send us a message. Choose what it’s about — A question, Help with my account, Feedback or an idea, Working together, My data and privacy, or A security issue. Add your name, your email and your message. We’ll reply to the email you give.",
           "For your data, signed in, use Settings › Privacy & Security › Make a privacy request. The page shows the date it will be answered by.",
           "To report a vulnerability, please tell us privately before sharing it anywhere else. How we handle reports is on the Security page.",
           "To report a post, reply or conversation, use its More menu. In a Huddle, use Report a problem.",
@@ -1224,6 +1225,23 @@ export const HELP_SECTIONS: HelpSection[] = [
           { label: "Security", href: "/legal/security" },
           { label: "Privacy notice", href: "/legal/privacy" },
         ],
+      },
+      {
+        slug: "give-feedback",
+        title: "Giving feedback on Wonder Creator",
+        summary: "Tell us about a feature, how something works, an idea, an issue, or anything else.",
+        keywords: ["feedback", "suggestion", "suggest", "feature request", "idea", "bug", "issue", "problem", "comment", "complaint", "improve"],
+        steps: [
+          "Open your account menu (your picture, top right) and choose Give feedback.",
+          "Choose what it’s about: A feature, How something works, An idea, An issue or A comment.",
+          "Say it in your own words and choose Send feedback. If you came from another page, we note which one, and the form says so.",
+        ],
+        notes: [
+          "What you’ve sent is listed under the form with where it stands: Received, Planned, Done or Closed. Other creators never see it.",
+          "Feedback can’t be edited after it’s sent. To add something, send another.",
+          "It’s part of your data download, and it’s deleted with your account.",
+        ],
+        links: [{ label: "Give feedback", href: "/feedback" }],
       },
       {
         slug: "careers",

@@ -43,7 +43,7 @@ works from the keyboard and without scripts):
 | Your data and privacy | Who can see what · Download your data or delete your account · Privacy requests and choices · Security & activity |
 | When something isn't working | The checklist · Can't sign in · A file or link won't come in · The microphone · "Not connected" · Can't publish · Huddle without voice or video · Can't find my Creation |
 | Release notes | One entry per release, newest first (Release 1 · 19 Oct 2026) |
-| Reaching us | Contact, privacy and security |
+| Reaching us | Contact, privacy and security · Giving feedback on Wonder Creator · Working at Wonder Creator |
 
 ## Rules
 

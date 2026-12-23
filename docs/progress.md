@@ -428,3 +428,10 @@ brought in as a new book (docs/video-books.md › Saved books). Tried with a rea
 with nothing skipped (15 s against the local stack). Also fixed from seeing real content: a book's face is now its first
 shot frame however many pictures it has (it looked only at the first twelve), half-second shot lengths no longer round
 up, and prompts run the full width of the printed book.
+
+## Feedback on Wonder Creator (23 Dec 2026)
+
+Owner: "create option for users to provide feedback on the features, functionalities, idea, issues, comments of the
+application". Account menu › Give feedback (`/feedback`): what it's about, the words, one button; below it, what they sent
+and where it stands. Platform administrators read and answer it in Settings › Feedback inbox. One new table,
+`app_feedback` (migration …103). docs/feedback.md.

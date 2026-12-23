@@ -1,8 +1,8 @@
 "use client";
 import { Avatar, ContextStrip, KIT, KitArt, Logo, cn, Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "@wonder/ui";
-import { Brain, FolderKanban, LifeBuoy, LogOut, Megaphone, Wallet, NotebookPen, Send, Settings } from "lucide-react";
+import { Brain, FolderKanban, LifeBuoy, LogOut, Megaphone, MessageSquareHeart, Wallet, NotebookPen, Send, Settings } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useContextStrip } from "./creative-palette";
 import { MessagesButton } from "./messages-button";
@@ -16,6 +16,7 @@ import { clearBookCache } from "@/lib/books/local-cache";
  */
 export function AppNav({ me }: { me: { name: string; handle: string | null; avatarUrl: string | null } }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [searchOpen, setSearchOpen] = useState(false);
   const strip = useContextStrip();
 
@@ -89,6 +90,10 @@ export function AppNav({ me }: { me: { name: string; handle: string | null; avat
                   </MenuItem>
                   <MenuItem onSelect={() => router.push("/help")}>
                     <LifeBuoy className="size-4 text-ink-subtle" aria-hidden /> Get help
+                  </MenuItem>
+                  {/* Carries the page they were on, so "this is confusing" says where (docs/feedback.md). */}
+                  <MenuItem onSelect={() => router.push(pathname === "/feedback" ? "/feedback" : `/feedback?from=${encodeURIComponent(pathname)}`)}>
+                    <MessageSquareHeart className="size-4 text-ink-subtle" aria-hidden /> Give feedback
                   </MenuItem>
                   <MenuItem onSelect={signOut}>
                     <LogOut className="size-4 text-ink-subtle" aria-hidden /> Sign out

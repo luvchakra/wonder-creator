@@ -112,10 +112,36 @@ export interface OnboardingOptions {
   bio?: string;
 }
 
+/** The one sign-in email the local test app treats as a platform administrator (scripts/e2e/local.sh, e2e-nightly.yml). */
+export const PLATFORM_ADMIN_EMAIL = "e2e-platform-admin@example.com";
+
+/** Remove a throwaway user left by an earlier run, so a fixed test address can be used again. */
+async function removeAuthUser(email: string): Promise<void> {
+  if (!/@example\.com$/.test(email)) throw new Error("only throwaway example.com users are removed");
+  const headers = { apikey: SUPABASE_SECRET, "content-type": "application/json" };
+  const found = await fetch(`${SUPABASE_URL}/auth/v1/admin/users?filter=${encodeURIComponent(email)}`, { headers });
+  if (!found.ok) throw new Error(`admin listUsers failed: ${found.status}`);
+  for (const u of ((await found.json()) as { users: Array<{ id: string; email: string }> }).users) {
+    if (u.email === email) await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${u.id}`, { method: "DELETE", headers });
+  }
+}
+
+/** Test-only: what a user's feedback rows really are, or (with `add`) rows put there directly. */
+export async function feedbackRows(userId: string, add?: Array<Record<string, unknown>>): Promise<Array<{ id: string; kind: string; message: string; page: string | null; status: string; client_id: string }>> {
+  const headers = { apikey: SUPABASE_SECRET, authorization: `Bearer ${SUPABASE_SECRET}`, "content-type": "application/json", prefer: "return=minimal" };
+  const [creator] = (await (await fetch(`${SUPABASE_URL}/rest/v1/creators?user_id=eq.${userId}&select=id`, { headers })).json()) as Array<{ id: string }>;
+  if (add) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/app_feedback`, { method: "POST", headers, body: JSON.stringify(add.map((r) => ({ creator_id: creator!.id, ...r }))) });
+    if (!res.ok) throw new Error(`feedbackRows: ${res.status} ${await res.text()}`);
+  }
+  return (await (await fetch(`${SUPABASE_URL}/rest/v1/app_feedback?creator_id=eq.${creator!.id}&order=created_at.desc`, { headers })).json()) as never;
+}
+
 /** Create a confirmed auth user through the Supabase admin API (no UI). */
-export async function createAuthUser(name: string): Promise<Omit<Creator, "handle">> {
+export async function createAuthUser(name: string, fixedEmail?: string): Promise<Omit<Creator, "handle">> {
   if (!SUPABASE_SECRET) throw new Error("No Supabase secret key: set E2E_SUPABASE_SECRET_KEY or apps/web/.env.local SUPABASE_SECRET_KEY");
-  const email = `e2e-${uid()}@example.com`;
+  const email = fixedEmail ?? `e2e-${uid()}@example.com`;
+  if (fixedEmail) await removeAuthUser(fixedEmail);
   const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
     method: "POST",
     headers: { apikey: SUPABASE_SECRET, "content-type": "application/json" },
@@ -163,9 +189,9 @@ export async function acceptNoticeViaApi(page: Page) {
  * A fresh, fully onboarded creator signed in on `page`.
  * Account via the admin API, sign-in via the UI, onboarding via the API.
  */
-export async function newCreator(page: Page, opts: { name?: string; handlePrefix?: string; onboarding?: OnboardingOptions } = {}): Promise<Creator> {
+export async function newCreator(page: Page, opts: { name?: string; email?: string; handlePrefix?: string; onboarding?: OnboardingOptions } = {}): Promise<Creator> {
   const name = opts.name ?? `Test ${uid()}`;
-  const user = await createAuthUser(name);
+  const user = await createAuthUser(name, opts.email);
   const handle = uniqueHandle(opts.handlePrefix);
   // A new account has agreed to nothing yet: sign-in leads to the notice, which we accept through the API.
   await signInViaUi(page, user, /^\/consent$/);
@@ -308,7 +334,7 @@ export async function poemFromNote(page: Page, noteText = `The tide keeps our ol
 }
 
 /** Open the account menu in the top bar and pick an item. */
-export async function accountMenu(page: Page, item: "Profile" | "Creative Memory" | "Settings" | "Get help" | "Sign out") {
+export async function accountMenu(page: Page, item: "Profile" | "Creative Memory" | "Settings" | "Get help" | "Give feedback" | "Sign out") {
   await page.getByRole("button", { name: "Your account" }).click();
   await page.getByRole("menuitem", { name: item }).click();
 }

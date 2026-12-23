@@ -34,6 +34,7 @@ if [ -f apps/web/.env.local ]; then
 fi
 export NEXT_PUBLIC_SUPABASE_URL="$api_url" NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$publishable" SUPABASE_SECRET_KEY="$secret"
 export CRON_SECRET="local-e2e-cron-secret-000000000000" WONDERCREATOR_AI_PROVIDER=offline
+export WONDERCREATOR_PLATFORM_ADMIN_EMAILS="e2e-platform-admin@example.com" # a throwaway user (e2e/fixtures.ts)
 export STRIPE_SECRET_KEY="e2e-not-a-real-key" STRIPE_WEBHOOK_SECRET="e2e-webhook-secret"
 export E2E_SUPABASE_URL="$api_url" E2E_SUPABASE_SECRET_KEY="$secret" E2E_BASE_URL="http://localhost:3000"
 

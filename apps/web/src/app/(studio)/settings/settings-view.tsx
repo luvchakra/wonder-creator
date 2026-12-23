@@ -3,7 +3,7 @@ import { AUTONOMY_DOMAINS, AUTONOMY_LEVELS, type AutonomyDomain, type AutonomyLe
 import { CONTACT_PREFERENCES, EXCLUSIVITY, RATE_VISIBILITY, WORK_MODES } from "@wonder/creator-identity/collaboration-options";
 import { DISCIPLINES, EXPERIMENTATION, FORMALITY, LANGUAGES, SUGGESTED_AVOID, SUGGESTED_PRESERVE, TONES, VISUAL_STYLES, WRITING_STYLES } from "@wonder/creator-identity/vocabulary";
 import { Avatar, Badge, Button, ChoiceChip, ConfirmDialog, Dialog, DialogContent, Field, Input, Select, Switch, TagInput, Textarea, buttonClasses, cn } from "@wonder/ui";
-import { BadgeCheck, BookOpen, Brain, Briefcase, Download, FolderSync, Handshake, KeyRound, Palette, Plug, Shield, SlidersHorizontal, Sparkles, UserRound } from "lucide-react";
+import { BadgeCheck, BookOpen, Brain, Briefcase, Download, FolderSync, Handshake, Inbox, KeyRound, Palette, Plug, Shield, SlidersHorizontal, Sparkles, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -119,6 +119,13 @@ export function SettingsView(props: Props) {
           <Link href="/settings/connections" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
             <span className={NAV_PILL}>
               <Plug className="size-4" aria-hidden /> Platform connections
+            </span>
+          </Link>
+        ) : null}
+        {props.platformAdmin ? (
+          <Link href="/settings/feedback" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
+            <span className={NAV_PILL}>
+              <Inbox className="size-4" aria-hidden /> Feedback inbox
             </span>
           </Link>
         ) : null}

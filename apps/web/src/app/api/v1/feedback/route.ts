@@ -1,0 +1,38 @@
+import { log } from "@wonder/core";
+import { after } from "next/server";
+import { checkBudget, readJson, withApi } from "@/lib/api";
+import { mailContactMessage } from "@/lib/contact-mail";
+import { FEEDBACK_KIND } from "@/lib/feedback/options";
+import { feedbackSchema, saveFeedback } from "@/lib/feedback/service";
+import { platformEnv } from "@/lib/platform-connections";
+import { serviceClient, serviceConfigured } from "@/lib/supabase/service";
+
+/**
+ * POST /api/v1/feedback — a creator's feedback on Wonder Creator (docs/feedback.md). Saved first, as them; then the team
+ * is emailed after the response when a mailbox is connected, exactly as for Contact. A retry with the same `clientId`
+ * returns what was saved and mails nothing.
+ */
+export const POST = withApi(
+  async ({ db, creatorId, req, requestId }) => {
+    const f = feedbackSchema.parse(await readJson(req, 40_000));
+    await checkBudget(`feedback:${creatorId}`, 20);
+    const { item, created } = await saveFeedback(db, creatorId, f);
+    if (created && serviceConfigured()) {
+      const email = (await db.auth.getClaims()).data?.claims?.email;
+      after(async () => {
+        if (typeof email !== "string" || !email) return;
+        const service = serviceClient();
+        const { data: creator } = await service.from("creators").select("display_name").eq("id", creatorId).maybeSingle();
+        const sent = await mailContactMessage(
+          { name: creator?.display_name || "A creator", email, topic: `Feedback: ${FEEDBACK_KIND[f.kind].label}`, message: f.message, page: f.page ? `the Feedback page, coming from ${f.page}` : "the Feedback page" },
+          await platformEnv(),
+        );
+        if (!sent.sent) return;
+        const done = await service.from("app_feedback").update({ notified_at: new Date().toISOString() }).eq("id", item.id).eq("creator_id", creatorId);
+        if (done.error) log("warn", "feedback.notified_at_failed", { requestId });
+      });
+    }
+    return { feedback: item };
+  },
+  { rateLimit: 20 },
+);

@@ -72,6 +72,7 @@ export default function PrivacyNoticePage() {
         <li>Security and audit records: kept as evidence of what happened and can&rsquo;t be edited; once your account is deleted they no longer link to your name, email or profile.</li>
         <li>Privacy requests: kept for 3 years after they&rsquo;re closed, as proof they were handled.</li>
         <li>Messages you send from the Contact page: 12 months, then deleted. Ask us to delete one sooner and we will.</li>
+        <li>Feedback you send from Give feedback, with the page you came from: until you delete your account. Ask us to delete it sooner and we will.</li>
       </ul>
 
       <h2>Your rights</h2>
