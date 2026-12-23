@@ -30,7 +30,7 @@ would test. **It supports those reviews; it is not a certification.** Management
 | Access — authentication | Strong passwords, optional TOTP 2FA, step-up for high-impact actions | `docs/security.md` |
 | Access — least privilege | RLS on every table; service key server-only and used only for pipeline state; provider keys server-only | invariants in `CLAUDE.md`, `tests/db` |
 | Access — privileged | Operator actions run with the service role, are audited, and can't edit the ledger, audit log or reconciliation evidence | migrations 068, 070, 071 |
-| Change management | Every change through a PR with CI (lint, types, unit, RLS suite, e2e, CodeQL, secret scan, dependency audit); owner review via `CODEOWNERS` on money/privacy/security/schema paths; migrations append-only | `.github/` |
+| Change management | Every change through a PR with CI (lint, types, unit, RLS suite, e2e, weekly Semgrep code scan, secret scan, dependency audit); owner review via `CODEOWNERS` on money/privacy/security/schema paths; migrations append-only | `.github/` |
 | Operations | Daily job (retention, reconciliation) with logged failures; idempotent webhooks with provider retries | `api/v1/jobs/run` |
 | Data integrity / backup | Managed Postgres with point-in-time recovery (hosted plan); immutable evidence tables | Supabase plan |
 | Incident response | Breach and incident runbook (GDPR 72 h, DPDP Board, CERT-In 6 h) | `docs/compliance/privacy.md` |

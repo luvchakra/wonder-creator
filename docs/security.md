@@ -58,7 +58,7 @@
 
 ## Supply chain & CI
 - `.github/workflows/security.yml`: `npm audit --omit=dev --audit-level=high`, gitleaks secret scanning (full
-  history), CodeQL (`security-extended`), weekly as well as on every push and PR. Dependabot for npm and GitHub
+  history), and weekly a Semgrep code scan. Dependabot for npm and GitHub
   Actions (`.github/dependabot.yml`). Workflow tokens are `contents: read` by default.
 
 ## Privacy

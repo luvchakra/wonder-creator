@@ -7,7 +7,7 @@ in about a minute; the full end-to-end suite runs every night instead of on ever
 
 | When | What runs | Why |
 |---|---|---|
-| **Pull request** (`ci.yml`) | In parallel: **typecheck** (whole project) · **lint on the changed files** · **unit tests related to the changed files** (`vitest related`) · **build** · dependency audit, secret scan and CodeQL (`security.yml`) | Fast feedback on exactly what changed |
+| **Pull request** (`ci.yml`) | In parallel: **typecheck** (whole project) · **lint on the changed files** · **unit tests related to the changed files** (`vitest related`) · **build** · dependency audit and secret scan (`security.yml`) | Fast feedback on exactly what changed |
 | Pull request that changes dependencies, config or CI | The **whole lint** and **every unit test** instead of the changed-files versions | These changes can affect every file, so a partial run would miss things |
 | Pull request that changes the database (`supabase/`, `tests/db/`, `packages/db/`, or `ci.yml`) | Also the **RLS tests** and the generated-types check (~5 min) | Migrations go to production on merge, so a broken policy has to be caught first |
 | Pull request, docs/Markdown only | Nothing | Nothing to build or test |
@@ -29,7 +29,7 @@ lives in `ci.yml` › What changed. A change there means a partial lint or test 
 
 | | Before (16 Oct 2026) | After |
 |---|---|---|
-| Typical code PR (#186) | 64 s wall. Lint 37 s, typecheck 45 s, unit tests 42 s (11 s of tests), build 43 s, in parallel. CodeQL ~2 min alongside in `security.yml` | Same jobs, but lint and unit tests cover only the changed files. The gate is still bounded by `npm ci` (~20 s) and typecheck, so expect ~1 min. CodeQL is unchanged at ~2 min |
+| Typical code PR (#186) | 64 s wall. Lint 37 s, typecheck 45 s, unit tests 42 s (11 s of tests), build 43 s, in parallel. | Same jobs, but lint and unit tests cover only the changed files. The gate is still bounded by `npm ci` (~20 s) and typecheck, so expect ~1 min. |
 | PR touching the database (#185) | 5 min 24 s (RLS: Supabase start 77 s + tests 172 s) | Unchanged on purpose (see the table above) |
 | PR with the old `e2e` label | ~11 min (four end-to-end shards) | Not possible any more. Run the specs locally, or the nightly by hand |
 | Nightly end-to-end | Four shards by file count: 5.3 · 7.7 · 7.7 · 7.9 min of tests (10.5 min wall) | Four parts balanced by measured time: 7.1 · 7.1 · 7.0 · 7.0 min. Builds fresh (no build cache), so each part adds a minute or two of build |
