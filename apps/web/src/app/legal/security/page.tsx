@@ -18,7 +18,7 @@ export default function SecurityPolicyPage() {
 
       <h2>How we protect your data</h2>
       <ul>
-        <li>Row-level security on every table: the database itself refuses to show one creator&rsquo;s private data to another, whatever the app asks.</li>
+        <li>Access rules on every record: the database itself refuses to show one creator&rsquo;s private data to another, whatever the app asks.</li>
         <li>Private files are served through short-lived signed links; uploads are checked by content, size-limited and fingerprinted.</li>
         <li>Links you paste are fetched through a guard that refuses private and internal network addresses.</li>
         <li>Text from outside sources is fenced off before any AI sees it, so it can&rsquo;t change instructions or settings.</li>
