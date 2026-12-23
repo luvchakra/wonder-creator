@@ -50,6 +50,7 @@ reviewed by counsel before launch, and the controller details below must be comp
 | Product analytics | Creators who opted in | Named outcome events, counts, timings | Product improvement | Consent | Vercel logs | Log retention of the host |
 | Privacy requests | Creators | Request kind, details, outcome | Rights handling | Legal obligation | — | 3 years after closure |
 | Contact messages | Anyone who writes from /contact | Name, email, topic, message, page, browser | Answering them | Legitimate interests / §7(i) | Supabase, the operator's mailbox (GoDaddy, when connected) | 12 months |
+| Feedback on the app (`app_feedback`) | Creators | What it's about, message, the page they came from (path only), its status | Improving the product, answering them | Legitimate interests / §7(i) | Supabase, the operator's mailbox (when connected) | Until the account is deleted |
 
 ## Retention schedule (`app.run_retention`)
 

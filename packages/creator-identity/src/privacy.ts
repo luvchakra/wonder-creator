@@ -81,6 +81,7 @@ export const EXPORT_TABLES = [
   "source_connections", "source_sync_cursors", "source_sync_jobs", "source_context_records", "context_candidates",
   "trend_runs", "trend_outputs", "trend_thumbnails",
   "video_books", "video_book_items", "video_book_media",
+  "app_feedback",
 ] as const;
 
 /** Tables with a creator_id that aren't exported, and why. */

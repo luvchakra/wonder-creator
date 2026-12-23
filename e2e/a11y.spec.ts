@@ -45,6 +45,7 @@ test.describe("accessibility", () => {
       `/creations/${art.id}/derivatives`,
       `/creations/${art.id}/collaborate`,
       "/approvals",
+      "/feedback",
       "/huddles",
       "/scrapbook",
       "/rooms",

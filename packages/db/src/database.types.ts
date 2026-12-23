@@ -147,6 +147,25 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"app_feedback": {
+                  Row: {
+                    "client_id": string,"created_at": string,"creator_id": string,"id": string,"kind": string,"message": string,"notified_at": string | null,"page": string | null,"status": string,"status_at": string | null
+                  }
+                  Insert: {
+                    "client_id": string,"created_at"?: string,"creator_id": string,"id"?: string,"kind": string,"message": string,"notified_at"?: string | null,"page"?: string | null,"status"?: string,"status_at"?: string | null
+                  }
+                  Update: {
+                    "client_id"?: string,"created_at"?: string,"creator_id"?: string,"id"?: string,"kind"?: string,"message"?: string,"notified_at"?: string | null,"page"?: string | null,"status"?: string,"status_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "app_feedback_creator_id_fkey"
+      columns: ["creator_id"]
+isOneToOne: false
+      referencedRelation: "creators"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"artifact_change_proposals": {
                   Row: {
                     "artifact_id": string,"base_version_id": string,"content": string,"created_at": string,"creator_id": string | null,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"id": string,"resulting_version_id": string | null,"status": string,"summary": string
@@ -4523,6 +4542,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"app_feedback_set_status":
+{ Args: { "p_creator": string,"p_id": string,"p_status": string }; Returns: {
+              "id": string,"status": string,"status_at": string
+            }[]
+                           },
 "approve_publication":
 { Args: { "p_publication": string }; Returns: {
               "approved_at": string | null,
