@@ -245,7 +245,7 @@ export function openOAuth(sealed: string | undefined): OAuthState | null {
   if (!sealed) return null;
   try {
     const raw = Buffer.from(sealed, "base64url");
-    const d = createDecipheriv("aes-256-gcm", oauthKey(), raw.subarray(0, 12));
+    const d = createDecipheriv("aes-256-gcm", oauthKey(), raw.subarray(0, 12), { authTagLength: 16 });
     d.setAuthTag(raw.subarray(12, 28));
     return JSON.parse(Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString("utf8")) as OAuthState;
   } catch {

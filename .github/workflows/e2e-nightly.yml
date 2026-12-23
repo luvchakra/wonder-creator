@@ -158,7 +158,7 @@ jobs:
             playwright-report/
             test-results/
             e2e-results/
-          retention-days: 14
+          retention-days: 3
           if-no-files-found: warn
 
   # The whole RLS suite with the nightly (on pull requests it runs only when the database changes).

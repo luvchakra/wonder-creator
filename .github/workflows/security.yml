@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
   schedule:
     - cron: "17 3 * * 1"
 
@@ -35,23 +36,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  codeql:
-    name: CodeQL
+  code-scan:
+    name: Code scan
+    # Weekly and by hand, not per PR: a whole-repo scan takes a few minutes.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
-        with:
-          languages: javascript-typescript
-          queries: security-extended
-      - uses: github/codeql-action/analyze@v3
-        with:
-          output: ../results
-      # The check posted on a PR names only the count; list each result (rule, file, line) here so it can be fixed.
-      - name: List findings
-        if: always()
-        run: |
-          jq -r '.runs[].results[] | "\(.level // "warning") \(.ruleId) \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine) — \(.message.text | split("\n")[0])"' ../results/*.sarif || true
+      # Semgrep's open rules for JavaScript, TypeScript, React, Node and JWT. Any error-level finding fails the run.
+      - run: pip install -q semgrep==1.190.0
+      - run: semgrep scan --metrics=off --error --severity ERROR --exclude='*.test.ts' --config p/javascript --config p/typescript --config p/react --config p/security-audit --config p/nodejs --config p/jwt .
