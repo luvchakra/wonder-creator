@@ -76,8 +76,29 @@ test("plan a teaser: characters, pictures, a shot that uses them, and the finish
   await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("The Lamp", { timeout: 30_000 });
   await page.goto(url);
   await page.getByRole("button", { name: "More for this book" }).click();
+  const saving = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Save a copy" }).click();
+  const copy = await saving;
+  expect(copy.suggestedFilename()).toBe("The Lamp.zip");
+  await page.getByRole("button", { name: "More for this book" }).click();
   await page.getByRole("menuitem", { name: "Delete this book" }).click();
   await page.getByRole("dialog").or(page.getByRole("alertdialog")).getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page).toHaveURL(/\/video-books$/);
   await expect(page.getByRole("button", { name: "Make my reference book" })).toBeVisible();
+
+  // The saved copy brings it all back as a new book: words, pictures, the master, and who is in the shot.
+  const bring = page.locator('input[type="file"][accept*="zip"]');
+  await bring.setInputFiles({ name: "notes.zip", mimeType: "application/zip", buffer: Buffer.from("not a zip at all") });
+  await expect(page.getByText("That file isn’t a saved reference book.")).toBeVisible();
+  await bring.setInputFiles(await copy.path());
+  await expect(page).toHaveURL(/\/video-books\/[0-9a-f-]{36}$/, { timeout: 60_000 });
+  expect(page.url()).not.toBe(url);
+  await expect(page.getByText("1 of 3 cards have a reference", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: /C1.*Lena/ }).click();
+  await expect(sheet.getByRole("img", { name: "side" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "This is the master" })).toHaveCount(1);
+  await expect(sheet.getByLabel("How they look: face, hair, build, clothes")).toHaveValue("Grey wool coat, short dark hair");
+  await page.keyboard.press("Escape");
+  await page.getByRole("link", { name: "Open the reference book" }).click();
+  await expect(page.getByText("In it: Lena")).toBeVisible();
 });

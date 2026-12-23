@@ -39,6 +39,20 @@ server's: `idle → writing → done | failed`; a claim older than ten minutes c
 and places the same. One picture at a time per card (a partial unique index). Each records provider, model and prompt
 version. Not connected: the card says so and keeps the prompt to copy.
 
+## Saved books
+
+Asked for by the owner on 23 Dec 2026, to put a finished teaser board into an account. `Save a copy` (the book's menu)
+makes one `.zip` on the device: `book.json` (format `wonder-reference-book`, version 1) and `files/`. `Bring in a saved
+book` (`/video-books`) makes a **new** book from it.
+
+* `apps/web/src/lib/video-books/saved-book.ts` packs and unpacks; `zip.ts` reads the file a piece at a time, so a few
+  hundred MB of clips never sit in memory. Unpacked sizes are enforced.
+* The file is untrusted. `POST /api/v1/video-books/import` checks every word with the same limits as typing it, and each
+  file goes through the ordinary upload (`:id/media`, type from the bytes). `uses` are places in the card list, so a file
+  can't point at anyone's cards.
+* CreativeMind writes nothing on import. If the words are refused no book is left behind; a file that can't be kept is
+  tried twice, then named on the page. Pictures and clips are the creator's own files again: how one was made isn't carried.
+
 ## Access and storage
 
 * `video_books`, `video_book_items`: the creator reads and writes their own; column grants keep the writing state and
@@ -57,5 +71,5 @@ version. Not connected: the card says so and keeps the prompt to copy.
 
 The app does not make the finished video here and never says it does.
 
-Tests: `video-book-options.test.ts`, `video-books.test.ts` (creator-brain), `tests/db/video-books.test.ts`,
+Tests: `video-book-options.test.ts`, `zip.test.ts`, `video-books.test.ts` (creator-brain), `tests/db/video-books.test.ts`,
 `e2e/video-books.spec.ts`.

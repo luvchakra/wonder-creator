@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import type { BookSummary } from "@/lib/video-books/types";
+import { BringInBook } from "./bring-in-book";
 import { NewBook } from "./new-book";
 
 const WASHES = [KIT.wash.washLavender, KIT.wash.washPeach, KIT.wash.washMint, KIT.wash.washRose] as const;
@@ -21,6 +22,7 @@ export function VideoBooksHome({ books, writing }: { books: BookSummary[]; writi
           <Plus className="size-4" aria-hidden /> New teaser or video
         </Button>
       )}
+      <BringInBook />
       {books.length ? (
         <ul aria-label="Your reference books" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {books.map((b, i) => (

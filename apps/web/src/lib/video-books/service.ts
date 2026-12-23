@@ -7,7 +7,7 @@ import { MATERIAL_BUCKET } from "@wonder/creator-library";
 import { incomingPath, isOwnIncomingPath } from "@wonder/creator-send";
 import { createArtifact } from "@wonder/creator-studio";
 import { blankShot, MAX_SHOTS, SHOT_SECONDS, storyboardText, type Storyboard } from "@wonder/creator-studio/storyboard";
-import { BOOK_SECTIONS, itemPrompt, parseCharacters, usedItems, VIDEO_ASPECTS, VIDEO_BOOK_PROMPT_VERSION, VIDEO_KINDS, VIDEO_LOOKS, videoKind, type BookSection, type DirectionOption } from "@wonder/creator-studio/video-book";
+import { BOOK_SECTIONS, itemPrompt, parseCharacters, SOUND_SKETCHES, usedItems, VIDEO_ASPECTS, VIDEO_BOOK_PROMPT_VERSION, VIDEO_KINDS, VIDEO_LOOKS, videoKind, type BookSection, type DirectionOption } from "@wonder/creator-studio/video-book";
 import { MODE_DEFAULT_TYPE } from "@wonder/creator-studio/working-set";
 import type { Db } from "@wonder/db";
 import sharp from "sharp";
@@ -50,17 +50,26 @@ const toMedia = (m: MediaRow): BookMedia => {
 export async function listVideoBooks(db: Db, limit = 50): Promise<BookSummary[]> {
   const { data, error } = await db
     .from("video_books")
-    .select("id, kind, title, duration_s, write_status, updated_at, video_book_media(thumb_object_id, object_id, item_id, video_book_items!video_book_media_item_id_book_id_creator_id_fkey(section))")
-    .eq("video_book_media.kind", "image")
-    .eq("video_book_media.status", "ready")
-    .order("created_at", { referencedTable: "video_book_media" })
-    .limit(12, { referencedTable: "video_book_media" })
+    .select(
+      `id, kind, title, duration_s, write_status, updated_at,
+       shots:video_book_media(thumb_object_id, object_id, video_book_items!video_book_media_item_id_book_id_creator_id_fkey!inner(section)),
+       pictures:video_book_media(thumb_object_id, object_id)`,
+    )
+    .eq("shots.kind", "image")
+    .eq("shots.status", "ready")
+    .eq("shots.video_book_items.section", "shot")
+    .order("created_at", { referencedTable: "shots" })
+    .limit(1, { referencedTable: "shots" })
+    .eq("pictures.kind", "image")
+    .eq("pictures.status", "ready")
+    .order("created_at", { referencedTable: "pictures" })
+    .limit(1, { referencedTable: "pictures" })
     .order("updated_at", { ascending: false })
     .limit(limit);
   if (error) throw fromDbError(error);
   return (data ?? []).map((b) => {
     // The book's face: its first shot frame, else any picture in it.
-    const pic = b.video_book_media.find((m) => m.video_book_items?.section === "shot") ?? b.video_book_media[0];
+    const pic = b.shots[0] ?? b.pictures[0];
     const obj = pic?.thumb_object_id ?? pic?.object_id;
     return { id: b.id, kind: b.kind, title: b.title, durationS: b.duration_s, writing: b.write_status === "writing", cover: obj ? mediaLink(obj) : null, updatedAt: b.updated_at };
   });
@@ -275,6 +284,63 @@ export async function deleteCard(db: Db, creatorId: string, id: string): Promise
   await removeObjects(service, creatorId, media ?? []);
 }
 
+// --- Saved books --------------------------------------------------------------------------------------------------
+
+const savedCardSchema = z.object({
+  section: z.enum(BOOK_SECTIONS),
+  name: cardText.name,
+  meta: cardText.meta.default(""),
+  about: cardText.about.default(""),
+  description: cardText.description.default(""),
+  needs: z.string().trim().max(400).default(""),
+  lines: cardText.lines.default([]),
+  options: z.array(z.object({ name: z.string().trim().min(1).max(120), hint: z.string().trim().max(200).default("") })).max(6).default([]),
+  choice: cardText.choice.default(""),
+  seconds: cardText.seconds.default(null),
+  /** Places in the list of cards. */
+  uses: z.array(z.number().int().min(0)).max(20).default([]),
+  sketch: z.enum(SOUND_SKETCHES).nullable().default(null),
+  notes: cardText.notes.default(""),
+  link: cardText.link.default(""),
+});
+export const savedBookSchema = z.object({
+  book: z.object({ ...bookFields, kind: z.enum(keys(VIDEO_KINDS)), story: bookFields.story.default(""), lookNotes: bookFields.lookNotes.default(""), language: bookFields.language.default("") }),
+  cards: z.array(savedCardSchema).max(250, "A reference book holds up to 250 cards."),
+});
+
+/** A new book from a saved one: its words now, its files after. Returns the cards' ids in the order they came. */
+export async function importVideoBook(db: Db, creatorId: string, raw: unknown): Promise<{ book: { id: string }; cardIds: string[] }> {
+  const { book: b, cards } = savedBookSchema.parse(raw);
+  const { data: book, error } = await db
+    .from("video_books")
+    .insert({ creator_id: creatorId, kind: b.kind, title: b.title, story: b.story, look: b.look, look_notes: b.lookNotes, language: b.language, duration_s: b.durationS, aspect: b.aspect })
+    .select("id")
+    .single();
+  if (error) throw limited(error, "You can keep up to 50 reference books. Delete one to bring another in.");
+  const cardIds: string[] = new Array(cards.length).fill("");
+  const count = new Map<BookSection, number>();
+  const placed = cards.map((card, at) => {
+    const position = count.get(card.section) ?? 0;
+    count.set(card.section, position + 1);
+    return { card, at, position };
+  });
+  try {
+    // Shots last: they point at the cards used in them.
+    for (const part of [placed.filter((x) => x.card.section !== "shot"), placed.filter((x) => x.card.section === "shot")]) {
+      if (!part.length) continue;
+      const rows = part.map(({ card, position }) => ({ ...card, uses: card.section === "shot" ? card.uses.map((u) => cardIds[u]).filter((u): u is string => !!u) : [], position, book_id: book.id, creator_id: creatorId }));
+      const ins = await db.from("video_book_items").insert(rows).select("id, section, position");
+      if (ins.error) throw fromDbError(ins.error);
+      const ids = new Map(ins.data.map((r) => [`${r.section}:${r.position}`, r.id]));
+      for (const x of part) cardIds[x.at] = ids.get(`${x.card.section}:${x.position}`)!;
+    }
+  } catch (e) {
+    await deleteVideoBook(db, creatorId, book.id).catch(() => undefined); // no half-made book is left behind
+    throw e;
+  }
+  return { book: { id: book.id }, cardIds };
+}
+
 // --- Files --------------------------------------------------------------------------------------------------------
 
 export const uploadSchema = z.object({ name: z.string().max(300), size: z.number().int().positive() });
@@ -289,7 +355,7 @@ export async function prepareMediaUpload(creatorId: string, raw: unknown): Promi
   return { path, token: data.token };
 }
 
-export const addMediaSchema = z.object({ path: z.string().max(300), name: z.string().max(300).default(""), itemId: z.string().uuid().nullable().default(null) });
+export const addMediaSchema = z.object({ path: z.string().max(300), name: z.string().max(300).default(""), itemId: z.string().uuid().nullable().default(null), notes: z.string().trim().max(1000, "Keep the note under 1,000 characters.").default(""), /** Follow this picture. */ master: z.boolean().default(false) });
 
 /**
  * Keep an uploaded file: on a card (pictures for what is seen, sound or video for what is heard) or, without a card, as
@@ -314,12 +380,13 @@ export async function addMedia(db: Db, creatorId: string, bookId: string, raw: u
     if (item && heard && info.kind !== "audio" && info.kind !== "video") throw new DomainError("unsupported_media", "This card takes sound: an MP3, M4A, WAV or a short video.");
     if (item && !heard && info.kind !== "image") throw new DomainError("unsupported_media", "This card takes pictures: a JPEG, PNG, WebP or HEIC.");
     if (info.kind === "image") {
-      const id = await keepPicture(service, creatorId, { bookId, itemId: input.itemId, bytes, name, origin: "upload" });
+      const id = await keepPicture(service, creatorId, { bookId, itemId: input.itemId, bytes, name, origin: "upload", notes: input.notes });
       await storage.remove([input.path]);
+      if (input.master && input.itemId) await updateCard(db, input.itemId, { masterId: id });
       return id;
     }
     const objectId = await register(service, creatorId, { path: input.path, mime: info.mime, size: info.size, sha256: info.sha256, name });
-    const { data, error } = await service.from("video_book_media").insert({ book_id: bookId, item_id: input.itemId, creator_id: creatorId, kind: info.kind, object_id: objectId, name: name.replace(/\.[a-z0-9]{2,5}$/i, "") }).select("id").single();
+    const { data, error } = await service.from("video_book_media").insert({ book_id: bookId, item_id: input.itemId, creator_id: creatorId, kind: info.kind, object_id: objectId, name: name.replace(/\.[a-z0-9]{2,5}$/i, ""), notes: input.notes }).select("id").single();
     if (error) {
       await service.from("storage_objects").delete().eq("id", objectId).eq("creator_id", creatorId);
       throw limited(error, input.itemId ? "A card holds up to 12 files. Remove one to add another." : "A book keeps up to 20 cuts. Remove one to add another.");
@@ -469,7 +536,7 @@ async function register(service: Db, creatorId: string, f: { path: string; mime:
 }
 
 /** Store a picture as a master (2048 px) and a thumbnail, upright and without metadata, and add or finish its row. */
-async function keepPicture(service: Db, creatorId: string, p: { bookId: string; itemId: string | null; bytes: Uint8Array; name: string; origin: "upload" | "generated"; mediaId?: string; provider?: string; model?: string }): Promise<string> {
+async function keepPicture(service: Db, creatorId: string, p: { bookId: string; itemId: string | null; bytes: Uint8Array; name: string; origin: "upload" | "generated"; notes?: string; mediaId?: string; provider?: string; model?: string }): Promise<string> {
   let files: Array<{ path: string; bytes: Uint8Array }>;
   try {
     const base = sharp(p.bytes, { failOn: "error", limitInputPixels: 80_000_000 }).rotate();
@@ -495,7 +562,7 @@ async function keepPicture(service: Db, creatorId: string, p: { bookId: string; 
     const row = { status: "ready", object_id: ids[0]!, thumb_object_id: ids[1]!, name: p.name.replace(/\.[a-z0-9]{2,5}$/i, "").slice(0, 200), origin: p.origin, provider: p.provider ?? null, model: p.model ?? null };
     const q = p.mediaId
       ? service.from("video_book_media").update(row).eq("id", p.mediaId).eq("creator_id", creatorId)
-      : service.from("video_book_media").insert({ ...row, book_id: p.bookId, item_id: p.itemId, creator_id: creatorId, kind: "image" });
+      : service.from("video_book_media").insert({ ...row, notes: p.notes ?? "", book_id: p.bookId, item_id: p.itemId, creator_id: creatorId, kind: "image" });
     const { data, error } = await q.select("id").maybeSingle();
     if (error) throw limited(error, "A card holds up to 12 files. Remove one to add another.");
     if (!data) throw missingCard(); // removed while its picture was being made

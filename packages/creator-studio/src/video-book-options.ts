@@ -215,9 +215,9 @@ export function parseCharacters(raw: string): Array<{ name: string; meta: string
   return out.slice(0, 20);
 }
 
-/** "1 min", "1 min 30 s", "45 s". */
+/** "1 min", "1 min 30 s", "45 s"; a shot of two and a half seconds is "2.5 s". */
 export function lengthLabel(seconds: number): string {
   const m = Math.floor(seconds / 60);
-  const s = Math.round(seconds % 60);
+  const s = m ? Math.round(seconds % 60) : Math.round(seconds * 10) / 10;
   return [m ? `${m} min` : "", s ? `${s} s` : ""].filter(Boolean).join(" ") || "0 s";
 }

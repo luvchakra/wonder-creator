@@ -357,7 +357,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         slug: "teasers-and-videos",
         title: "Planning a teaser or video",
         summary: "Put in your story and characters and get a reference book: every character, place, prop, shot, voice and sound, each with a prompt to copy.",
-        keywords: ["teaser", "trailer", "video", "film", "short film", "music video", "ad", "reel", "character", "characters", "scene", "scenes", "location", "prop", "shot", "storyboard", "reference book", "prompt", "voice", "sound", "pdf", "print", "cut"],
+        keywords: ["teaser", "trailer", "video", "film", "short film", "music video", "ad", "reel", "character", "characters", "scene", "scenes", "location", "prop", "shot", "storyboard", "reference book", "prompt", "voice", "sound", "pdf", "print", "cut", "import", "export", "backup", "copy", "zip"],
         steps: [
           "On Home, choose Teasers & videos (or open Create from the Palette and choose “Plan a teaser or video”).",
           "Pick what you’re making: a teaser, trailer, short film, music video, Reel or Short, ad, explainer or any other video. Give it a title, tell the story or paste your script, and list your characters, one on each line.",
@@ -372,6 +372,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "A reference book is private to you.",
           "Your own words are never replaced. “Fill from the story” only adds cards to sections that are still empty and completes blank lines.",
           "Wonder Creator doesn’t make the finished video here. The reference book is what you make it from, in the tools you like.",
+          "“Save a copy”, in the menu on the book, downloads the whole book as one file: cards, pictures, clips and cuts. “Bring in a saved book”, on Teasers & videos, makes a new book from that file. Keep the page open until it’s done.",
           "“Start a Video Creation”, in the menu on the book, turns your shots into a storyboard you can keep working on.",
           "If CreativeMind isn’t connected, you add the cards yourself; the prompts still work. If image generation isn’t connected, add your own pictures.",
           "The rough sounds are quick stand-ins to feel the timing. They aren’t saved.",
