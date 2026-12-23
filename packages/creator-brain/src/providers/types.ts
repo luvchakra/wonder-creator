@@ -20,6 +20,7 @@ export type TaskKind =
   | "conversation_summary" // the points of a long Open Conversation (viewpoints, never a winner)
   | "reply_triage" // group Ask Community replies by what they suggest (never applied automatically)
   | "book_search" // Books: turn "find me a book" into catalogue searches and order the results
+  | "video_book" // Teasers & videos: turn a story into characters, locations, props, shots, voices and sounds
   | "trend_scripts"; // Trend Kit: learn how trending videos on a topic are made and write new scripts in that style
 
 export type ContentPart =

@@ -80,6 +80,7 @@ export const EXPORT_TABLES = [
   "ai_runs", "ai_run_steps", "ai_tool_calls", "ai_proposals",
   "source_connections", "source_sync_cursors", "source_sync_jobs", "source_context_records", "context_candidates",
   "trend_runs", "trend_outputs", "trend_thumbnails",
+  "video_books", "video_book_items", "video_book_media",
 ] as const;
 
 /** Tables with a creator_id that aren't exported, and why. */

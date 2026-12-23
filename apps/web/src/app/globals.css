@@ -98,3 +98,50 @@
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* A reference book printed or saved as PDF (docs/video-books.md): only the book, in the normal flow so pages break well.
+   Its upright page size is set on the print page itself, because the deck's @page above applies everywhere. */
+@media print {
+  html:has(body.printing-book),
+  body.printing-book {
+    background: #fff !important;
+  }
+  body.printing-book *:not(:has(.book-print), .book-print, .book-print *) {
+    display: none !important;
+  }
+  body.printing-book *:has(.book-print) {
+    position: static !important;
+    display: block !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: none !important;
+  }
+  body.printing-book *:has(.book-print)::before,
+  body.printing-book *:has(.book-print)::after {
+    content: none !important;
+  }
+  body.printing-book .book-print {
+    overflow: visible;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body.printing-book .book-cover {
+    height: 268mm;
+    break-after: page;
+  }
+  body.printing-book .book-section {
+    padding-inline: 0;
+  }
+  body.printing-book .book-card {
+    break-inside: avoid;
+  }
+  body.printing-book .book-section > h2 {
+    break-after: avoid;
+  }
+}

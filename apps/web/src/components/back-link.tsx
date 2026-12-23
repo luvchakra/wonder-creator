@@ -99,6 +99,8 @@ function nameOf(p: string): string | null {
     [/^\/messages/, "Messages"],
     [/^\/scrapbook/, "Scrapbook"],
     [/^\/books/, "your shelf"],
+    [/^\/video-books\/[^/]+$/, "the reference book"],
+    [/^\/video-books$/, "Teasers & videos"],
     [/^\/explore/, "Explore"],
     [/^\/settings/, "Settings"],
     [/^\/me/, "Me"],

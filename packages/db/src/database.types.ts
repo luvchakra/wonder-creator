@@ -4396,6 +4396,81 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"video_book_items": {
+                  Row: {
+                    "about": string,"book_id": string,"choice": string,"created_at": string,"creator_id": string,"description": string,"id": string,"lines": (string)[],"link": string,"master_media_id": string | null,"meta": string,"name": string,"needs": string,"notes": string,"options": NonNullable<Json>,"position": number,"seconds": number | null,"section": string,"sketch": string | null,"updated_at": string,"uses": (string)[]
+                  }
+                  Insert: {
+                    "about"?: string,"book_id": string,"choice"?: string,"created_at"?: string,"creator_id": string,"description"?: string,"id"?: string,"lines"?: (string)[],"link"?: string,"master_media_id"?: string | null,"meta"?: string,"name": string,"needs"?: string,"notes"?: string,"options"?: NonNullable<Json>,"position"?: number,"seconds"?: number | null,"section": string,"sketch"?: string | null,"updated_at"?: string,"uses"?: (string)[]
+                  }
+                  Update: {
+                    "about"?: string,"book_id"?: string,"choice"?: string,"created_at"?: string,"creator_id"?: string,"description"?: string,"id"?: string,"lines"?: (string)[],"link"?: string,"master_media_id"?: string | null,"meta"?: string,"name"?: string,"needs"?: string,"notes"?: string,"options"?: NonNullable<Json>,"position"?: number,"seconds"?: number | null,"section"?: string,"sketch"?: string | null,"updated_at"?: string,"uses"?: (string)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "video_book_items_book_id_creator_id_fkey"
+      columns: ["book_id","creator_id"]
+isOneToOne: false
+      referencedRelation: "video_books"
+      referencedColumns: ["id","creator_id"]
+    }
+                  ]
+                },"video_book_media": {
+                  Row: {
+                    "book_id": string,"created_at": string,"creator_id": string,"error_code": string | null,"id": string,"item_id": string | null,"kind": string,"model": string | null,"name": string,"notes": string,"object_id": string | null,"origin": string,"prompt_version": string | null,"provider": string | null,"status": string,"thumb_object_id": string | null
+                  }
+                  Insert: {
+                    "book_id": string,"created_at"?: string,"creator_id": string,"error_code"?: string | null,"id"?: string,"item_id"?: string | null,"kind": string,"model"?: string | null,"name"?: string,"notes"?: string,"object_id"?: string | null,"origin"?: string,"prompt_version"?: string | null,"provider"?: string | null,"status"?: string,"thumb_object_id"?: string | null
+                  }
+                  Update: {
+                    "book_id"?: string,"created_at"?: string,"creator_id"?: string,"error_code"?: string | null,"id"?: string,"item_id"?: string | null,"kind"?: string,"model"?: string | null,"name"?: string,"notes"?: string,"object_id"?: string | null,"origin"?: string,"prompt_version"?: string | null,"provider"?: string | null,"status"?: string,"thumb_object_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "video_book_media_book_id_creator_id_fkey"
+      columns: ["book_id","creator_id"]
+isOneToOne: false
+      referencedRelation: "video_books"
+      referencedColumns: ["id","creator_id"]
+    },{
+      foreignKeyName: "video_book_media_item_id_book_id_creator_id_fkey"
+      columns: ["item_id","book_id","creator_id"]
+isOneToOne: false
+      referencedRelation: "video_book_items"
+      referencedColumns: ["id","book_id","creator_id"]
+    },{
+      foreignKeyName: "video_book_media_object_id_fkey"
+      columns: ["object_id"]
+isOneToOne: false
+      referencedRelation: "storage_objects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "video_book_media_thumb_object_id_fkey"
+      columns: ["thumb_object_id"]
+isOneToOne: false
+      referencedRelation: "storage_objects"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"video_books": {
+                  Row: {
+                    "aspect": string,"created_at": string,"creator_id": string,"duration_s": number,"id": string,"kind": string,"language": string,"look": string,"look_notes": string,"story": string,"title": string,"updated_at": string,"write_error": string | null,"write_started_at": string | null,"write_status": string
+                  }
+                  Insert: {
+                    "aspect": string,"created_at"?: string,"creator_id": string,"duration_s": number,"id"?: string,"kind": string,"language"?: string,"look"?: string,"look_notes"?: string,"story"?: string,"title": string,"updated_at"?: string,"write_error"?: string | null,"write_started_at"?: string | null,"write_status"?: string
+                  }
+                  Update: {
+                    "aspect"?: string,"created_at"?: string,"creator_id"?: string,"duration_s"?: number,"id"?: string,"kind"?: string,"language"?: string,"look"?: string,"look_notes"?: string,"story"?: string,"title"?: string,"updated_at"?: string,"write_error"?: string | null,"write_started_at"?: string | null,"write_status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "video_books_creator_id_fkey"
+      columns: ["creator_id"]
+isOneToOne: false
+      referencedRelation: "creators"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {

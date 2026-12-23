@@ -415,3 +415,10 @@ schema capped every text field (`max(n)`), but Gemini's structured output drops 
 description rejected the whole kit. Text now clips to its cap, extra list entries are dropped, the model is told each
 length, and an unusable reply is asked for once more. New logs `provider.structured_invalid` and
 `provider.finish_reason` name the failing fields (paths only, no content).
+
+## Teasers & videos: a reference book from a story (23 Dec 2026)
+
+Owner's request: their own teaser board as a feature. `/video-books` (docs/video-books.md): pick a kind of video, tell the
+story, name the characters; CreativeMind fills numbered cards (characters, locations, props, shots, voices, sounds), each
+with references, notes and a prompt to copy; the finished book prints or saves as a PDF; cuts are kept, newest first.
+Three new tables, flag `video_books_enabled`, new rows on Home and in Create, a Help topic.

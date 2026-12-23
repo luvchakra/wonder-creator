@@ -18,3 +18,4 @@ export * from "./images";
 export * from "./studio";
 export * from "./trends";
 export * from "./books";
+export * from "./video-books";
