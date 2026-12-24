@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ImagePlus, Minus, Pau
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { YourPictures } from "@/components/images/your-pictures";
 import { api, errorMessage } from "@/lib/client";
+import { smallPicture } from "@wonder/core/pictures";
 
 /**
  * The Video page's canvas (creation-pages.md, step 5): the storyboard. The current shot large — its frame, or a painted
@@ -210,7 +211,7 @@ function Frame({ shot, index, url, small = false, className }: { shot: Shot; ind
     <div className={cn("@container relative isolate aspect-video w-full overflow-hidden bg-[radial-gradient(120%_90%_at_20%_10%,#2a2119_0%,#0d0b09_60%)]", className)} aria-hidden={small || undefined}>
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt="" className="absolute inset-0 -z-10 size-full object-cover" />
+        <img src={small ? smallPicture(url, 640) : url} alt="" className="absolute inset-0 -z-10 size-full object-cover" />
       ) : (
         <>
           <KitArt art={KIT.wash.washPeach} sizes="20rem" className="pointer-events-none absolute -right-[15%] -top-[25%] -z-10 h-auto w-[60%] opacity-25" />

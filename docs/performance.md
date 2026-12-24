@@ -154,11 +154,27 @@ with five creators — judge them by `pg_stat_user_indexes.idx_scan` once there 
 | Clocks | The shared clock behind every "5 min ago" ticked every second for the whole session; labels change at most every 45 s, so it ticks every 15 s (every second only for the Huddle stopwatch) and stops while the tab is hidden. The mini player's layout check runs every 2.5 s, not each second |
 | Images | `loading="lazy" decoding="async"` on card and list pictures (not heroes, canvases or share images); the published work's hero and the Material's picture are `fetchPriority="high"` |
 
+### Small pictures (24 Dec 2026)
+
+Cards and avatars used to download the stored original (phone photos of 3 MB on average, 10 MB at worst). They now ask
+for a small version.
+
+* **In the page:** wrap the address: `smallPicture(url, 240 | 640 | 1280)` from `@wonder/core/pictures` (240 for avatars
+  and list tiles, 640 for cards, 1280 for full-width covers). It adds `&w=` to our own media links and leaves any other
+  address alone. `Avatar` and `CommunityAvatar` do it themselves. Use the plain link where the picture is the point: the
+  Material page, a published work, the lightbox, and anything that draws the picture to export it.
+* **On the server** (`lib/small-pictures.ts`): the media route makes the size the first time it's asked for, stores it and
+  serves it from then on. No migration and no backfill: older pictures get theirs when first shown. The first view of a
+  picture therefore waits for it to be made (at most four at once per instance).
+* **Served as they are:** pictures under 40 KB, GIFs, SVGs, HEIC, and anything that fails to resize.
+* **Private and tidy:** copies live under `_small/<creator>/` in the private bucket, where only the server can read or
+  write (tested in `tests/db/storage.test.ts`), without location data. They go when their original or the account does:
+  code that deletes stored files calls `removeSmallPictures`.
+* **Scrapbook pictures** used a new ten-minute address on every view, so the browser never kept them. They now use media
+  links too (`lib/picture-links.ts`).
+
 ### Next
 
-* **Thumbnails.** Cards and avatars still load the stored original through `/api/v1/media/…`; storage image transformation
-  needs a paid plan, so the real fix is a small derivative made when a picture is brought in (sharp is already used for
-  the album) and linked from the Material. A migration plus the intake pipeline; its own piece of work.
 * **The bell's first data from the server** (Home already renders it) and one combined shell poll instead of two.
 * **`Cache-Control: private` on low-churn GETs** (settings, destinations, consents) once an invalidation rule exists.
 * **More round trips** the audit listed and this review left: `createArtifact` (≈ 9 in a row), the song, complete, People,

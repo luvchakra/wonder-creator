@@ -220,8 +220,8 @@ export async function setMaterialTags(db: Db, creatorId: string, materialId: str
   }
 }
 
-/** Permanent delete (a destructive action: the UI confirms and the API requires confirm=true). */
-export async function deleteMaterial(db: Db, id: string): Promise<void> {
+/** Permanent delete (a destructive action: the UI confirms and the API requires confirm=true). Returns its file's id. */
+export async function deleteMaterial(db: Db, id: string): Promise<string | null> {
   const m = must(await db.from("creative_materials").select("id, storage_object_id").eq("id", id).maybeSingle());
   const res = await db.from("creative_materials").delete().eq("id", id);
   if (res.error) throw fromDbError(res.error);
@@ -232,6 +232,7 @@ export async function deleteMaterial(db: Db, id: string): Promise<void> {
       await db.from("storage_objects").delete().eq("id", m.storage_object_id);
     }
   }
+  return m.storage_object_id;
 }
 
 /** Short-lived signed URL for a private object the caller can read (RLS on storage.objects applies). */

@@ -13,6 +13,7 @@ import type { Db } from "@wonder/db";
 import sharp from "sharp";
 import { z } from "zod";
 import { providerFor } from "../brain";
+import { removeSmallPictures } from "../small-pictures";
 import { serviceClient } from "../supabase/service";
 import type { BookCard, BookMedia, BookSummary, VideoBook } from "./types";
 
@@ -582,6 +583,7 @@ async function removeObjects(service: Db, creatorId: string, media: Array<{ obje
     const { data: objs } = await service.from("storage_objects").select("id, path").in("id", part).eq("creator_id", creatorId);
     if (!objs?.length) continue;
     const gone = await service.storage.from(MATERIAL_BUCKET).remove(objs.map((o) => o.path));
+    await removeSmallPictures(service, creatorId, objs.map((o) => o.id));
     if (gone.error) log("warn", "video_books.files_left", { count: objs.length });
     else await service.from("storage_objects").delete().in("id", objs.map((o) => o.id)).eq("creator_id", creatorId);
   }

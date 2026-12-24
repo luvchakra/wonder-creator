@@ -1,7 +1,7 @@
 import { fromDbError } from "@wonder/core";
 import { findCollaborators } from "@wonder/creator-identity";
 import { liveCards, type LiveCard } from "@wonder/creator-huddle";
-import { listPosts } from "@wonder/creator-library";
+import { listPosts, type FileLinks } from "@wonder/creator-library";
 import type { Db } from "@wonder/db";
 import { getCommunity, unlistedForViewer } from "./communities";
 import { knownCollaborators, peopleById, toConversation, type OpenConversation } from "./conversations";
@@ -132,8 +132,8 @@ async function publicCreations(db: Db, viewerId: string, hidden: Set<string>, li
   return rows.map((a) => ({ kind: "creation" as const, id: a.id, title: a.title, artifactType: a.artifact_type, author: people.get(a.creator_id)!, coverMaterialId: a.cover_material_id, updatedAt: a.updated_at }));
 }
 
-async function scrapbookCards(db: Db, viewerId: string, hidden: Set<string>, limit: number): Promise<CommunityCard[]> {
-  const { posts } = await listPosts(db, viewerId, { scope: "everyone" }, { limit: limit * 2 }).catch(() => ({ posts: [] }));
+async function scrapbookCards(db: Db, viewerId: string, hidden: Set<string>, limit: number, links?: FileLinks): Promise<CommunityCard[]> {
+  const { posts } = await listPosts(db, viewerId, { scope: "everyone" }, { limit: limit * 2, links }).catch(() => ({ posts: [] }));
   return posts
     .filter((p) => !p.mine && !hidden.has(p.author.id))
     .slice(0, limit)
@@ -171,7 +171,7 @@ async function peopleCards(db: Db, viewerId: string, hidden: Set<string>, limit:
 }
 
 /** One of the four views (§3). Small by design: "Show more" pages Conversations and Help; For you is one screen. */
-export async function communityFeed(db: Db, viewerId: string, filter: CommunityFilter, opts: { before?: string | null } = {}): Promise<{ cards: CommunityCard[]; nextBefore: string | null }> {
+export async function communityFeed(db: Db, viewerId: string, filter: CommunityFilter, opts: { before?: string | null; links?: FileLinks } = {}): Promise<{ cards: CommunityCard[]; nextBefore: string | null }> {
   const hidden = await hiddenCreators(db, viewerId);
   const huddles = async (n: number): Promise<CommunityCard[]> =>
     (await liveCards(db, { limit: n + 2 }).catch(() => []))
@@ -188,7 +188,7 @@ export async function communityFeed(db: Db, viewerId: string, filter: CommunityF
   const [convs, help, scrap, live, creations, people] = await Promise.all([
     listConversations(db, viewerId, { limit: 6 }),
     listConversations(db, viewerId, { help: true, limit: 4 }),
-    scrapbookCards(db, viewerId, hidden, 3),
+    scrapbookCards(db, viewerId, hidden, 3, opts.links),
     huddles(1),
     publicCreations(db, viewerId, hidden, 2),
     peopleCards(db, viewerId, hidden, 2),
@@ -374,14 +374,14 @@ export interface HomeCommunityGlanceData {
   catchUp: CatchUpRow[];
   week: string | null;
 }
-export async function homeCommunityGlanceData(db: Db, viewerId: string): Promise<HomeCommunityGlanceData> {
+export async function homeCommunityGlanceData(db: Db, viewerId: string, links?: FileLinks): Promise<HomeCommunityGlanceData> {
   const hidden = await hiddenCreators(db, viewerId);
   const [live, creations, thoughts, asks, people, follows, catchUp, week] = await Promise.all([
     liveCards(db, { limit: 3 })
       .then((l) => l.find((h) => !h.participantIds.some((id) => hidden.has(id)) && !h.participantIds.includes(viewerId)) ?? null)
       .catch(() => null),
     publicCreations(db, viewerId, hidden, 10) as Promise<CreationCard[]>,
-    scrapbookCards(db, viewerId, hidden, 8) as Promise<ScrapbookCard[]>,
+    scrapbookCards(db, viewerId, hidden, 8, links) as Promise<ScrapbookCard[]>,
     listConversations(db, viewerId, { help: true, limit: 8 }).catch(() => ({ cards: [] as ConversationCard[] })),
     peopleCards(db, viewerId, hidden, 3) as Promise<PersonCard[]>,
     db

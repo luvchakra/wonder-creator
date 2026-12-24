@@ -1,6 +1,7 @@
 import { listPosts } from "@wonder/creator-library";
 import { PageTitle, KIT } from "@wonder/ui";
 import { requireSession } from "@/lib/session";
+import { pictureLinks } from "@/lib/picture-links";
 import { ScrapbookFeed } from "./feed";
 
 export const metadata = { title: "Scrapbook" };
@@ -9,7 +10,7 @@ export default async function ScrapbookPage({ searchParams }: { searchParams: Pr
   const { db, creator } = await requireSession();
   const tab = (await searchParams).tab === "following" ? "following" : "everyone";
   const [feed, mats, pieces] = await Promise.all([
-    listPosts(db, creator.id, tab === "following" ? { scope: "following", creatorId: creator.id } : { scope: "everyone" }),
+    listPosts(db, creator.id, tab === "following" ? { scope: "following", creatorId: creator.id } : { scope: "everyone" }, { links: pictureLinks }),
     db.from("creative_materials").select("id, title, type").eq("creator_id", creator.id).eq("security_status", "clean").order("created_at", { ascending: false }).limit(30),
     db.from("artifacts").select("id, title, artifact_type").eq("creator_id", creator.id).neq("status", "archived").order("updated_at", { ascending: false }).limit(20),
   ]);
