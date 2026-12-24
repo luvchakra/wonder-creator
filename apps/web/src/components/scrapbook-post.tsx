@@ -10,7 +10,8 @@ const KIND: Record<string, string> = { thought: "Thought", reflection: "Reflecti
 /** A Scrapbook post: the fragment first; who, when and privacy after. No engagement numbers. */
 export function ScrapbookPostCard({ post, linkToDetail = true }: { post: ScrapbookPost; linkToDetail?: boolean }) {
   return (
-    <article className="rounded-2xl border border-border-soft bg-surface p-4" aria-label={`${KIND[post.kind] ?? "Post"} by ${post.author.name}`}>
+    // Anyone's public post shows in everyone's feed, so one unbroken word (a long link, "9999…") must wrap, not widen the page.
+    <article className="rounded-2xl border border-border-soft bg-surface p-4 [overflow-wrap:anywhere]" aria-label={`${KIND[post.kind] ?? "Post"} by ${post.author.name}`}>
       {post.body ? <p className="whitespace-pre-wrap font-display text-[17px] leading-relaxed text-ink">{post.body}</p> : null}
       {post.attachments.length ? (
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
