@@ -503,7 +503,7 @@ function VoiceBody({ onSaved, onWriteInstead, onDiscarded }: { onSaved: (r: { ma
         {error ? (
           <div role="alert" className="mt-2 flex items-center justify-center gap-2 text-[13px] text-danger">
             <span>{error}</span>
-            <Button size="sm" variant="secondary" onClick={save}>
+            <Button size="sm" variant="secondary" className="shrink-0 whitespace-nowrap" onClick={save}>
               Try again
             </Button>
           </div>
