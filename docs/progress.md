@@ -452,3 +452,8 @@ rewritten with a date, contents and numbered sections. They name who operates Wo
 `WONDERCREATOR_LEGAL_NAME`, `WONDERCREATOR_LEGAL_ADDRESS`; WonderApps and no address until set). `NOTICE_VERSION` is
 2026-12-24, so every creator is asked to agree again. Owner: the registered name and address, and a lawyer's review
 (docs/compliance/privacy.md › Owner actions before launch).
+
+## Small versions of pictures (owner, 24 Dec 2026)
+Cards, covers and avatars load a version near the size they're shown at instead of the stored original. Made on first
+view and kept, so pictures already in the app are covered and no migration was needed. Scrapbook pictures are now kept by
+the browser as well. docs/performance.md › Small pictures.

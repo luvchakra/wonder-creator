@@ -8,6 +8,7 @@ import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 import { VisualDirections } from "@/components/visual-directions";
 import { api, apiCached, errorMessage } from "@/lib/client";
+import { smallPicture } from "@wonder/core/pictures";
 
 /**
  * The Writing page's sheets (creation-pages.md §Writing): Cover (a picture of the creator's, or one CreativeMind makes
@@ -145,7 +146,7 @@ function CoverBody({
                     className="relative block aspect-square w-full overflow-hidden rounded-xl bg-cream-deep focus-visible:outline-2 focus-visible:outline-accent"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.previewUrl!} alt="" loading="lazy" className="size-full object-cover" />
+                    <img src={smallPicture(p.previewUrl!, 640)} alt="" loading="lazy" className="size-full object-cover" />
                     {busy === p.id ? <span className="absolute inset-0 bg-surface/60 motion-safe:animate-pulse" aria-hidden /> : null}
                   </button>
                 </li>

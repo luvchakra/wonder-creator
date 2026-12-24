@@ -4,6 +4,7 @@ import { KIT, KitArt, cn } from "@wonder/ui";
 import { AudioLines, FileText, Film, Image as ImageIcon, Link2, Lock, Palette, Quote, Sparkles, StickyNote } from "lucide-react";
 import Link from "next/link";
 import { RelativeTime } from "@/components/client-time";
+import { smallPicture } from "@wonder/core/pictures";
 import { MomentAudio } from "./client";
 import { Waveform, surface } from "./shared";
 
@@ -53,7 +54,7 @@ function MomentCard({ p, isMe }: { p: ScrapbookPost; isMe: boolean }) {
       {image ? (
         // Signed, short-lived URL for a file the author attached to this entry.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={image} alt={a!.title} loading="lazy" className="w-full rounded-xl object-cover" />
+        <img src={smallPicture(image, 1280)} alt={a!.title} loading="lazy" className="w-full rounded-xl object-cover" />
       ) : null}
       {face === "audio" ? (
         <span className="flex items-center gap-2 py-1">

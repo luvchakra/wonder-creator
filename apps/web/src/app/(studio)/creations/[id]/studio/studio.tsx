@@ -15,6 +15,7 @@ import { useTextHistory } from "@/lib/text-history";
 import { diffLines } from "@/lib/diff";
 import { useFeature } from "@/components/features";
 import { BackLink } from "@/components/back-link";
+import { smallPicture } from "@wonder/core/pictures";
 import { CarouselCanvas, type CanvasNews, type SlidesState } from "./carousel-canvas";
 import { AskCommunitySheet, CommunityResponsesSheet, DejaVuIntakeSheet, useCommunityResponses, type AskFragment } from "./studio-community";
 import { QualityPanel, type QualityProposal, type QualityReportView } from "./quality-panel";
@@ -1294,7 +1295,7 @@ export function Studio({
                   className="block h-11 w-14 overflow-hidden rounded-lg border border-border-soft bg-cream-deep focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img loading="lazy" decoding="async" src={t.thumbnailUrl!} alt="" className="size-full object-cover" />
+                  <img loading="lazy" decoding="async" src={smallPicture(t.thumbnailUrl!, 640)} alt="" className="size-full object-cover" />
                 </button>
               </li>
             ))}
@@ -1307,7 +1308,7 @@ export function Studio({
         <div className="pointer-events-none fixed inset-x-3 bottom-[4.25rem] z-30 mx-auto flex max-w-3xl justify-center" role="status">
           <p className="flex items-center gap-2 rounded-full border border-border-soft bg-surface/95 py-1 pl-1 pr-3.5 text-[13px] text-ink shadow-[var(--shadow-card)] backdrop-blur motion-safe:animate-[fade-in_160ms_ease-out]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={toast.thumbUrl} alt="" className="size-8 rounded-full object-cover" />
+            <img src={smallPicture(toast.thumbUrl, 240)} alt="" className="size-8 rounded-full object-cover" />
             {toast.text}
           </p>
         </div>

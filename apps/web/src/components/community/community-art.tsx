@@ -1,4 +1,5 @@
 import { KIT, KitArt, cn } from "@wonder/ui";
+import { smallPicture } from "@wonder/core/pictures";
 
 /**
  * A community's picture: its cover when the owner chose one, otherwise a painted wash with a botanical — picked from
@@ -16,7 +17,7 @@ function pick(id: string) {
 export function CommunityArt({ id, coverUrl, className, sprig = true }: { id: string; coverUrl?: string | null; className?: string; sprig?: boolean }) {
   if (coverUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={coverUrl} alt="" className={cn("object-cover", className)} />;
+    return <img src={smallPicture(coverUrl, 640)} alt="" className={cn("object-cover", className)} />;
   }
   const art = pick(id);
   return (
@@ -37,7 +38,7 @@ export function CommunityAvatar({ id, title, src, size = 48, className }: { id: 
   const style = { width: size, height: size };
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt="" width={size} height={size} style={style} className={cn("shrink-0 rounded-full object-cover ring-2 ring-white", className)} />;
+    return <img src={smallPicture(src, size > 96 ? 640 : 240)} alt="" width={size} height={size} style={style} className={cn("shrink-0 rounded-full object-cover ring-2 ring-white", className)} />;
   }
   const { wash } = pick(id);
   let h = 0;

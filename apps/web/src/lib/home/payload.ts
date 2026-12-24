@@ -8,6 +8,7 @@ import { artifactType } from "@wonder/creator-studio/types";
 import { creationPath } from "@wonder/creator-studio/pages";
 import type { Db } from "@wonder/db";
 import { listProjects, listSharedItems, myActiveParts } from "@wonder/creator-projects";
+import { pictureLinks } from "../picture-links";
 import { avatarUrls } from "../avatars";
 import { communityAvatars } from "../communities";
 import { coverUrls } from "../covers";
@@ -181,7 +182,7 @@ async function build(db: Db, creatorId: string, now: number): Promise<HomePayloa
   ]);
   const communityP = f.community_enabled && f.community_home_cards_enabled ? safe("community", () => homeCommunitySignals(db, creatorId)) : null;
   // "From the community" is read now too; what Home already shows above it is left out later, in memory.
-  const glanceP = f.community_enabled && f.community_home_cards_enabled ? safe("community_glance", () => homeCommunityGlanceData(db, creatorId)) : null;
+  const glanceP = f.community_enabled && f.community_home_cards_enabled ? safe("community_glance", () => homeCommunityGlanceData(db, creatorId, pictureLinks)) : null;
   const myPartsP = safe("parts", myActiveParts(db, creatorId, 4));
   const roomsP = safe("rooms", async () => {
     const projects = (await listProjects(db, { status: "open", viewerId: creatorId })).slice(0, 6);
@@ -258,7 +259,7 @@ async function build(db: Db, creatorId: string, now: number): Promise<HomePayloa
     ),
     safe("publications", async () => (await db.from("publications").select("id, artifact_id, title, destination_name, updated_at").eq("creator_id", creatorId).eq("status", "failed").gt("updated_at", since).limit(5)).data ?? []),
     safe("live", liveCards(db, { limit: 1 })),
-    safe("feed", listPosts(db, creatorId, { scope: "following", creatorId }, { limit: 8 })),
+    safe("feed", listPosts(db, creatorId, { scope: "following", creatorId }, { limit: 8, links: pictureLinks })),
     safe("materials", async () => (await db.from("creative_materials").select("id").eq("creator_id", creatorId).limit(1)).data?.length ?? 0), // only "any?" is used
   ]);
   const community = communityP ? await communityP : null;

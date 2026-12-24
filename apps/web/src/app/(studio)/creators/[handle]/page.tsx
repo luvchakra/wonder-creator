@@ -24,6 +24,7 @@ import { profileCreations } from "@/lib/profile";
 import { loadCreatorPage } from "@/lib/public-pages";
 import { flagOn } from "@/lib/features";
 import { requireSession } from "@/lib/session";
+import { pictureLinks } from "@/lib/picture-links";
 import { ProfileActions } from "./profile-actions";
 
 export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }) {
@@ -74,11 +75,11 @@ export default async function CreatorProfilePage({ params, searchParams }: { par
             .then((m) => m.get(c.id) ?? [])
             .catch(() => []),
           profileCreations(db, c.id, isMe, 24),
-          listPosts(db, me.id, { scope: "creator", authorId: c.id }, { limit: 12 }).catch(() => ({ posts: [] })),
+          listPosts(db, me.id, { scope: "creator", authorId: c.id }, { limit: 12, links: pictureLinks }).catch(() => ({ posts: [] })),
         ])
       : null;
   const creationsP = tab === "creations" ? profileCreations(db, c.id, isMe) : null;
-  const momentsP = tab === "moments" ? listPosts(db, me.id, { scope: "creator", authorId: c.id }, { limit: 30 }) : null;
+  const momentsP = tab === "moments" ? listPosts(db, me.id, { scope: "creator", authorId: c.id }, { limit: 30, links: pictureLinks }) : null;
   void albumP.catch(() => undefined);
   void creationsP?.catch(() => undefined);
   void momentsP?.catch(() => undefined);

@@ -2,6 +2,7 @@ import { PROFILE_SHELVES, type ProfileShelf } from "@wonder/creator-studio/types
 import { KIT, KitArt, chipBase, cn } from "@wonder/ui";
 import { AudioLines, Feather, Film, GalleryHorizontalEnd, ImageIcon, Layers, Lock, PenLine } from "lucide-react";
 import Link from "next/link";
+import { smallPicture } from "@wonder/core/pictures";
 import { Waveform, surface } from "./shared";
 
 export interface ProfileCreation {
@@ -85,7 +86,7 @@ function CreationCard({ c, isMe }: { c: ProfileCreation; isMe: boolean }) {
         </p>
         {c.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={c.coverUrl} alt="" loading="lazy" className={cn("w-full rounded-xl object-cover", c.shelf === "series" || c.shelf === "visual" ? "aspect-[4/3]" : "aspect-[16/10]")} />
+          <img src={smallPicture(c.coverUrl, 640)} alt="" loading="lazy" className={cn("w-full rounded-xl object-cover", c.shelf === "series" || c.shelf === "visual" ? "aspect-[4/3]" : "aspect-[16/10]")} />
         ) : c.shelf === "audio" ? (
           <span className="flex items-center gap-2 rounded-xl bg-[#f1eeff] px-2.5 py-3">
             <AudioLines className="size-5 shrink-0 text-accent-ink" aria-hidden />

@@ -66,8 +66,11 @@ export async function deletePost(db: Db, postId: string) {
 
 type FeedScope = { scope: "everyone" } | { scope: "following"; creatorId: string } | { scope: "creator"; authorId: string } | { scope: "post"; postId: string };
 
+/** Lasting links for stored files, by path. Asked only for files on posts the viewer was just shown. */
+export type FileLinks = (paths: string[]) => Promise<Map<string, string>>;
+
 /** Chronological only. Never ranked by popularity (there is nothing to rank by). */
-export async function listPosts(db: Db, viewerId: string, s: FeedScope, opts: { before?: string; limit?: number } = {}): Promise<{ posts: ScrapbookPost[]; nextBefore: string | null }> {
+export async function listPosts(db: Db, viewerId: string, s: FeedScope, opts: { before?: string; limit?: number; links?: FileLinks } = {}): Promise<{ posts: ScrapbookPost[]; nextBefore: string | null }> {
   const limit = Math.min(opts.limit ?? 20, 50);
   let q = db.from("scrapbook_posts").select("id, creator_id, kind, body, visibility, reply_policy, created_at, creators(id, display_name, handle)").order("created_at", { ascending: false }).limit(limit);
   if (s.scope === "post") q = q.eq("id", s.postId);
@@ -82,7 +85,7 @@ export async function listPosts(db: Db, viewerId: string, s: FeedScope, opts: { 
   const { data, error } = await q;
   if (error) throw fromDbError(error);
   const posts = data ?? [];
-  const attachments = await attachmentDetails(db, posts.map((p) => p.id));
+  const attachments = await attachmentDetails(db, posts.map((p) => p.id), opts.links);
   return {
     posts: posts.map((p) => {
       const c = p.creators as { id: string; display_name: string; handle: string | null } | null;
@@ -102,15 +105,17 @@ export async function listPosts(db: Db, viewerId: string, s: FeedScope, opts: { 
   };
 }
 
-async function attachmentDetails(db: Db, postIds: string[]): Promise<Array<ScrapbookAttachment & { postId: string }>> {
+async function attachmentDetails(db: Db, postIds: string[], links?: FileLinks): Promise<Array<ScrapbookAttachment & { postId: string }>> {
   if (!postIds.length) return [];
   const { data, error } = await db.rpc("scrapbook_attachment_details", { p_posts: postIds });
   if (error) throw fromDbError(error);
   const rows = data ?? [];
   // Files attached to a post the viewer can see are readable to them (storage policy), so they sign their own URLs.
   const paths = [...new Set(rows.map((r) => r.file_path).filter((x): x is string => !!x))];
-  const signed = paths.length ? (await db.storage.from(MATERIAL_BUCKET).createSignedUrls(paths, 600)).data ?? [] : [];
-  const url = new Map(signed.filter((s) => s.signedUrl).map((s) => [s.path, s.signedUrl]));
+  const url = new Map<string, string>(paths.length && links ? await links(paths).catch(() => new Map<string, string>()) : []);
+  const rest = paths.filter((p) => !url.has(p));
+  const signed = rest.length ? (await db.storage.from(MATERIAL_BUCKET).createSignedUrls(rest, 600)).data ?? [] : [];
+  for (const s of signed) if (s.path && s.signedUrl) url.set(s.path, s.signedUrl);
   return rows.map((r) => ({
     postId: r.post_id,
     id: r.attachment_id,
@@ -125,8 +130,8 @@ async function attachmentDetails(db: Db, postIds: string[]): Promise<Array<Scrap
   }));
 }
 
-export async function getPost(db: Db, viewerId: string, postId: string) {
-  const { posts } = await listPosts(db, viewerId, { scope: "post", postId });
+export async function getPost(db: Db, viewerId: string, postId: string, links?: FileLinks) {
+  const { posts } = await listPosts(db, viewerId, { scope: "post", postId }, { links });
   const post = posts[0];
   if (!post) return null;
   const [replies, canReply] = await Promise.all([

@@ -26,6 +26,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 import { useFeature } from "@/components/features";
+import { smallPicture } from "@wonder/core/pictures";
 import { DejaVuIntake } from "./studio-community";
 
 /**
@@ -1191,7 +1192,7 @@ export function SourceIcon({
   const cls = cn("shrink-0 bg-surface object-cover", size, square ? "rounded-xl" : "rounded-full", ring && "ring-2 ring-surface");
   if (s.thumbnailUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={s.thumbnailUrl} alt="" className={cls} />;
+    return <img src={smallPicture(s.thumbnailUrl, 640)} alt="" className={cls} />;
   }
   const chip = !s.available ? "search" : s.sourceType === "creation" ? "book" : (CHIP[s.mediaType ?? ""] ?? "type");
   return <KitArt art={KIT.iconChip[chip]} sizes="2.75rem" className={cn(cls, !s.available && "opacity-40 grayscale")} />;

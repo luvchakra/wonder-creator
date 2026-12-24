@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { apiCached, errorMessage } from "@/lib/client";
+import { smallPicture } from "@wonder/core/pictures";
 
 /** The creator's own pictures to choose from (the Images page's Add, a Video shot's frame). */
 export function YourPictures({ busy, onPick, verb = "Add" }: { busy: boolean; onPick: (materialId: string, previewUrl: string) => void; verb?: string }) {
@@ -24,7 +25,7 @@ export function YourPictures({ busy, onPick, verb = "Add" }: { busy: boolean; on
         <li key={m.id}>
           <button type="button" disabled={busy} onClick={() => onPick(m.id, m.previewUrl!)} aria-label={`${verb} ${m.title?.trim() || "this picture"}`} className="block aspect-square w-full overflow-hidden rounded-xl bg-cream-deep focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={m.previewUrl!} alt="" loading="lazy" className="size-full object-cover" />
+            <img src={smallPicture(m.previewUrl!, 640)} alt="" loading="lazy" className="size-full object-cover" />
           </button>
         </li>
       ))}

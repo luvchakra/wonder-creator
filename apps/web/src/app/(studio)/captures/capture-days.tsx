@@ -7,6 +7,7 @@ import { useNow } from "@/components/client-time";
 import { clock, useVoice, type CaptureItem } from "@/components/home/my-captures";
 import { forget } from "@/components/nav-memory";
 import { api, errorMessage } from "@/lib/client";
+import { smallPicture } from "@wonder/core/pictures";
 
 /**
  * The captures by day, in the viewer's own time zone (so the days only appear once the page is running here; the server
@@ -206,7 +207,7 @@ function Frame({ c, onDelete }: { c: CaptureItem; onDelete: (c: CaptureItem) => 
       {c.kind === "photo" && c.mediaUrl ? (
         <Link href={`/materials/${c.id}`} aria-label={`Picture, ${c.title}`} className={box}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={c.mediaUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+          <img src={smallPicture(c.mediaUrl, 640)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
         </Link>
       ) : (
         <Link href={`/materials/${c.id}`} aria-label={`${c.kind === "video" ? "Video" : "Picture"}, ${c.title}`} className={cn(box, "flex items-center justify-center bg-ink text-white")}>

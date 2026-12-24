@@ -1,6 +1,9 @@
 import { audit, DomainError } from "@wonder/core";
 import { deleteMaterial, getMaterial, signedUrlFor, updateMaterial } from "@wonder/creator-library";
+import { after } from "next/server";
 import { readJson, requireUuid, withApi } from "@/lib/api";
+import { removeSmallPictures } from "@/lib/small-pictures";
+import { serviceClient } from "@/lib/supabase/service";
 
 export const GET = withApi<{ id: string }>(async ({ db }, { id }) => {
   const m = await getMaterial(db, requireUuid(id, "material"));
@@ -13,11 +16,12 @@ export const PATCH = withApi<{ id: string }>(async ({ db, creatorId, req }, { id
   return { ok: true };
 }, { reindex: true });
 
-export const DELETE = withApi<{ id: string }>(async ({ db, req }, { id }) => {
+export const DELETE = withApi<{ id: string }>(async ({ db, creatorId, req }, { id }) => {
   // Destructive: the client must confirm explicitly.
   if (req.nextUrl.searchParams.get("confirm") !== "true") throw new DomainError("validation", "Please confirm before deleting.");
   const materialId = requireUuid(id, "material");
-  await deleteMaterial(db, materialId);
+  const objectId = await deleteMaterial(db, materialId);
+  if (objectId) after(() => removeSmallPictures(serviceClient(), creatorId, [objectId]));
   await audit(db, { action: "material.deleted", objectType: "material", objectId: materialId });
   return { ok: true };
 });

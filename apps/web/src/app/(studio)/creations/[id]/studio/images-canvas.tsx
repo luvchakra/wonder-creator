@@ -29,6 +29,7 @@ import { ImageStage } from "@/components/images/image-stage";
 import { VisualDirections } from "@/components/visual-directions";
 import { api, errorMessage } from "@/lib/client";
 import { sendToCreator } from "@/lib/send";
+import { smallPicture } from "@wonder/core/pictures";
 
 /**
  * The Images page's canvas (creation-pages.md, step 2): the picture is the work and fills the canvas; pinch and drag to
@@ -201,7 +202,7 @@ export function ImagesCanvas({
                   >
                     {pictures[x.materialId]?.url ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={pictures[x.materialId]!.url!} alt="" className="size-full object-cover" style={{ filter: cssFilter(x.edits) }} />
+                      <img src={smallPicture(pictures[x.materialId]!.url!, 240)} alt="" className="size-full object-cover" style={{ filter: cssFilter(x.edits) }} />
                     ) : null}
                   </button>
                 </li>
@@ -439,7 +440,7 @@ function EditBody({ item, pic, busy, onKeep, onCancel }: { item: CreationImage; 
                   <span className={cn("block size-14 overflow-hidden rounded-xl ring-offset-2", e.filter === f ? "ring-2 ring-accent" : "")}>
                     {pic?.url ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={pic.url} alt="" className="size-full object-cover" style={{ filter: cssFilter({ filter: f, brightness: e.brightness, contrast: e.contrast }) }} />
+                      <img src={smallPicture(pic.url, 240)} alt="" className="size-full object-cover" style={{ filter: cssFilter({ filter: f, brightness: e.brightness, contrast: e.contrast }) }} />
                     ) : null}
                   </span>
                   <span className="text-[12px] font-medium text-ink">{FILTER_LABEL[f]}</span>
@@ -583,7 +584,7 @@ function ArrangeBody({ set, pictures, busy, onKeep }: { set: ImageSet; pictures:
             <span className="block size-12 shrink-0 overflow-hidden rounded-lg bg-surface-muted">
               {pictures[x.materialId]?.url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={pictures[x.materialId]!.url!} alt="" className="size-full object-cover" style={{ filter: cssFilter(x.edits) }} />
+                <img src={smallPicture(pictures[x.materialId]!.url!, 240)} alt="" className="size-full object-cover" style={{ filter: cssFilter(x.edits) }} />
               ) : null}
             </span>
             <label className="min-w-0 flex-1">
