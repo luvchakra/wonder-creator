@@ -38,3 +38,13 @@ export const PAYMENT_STATUS_LABEL = {
   partially_refunded: "Partly refunded",
 } as const;
 export type PaymentStatus = keyof typeof PAYMENT_STATUS_LABEL;
+
+/**
+ * Which connected provider collects a payment in this currency, or null when none can: Razorpay for INR (UPI, Indian
+ * cards, netbanking) when it's connected; Stripe for every other currency, and for INR when Razorpay isn't. Shared by
+ * the server's routing and the licence, so a payment is only offered when it can be taken.
+ */
+export function providerFor(currency: string, connected: { stripe: boolean; razorpay: boolean }): "stripe" | "razorpay" | null {
+  if (currency.toUpperCase() === "INR" && connected.razorpay) return "razorpay";
+  return connected.stripe ? "stripe" : null;
+}

@@ -957,7 +957,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         keywords: ["fee", "payment", "pay", "money", "licence payments", "price", "currency", "paid", "not connected", "payout", "business"],
         body: [
           "When you set a fee on a license, it is recorded as one of its terms.",
-          "Whether a payment can be taken online depends on a payment service being connected. Settings › Privacy & Security › Account shows Licence payments as Connected or Not connected. While it says Not connected, Wonder Creator doesn’t collect or move money for a license, and no payment is pretended.",
+          "Whether a payment can be taken online depends on a payment service being connected. Settings › Privacy & Security › Account shows Licence payments as Connected or Not connected. While it says Not connected, Wonder Creator doesn’t collect or move money for a license: the license shows its fee and “Online payment isn’t connected”, with no button to pay. Everything else about the license works as usual.",
           "Card and bank details, where payments are connected, are entered only on the payment provider’s own page.",
         ],
         links: [{ label: "Privacy & Security settings", href: "/settings?section=privacy" }],
