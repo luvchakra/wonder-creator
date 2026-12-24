@@ -5,6 +5,7 @@ import { Layers, Lock, Plus } from "lucide-react";
 import Link from "next/link";
 import { ArtifactCard, MaterialCard, MaterialWallCard } from "@/components/cards";
 import { coverUrls } from "@/lib/covers";
+import { liveOf } from "@/lib/live-publications";
 import { requireSession } from "@/lib/session";
 import { smallPicture } from "@wonder/core/pictures";
 import { NewCollectionButton } from "./collections/new-collection";
@@ -50,14 +51,18 @@ export default async function SpacePage({ searchParams }: { searchParams: Promis
     wantMaterials ? listMaterials(db, { filter: tab === "ideas" ? mFilter : "all", q, limit: tab === "all" ? 24 : 120 }) : Promise.resolve([]),
     tab === "ideas" ? materialCounts(db) : Promise.resolve(null),
     wantArtifacts
-      ? listArtifacts(db, { creatorId: creator.id, q, status: tab === "progress" ? ["draft", "in_review"] : tab === "created" ? ["final", "published"] : ["draft", "in_review", "final", "published"], limit: 60 })
+      ? listArtifacts(db, { creatorId: creator.id, q, standing: tab === "progress" || tab === "created" ? tab : undefined, status: ["draft", "in_review", "final", "published"], limit: 60 })
       : Promise.resolve([]),
   ]);
   const allCollections = tab === "collections" ? await collectionCards(db, { includeArchived: showArchived }) : [];
   const collections = q ? allCollections.filter((c) => `${c.name} ${c.description ?? ""}`.toLowerCase().includes(q.toLowerCase())) : allCollections;
   const collectionCovers = await signedUrlsFor(db, collections.map((c) => c.coverObjectId));
-  const shownArtifacts = tab === "shared" ? artifacts.filter((a) => a.privacy !== "creator_private") : artifacts;
-  const [previews, covers] = await Promise.all([signedUrlsFor(db, materials.map((m) => m.storage_object_id)), coverUrls(db, shownArtifacts)]);
+  const [previews, covers, live] = await Promise.all([
+    signedUrlsFor(db, materials.map((m) => m.storage_object_id)),
+    coverUrls(db, artifacts),
+    liveOf(db, artifacts.map((a) => a.id)),
+  ]);
+  const shownArtifacts = tab === "shared" ? artifacts.filter((a) => a.privacy !== "creator_private" || live[a.id]) : artifacts;
 
   const items = [
     // Press and hold a card to delete it (owner, 4 Oct 2026); a tap still opens it.
@@ -66,7 +71,7 @@ export default async function SpacePage({ searchParams }: { searchParams: Promis
       at: a.updated_at,
       node: (
         <HoldToDelete kind="creation" id={a.id} title={a.title}>
-          <ArtifactCard a={{ ...a, coverUrl: covers[a.id] ?? null }} />
+          <ArtifactCard a={{ ...a, coverUrl: covers[a.id] ?? null, live: !!live[a.id] }} />
         </HoldToDelete>
       ),
     })),

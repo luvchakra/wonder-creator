@@ -1,6 +1,7 @@
 import { entityDejaVus } from "@wonder/creator-moments";
 import { signedUrlsFor } from "@wonder/creator-library";
 import { artifactType, creationPath, getRights, lineageGraph, listLicenseRequests, listVersions, ornamentOf, RIGHTS_DISCLAIMER, writingStyleOf } from "@wonder/creator-studio";
+import { creationStanding } from "@wonder/creator-studio/publish";
 import { partContextFor } from "@wonder/creator-projects";
 import { notFound, redirect } from "next/navigation";
 import { BackLink } from "@/components/back-link";
@@ -8,6 +9,7 @@ import { DejaVuChips } from "@/components/dejavu/dejavu-chips";
 import { PaletteScope } from "@/components/creative-palette";
 import { avatarUrls } from "@/lib/avatars";
 import { coverUrls } from "@/lib/covers";
+import { liveOf } from "@/lib/live-publications";
 import { requireSession } from "@/lib/session";
 import { ArtifactView } from "./view";
 import { CarouselComposer } from "./carousel/composer";
@@ -37,19 +39,10 @@ export default async function ArtifactPage({ params, searchParams }: { params: P
   // Composer (carousel-composer.md §9).
   if (artifact.artifact_type === "carousel" && !tab && !details && isOwner) redirect(`/creations/${id}/studio`);
   if (artifact.artifact_type === "carousel" && !tab && !details) {
-    const [view, versions, graph] = await Promise.all([carouselView({ db, service: serviceClient(), creatorId: creator.id }, id), listVersions(db, id), lineageGraph(db, id)]);
+    const [view, versions, graph, live] = await Promise.all([carouselView({ db, service: serviceClient(), creatorId: creator.id }, id), listVersions(db, id), lineageGraph(db, id), liveOf(db, [id])]);
+    const standing = creationStanding(artifact, live[id], isOwner);
     const current = versions.find((v) => v.id === artifact.current_version_id) ?? versions[0];
-    const status =
-      artifact.status === "draft"
-        ? "In progress"
-        : artifact.status === "in_review"
-          ? "In review"
-          : artifact.status === "final"
-            ? "Completed"
-            : artifact.status === "published"
-              ? "Published"
-              : "Archived";
-    const privacy = artifact.privacy === "public" ? "Public" : artifact.privacy === "creator_private" ? "Private" : "Shared";
+    const status = standing.published ? "Published" : artifact.status === "draft" ? "In progress" : artifact.status === "in_review" ? "In review" : artifact.status === "final" ? "Completed" : "Archived";
     const source = graph.nodes.find((n) => n.depth < 0 && n.type === "artifact");
     const lifecycle = artifact.status === "archived" ? "archived" : artifact.status === "published" ? "published" : artifact.status === "final" ? "finished" : "in-progress";
     return (
@@ -61,16 +54,16 @@ export default async function ArtifactPage({ params, searchParams }: { params: P
             lifecycle,
             permissions: isOwner ? ["edit", "publish", "rights", "collaborate", "invite"] : view.canEdit ? ["collaborate"] : [],
             ids: { artifactId: id },
-            strip: { version: current?.version_number, count: view.slides.length ? [view.slides.length, "slide", "slides"] : undefined },
+            strip: { version: current?.version_number, liveOnPage: live[id] ? standing.audience : null, count: view.slides.length ? [view.slides.length, "slide", "slides"] : undefined },
           }}
         />
-        <CarouselComposer artifactId={id} title={artifact.title} meta={`Carousel · v${current?.version_number ?? 1} · ${status} · ${privacy}`} source={source?.title ?? null} initial={view} />
+        <CarouselComposer artifactId={id} title={artifact.title} meta={`Carousel · v${current?.version_number ?? 1} · ${status} · ${standing.audience}`} source={source?.title ?? null} initial={view} />
       </>
     );
   }
 
   // Stage two (performance.md: at most three dependent stages): everything about the Creation that needs only its row.
-  const [versions, graph, rights, contributors, quality, owner, dejavus, part, refEdges, licenseRequests, commercialStance, covers, avatars] = await Promise.all([
+  const [versions, graph, rights, contributors, quality, owner, dejavus, part, refEdges, licenseRequests, commercialStance, covers, avatars, liveById] = await Promise.all([
     listVersions(db, id),
     lineageGraph(db, id),
     getRights(db, id),
@@ -85,7 +78,10 @@ export default async function ArtifactPage({ params, searchParams }: { params: P
     db.rpc("commercial_stance", { p_artifact: id }).then(({ data }) => (data?.[0] ? { commercialUse: data[0].commercial_use, commercialChannels: data[0].commercial_channels } : null)),
     coverUrls(db, [artifact]),
     avatarUrls(db, [artifact.creator_id]),
+    liveOf(db, [id]),
   ]);
+  const live = liveById[id] ?? null;
+  const standing = creationStanding(artifact, live, isOwner);
   const workPath = creationPath(id, artifact.artifact_type);
   const workPage = (workPath.split("/").pop() ?? "studio") as "write" | "image" | "audio" | "studio";
 
@@ -124,7 +120,7 @@ export default async function ArtifactPage({ params, searchParams }: { params: P
           lifecycle,
           permissions,
           ids: { artifactId: id },
-          strip: { version: current?.version_number, visibility: artifact.privacy as "private" | "shared" | "public" },
+          strip: { version: current?.version_number, liveOnPage: live ? standing.audience : null, visibility: standing.audience === "Public" ? "public" : standing.audience === "Shared" ? "shared" : "private" },
         }}
       />
       <ArtifactView
@@ -136,6 +132,7 @@ export default async function ArtifactPage({ params, searchParams }: { params: P
         ornament={ornamentOf(artifact.presentation)}
         part={part}
         artifact={artifact}
+        live={live}
         typeLabel={artifactType(artifact.artifact_type).label}
         isOwner={isOwner}
         canCollaborate={isOwner || (contributors.data ?? []).some((c) => c.contributor_creator_id === creator.id)}

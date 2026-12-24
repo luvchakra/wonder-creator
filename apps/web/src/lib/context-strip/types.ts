@@ -40,6 +40,8 @@ export interface StripFacts {
   /** Creation version number and visibility (e.g. v4 · Private). */
   version?: number;
   visibility?: "private" | "shared" | "public" | null;
+  /** Its own page is open to others right now: who can see it ("Public", "Anyone with the link"). */
+  liveOnPage?: string | null;
   /** Where it's published (a destination name), or how many destinations. */
   publishedTo?: string | null;
   publishState?: "publishing" | "failed" | "scheduled" | null;
@@ -65,6 +67,7 @@ export interface StripFacts {
   dueAt?: string | null;
   /** Home: the Creation in progress, or a waiting CreativeMind idea. */
   continueTitle?: string | null;
+  continuePublished?: boolean;
   ideasWaiting?: number;
   /** Home's one current truth ("3 things changed", "Nothing urgent", "Railways surfaced again"), 2–7 words. */
   homeLine?: string | null;
