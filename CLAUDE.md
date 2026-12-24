@@ -6,7 +6,8 @@ Contracts live in `docs/`; read the linked one before changing an area. This fil
 
 ## Every session
 
-- Work the backlog in `docs/plan-p0.1-p1.md` (P0.1, then P1; §51/§52 order). Keep `docs/progress.md` current.
+- Work the backlog in `docs/plan-p0.1-p1.md` (P0.1, then P1; §51/§52 order).
+- Every PR that finishes, adds or breaks a piece of work updates `docs/progress.md` in the same PR: its table row (new work gets one under "Work since 21 October 2026"), its Status, and the "Last updated" date at the top. An item found not to work goes back to Partial with the gap named. Never change the table layout or the date's wording: the WonderApps portal reads them. [24 Dec 2026]
 - Keep going. Ask only for owner-only decisions, credentials, or anything destructive or irreversible.
 - On finishing a task (merged, or blocked on something only the owner can do), send one `PushNotification` line: what's done and what the owner must act on. Also when an owner decision blocks work. [4 Oct 2026]
 - Ship via PRs, one per finished piece of work: CI green on the current head, no conflict, no open blocking review finding → squash-merge yourself → reset the working branch from `main` → notify. Never push straight to `main`. Dependabot PRs merge only when the owner names them. [15–16 Oct 2026]
