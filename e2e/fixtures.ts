@@ -137,6 +137,13 @@ export async function feedbackRows(userId: string, add?: Array<Record<string, un
   return (await (await fetch(`${SUPABASE_URL}/rest/v1/app_feedback?creator_id=eq.${creator!.id}&order=created_at.desc`, { headers })).json()) as never;
 }
 
+/** Something that broke, as the server would have recorded it (docs/app-errors.md). */
+export async function appErrorRow(row: Record<string, unknown>): Promise<void> {
+  const headers = { apikey: SUPABASE_SECRET, authorization: `Bearer ${SUPABASE_SECRET}`, "content-type": "application/json", prefer: "return=minimal" };
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/app_errors`, { method: "POST", headers, body: JSON.stringify(row) });
+  if (!res.ok) throw new Error(`appErrorRow: ${res.status} ${await res.text()}`);
+}
+
 /** Create a confirmed auth user through the Supabase admin API (no UI). */
 export async function createAuthUser(name: string, fixedEmail?: string): Promise<Omit<Creator, "handle">> {
   if (!SUPABASE_SECRET) throw new Error("No Supabase secret key: set E2E_SUPABASE_SECRET_KEY or apps/web/.env.local SUPABASE_SECRET_KEY");

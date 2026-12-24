@@ -7,6 +7,7 @@ import { mirrorSoundtrack } from "@wonder/creator-soundtrack/server";
 import { imageWorkerDeps } from "@/lib/images";
 import { runSyncJobs } from "@wonder/creator-sources/server";
 import { connectors } from "@/lib/sources";
+import { purgeAppErrors } from "@/lib/app-errors/service";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { serviceClient } from "@/lib/supabase/service";
 import { trendDeps } from "@/lib/trends";
@@ -55,7 +56,7 @@ async function run(req: NextRequest) {
         .from("jobs")
         .update({ status: dead ? "dead" : "failed", last_error: isDomainError(e) ? e.code : "internal", run_after: new Date(Date.now() + 60_000 * 2 ** job.attempts).toISOString() })
         .eq("id", job.id);
-      log("warn", "jobs.failed", { jobId: job.id, kind: job.kind, dead });
+      log(dead ? "error" : "warn", "jobs.failed", { jobId: job.id, code: job.kind, dead, error: e instanceof Error ? e.message.slice(0, 200) : "unknown" });
       results.push({ id: job.id, ok: false });
     }
   }
@@ -63,12 +64,12 @@ async function run(req: NextRequest) {
   const soundtrack = await mirrorSoundtrack(service, { limit: 10 }).catch(() => ({ mirrored: [], failed: [] }));
   // Backfill semantic-search embeddings (missing or stale after edits) across creators.
   const indexed = await indexStaleSubjects(service, selectProvider(), { limit: 100 }).catch((e) => {
-    log("warn", "jobs.index_failed", { error: e instanceof Error ? e.message.slice(0, 200) : "unknown" });
+    log("error", "jobs.index_failed", { error: e instanceof Error ? e.message.slice(0, 200) : "unknown" });
     return 0;
   });
   // Personal Sources: sync slices left over (a yield, a crash, a rate-limit pause), within the global caps.
   const sources = await runSyncJobs({ service, connectors: connectors() }, { deadlineMs: 60_000 }).catch((e) => {
-    log("warn", "jobs.sources_failed", { error: e instanceof Error ? e.name : "unknown" });
+    log("error", "jobs.sources_failed", { error: e instanceof Error ? e.name : "unknown" });
     return { ran: 0 };
   });
   // Scheduled publications whose time has come (each already approved by its creator).
@@ -78,18 +79,19 @@ async function run(req: NextRequest) {
       const p = await attemptPublication({ service, creatorId: due.creator_id, appOrigin: req.nextUrl.origin }, due.id);
       published.push({ id: p.id, status: p.status });
     } catch (e) {
-      log("warn", "jobs.publication_failed", { publicationId: due.id, error: isDomainError(e) ? e.code : "internal" });
+      log("error", "jobs.publication_failed", { publicationId: due.id, error: isDomainError(e) ? e.code : "internal" });
     }
   }
   // Trend Kit: clips whose hand-over between passes broke, then rendered videos past their keep time (docs/trend-kit.md).
   const trends = await advanceTrendRenders(await trendDeps(), { deadlineAt: Date.now() + 60_000 }).catch(() => ({ pending: -1 }));
   const trendMediaRemoved = await sweepTrendMedia(service).catch((e) => {
-    log("warn", "jobs.trend_sweep_failed", { error: e instanceof Error ? e.name : "unknown" });
+    log("error", "jobs.trend_sweep_failed", { error: e instanceof Error ? e.name : "unknown" });
     return 0;
   });
   // Storage limitation (GDPR Art. 5(1)(e); DPDP §8(7)): purge what has outlived its purpose — docs/compliance/privacy.md.
+  await purgeAppErrors(service);
   const retention = await service.rpc("run_retention");
-  if (retention.error) log("warn", "jobs.retention_failed", { error: retention.error.message.slice(0, 200) });
+  if (retention.error) log("error", "jobs.retention_failed", { error: retention.error.message.slice(0, 200) });
   // Financial controls: reconcile ledger, orders, refunds, business records and provider events — docs/compliance/financial-controls.md.
   const reconciliation = await service.rpc("run_reconciliation");
   if (reconciliation.error) log("error", "jobs.reconciliation_failed", { error: reconciliation.error.message.slice(0, 200) });

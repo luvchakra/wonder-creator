@@ -1,4 +1,5 @@
 import "server-only";
+import { log } from "@wonder/core";
 import nodemailer from "nodemailer";
 
 /**
@@ -114,7 +115,7 @@ export async function mailContactMessage(m: ContactMessage, env: Env = process.e
     return { attempted: true, sent: true, recipients };
   } catch (e) {
     // The provider's error (e.g. "535 Authentication failed") says what to fix; it never contains the password.
-    console.error("[contact] email failed", e instanceof Error ? e.message.slice(0, 300) : String(e).slice(0, 300));
+    log("error", "mail.failed", { error: e instanceof Error ? e.message.slice(0, 300) : String(e).slice(0, 300) });
     return { attempted: true, sent: false, recipients, reason: "send failed" };
   } finally {
     transport.close();

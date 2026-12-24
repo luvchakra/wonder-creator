@@ -1,5 +1,5 @@
 import "server-only";
-import { DomainError, fromDbError } from "@wonder/core";
+import { DomainError, fromDbError, log } from "@wonder/core";
 import { mediaLink, safeFilename, sha256Hex } from "@wonder/core/server";
 import type { Db } from "@wonder/db";
 import { MATERIAL_BUCKET } from "@wonder/creator-library";
@@ -275,7 +275,7 @@ export async function saveKindleSettings(db: Db, creatorId: string, raw: unknown
 
 const setKindleState = async (creatorId: string, id: string, patch: { kindle_status: KindleStatus; kindle_error?: KindleError | null; kindle_requested_at?: string; kindle_sent_at?: string; kindle_sent_to?: string }) => {
   const { error } = await serviceClient().from("creator_books").update(patch).eq("id", id).eq("creator_id", creatorId);
-  if (error) console.error("[kindle] state not saved", error.code);
+  if (error) log("error", "books.kindle_state_failed", { code: error.code });
 };
 
 /**
@@ -344,7 +344,7 @@ export async function deliverToKindle(creatorId: string, id: string, to: string)
     else await setKindleState(creatorId, id, { kindle_status: "failed", kindle_error: result.error });
     return result.sent;
   } catch (e) {
-    console.error("[kindle] delivery failed", e instanceof Error ? e.message.slice(0, 200) : "unknown");
+    log("error", "books.kindle_delivery_failed", { error: e instanceof Error ? e.message.slice(0, 200) : "unknown" });
     await setKindleState(creatorId, id, { kindle_status: "failed", kindle_error: "send_failed" }).catch(() => undefined);
     return false;
   }

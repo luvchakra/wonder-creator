@@ -1,4 +1,5 @@
 import "server-only";
+import { log } from "@wonder/core";
 import { smtpConfig, smtpTransport } from "../contact-mail";
 import { attachmentName, FORMAT_MIME, kindleAddress, kindleMaxBytes, type BookFormat, type KindleError } from "./formats";
 
@@ -52,7 +53,7 @@ export async function sendToKindle(m: KindleMail, env: Env = process.env): Promi
     return { sent: true };
   } catch (e) {
     // The provider's error (e.g. "552 message too large") says what to fix; it never contains the password.
-    console.error("[kindle] email failed", e instanceof Error ? e.message.slice(0, 300) : String(e).slice(0, 300));
+    log("error", "mail.kindle_failed", { error: e instanceof Error ? e.message.slice(0, 300) : String(e).slice(0, 300) });
     const tooLarge = e instanceof Error && /\b(552|message (size|too)|too large|size limit)\b/i.test(e.message);
     return { sent: false, error: tooLarge ? "too_large" : "send_failed" };
   } finally {

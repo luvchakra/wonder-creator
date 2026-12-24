@@ -39,6 +39,19 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
+describe("a handler that breaks", () => {
+  it("answers 500 without internals, with or without route parameters", async () => {
+    const breaks = withApi(async () => {
+      throw new Error("secret detail");
+    });
+    for (const route of [params, {} as typeof params]) {
+      const res = await breaks(request(), route);
+      expect(res.status).toBe(500);
+      expect(await res.text()).not.toContain("secret detail");
+    }
+  });
+});
+
 describe("who gets in", () => {
   it("signed out: 401 and the handler never runs", async () => {
     world.sub = null;

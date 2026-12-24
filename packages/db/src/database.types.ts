@@ -147,6 +147,19 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"app_errors": {
+                  Row: {
+                    "alerted_at": string | null,"detail": string | null,"event": string,"fingerprint": string,"first_seen_at": string,"id": string,"last_ref": string | null,"last_seen_at": string,"resolved_at": string | null,"route": string | null,"seen": number
+                  }
+                  Insert: {
+                    "alerted_at"?: string | null,"detail"?: string | null,"event": string,"fingerprint": string,"first_seen_at"?: string,"id"?: string,"last_ref"?: string | null,"last_seen_at"?: string,"resolved_at"?: string | null,"route"?: string | null,"seen"?: number
+                  }
+                  Update: {
+                    "alerted_at"?: string | null,"detail"?: string | null,"event"?: string,"fingerprint"?: string,"first_seen_at"?: string,"id"?: string,"last_ref"?: string | null,"last_seen_at"?: string,"resolved_at"?: string | null,"route"?: string | null,"seen"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"app_feedback": {
                   Row: {
                     "client_id": string,"created_at": string,"creator_id": string,"id": string,"kind": string,"message": string,"notified_at": string | null,"page": string | null,"status": string,"status_at": string | null
@@ -4542,6 +4555,14 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"app_error_record":
+{ Args: { "p_detail": string,"p_event": string,"p_fingerprint": string,"p_ref": string,"p_route": string,"p_times": number }; Returns: {
+              "seen": number,"tell": boolean
+            }[]
+                           },
+"app_error_resolve":
+{ Args: { "p_creator": string,"p_id": string }; Returns: boolean
+                           },
 "app_feedback_set_status":
 { Args: { "p_creator": string,"p_id": string,"p_status": string }; Returns: {
               "id": string,"status": string,"status_at": string

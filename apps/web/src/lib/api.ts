@@ -9,6 +9,7 @@ import { ZodError } from "zod";
 import { flagOn, requireFeature } from "./features";
 import { mfaPending } from "./mfa";
 import { forgetNotifications } from "./notifications";
+import { routePattern } from "./app-errors/describe";
 import { noteUserCall } from "./abuse-watch";
 import { clientIp } from "./request-ip";
 import type { Flag } from "./flags";
@@ -93,6 +94,13 @@ export interface ApiOptions {
 /** Why, for the server log: an error's message, or a database error's code (its message can quote what was written). */
 const causeOf = (cause: unknown): string => (cause instanceof Error ? cause.message.slice(0, 200) : String((cause as { code?: unknown } | null | undefined)?.code ?? ""));
 
+/** The route with its ids and names taken out ("/api/v1/books/[id]"), for counting failures. */
+async function patternOf(req: NextRequest, params: Promise<unknown> | undefined): Promise<string> {
+  // A route with no parameters may be given none at all.
+  const values = await Promise.resolve(params).catch(() => null);
+  return routePattern(req.nextUrl.pathname, (values ?? {}) as Record<string, unknown>);
+}
+
 function problem(status: number, code: string, message: string, requestId: string, details?: unknown, retryAfterS?: number) {
   const headers: Record<string, string> = { "x-request-id": requestId, "cache-control": "no-store" };
   if (status === 429) headers["retry-after"] = String(retryAfterS ?? 60);
@@ -176,10 +184,11 @@ export function withApi<P = Record<string, string>>(
         return problem(422, "validation", first?.message && !first.message.startsWith("Invalid") ? first.message : "Some details weren't valid.", requestId, e.issues.map((i) => ({ path: i.path.join("."), message: i.message })));
       }
       if (isDomainError(e)) {
-        if (e.status >= 500) log("error", "api.error", { requestId, route: req.nextUrl.pathname, code: e.code, ms, cause: causeOf(e.cause) });
+        // "Not connected" is an answer, not a failure: nobody needs telling.
+        if (e.status >= 500) log(e.code === "provider_unavailable" ? "warn" : "error", "api.error", { requestId, route: req.nextUrl.pathname, pattern: await patternOf(req, route.params), code: e.code, ms, cause: causeOf(e.cause) });
         return problem(e.status, e.code, e.message, requestId);
       }
-      log("error", "api.unhandled", { requestId, route: req.nextUrl.pathname, ms, error: e instanceof Error ? e.message : String(e) });
+      log("error", "api.unhandled", { requestId, route: req.nextUrl.pathname, pattern: await patternOf(req, route.params), ms, error: e instanceof Error ? e.message : String(e) });
       return problem(500, "internal", "Something went wrong on our side. Nothing you shared was lost.", requestId);
     }
   };
