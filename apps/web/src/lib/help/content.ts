@@ -716,7 +716,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Open Explore, then Huddles. Live Huddles you can join are shown; you can also start your own.",
           "Choose Start a Huddle. Say what you’re talking about, whether it’s discoverable, and invite creators if you like.",
           "In the room you can chat in text, invite more people, leave, or — as host — end it for everyone.",
-          "If someone is disruptive, the host can open More and choose Remove someone. They leave at once and can only come back if someone in the Huddle accepts them again.",
+          "If someone is disruptive, the host can open More and choose Remove someone. They leave at once and can only come back if the host accepts them. If the host declines, they can’t ask that Huddle again.",
           "You ask to join a Huddle, and someone already in it accepts or declines.",
         ],
         notes: [

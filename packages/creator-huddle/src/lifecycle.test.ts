@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatElapsed, participantLine, viewState, wasRemoved } from "./lifecycle";
+import { cannotAskAgain, formatElapsed, participantLine, viewState, wasRemoved } from "./lifecycle";
 
 describe("viewState", () => {
   it("never shows a dissolved huddle as live", () => {
@@ -24,6 +24,17 @@ describe("wasRemoved", () => {
     expect(wasRemoved({ status: "left", left_at: last_seen_at, last_seen_at })).toBe(false);
     expect(wasRemoved({ status: "joining", left_at: null, last_seen_at })).toBe(false);
     expect(wasRemoved({ status: "joined", left_at: null, last_seen_at })).toBe(false);
+  });
+});
+
+describe("cannotAskAgain", () => {
+  const removed = { status: "left", left_at: "2026-12-23T12:00:20Z", last_seen_at: "2026-12-24T12:00:00Z" };
+  it("only after the host declined a request made since the removal", () => {
+    expect(cannotAskAgain(removed, null)).toBe(false);
+    expect(cannotAskAgain(removed, { status: "pending", resolved_at: null })).toBe(false);
+    expect(cannotAskAgain(removed, { status: "declined", resolved_at: "2026-12-24T11:00:00Z" })).toBe(false);
+    expect(cannotAskAgain(removed, { status: "declined", resolved_at: "2026-12-24T12:05:00Z" })).toBe(true);
+    expect(cannotAskAgain({ ...removed, left_at: "2026-12-24T12:00:20Z" }, { status: "declined", resolved_at: "2026-12-24T12:05:00Z" })).toBe(false);
   });
 });
 

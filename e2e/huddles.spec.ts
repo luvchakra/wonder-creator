@@ -176,7 +176,7 @@ test.describe("Huddles", () => {
       await p.goto(`/huddles/${huddleId}`);
       await p.getByRole("button", { name: "Request to Join" }).click();
       await expect(requests).toContainText(who.name, { timeout: 20_000 });
-      await expect(requests).not.toContainText("Removed by the host earlier");
+      await expect(requests).not.toContainText("You removed them earlier");
       await requests.getByRole("button", { name: "Accept" }).click();
       await p.getByRole("button", { name: "Enter Huddle" }).click({ timeout: 20_000 });
       await expect(a.getByRole("region", { name: "Participants" })).toContainText(who.name, { timeout: 20_000 });
@@ -210,12 +210,22 @@ test.describe("Huddles", () => {
     await b.reload();
     await expect(b.getByText("The host removed you from this Huddle.")).toBeVisible();
 
-    // B asks again: whoever decides sees that they were removed.
+    // B asks again. C sees why but can't answer, on the page or past it; the host can.
     await b.getByRole("button", { name: "Request to Join" }).click();
     await expect(requests).toContainText(creatorB.name, { timeout: 20_000 });
-    await expect(requests).toContainText("Removed by the host earlier");
+    await expect(requests).toContainText("You removed them earlier");
+    const seenByC = c.getByRole("region", { name: "Join requests" });
+    await expect(seenByC).toContainText("Only the host can let them back in.", { timeout: 20_000 });
+    await expect(seenByC.getByRole("button")).toHaveCount(0);
+    const requestId = ((await (await c.request.get(`/api/v1/huddles/${huddleId}`)).json()) as { requests: Array<{ id: string }> }).requests[0].id;
+    expect((await c.request.post(`/api/v1/huddles/requests/${requestId}`, { data: { approve: true } })).status()).toBe(403);
     await requests.getByRole("button", { name: "Decline" }).click();
     await expect(requests).toBeHidden();
+
+    // The host said no: B can't ask this Huddle again.
+    await expect(b.getByText("you can't ask to join it again")).toBeVisible({ timeout: 20_000 });
+    await expect(b.getByRole("button", { name: "Request to Join" })).toHaveCount(0);
+    expect((await b.request.post(`/api/v1/huddles/${huddleId}/join`, { data: {} })).status()).toBe(403);
 
     // C is still inside.
     await say(c, `Still here ${uid()}`);

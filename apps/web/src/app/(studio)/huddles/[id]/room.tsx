@@ -45,6 +45,8 @@ interface RoomState {
   participants: Array<{ creator_id: string; role: string; status: string; audio_on: boolean; video_on: boolean; discipline: string | null; creators: CreatorLite | null }>;
   /** The host removed the viewer from this Huddle. */
   wasRemoved: boolean;
+  /** Removed, asked again, and the host said no. */
+  cannotAskAgain: boolean;
   requests: Array<{ id: string; wasRemoved: boolean; requester_creator_id: string; message: string | null; created_at: string; discipline: string | null; creators: CreatorLite | null }>;
   messages: Array<{ id: string; creator_id: string; body: string; created_at: string }>;
   invitations: Array<{ creatorId: string; status: string; name: string }>;
@@ -308,7 +310,7 @@ export function HuddleRoom({
 
         {state.wasRemoved && !state.me ? (
           <p role="status" className="mt-4 rounded-2xl bg-accent-softer p-4 text-ink">
-            The host removed you from this Huddle.
+            {state.cannotAskAgain ? "The host removed you from this Huddle, so you can't ask to join it again." : "The host removed you from this Huddle. Only they can let you back in."}
           </p>
         ) : null}
 
@@ -326,7 +328,7 @@ export function HuddleRoom({
               Cancel request
             </Button>
           </div>
-        ) : publicCard && state.invitations.some((i) => i.creatorId === me.id && i.status === "pending") ? (
+        ) : state.cannotAskAgain ? null : publicCard && state.invitations.some((i) => i.creatorId === me.id && i.status === "pending") ? (
           <div className="mt-6 rounded-2xl bg-accent-softer p-4">
             <p className="font-medium text-ink">You&apos;re invited.</p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -447,15 +449,19 @@ export function HuddleRoom({
                       <Avatar name={r.creators?.display_name ?? "Creator"} src={avatars[r.requester_creator_id]} size={36} />
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium">{r.creators?.display_name ?? "Creator"}</p>
-                        {r.wasRemoved ? <p className="text-xs font-medium text-white">Removed by the host earlier</p> : null}
+                        {r.wasRemoved ? <p className="text-xs font-medium text-white">{isHost ? "You removed them earlier" : "Removed earlier. Only the host can let them back in."}</p> : null}
                         <p className="truncate text-xs text-white/75">{[r.discipline, r.message].filter(Boolean).join(" · ") || "Would like to join"}</p>
                       </div>
-                      <Button size="sm" className="bg-mint text-navy hover:bg-mint/90" loading={busy === `a${r.id}`} onClick={() => act(`a${r.id}`, () => api(`/api/v1/huddles/requests/${r.id}`, { method: "POST", json: { approve: true } }))}>
-                        Accept
-                      </Button>
-                      <Button size="sm" variant="ghost" className="text-white hover:bg-white/10" loading={busy === `d${r.id}`} onClick={() => act(`d${r.id}`, () => api(`/api/v1/huddles/requests/${r.id}`, { method: "POST", json: { approve: false } }))}>
-                        Decline
-                      </Button>
+                      {r.wasRemoved && !isHost ? null : (
+                        <>
+                          <Button size="sm" className="bg-mint text-navy hover:bg-mint/90" loading={busy === `a${r.id}`} onClick={() => act(`a${r.id}`, () => api(`/api/v1/huddles/requests/${r.id}`, { method: "POST", json: { approve: true } }))}>
+                            Accept
+                          </Button>
+                          <Button size="sm" variant="ghost" className="text-white hover:bg-white/10" loading={busy === `d${r.id}`} onClick={() => act(`d${r.id}`, () => api(`/api/v1/huddles/requests/${r.id}`, { method: "POST", json: { approve: false } }))}>
+                            Decline
+                          </Button>
+                        </>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -591,7 +597,7 @@ export function HuddleRoom({
           onClose={() => setRemoveOpen(false)}
           onRemoved={(name) => {
             setRemoveOpen(false);
-            setRemovedNote(`${name} was removed. They can only come back if someone here accepts them.`);
+            setRemovedNote(`${name} was removed. They can only come back if you let them.`);
             void refresh();
           }}
         />

@@ -456,8 +456,8 @@ administrator types, and names what to fix when the mail server refuses. docs/bo
 
 ## Remove someone from a Huddle (Kunal, 24 Dec 2026)
 The host opens More › Remove someone. The person leaves at once, loses the chat, and is told the host removed them; their
-voice and video token is revoked. They can't walk back in: they have to ask again, and the request says "Removed by the
-host earlier". `wasRemoved` in `packages/creator-huddle/src/lifecycle.ts`.
+voice and video token is revoked. They can't walk back in: they have to ask again, and only the host can
+answer; if the host declines, they can't ask that Huddle again (migration 108). `wasRemoved`, `cannotAskAgain` in `packages/creator-huddle/src/lifecycle.ts`.
 
 ## Sign-up and password reset emails (owner, 24 Dec 2026)
 Links in both emails open `/auth/confirm`, which works in any browser and waits for a button press; two-step accounts can reset; signing in before confirming sends a new link. The live Supabase settings it needs (mailbox, lowercase addresses, templates) are listed in `docs/sign-in-emails.md`.
