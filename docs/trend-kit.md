@@ -44,6 +44,10 @@ that run past their cap are clipped and extra list entries dropped, rather than 
 still unusable (cut off at the token cap, or the wrong shape) is asked for once more before the run shows "The scripts
 couldn't be written". Failures log `provider.structured_invalid` (field paths only) and `provider.finish_reason`.
 
+The script writer is the creator's own key when they use one for CreativeMind, otherwise the platform's. Anthropic refuses
+a whole request over list or number limits in the schema (`minItems` above 1, `maxItems`, `minimum`…), so
+`anthropicSchema` moves those into the field descriptions; zod still checks the answer. Refusals log `provider.http_error`.
+
 ## Rendering
 
 - A Reel is 4 clips (≈29 s, 9:16); the YouTube video is 9 clips (≈64 s, 16:9). The first clip is generated from the
