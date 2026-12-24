@@ -13,10 +13,24 @@ function redact(value: unknown, depth = 0): unknown {
 
 type Level = "debug" | "info" | "warn" | "error";
 
+/** What hears every `error` log line, with its fields as given. One per process: bundles don't share module state. */
+export type ErrorSink = (event: string, fields: Record<string, unknown>) => void;
+const SINK = Symbol.for("wonder.errorSink");
+export function setErrorSink(sink: ErrorSink | null): void {
+  (globalThis as Record<symbol, unknown>)[SINK] = sink;
+}
+
 export function log(level: Level, event: string, fields: Record<string, unknown> = {}): void {
   if (process.env.NODE_ENV === "test" && level !== "error") return;
   const line = JSON.stringify({ level, event, at: new Date().toISOString(), ...(redact(fields) as object) });
-  if (level === "error") console.error(line);
+  if (level === "error") {
+    console.error(line);
+    try {
+      ((globalThis as Record<symbol, unknown>)[SINK] as ErrorSink | null | undefined)?.(event, fields);
+    } catch {
+      // Reporting a failure never causes another.
+    }
+  }
   else if (level === "warn") console.warn(line);
   else console.log(line);
 }

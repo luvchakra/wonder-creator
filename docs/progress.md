@@ -436,3 +436,11 @@ Owner: "create option for users to provide feedback on the features, functionali
 application". Account menu › Give feedback (`/feedback`): what it's about, the words, one button; below it, what they sent
 and where it stands. Platform administrators read and answer it in Settings › Feedback inbox. One new table,
 `app_feedback` (migration …103). docs/feedback.md.
+
+## App errors: hearing about failures (24 Dec 2026)
+
+Kunal asked what to fix before new features, and said to go ahead with error alerts. What breaks on the server is counted
+in `app_errors` (migration …107), listed for platform administrators in Settings › App errors, and emailed to them when it is
+new once a mailbox is connected. Never who it happened to, or what they wrote. Checked by making a page and a request fail
+in a production build: both were recorded and emailed. Failed Contact and Kindle emails and background work that fails for
+good are caught too. docs/app-errors.md.
