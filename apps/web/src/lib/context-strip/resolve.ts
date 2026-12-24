@@ -55,6 +55,8 @@ function lifecycleItem(lifecycle: Lifecycle | undefined, f: StripFacts): StripIt
   const v = f.version ? `v${f.version}` : null;
   const vis = f.visibility ? VISIBILITY[f.visibility] : null;
   const item = (text: string, shortText?: string, tone: StripItem["tone"] = "neutral"): StripItem => ({ id: "lifecycle", text, shortText, tone, priority: PRIORITY.lifecycle });
+  // Others can open it right now: that comes before how far along the working copy is.
+  if (f.liveOnPage) return lifecycle === "archived" ? item(`Archived · ${f.liveOnPage}`) : item(`Published · ${f.liveOnPage}`, "Published", "success");
   switch (lifecycle) {
     case "idea":
       return item(v ? `${v} · Draft` : "Draft", "Draft");
@@ -75,7 +77,7 @@ function lifecycleItem(lifecycle: Lifecycle | undefined, f: StripFacts): StripIt
 function metadataItem(page: PalettePage | null, f: StripFacts): StripItem | null {
   const item = (text: string, shortText?: string, extra: Partial<StripItem> = {}): StripItem => ({ id: "meta", text, shortText, tone: "neutral", priority: PRIORITY.metadata, ...extra });
   if (page === "home") {
-    if (f.continueTitle) return item(`${f.continueTitle} · In progress`, "In progress");
+    if (f.continueTitle) return f.continuePublished ? item(`${f.continueTitle} · Published`, "Published") : item(`${f.continueTitle} · In progress`, "In progress");
     if (f.ideasWaiting) return item(plural(f.ideasWaiting, "idea waiting", "ideas waiting"), undefined, { tone: "active" });
     return item("Ready to create");
   }

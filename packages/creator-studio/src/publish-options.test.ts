@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_OVERLAY, DEFAULT_TRANSFORM } from "./carousel";
-import { descriptorFor, experiencesFor, manifestFor, slugify, withoutObjects, type PublishedSnapshot } from "./publish-options";
+import { creationStanding, descriptorFor, experiencesFor, manifestFor, slugify, withoutObjects, type PublishedSnapshot } from "./publish-options";
 
 const snap = (over: Partial<PublishedSnapshot> = {}): PublishedSnapshot => ({ title: "T", description: null, typeLabel: "Poem", artifactType: "poem", versionNumber: 1, content: "", ...over });
 
@@ -75,5 +75,21 @@ describe("taking a file off a published page", () => {
     expect(withoutObjects(snap({ images: [{ objectId: "gone", alt: "" }], coverObjectId: "gone" }), ["gone"]).empty).toBe(true);
     expect(withoutObjects(snap({ media: { kind: "audio", objectId: "gone", title: "t" } }), ["gone"]).empty).toBe(true);
     expect(withoutObjects(snap({ images: [{ objectId: "y", alt: "" }] }), ["gone"]).empty).toBe(false);
+  });
+});
+
+describe("creationStanding", () => {
+  const draft = { status: "draft", privacy: "creator_private" };
+  it("a live page decides, whatever the working copy says", () => {
+    expect(creationStanding(draft, { visibility: "public", path: "/p/a/b" })).toEqual({ published: true, audience: "Public" });
+    expect(creationStanding(draft, { visibility: "unlisted", path: "/p/a/b" })).toEqual({ published: true, audience: "Anyone with the link" });
+    // Archiving doesn't close the page, so it never reads as private.
+    expect(creationStanding({ ...draft, status: "archived" }, { visibility: "public", path: "/p/a/b" })).toEqual({ published: false, audience: "Public" });
+  });
+  it("without one, only finished work set to public is public", () => {
+    expect(creationStanding(draft, null)).toEqual({ published: false, audience: "Private" });
+    expect(creationStanding({ status: "draft", privacy: "public" }, null).audience).toBe("Private");
+    expect(creationStanding({ status: "final", privacy: "public" }, null).audience).toBe("Public");
+    expect(creationStanding(draft, null, false).audience).toBe("Shared"); // someone on the piece is looking at it
   });
 });

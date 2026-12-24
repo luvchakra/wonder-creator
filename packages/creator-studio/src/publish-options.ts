@@ -50,6 +50,23 @@ export const VISIBILITIES = ["private", "unlisted", "public"] as const;
 export type PublicationVisibility = (typeof VISIBILITIES)[number];
 export const VISIBILITY_LABEL: Record<PublicationVisibility, string> = { private: "Private", unlisted: "Anyone with the link", public: "Public on my page" };
 
+/** A Creation's page while others can open it: public, or by link only. Absent when never published, private or taken down. */
+export interface LivePublication {
+  visibility: "public" | "unlisted";
+  path: string;
+}
+
+/**
+ * What to call a Creation wherever its state shows. Publishing doesn't change the Creation's own status or privacy, so the
+ * live page decides first. Without one, "Public" is only true of finished work: a draft set to public still can't be seen.
+ */
+export function creationStanding(a: { status: string; privacy: string }, live: LivePublication | null | undefined, isOwner = true): { published: boolean; audience: "Public" | "Anyone with the link" | "Shared" | "Private" } {
+  const finished = a.status === "final" || a.status === "published";
+  const audience =
+    live?.visibility === "public" || (a.privacy === "public" && finished) ? "Public" : live ? "Anyone with the link" : a.privacy === "shared" || !isOwner ? "Shared" : "Private";
+  return { published: a.status !== "archived" && (!!live || a.status === "published"), audience };
+}
+
 export type PublicationTheme = "light" | "dark" | "paper" | "cinematic";
 
 /** How the work is experienced publicly (§5). Stored with each published revision. */

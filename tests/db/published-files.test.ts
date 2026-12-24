@@ -56,7 +56,7 @@ describe("a Material on a published page", () => {
     expect(await released()).not.toContain(pic.objectId);
     // One page updated from the Creation, which no longer has it; the other still shows it.
     await publishCreation(db(a), a.creatorId, one, { visibility: "public" });
-    expect(JSON.stringify(await work("lighthouse-one"))).not.toContain(pic.objectId);
+    expect(JSON.stringify((await work("lighthouse-one"))?.snapshot)).not.toContain(pic.objectId);
     expect(await released()).not.toContain(pic.objectId);
     expectOk(await a.client.from("artifacts").delete().eq("id", two).select("id"));
     expect(await released()).toContain(pic.objectId);

@@ -9,6 +9,7 @@ import { imageSetOf } from "./image-options";
 import { audioSetOf, bedCredit } from "./audio-options";
 import { deckOf } from "./deck-options";
 import { outputModeOf } from "./working-set-options";
+import type { LivePublication } from "./publish-options";
 import { DEFAULT_OVERLAY, DEFAULT_TRANSFORM, type ImageTransform, type SlideOverlay } from "./carousel";
 import { TEMPLATE_IDS, mergeTemplateSettings, normalizeSections, resolveTemplateId, settingsFor, validateSettings, type CreatorPageTemplateId, type TemplateSettings } from "./creator-page-templates";
 import {
@@ -247,7 +248,8 @@ export const publishSettingsSchema = z.object({
 });
 
 export const publishSchema = z.object({
-  visibility: z.enum(VISIBILITIES).default("public"),
+  /** Left out: a published work stays as visible as it was; a first publish is public. */
+  visibility: z.enum(VISIBILITIES).optional(),
   slug: z
     .string()
     .trim()
@@ -268,6 +270,14 @@ export interface PublicationView {
   revision: { number: number; publishedAt: string; versionNumber: number | null; manifest: PublicationManifest } | null;
   /** Newer versions saved since this revision was published ("Changes since publishing"). */
   newerVersions: number;
+}
+
+/** Which of these Creations have a page others can open right now, by Creation id (creation_publications decides). */
+export async function livePublications(db: Db, artifactIds: string[]): Promise<Record<string, LivePublication>> {
+  if (!artifactIds.length) return {};
+  const { data, error } = await db.rpc("creation_publications", { p_artifacts: artifactIds });
+  if (error) throw fromDbError(error);
+  return Object.fromEntries((data ?? []).map((r) => [r.artifact_id, { visibility: r.visibility as LivePublication["visibility"], path: r.path }]));
 }
 
 /** The creator's publication of a Creation (null when never published), and what could be published now. */
@@ -321,6 +331,7 @@ export async function publishCreation(db: Db, creatorId: string, artifactId: str
   if (a.status === "archived") throw new DomainError("validation", "Bring this Creation back from the archive to publish it.");
   const { data: existing } = await db.from("published_works").select("id, slug, settings, visibility, featured").eq("artifact_id", artifactId).maybeSingle();
   const settings: PublishSettings = { ...((existing?.settings as PublishSettings | null) ?? {}), ...(input.settings ?? {}) };
+  const visibility = input.visibility ?? (existing?.visibility as PublicationVisibility | undefined) ?? "public";
   const slug = await freeSlug(db, creatorId, input.slug ?? existing?.slug ?? slugify(a.title), existing?.id ?? null);
 
   const built = await buildSnapshot(db, artifactId, settings);
@@ -332,7 +343,7 @@ export async function publishCreation(db: Db, creatorId: string, artifactId: str
   if (!workId) {
     const ins = await db
       .from("published_works")
-      .insert({ artifact_id: artifactId, creator_id: creatorId, slug, visibility: input.visibility, featured: input.featured ?? false, settings: settings as never })
+      .insert({ artifact_id: artifactId, creator_id: creatorId, slug, visibility, featured: input.featured ?? false, settings: settings as never })
       .select("id")
       .single();
     if (ins.error) throw ins.error.code === "23505" ? new DomainError("conflict", "That address is taken. Choose another.") : fromDbError(ins.error);
@@ -360,7 +371,7 @@ export async function publishCreation(db: Db, creatorId: string, artifactId: str
   if (rev.error) throw fromDbError(rev.error);
   const up = await db
     .from("published_works")
-    .update({ current_revision_id: rev.data.id, slug, visibility: input.visibility, featured: input.featured ?? existing?.featured ?? false, settings: settings as never, unpublished_at: null })
+    .update({ current_revision_id: rev.data.id, slug, visibility, featured: input.featured ?? existing?.featured ?? false, settings: settings as never, unpublished_at: null })
     .eq("id", workId)
     .select("id");
   if (up.error) throw up.error.code === "23505" ? new DomainError("conflict", "That address is taken. Choose another.") : fromDbError(up.error);

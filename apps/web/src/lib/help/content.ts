@@ -620,6 +620,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Choose the cover, and how the work is presented. You never design a web page; the form follows the kind of work.",
           "Choose Publish. The page lives at your address followed by the work’s own name. Use Copy link to share it.",
           "If you keep working, the page says how many newer versions there are. Choose Publish the latest version to update it, or Take it down to remove it.",
+          "While its page is up, the Creation says Published and who can open it; on the Creation itself, tap that to see the page. Take it down and it goes back to In Progress and Private, unless you shared it another way.",
         ],
         notes: [
           "Your link needs a handle. If you haven’t picked one yet, the sheet sends you to your Profile.",
@@ -1158,7 +1159,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         summary: "Creations live in Materials. Look under In Progress or Created, or search.",
         keywords: ["lost", "missing", "find creation", "where is", "draft", "gone", "deleted"],
         steps: [
-          "Open Materials. All lists your Materials and Creations together. In Progress shows drafts and ones in review. Created shows finished and published ones.",
+          "Open Materials. All lists your Materials and Creations together. In Progress shows drafts and ones in review. Created shows finished ones and any whose page is up.",
           "Use the search at the top of Materials, or the search in the top bar.",
           "If you deleted it, it’s gone — deleting can’t be undone. The Materials it was made from are safe.",
         ],

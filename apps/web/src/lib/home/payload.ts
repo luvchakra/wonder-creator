@@ -30,6 +30,8 @@ const DAY = 86_400_000;
 export interface HomeContinueItem {
   id: string;
   title: string;
+  /** Others can open its page right now, so it isn't called "In progress". */
+  published?: boolean;
   typeLabel: string;
   playable: boolean;
   version: number | null;
@@ -214,7 +216,7 @@ async function build(db: Db, creatorId: string, now: number): Promise<HomePayloa
     visitP,
     db
       .from("artifacts")
-      .select("id, title, artifact_type, status, updated_at, cover_material_id, current_version_id")
+      .select("id, title, artifact_type, status, updated_at, cover_material_id, current_version_id, published_works!published_works_artifact_id_fkey(visibility, unpublished_at, current_revision_id)")
       .eq("creator_id", creatorId)
       .neq("status", "archived")
       .order("updated_at", { ascending: false })
@@ -293,9 +295,11 @@ async function build(db: Db, creatorId: string, now: number): Promise<HomePayloa
       session ? safe("sources", async () => (await db.from("studio_sources").select("state").eq("session_id", session.id)).data ?? []) : null,
     ]);
     const n = pick.newComments;
+    const page = (works ?? []).find((w) => w.id === pick.id)?.published_works;
     cont = {
       id: pick.id,
       title: pick.title,
+      published: !!page && !page.unpublished_at && page.visibility !== "private" && !!page.current_revision_id,
       typeLabel: type.label,
       playable: type.category === "audio" || type.category === "video",
       version: version ?? null,
