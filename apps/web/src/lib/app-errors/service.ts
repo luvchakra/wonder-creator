@@ -1,6 +1,7 @@
 import "server-only";
 import { DomainError, fromDbError, log } from "@wonder/core";
 import type { Db } from "@wonder/db";
+import { TEST_ALERT } from "./describe";
 
 /** Reading and settling App errors, for platform administrators: the caller has checked. Service client. */
 export interface AppErrorItem {
@@ -25,6 +26,17 @@ export async function markFixed(service: Db, adminCreatorId: string, id: string)
   const { data, error } = await service.rpc("app_error_resolve", { p_creator: adminCreatorId, p_id: id });
   if (error) throw fromDbError(error);
   if (!data) throw new DomainError("not_found", "We couldn't find that error.");
+}
+
+/**
+ * An administrator's test: a made-up failure logged like any other, so it proves the whole way to the inbox. The last test
+ * is marked fixed first, because one that returns after being fixed is emailed again; there is only ever one row.
+ */
+export async function raiseTestAlert(service: Db, adminCreatorId: string, requestId: string): Promise<void> {
+  const { data, error } = await service.from("app_errors").select("id").eq("event", TEST_ALERT).is("resolved_at", null).limit(1);
+  if (error) throw fromDbError(error);
+  if (data[0]) await markFixed(service, adminCreatorId, data[0].id);
+  log("error", TEST_ALERT, { error: "An administrator asked for this test. Nobody was affected.", requestId });
 }
 
 /** Anything not seen for 90 days goes (docs/compliance/privacy.md). */

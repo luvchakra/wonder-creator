@@ -38,6 +38,7 @@ describe("one kind of failure", () => {
   it("has a plain title", () => {
     expect(failureTitle("page.failed", null)).toBe("A page didn’t load");
     expect(failureTitle("api.error", "provider_failed: 500")).toBe("A connected service failed");
+    expect(failureTitle("alerts.test", null)).toBe("Test alert, nothing is broken");
     expect(failureTitle("anything", null)).toBe("Something failed");
   });
 });

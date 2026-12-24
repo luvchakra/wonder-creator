@@ -12,6 +12,7 @@ test.describe("App errors", () => {
     await page.goto("/settings/errors");
     await expect(page.getByRole("heading", { name: "App errors" })).toHaveCount(0);
     expect((await page.request.patch(`/api/v1/admin/errors/${randomUUID()}`)).status()).toBe(404);
+    expect((await page.request.post("/api/v1/admin/errors/test")).status()).toBe(404);
   });
 
   test("an administrator sees what broke and marks it fixed", async ({ page }) => {

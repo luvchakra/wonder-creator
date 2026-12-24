@@ -66,8 +66,12 @@ export function failureOf(event: string, fields: Record<string, unknown>, hash: 
   return { fingerprint: hash(JSON.stringify([event, route, detail])), event: event.slice(0, 80), route: route?.slice(0, 200) ?? null, detail, ref: str(fields.requestId)?.slice(0, 80) ?? null };
 }
 
+/** What an administrator's "Send a test alert" is logged as. */
+export const TEST_ALERT = "alerts.test";
+
 /** In plain words, what went wrong. */
 export function failureTitle(event: string, detail: string | null): string {
+  if (event === TEST_ALERT) return "Test alert, nothing is broken";
   if (event.startsWith("page.")) return "A page didn’t load";
   if (event.startsWith("mail.")) return "An email couldn’t be sent";
   if (event.startsWith("jobs.")) return "Background work failed";

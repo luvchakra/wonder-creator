@@ -2,6 +2,7 @@ import { EmptyNote, PageTitle, chipBase, cn } from "@wonder/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MarkFixed } from "@/components/app-errors/mark-fixed";
+import { TestAlert } from "@/components/app-errors/test-alert";
 import { BackLink } from "@/components/back-link";
 import { RelativeTime } from "@/components/client-time";
 import { PaletteScope } from "@/components/creative-palette";
@@ -33,7 +34,9 @@ export default async function AppErrorsPage({ searchParams }: { searchParams: Pr
         <PageTitle title="App errors" subtitle="What broke for people using Wonder Creator. Never who, or what they wrote." className="mb-2 sm:mb-3" />
         <p className="text-[13px] text-ink-muted">
           {alertsByEmail(env) ? (
-            "You’re emailed when something new breaks, then at most once a day while it goes on."
+            <>
+              You’re emailed when something new breaks, then at most once a day while it goes on. <TestAlert />
+            </>
           ) : (
             <>
               Alerts aren’t emailed yet: no mailbox is connected.{" "}

@@ -444,6 +444,7 @@ in `app_errors` (migration …107), listed for platform administrators in Settin
 new once a mailbox is connected. Never who it happened to, or what they wrote. Checked by making a page and a request fail
 in a production build: both were recorded and emailed. Failed Contact and Kindle emails and background work that fails for
 good are caught too. docs/app-errors.md.
+Send a test alert, on the same page, raises a made-up failure that goes the same way, to check that alerts really arrive.
 
 ## Small versions of pictures (owner, 24 Dec 2026)
 Cards, covers and avatars load a version near the size they're shown at instead of the stored original. Made on first

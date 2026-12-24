@@ -9,6 +9,7 @@ const ENV = { WONDERCREATOR_PLATFORM_ADMIN_EMAILS: "admin@example.com", SMTP_HOS
 
 import { DomainError, log, setErrorSink } from "@wonder/core";
 import { alertRecipients, reportLogged, reportRequestError, timesToCount } from "./report";
+import { raiseTestAlert } from "./service";
 
 const page = { routePath: "/(studio)/books/[id]", routeType: "render" };
 let n = 0;
@@ -32,6 +33,21 @@ describe("reporting", () => {
     await vi.waitFor(() => expect(sendMail).toHaveBeenCalledOnce());
     expect(rpc).toHaveBeenCalledWith("app_error_record", expect.objectContaining({ p_event: "api.unhandled", p_route: "/api/v1/books", p_ref: "r1", p_times: 1 }));
     expect(sendMail.mock.calls[0]![0]).toMatchObject({ to: ["admin@example.com"], subject: "[Wonder Creator] Something a creator did failed: /api/v1/books" });
+  });
+
+  it("sends an administrator's test the same way, after settling the last one", async () => {
+    setErrorSink(reportLogged);
+    const steps: string[] = [];
+    rpc.mockImplementation(async (name: string) => {
+      steps.push(name);
+      return { data: name === "app_error_resolve" ? true : [{ tell: true, seen: 2 }], error: null };
+    });
+    const last = { select: () => last, eq: () => last, is: () => last, limit: async () => ({ data: [{ id: "old" }], error: null }) };
+    await raiseTestAlert({ rpc, from: () => last } as never, "admin", "r2");
+    await vi.waitFor(() => expect(sendMail).toHaveBeenCalledOnce());
+    expect(steps).toEqual(["app_error_resolve", "app_error_record"]);
+    expect(sendMail.mock.calls[0]![0].subject).toBe("[Wonder Creator] Test alert, nothing is broken");
+    expect(sendMail.mock.calls[0]![0].text).toContain("Nobody was affected");
   });
 
   it("counts without emailing when the team already knows", async () => {
