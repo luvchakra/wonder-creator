@@ -3,7 +3,7 @@ import { MAX_UPLOAD_BYTES } from "@wonder/core/server";
 import { suggestDejaVusFromText, suggestNewDejaVu } from "@wonder/creator-moments";
 import type { Db } from "@wonder/db";
 import { selectProvider } from "@wonder/creator-brain";
-import { processIntake, receiveFile, receiveText, type IntakeDeps } from "@wonder/creator-send";
+import { dropIncoming, processIntake, receiveFile, receiveText, receiveUploadedObject, type IntakeDeps } from "@wonder/creator-send";
 import { after } from "next/server";
 import { z } from "zod";
 import { readForm, withApi } from "@/lib/api";
@@ -15,10 +15,23 @@ import { flagOn } from "@/lib/features";
 export const maxDuration = 120;
 
 const MAX_VOICE_SECONDS = 20 * 60;
+const seconds = (v: unknown) => Math.min(MAX_VOICE_SECONDS, Math.max(0, Number(v) || 0));
+/** Past this, a voice receipt with no Material belongs to a request that died before saving (it can't run longer). */
+const CLAIM_STALE_MS = (maxDuration + 30) * 1000;
+
+const bodySchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("note"), clientId: z.string().uuid(), text: z.string().max(200000) }),
+  z.object({ kind: z.literal("voice"), clientId: z.string().uuid(), path: z.string().max(200), seconds: z.number(), type: z.string().max(100) }),
+]);
+type Input =
+  | { kind: "note"; clientId: string; text: string }
+  | { kind: "voice"; clientId: string; type: string; seconds: number; file: File | null; path: string | null };
 
 /**
  * POST /api/v1/capture — Quick Capture from Home (docs/phases/02-home-quick-capture.md §6).
- *   JSON `{kind: "note", clientId, text}` or multipart `kind=voice, clientId, file, seconds`.
+ *   JSON `{kind: "note", clientId, text}`, multipart `clientId, file, seconds` for a short recording, or JSON
+ *   `{kind: "voice", clientId, path, seconds, type}` for one already uploaded to storage (/api/v1/send/uploads): the
+ *   host refuses request bodies over ~4.5 MB.
  * Capture first, organise later: the original is saved now (a Material, whose Moment the database makes), and the
  * rest — understanding, transcription, DejaVu suggestions — continues after the response. `clientId` is made on the
  * device when Save is tapped, so a retry (slow upload, a note saved offline and synced later) lands exactly once.
@@ -28,7 +41,7 @@ export const POST = withApi(
     const multipart = (req.headers.get("content-type") ?? "").includes("multipart/form-data");
     const len = Number(req.headers.get("content-length") ?? 0);
     if (len > MAX_UPLOAD_BYTES + 64_000) throw new DomainError("payload_too_large", "That recording is too long to save in one go.");
-    let input: { kind: "note"; clientId: string; text: string } | { kind: "voice"; clientId: string; file: File; seconds: number };
+    let input: Input;
     if (multipart) {
       const form = await readForm(req);
       const file = form.get("file");
@@ -37,22 +50,33 @@ export const POST = withApi(
         kind: "voice",
         clientId: z.string().uuid().parse(form.get("clientId")),
         file,
-        seconds: Math.min(MAX_VOICE_SECONDS, Math.max(0, Number(form.get("seconds")) || 0)),
+        path: null,
+        type: file.type,
+        seconds: seconds(form.get("seconds")),
       };
     } else {
-      const b = z.object({ kind: z.literal("note"), clientId: z.string().uuid(), text: z.string().max(200000) }).parse(await req.json().catch(() => ({})));
-      if (!b.text.trim()) throw new DomainError("validation", "Write something first.");
-      input = b;
+      const b = bodySchema.parse(await req.json().catch(() => ({})));
+      if (b.kind === "note" && !b.text.trim()) throw new DomainError("validation", "Write something first.");
+      input = b.kind === "note" ? b : { ...b, file: null, seconds: seconds(b.seconds) };
     }
 
     const service = serviceClient();
     // Exactly once: the receipt is claimed before anything is saved; a retry finds it.
     const claim = await service.from("capture_receipts").insert({ creator_id: creatorId, client_id: input.clientId, kind: input.kind });
     if (claim.error?.code === "23505") {
-      const { data } = await db.from("capture_receipts").select("material_id").eq("client_id", input.clientId).maybeSingle();
-      return { materialId: data?.material_id ?? null, momentId: data?.material_id ? await momentFor(db, data.material_id) : null, duplicate: true };
-    }
-    if (claim.error) throw new DomainError("internal", "We couldn't save that. Try again.", { cause: claim.error });
+      const { data } = await db.from("capture_receipts").select("material_id, created_at").eq("client_id", input.clientId).maybeSingle();
+      // A recording is only "already saved" once there's a Material: the device lets go of its copy on that answer.
+      const unsaved = input.kind === "voice" && !data?.material_id;
+      const takeOver =
+        unsaved && data && Date.now() - Date.parse(data.created_at) > CLAIM_STALE_MS
+          ? await service.from("capture_receipts").update({ created_at: new Date().toISOString() }).eq("creator_id", creatorId).eq("client_id", input.clientId).eq("created_at", data.created_at).is("material_id", null).select("client_id")
+          : null;
+      if (!takeOver?.data?.length) {
+        if (input.kind === "voice" && input.path) await dropIncoming({ service, creatorId }, input.path);
+        if (unsaved) throw new DomainError("conflict", "It's still being saved from an earlier try. Give it a couple of minutes.");
+        return { materialId: data?.material_id ?? null, momentId: data?.material_id ? await momentFor(db, data.material_id) : null, duplicate: true };
+      }
+    } else if (claim.error) throw new DomainError("internal", "We couldn't save that. Try again.", { cause: claim.error });
 
     // Saving the original needs no model, so the creator's own key isn't looked up (1-2 round trips) before it: the
     // background work below resolves it once it's needed.
@@ -66,8 +90,11 @@ export const POST = withApi(
         materialId = items.find((i) => i.material_id)?.material_id ?? null;
       } else {
         const when = new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
-        const ext = input.file.type.includes("mp4") ? "m4a" : input.file.type.includes("ogg") ? "ogg" : "webm";
-        const item = await receiveFile(deps, { batchId: input.clientId, bytes: new Uint8Array(await input.file.arrayBuffer()), filename: `Voice note ${when}.${ext}`, kind: "voice" });
+        const ext = input.type.includes("mp4") ? "m4a" : input.type.includes("ogg") ? "ogg" : "webm";
+        const about = { batchId: input.clientId, filename: `Voice note ${when}.${ext}`, kind: "voice" as const };
+        const item = input.file
+          ? await receiveFile(deps, { ...about, bytes: new Uint8Array(await input.file.arrayBuffer()) })
+          : await receiveUploadedObject(deps, { ...about, path: input.path! });
         intakeIds = [item.id];
         materialId = item.material_id;
         if (materialId && input.seconds) {

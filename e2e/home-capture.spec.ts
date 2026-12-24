@@ -175,6 +175,49 @@ test.describe("Quick Capture", () => {
     await expect(page.getByRole("region", { name: "Quick Capture" }).getByRole("status")).toContainText("Transcription unavailable", { timeout: 30_000 });
   });
 
+  test("a long recording goes straight to storage; one that can't be saved is kept, and saves itself later", async ({ page, consoleGuard }) => {
+    consoleGuard.allow(/ERR_FAILED .*\/object\/upload\/sign\//);
+    await fakeMicrophone(page, true);
+    // A real recording, made as big as a full-length one (~19 MB): the container's header stays, silence follows.
+    await page.addInitScript(() => {
+      const Real = window.Blob;
+      window.Blob = new Proxy(Real, {
+        construct: (T, [parts, opts]: [BlobPart[], BlobPropertyBag | undefined]) =>
+          new T(opts?.type?.startsWith("audio/") && parts.length > 1 ? [...parts, new Uint8Array(19 * 1024 * 1024)] : parts, opts),
+      });
+    });
+    // The live host refuses bodies over 4.5 MB; storage is unreachable at first.
+    await page.route("**/api/v1/capture", (r) => ((r.request().postDataBuffer()?.byteLength ?? 0) > 4_500_000 ? r.fulfill({ status: 413, body: "Request Entity Too Large" }) : r.continue()));
+    await page.route("**/storage/v1/object/upload/sign/**", (r) => r.abort());
+    await page.goto("/");
+    await page.getByRole("button", { name: "Voice note" }).click();
+    const sheet = capture(page);
+    await expect(sheet.getByRole("button", { name: "Stop" })).toBeEnabled();
+    await page.waitForTimeout(1200);
+    await sheet.getByRole("button", { name: "Stop" }).click();
+    await expect(sheet.getByRole("alert")).toContainText("kept on this device", { timeout: 30_000 });
+
+    // Leaving loses nothing: Home says it's waiting, even after a reload.
+    await page.reload();
+    const home = page.getByRole("region", { name: "Quick Capture" });
+    await expect(home.getByText(/A recording hasn't been saved yet/)).toBeVisible({ timeout: 30_000 });
+
+    await page.unroute("**/storage/v1/object/upload/sign/**");
+    await home.getByRole("button", { name: "Try again" }).click();
+    await expect(home.getByRole("status").filter({ hasText: "Your recording is saved now." })).toBeVisible({ timeout: 60_000 });
+    await expect(home.getByText(/hasn't been saved yet/)).toHaveCount(0);
+
+    // Saved once, whole, and nothing is left to send again.
+    const { items } = (await (await page.request.get("/api/v1/captures?kind=voice&limit=30")).json()) as { items: Array<{ id: string; mediaUrl: string }> };
+    expect(items).toHaveLength(1);
+    const bytes = await (await page.request.get(items[0]!.mediaUrl)).body();
+    expect(bytes.byteLength).toBeGreaterThan(19 * 1024 * 1024);
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Voice note" })).toBeVisible();
+    await page.waitForTimeout(1000);
+    await expect(home.getByText(/kept on this device/)).toHaveCount(0);
+  });
+
   test("looking back: what was caught is all in My captures, by day", async ({ page }) => {
     await fakeMicrophone(page, true);
     await page.goto("/");
