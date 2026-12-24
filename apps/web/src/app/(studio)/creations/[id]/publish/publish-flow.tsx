@@ -373,7 +373,7 @@ export function PublishFlow(props: {
                 </ul>
               ) : null}
               {when === "later" ? (
-                <Field label="Publish at" htmlFor="pub-at" hint="Scheduled publications are sent by our publishing run once this time has passed; it runs daily, so allow up to a day.">
+                <Field label="Publish at" htmlFor="pub-at" hint="It goes out within a few minutes of this time.">
                   <Input id="pub-at" type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} />
                 </Field>
               ) : null}

@@ -1,7 +1,6 @@
 import { isDomainError, log } from "@wonder/core";
 import { advanceTrendRenders, indexStaleSubjects, runImageGeneration, runImageRevision, selectProvider, sweepTrendMedia } from "@wonder/creator-brain";
 import { processIntake } from "@wonder/creator-send";
-import { attemptPublication, duePublications } from "@wonder/creator-studio";
 import { NextResponse, type NextRequest } from "next/server";
 import { mirrorSoundtrack } from "@wonder/creator-soundtrack/server";
 import { imageWorkerDeps } from "@/lib/images";
@@ -9,6 +8,8 @@ import { runSyncJobs } from "@wonder/creator-sources/server";
 import { connectors } from "@/lib/sources";
 import { purgeAppErrors } from "@/lib/app-errors/service";
 import { cronAuthorized } from "@/lib/cron-auth";
+import { ownOrigin } from "@/lib/own-origin";
+import { sendDuePublications, tellPublicationTimer } from "@/lib/scheduled-publications";
 import { serviceClient } from "@/lib/supabase/service";
 import { trendDeps } from "@/lib/trends";
 
@@ -22,6 +23,9 @@ export const maxDuration = 300;
 async function run(req: NextRequest) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: { code: "forbidden" } }, { status: 403 });
   const service = serviceClient();
+  // Scheduled publications the timer missed go first: they're already late. Then remind the timer where this app lives.
+  const published = await sendDuePublications(ownOrigin() ?? req.nextUrl.origin);
+  await tellPublicationTimer();
   const cleaned = await service.rpc("huddle_cleanup_stale", { p_timeout_seconds: 90 });
   const { data: jobs } = await service
     .from("jobs")
@@ -72,16 +76,6 @@ async function run(req: NextRequest) {
     log("error", "jobs.sources_failed", { error: e instanceof Error ? e.name : "unknown" });
     return { ran: 0 };
   });
-  // Scheduled publications whose time has come (each already approved by its creator).
-  const published: Array<{ id: string; status: string }> = [];
-  for (const due of await duePublications(service).catch(() => [])) {
-    try {
-      const p = await attemptPublication({ service, creatorId: due.creator_id, appOrigin: req.nextUrl.origin }, due.id);
-      published.push({ id: p.id, status: p.status });
-    } catch (e) {
-      log("error", "jobs.publication_failed", { publicationId: due.id, error: isDomainError(e) ? e.code : "internal" });
-    }
-  }
   // Trend Kit: clips whose hand-over between passes broke, then rendered videos past their keep time (docs/trend-kit.md).
   const trends = await advanceTrendRenders(await trendDeps(), { deadlineAt: Date.now() + 60_000 }).catch(() => ({ pending: -1 }));
   const trendMediaRemoved = await sweepTrendMedia(service).catch((e) => {

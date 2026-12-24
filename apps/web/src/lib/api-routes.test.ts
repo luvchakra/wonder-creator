@@ -15,9 +15,10 @@ const named = (test: (source: string) => boolean) => routes.filter((r) => test(r
 describe("API routes", () => {
   it("are all found", () => expect(routes.length).toBeGreaterThan(200));
 
-  it("go through withApi, except the two background jobs and signed media links", () => {
-    expect(named((s) => !s.includes("withApi"))).toEqual(["v1/jobs/run", "v1/media/[id]", "v1/trend-runs/work"]);
+  it("go through withApi, except the three background jobs and signed media links", () => {
+    expect(named((s) => !s.includes("withApi"))).toEqual(["v1/jobs/run", "v1/media/[id]", "v1/publications/run", "v1/trend-runs/work"]);
     expect(named((s) => s.includes("cronAuthorized(req)"))).toEqual(["v1/jobs/run", "v1/trend-runs/work"]);
+    expect(named((s) => s.includes("await publicationTimerAuthorized(req)"))).toEqual(["v1/publications/run"]);
   });
 
   it("don't export a handler that bypasses the wrapper", () => {

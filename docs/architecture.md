@@ -55,6 +55,14 @@ moderation reports survive. Public discovery uses `live_huddle_cards()` (safe me
 every 25 s, stale after 90 s (throttled sweep + cron). Media plane: LiveKit tokens are issued only to joined
 participants; audio/video never pass through app servers. Without LiveKit, rooms are text-only and say so.
 
+## Scheduled publications
+The hosting plan runs `/api/v1/jobs/run` once a day, so the database keeps the time (migration …120): `pg_cron` runs
+`app.publication_tick()` every minute, and only when a scheduled publication is due it calls `POST
+/api/v1/publications/run` through `pg_net`. The call carries a random pass that works once and lasts five minutes (only
+its hash is kept), so there is no secret to configure. The app tells the timer its address, from configuration
+(`ownOrigin`), when a post is scheduled and in the daily job. The daily job also sends anything the timer missed. A post
+is claimed before it's sent, so no two passes send the same one.
+
 ## Data model highlights
 
 `tenants`, `creators` (+ normalised facets), `creator_voice_profiles`, `creator_boundaries`,

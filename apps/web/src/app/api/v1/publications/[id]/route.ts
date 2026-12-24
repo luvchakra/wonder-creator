@@ -1,7 +1,9 @@
 import { DomainError } from "@wonder/core";
 import { approvePublication, attemptPublication, cancelPublication, updatePublication } from "@wonder/creator-studio";
+import { after } from "next/server";
 import { z } from "zod";
 import { readJson, requireUuid, withApi } from "@/lib/api";
+import { tellPublicationTimer } from "@/lib/scheduled-publications";
 import { serviceClient, serviceConfigured } from "@/lib/supabase/service";
 
 export const maxDuration = 60;
@@ -21,7 +23,10 @@ export const POST = withApi<{ id: string }>(async ({ db, creatorId, req }, { id 
   if (!serviceConfigured()) throw new DomainError("provider_unavailable", "Publishing isn't set up on this server yet.");
   if (action === "approve") {
     const approved = await approvePublication(db, publicationId);
-    if (approved.status === "scheduled") return { publication: approved };
+    if (approved.status === "scheduled") {
+      after(tellPublicationTimer);
+      return { publication: approved };
+    }
   } else {
     // Only the creator's own failed publication can be retried; RLS decides what they can see.
     const { data } = await db.from("publications").select("status").eq("id", publicationId).maybeSingle();

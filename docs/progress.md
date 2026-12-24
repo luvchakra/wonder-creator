@@ -456,3 +456,7 @@ administrator types, and names what to fix when the mail server refuses. docs/bo
 
 ## Sign-up and password reset emails (owner, 24 Dec 2026)
 Links in both emails open `/auth/confirm`, which works in any browser and waits for a button press; two-step accounts can reset; signing in before confirming sends a new link. The live Supabase settings it needs (mailbox, lowercase addresses, templates) are listed in `docs/sign-in-emails.md`.
+
+## Scheduled posts on time (Kunal, 24 Dec 2026)
+The database's own timer checks every minute and has the app send posts that are due; before, they waited for the daily
+job. docs/architecture.md › Scheduled publications.

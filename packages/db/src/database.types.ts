@@ -5218,6 +5218,12 @@ isOneToOne: false
               "creator_id": string,"decided_at": string,"decision": string,"name": string,"note": string
             }[]
                            },
+"publication_timer_origin":
+{ Args: { "p_origin": string }; Returns: undefined
+                           },
+"publication_timer_redeem":
+{ Args: { "p_pass": string }; Returns: boolean
+                           },
 "rate_limit_hit":
 { Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
                            },

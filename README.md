@@ -85,7 +85,7 @@ See `.env.example`. Server-only secrets (`SUPABASE_SECRET_KEY`, `WONDERCREATOR_A
 1. Create a Supabase project and run `npx supabase db push` (migrations in `supabase/migrations`).
 2. Import the repo in Vercel with **Root Directory = `apps/web`**.
 3. Set env vars from `.env.example`. `CRON_SECRET` protects `/api/v1/jobs/run` (Vercel Cron sends it automatically).
-   The bundled cron runs daily (Hobby-compatible); on Pro, schedule it every 5 minutes.
+   The bundled cron runs daily (Hobby-compatible). Scheduled publications don't wait for it: the database's timer sends them.
 4. Optional: set `LIVEKIT_URL` / `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` for Huddle voice and video.
 
 More: [architecture](docs/architecture.md) · [security](docs/security.md) · [decisions](docs/decisions.md) ·
