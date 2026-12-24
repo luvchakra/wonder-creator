@@ -3,7 +3,7 @@ import { AUTONOMY_DOMAINS, AUTONOMY_LEVELS, type AutonomyDomain, type AutonomyLe
 import { CONTACT_PREFERENCES, EXCLUSIVITY, RATE_VISIBILITY, WORK_MODES } from "@wonder/creator-identity/collaboration-options";
 import { DISCIPLINES, EXPERIMENTATION, FORMALITY, LANGUAGES, SUGGESTED_AVOID, SUGGESTED_PRESERVE, TONES, VISUAL_STYLES, WRITING_STYLES } from "@wonder/creator-identity/vocabulary";
 import { Avatar, Badge, Button, ChoiceChip, ConfirmDialog, Dialog, DialogContent, Field, Input, Select, Switch, TagInput, Textarea, buttonClasses, cn } from "@wonder/ui";
-import { BadgeCheck, BookOpen, Brain, Briefcase, Download, FolderSync, Handshake, Inbox, KeyRound, Palette, Plug, Shield, SlidersHorizontal, Sparkles, UserRound, TriangleAlert } from "lucide-react";
+import { BadgeCheck, BookOpen, Brain, Briefcase, Download, FileLock2, Flag, FolderSync, Handshake, Inbox, KeyRound, Palette, Plug, Shield, SlidersHorizontal, Sparkles, UserRound, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -74,6 +74,8 @@ type Props = {
   readiness: { ai: { provider: string; live: boolean; note: string }; mediaConfigured: boolean; payments: { stripe: boolean; razorpay: boolean; any: boolean } };
   /** Platform administrators also see the settings that run Wonder Creator itself (Careers). */
   platformAdmin?: boolean;
+  /** For administrators: how many reports and privacy requests wait for them. */
+  waiting?: { reports: number; privacy: number } | null;
   /** The creator's Kindle settings; absent while Books is off. */
   kindle?: KindleSettings | null;
 };
@@ -119,6 +121,22 @@ export function SettingsView(props: Props) {
           <Link href="/settings/connections" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
             <span className={NAV_PILL}>
               <Plug className="size-4" aria-hidden /> Platform connections
+            </span>
+          </Link>
+        ) : null}
+        {props.platformAdmin ? (
+          <Link href="/settings/reports" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
+            <span className={NAV_PILL}>
+              <Flag className="size-4" aria-hidden /> Reports
+              {props.waiting?.reports ? <span className="font-medium text-accent-ink">· {props.waiting.reports} waiting</span> : null}
+            </span>
+          </Link>
+        ) : null}
+        {props.platformAdmin ? (
+          <Link href="/settings/privacy-requests" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
+            <span className={NAV_PILL}>
+              <FileLock2 className="size-4" aria-hidden /> Privacy requests
+              {props.waiting?.privacy ? <span className="font-medium text-accent-ink">· {props.waiting.privacy} waiting</span> : null}
             </span>
           </Link>
         ) : null}

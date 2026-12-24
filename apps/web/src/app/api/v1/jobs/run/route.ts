@@ -9,6 +9,7 @@ import { runSyncJobs } from "@wonder/creator-sources/server";
 import { connectors } from "@/lib/sources";
 import { purgeAppErrors } from "@/lib/app-errors/service";
 import { cronAuthorized } from "@/lib/cron-auth";
+import { remindOfDueRequests } from "@/lib/privacy-requests/service";
 import { serviceClient } from "@/lib/supabase/service";
 import { trendDeps } from "@/lib/trends";
 
@@ -92,6 +93,8 @@ async function run(req: NextRequest) {
   await purgeAppErrors(service);
   const retention = await service.rpc("run_retention");
   if (retention.error) log("error", "jobs.retention_failed", { error: retention.error.message.slice(0, 200) });
+  // The promised 30 days: administrators hear of privacy requests due within a week or late.
+  await remindOfDueRequests(service).catch((e) => log("error", "jobs.privacy_reminder_failed", { error: e instanceof Error ? e.name : "unknown" }));
   // Financial controls: reconcile ledger, orders, refunds, business records and provider events — docs/compliance/financial-controls.md.
   const reconciliation = await service.rpc("run_reconciliation");
   if (reconciliation.error) log("error", "jobs.reconciliation_failed", { error: reconciliation.error.message.slice(0, 200) });

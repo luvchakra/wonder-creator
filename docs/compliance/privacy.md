@@ -76,11 +76,11 @@ own address). To answer a request about one, find it by email (`select * from co
 export or delete the row, and set `handled_at` when answered. The daily retention run removes them after 12 months.
 
 ## Handling a privacy request (operator runbook)
-1. Requests appear in `privacy_requests` (status `received`, `due_at` set). Query open ones ordered by `due_at`.
+1. Requests appear in Settings › Privacy requests (platform administrators; docs/moderation.md), soonest due first. Each is
+   emailed to them when it comes in, with a daily reminder from a week before it is due.
 2. Verify the requester is the account holder (they filed it signed in; for nominations, verify the nominee's identity
    and authority out of band).
-3. Set `status = 'in_progress'` (service role); act; set `status = 'completed'` or `'rejected'` with a plain `response`.
-   Status changes are audited automatically and `closed_at` is stamped.
+3. Mark it in progress; act; then answer it there (done or declined) with a plain answer, which is final. Status changes are audited automatically and `closed_at` is stamped.
 4. Rejections must give the reason and how to complain (Data Protection Board / supervisory authority).
 
 ## Personal data breach procedure
