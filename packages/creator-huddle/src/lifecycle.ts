@@ -21,6 +21,15 @@ export function viewState(s: ServerHuddleSnapshot): HuddleViewState {
   return "live";
 }
 
+/**
+ * Did the host remove them, rather than them leaving or dropping off? A removal stamps `left_at` a day back, so that
+ * they can't walk straight back in (`huddle_remove_participant`); leaving and going quiet never stamp it before
+ * the last sign of life.
+ */
+export function wasRemoved(p: { status: string; left_at: string | null; last_seen_at: string }): boolean {
+  return p.status === "left" && !!p.left_at && Date.parse(p.left_at) < Date.parse(p.last_seen_at);
+}
+
 export function formatElapsed(startedAt: string, now: Date = new Date()): string {
   const secs = Math.max(0, Math.floor((now.getTime() - new Date(startedAt).getTime()) / 1000));
   const h = Math.floor(secs / 3600);

@@ -1,3 +1,4 @@
+import { wasRemoved } from "@wonder/creator-huddle/lifecycle";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   adminClient,
@@ -420,6 +421,9 @@ describe("host-only controls", () => {
     expectOk(await host.client.rpc("huddle_remove_participant", { p_huddle: h, p_creator: member.creatorId }));
     expect(await participant(h, member.creatorId)).toEqual({ role: "member", status: "left" });
     expectDenied(await member.client.rpc("huddle_enter", { p_huddle: h }), "42501");
+    // The app tells a removal from leaving by this stamp (`wasRemoved`), and the removed person can read their own.
+    const own = expectOk(await member.client.from("huddle_participants").select("status, left_at, last_seen_at").eq("huddle_id", h).eq("creator_id", member.creatorId).single());
+    expect(wasRemoved(own)).toBe(true);
     expect(expectOk(await member.client.from("huddle_messages").select("id").eq("huddle_id", h))).toHaveLength(0);
     expectOk(await host.client.rpc("huddle_end", { p_huddle: h }));
   });

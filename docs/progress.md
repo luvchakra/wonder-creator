@@ -453,3 +453,8 @@ the browser as well. docs/performance.md › Small pictures.
 ## Test email (Kunal, 24 Dec 2026)
 Settings › Platform connections › Email has Send test email: it sends one message from the saved mailbox to an address the
 administrator types, and names what to fix when the mail server refuses. docs/books.md › Send to Kindle.
+
+## Remove someone from a Huddle (Kunal, 24 Dec 2026)
+The host opens More › Remove someone. The person leaves at once, loses the chat, and is told the host removed them; their
+voice and video token is revoked. They can't walk back in: they have to ask again, and the request says "Removed by the
+host earlier". `wasRemoved` in `packages/creator-huddle/src/lifecycle.ts`.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatElapsed, participantLine, viewState } from "./lifecycle";
+import { formatElapsed, participantLine, viewState, wasRemoved } from "./lifecycle";
 
 describe("viewState", () => {
   it("never shows a dissolved huddle as live", () => {
@@ -13,6 +13,17 @@ describe("viewState", () => {
     expect(viewState({ status: "live", myParticipantStatus: "joined", myPendingRequest: false })).toBe("joined");
     expect(viewState({ status: "live", myParticipantStatus: "joined", myPendingRequest: false, leaving: true })).toBe("leaving");
     expect(viewState({ status: "dissolving", myParticipantStatus: "joined", myPendingRequest: false })).toBe("dissolving");
+  });
+});
+
+describe("wasRemoved", () => {
+  const last_seen_at = "2026-12-24T12:00:00Z";
+  it("tells a removal from leaving, going quiet and being let back in", () => {
+    expect(wasRemoved({ status: "left", left_at: "2026-12-23T12:00:20Z", last_seen_at })).toBe(true);
+    expect(wasRemoved({ status: "left", left_at: "2026-12-24T12:00:20Z", last_seen_at })).toBe(false);
+    expect(wasRemoved({ status: "left", left_at: last_seen_at, last_seen_at })).toBe(false);
+    expect(wasRemoved({ status: "joining", left_at: null, last_seen_at })).toBe(false);
+    expect(wasRemoved({ status: "joined", left_at: null, last_seen_at })).toBe(false);
   });
 });
 
