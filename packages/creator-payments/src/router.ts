@@ -1,4 +1,5 @@
 import { DomainError } from "@wonder/core";
+import { providerFor } from "./money";
 import { RazorpayProvider } from "./providers/razorpay";
 import { StripeProvider } from "./providers/stripe";
 import type { FetchLike, PaymentProvider, ProviderName } from "./providers/types";
@@ -32,13 +33,10 @@ export function providerByName(name: ProviderName, config: PaymentsConfig, fetch
   throw new DomainError("provider_unavailable", "Payments aren't connected.");
 }
 
-/**
- * Which provider collects a payment: Razorpay for INR (UPI, Indian cards, netbanking) when it's connected; Stripe for
- * every other currency, and for INR when Razorpay isn't connected. Deterministic, so a retry picks the same one.
- */
+/** The provider that collects a payment (`providerFor`), or an honest refusal. Deterministic, so a retry picks the same one. */
 export function chooseProvider(currency: string, config: PaymentsConfig): ProviderName {
   const c = currency.toUpperCase();
-  if (c === "INR" && config.razorpay) return "razorpay";
-  if (config.stripe) return "stripe";
+  const name = providerFor(c, paymentsReadiness(config));
+  if (name) return name;
   throw new DomainError("provider_unavailable", c === "INR" || !config.razorpay ? "Payments aren't connected." : `Payments in ${c} aren't connected.`);
 }

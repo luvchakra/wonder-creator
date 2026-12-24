@@ -957,7 +957,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         keywords: ["fee", "payment", "pay", "money", "licence payments", "price", "currency", "paid", "not connected", "payout", "business"],
         body: [
           "When you set a fee on a license, it is recorded as one of its terms.",
-          "Whether a payment can be taken online depends on a payment service being connected. Settings › Privacy & Security › Account shows Licence payments as Connected or Not connected. While it says Not connected, Wonder Creator doesn’t collect or move money for a license, and no payment is pretended.",
+          "Whether a payment can be taken online depends on a payment service being connected. Settings › Privacy & Security › Account shows Licence payments as Connected or Not connected. While it says Not connected, Wonder Creator doesn’t collect or move money for a license: the license shows its fee and “Online payment isn’t connected”, with no button to pay. Everything else about the license works as usual.",
           "Card and bank details, where payments are connected, are entered only on the payment provider’s own page.",
         ],
         links: [{ label: "Privacy & Security settings", href: "/settings?section=privacy" }],
@@ -1253,7 +1253,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Open a position to read it, share it, or apply. Add your name, email and a link to your résumé (Google Drive, Dropbox, LinkedIn or your own site), and tick the box to agree to how your application is kept.",
           "You get an email confirming it, with a link to follow your application. That page shows its status and lets you withdraw it while that's still possible.",
         ],
-        notes: ["Applications are handled by our hiring team's own system, not kept in your Wonder Creator account. If Careers says it isn't set up or is unavailable, try again later."],
+        notes: ["Applications are handled by our hiring team's own system, not kept in your Wonder Creator account. If Careers says it's unavailable, try again later."],
         links: [{ label: "Careers", href: "/careers" }],
       },
     ],

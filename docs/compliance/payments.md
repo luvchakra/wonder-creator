@@ -13,7 +13,8 @@ other currency, and INR when Razorpay isn't connected). Implementation: `package
 | `RAZORPAY_WEBHOOK_SECRET` | Razorpay → Webhooks → `https://<app>/api/v1/payments/webhooks/razorpay`, events `payment_link.paid`, `payment_link.expired`, `payment_link.cancelled`, `refund.processed`, `refund.failed` |
 
 A provider counts as connected only when all of its variables are set. Unconnected: "Payments aren't connected" (503),
-Settings shows "Not connected" — never a simulated payment.
+Settings shows "Not connected" — never a simulated payment. A licence then shows its fee and "Online payment isn't
+connected", with no Pay, Copy payment link or Refund (`providerFor`, per currency); no order is recorded.
 
 ## Flow
 1. **Open** — the licence owner ("Copy payment link") or licensee ("Pay ₹…") calls `POST /api/v1/payments/checkout`.
