@@ -4237,13 +4237,13 @@ isOneToOne: false
                   ]
                 },"storage_objects": {
                   Row: {
-                    "bucket": string,"created_at": string,"creator_id": string,"declared_mime_type": string | null,"id": string,"mime_type": string,"original_filename": string | null,"path": string,"privacy": Database["public"]['Enums']["privacy_class"],"security_status": string,"sha256": string,"size_bytes": number
+                    "bucket": string,"created_at": string,"creator_id": string,"declared_mime_type": string | null,"id": string,"kept_for_pages_at": string | null,"mime_type": string,"original_filename": string | null,"path": string,"privacy": Database["public"]['Enums']["privacy_class"],"security_status": string,"sha256": string,"size_bytes": number
                   }
                   Insert: {
-                    "bucket": string,"created_at"?: string,"creator_id": string,"declared_mime_type"?: string | null,"id"?: string,"mime_type": string,"original_filename"?: string | null,"path": string,"privacy"?: Database["public"]['Enums']["privacy_class"],"security_status"?: string,"sha256": string,"size_bytes": number
+                    "bucket": string,"created_at"?: string,"creator_id": string,"declared_mime_type"?: string | null,"id"?: string,"kept_for_pages_at"?: string | null,"mime_type": string,"original_filename"?: string | null,"path": string,"privacy"?: Database["public"]['Enums']["privacy_class"],"security_status"?: string,"sha256": string,"size_bytes": number
                   }
                   Update: {
-                    "bucket"?: string,"created_at"?: string,"creator_id"?: string,"declared_mime_type"?: string | null,"id"?: string,"mime_type"?: string,"original_filename"?: string | null,"path"?: string,"privacy"?: Database["public"]['Enums']["privacy_class"],"security_status"?: string,"sha256"?: string,"size_bytes"?: number
+                    "bucket"?: string,"created_at"?: string,"creator_id"?: string,"declared_mime_type"?: string | null,"id"?: string,"kept_for_pages_at"?: string | null,"mime_type"?: string,"original_filename"?: string | null,"path"?: string,"privacy"?: Database["public"]['Enums']["privacy_class"],"security_status"?: string,"sha256"?: string,"size_bytes"?: number
                   }
                   Relationships: [
                     {
@@ -5022,6 +5022,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"material_public_uses":
+{ Args: { "p_material": string }; Returns: Json
+                           },
 "mix_note_add":
 { Args: { "p_at_ms": number,"p_body": string,"p_part"?: string,"p_project": string }; Returns: string
                            },
@@ -5245,6 +5248,11 @@ isOneToOne: false
 "publication_signoff_status":
 { Args: { "p_artifact": string }; Returns: {
               "creator_id": string,"decided_at": string,"decision": string,"name": string,"note": string
+            }[]
+                           },
+"published_files_released":
+{ Args: { "p_creator": string }; Returns: {
+              "bucket": string,"id": string,"path": string
             }[]
                            },
 "rate_limit_hit":

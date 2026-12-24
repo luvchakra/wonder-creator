@@ -29,6 +29,14 @@ The in-app Profile (`/creators/<handle>`) stays separate and signed-in (§39).
 - **Changes since publishing**: when newer versions exist, the Publish page says so and offers **Update published
   version** — a new revision under the same address.
 - Unpublish takes it down everywhere; revisions are kept; publishing again brings it back at the same address.
+- **Deleting something a page shows.** A snapshot names its files, so deleting a Material could empty a live page. The
+  delete dialog (`components/delete-material-dialog.tsx`) names the pages and the creator chooses; `DELETE
+  /materials/:id` answers 409 until they do (`lib/published-files.ts`).
+  - *Keep it on the page* (`pages=keep`): the Material goes; its file stays, marked `storage_objects.kept_for_pages_at`,
+    until no live page names it. Updating a page, taking it down or deleting its Creation lets go of files nothing shows.
+  - *Take it off the page too* (`pages=remove`): each page gets a new revision without it (`withoutObjects`), Carousel
+    slides' copies included. A page left with nothing comes down. The file is deleted.
+  - Moments on the Creator Page read the Material live: they keep their words, and the dialog says so.
 - Visibility is not reuse: a public work still carries its rights.
 
 ## Experiences and renderers (§4–15)

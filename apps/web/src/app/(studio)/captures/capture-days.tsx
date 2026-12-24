@@ -1,5 +1,5 @@
 "use client";
-import { ConfirmDialog, cn } from "@wonder/ui";
+import { cn } from "@wonder/ui";
 import { Mic, Pause, Play, Trash2, Video } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -7,6 +7,7 @@ import { useNow } from "@/components/client-time";
 import { clock, useVoice, type CaptureItem } from "@/components/home/my-captures";
 import { forget } from "@/components/nav-memory";
 import { api, errorMessage } from "@/lib/client";
+import { DeleteMaterialDialog, deleteMaterialPath, type OnPages } from "@/components/delete-material-dialog";
 import { smallPicture } from "@wonder/core/pictures";
 
 /**
@@ -33,12 +34,12 @@ export function CaptureDays({ kind, initial, next: firstNext, empty }: { kind: s
     setAsking(c);
   };
 
-  async function remove() {
+  async function remove(onPages?: OnPages) {
     const c = asking;
     if (!c || removing) return;
     setRemoving(true);
     try {
-      await api(`/api/v1/materials/${c.id}?confirm=true`, { method: "DELETE" });
+      await api(deleteMaterialPath(c.id, onPages), { method: "DELETE" });
       if (player.playing === c.id) player.toggle(c.id, "");
       forget(`/materials/${c.id}`);
       setItems((cur) => cur.filter((x) => x.id !== c.id));
@@ -70,15 +71,14 @@ export function CaptureDays({ kind, initial, next: firstNext, empty }: { kind: s
 
   const days = now ? byDay(items, now) : [{ key: "all", label: null, items }];
   const dialog = (
-    <ConfirmDialog
-      open={!!asking}
-      onOpenChange={(o) => !o && setAsking(null)}
-      destructive
+    <DeleteMaterialDialog
+      materialId={asking?.id ?? null}
+      onClose={() => setAsking(null)}
       busy={removing}
+      error={removeError}
       title={asking ? `Delete this ${NOUN[asking.kind][1]}?` : ""}
-      body={removeError ?? "It's removed from your captures and Materials. Creations made from it keep their words but lose this source. This can't be undone."}
-      confirmLabel="Delete"
-      onConfirm={() => void remove()}
+      body="It's removed from your captures and Materials. Creations made from it keep their words but lose this source. This can't be undone."
+      onConfirm={(onPages) => void remove(onPages)}
     />
   );
   const status = (
