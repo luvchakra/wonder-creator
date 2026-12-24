@@ -34,6 +34,22 @@ test.describe("Licence payments", () => {
     const requestId = (await rq.json()).request.id as string;
     expect((await owner.request.post(`/api/v1/license-requests/${requestId}`, { data: { action: "approve", password: PASSWORD } })).ok()).toBe(true);
 
+    // With no provider connected, both sides keep the licence and its fee but are offered nothing to press.
+    const off = "**/api/v1/payments?licenseId=*";
+    for (const p of [payer, owner]) {
+      await p.route(off, async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, json: { ...(await response.json()), connected: { stripe: false, razorpay: false } } });
+      });
+      await p.goto(`/creations/${piece}?tab=rights`);
+      const unpayable = p.getByLabel("Licence fee");
+      await expect(unpayable).toContainText("₹1,500.00");
+      await expect(unpayable).toContainText("Online payment isn't connected");
+      await expect(unpayable.getByRole("button")).toHaveCount(0);
+      if (process.env.PAY_SHOTS) await unpayable.locator("xpath=ancestor::section[1]").screenshot({ path: `${process.env.PAY_SHOTS}/pay-off-${p === owner ? "owner" : "licensee"}.png` });
+      await p.unroute(off);
+    }
+
     // The licensee sees the fee and pays on the provider's page — here the provider refuses the test key, honestly.
     await payer.goto(`/creations/${piece}?tab=rights`);
     const fee = payer.getByLabel("Licence fee");
