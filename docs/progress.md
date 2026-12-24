@@ -444,3 +444,11 @@ in `app_errors` (migration …107), listed for platform administrators in Settin
 new once a mailbox is connected. Never who it happened to, or what they wrote. Checked by making a page and a request fail
 in a production build: both were recorded and emailed. Failed Contact and Kindle emails and background work that fails for
 good are caught too. docs/app-errors.md.
+
+## Legal pages for launch (24 Dec 2026)
+
+Kunal asked for the legal pages to be finished the way other applications do them. The Privacy notice and Terms are
+rewritten with a date, contents and numbered sections. They name who operates Wonder Creator (`lib/legal.ts`:
+`WONDERCREATOR_LEGAL_NAME`, `WONDERCREATOR_LEGAL_ADDRESS`; WonderApps and no address until set). `NOTICE_VERSION` is
+2026-12-24, so every creator is asked to agree again. Owner: the registered name and address, and a lawyer's review
+(docs/compliance/privacy.md › Owner actions before launch).
