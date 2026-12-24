@@ -1,5 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { api, errorMessage } from "@/lib/client";
+import { connectionMessage, DIRECT_UPLOAD_OVER, putDirect, xhrSend, type DirectUpload } from "@/lib/direct-upload";
+import { forgetRecording, keepRecording, readRecording } from "@/lib/kept-recordings";
 
 /**
  * Recording from the device microphone, shared by Quick Capture's voice note and the Audio page (creation-pages.md,
@@ -109,34 +112,62 @@ export function useAudioRecorder({ maxSeconds = MAX_RECORD_SECONDS, fallback = "
   return { state, seconds, levelRef, stop };
 }
 
+type Progress = (pct: number | null) => void;
+interface Take {
+  blob: Blob;
+  seconds: number;
+}
+
 /**
  * Keep a recording as a voice Material through Quick Capture's endpoint (exactly once per `clientId`; transcription
- * follows when the provider is live). Progress is reported so a slow upload shows movement.
+ * follows when the provider is live). A copy stays on this device until the server has it, so a failed save can be
+ * tried again later, from Home, even after leaving. Progress is reported so a slow upload shows movement.
  */
-export function uploadRecording(rec: { blob: Blob; seconds: number }, clientId: string, onProgress: (pct: number | null) => void): Promise<{ materialId: string | null }> {
-  return new Promise((resolve, reject) => {
-    const form = new FormData();
-    form.set("clientId", clientId);
-    form.set("seconds", String(rec.seconds));
-    form.set("file", new File([rec.blob], "voice-note", { type: rec.blob.type }));
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/v1/capture");
-    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
-    xhr.onload = () => {
-      onProgress(null);
-      let body: { materialId?: string | null; error?: { message?: string } } = {};
-      try {
-        body = JSON.parse(xhr.responseText);
-      } catch {
-        /* handled below */
-      }
-      if (xhr.status >= 200 && xhr.status < 300) resolve({ materialId: body.materialId ?? null });
-      else reject(new Error(`${body.error?.message ?? "We couldn't save it."} Your recording is still here — try again.`));
-    };
-    xhr.onerror = () => {
-      onProgress(null);
-      reject(new Error(navigator.onLine ? "The connection dropped. Your recording is still here — try again." : "You're offline. Your recording is still here — save it when you're back online."));
-    };
-    xhr.send(form);
+export async function uploadRecording(rec: Take, clientId: string, owner: string, onProgress: Progress): Promise<{ materialId: string }> {
+  const kept = await keepRecording({ owner, clientId, type: rec.blob.type, seconds: rec.seconds, bytes: await rec.blob.arrayBuffer() });
+  try {
+    return await oneAtATime(clientId, () => send(rec, clientId, owner, onProgress));
+  } catch (e) {
+    throw new Error(`${errorMessage(e)} ${kept ? "Your recording is kept on this device — try again now, or later from Home." : "Your recording is still here — try again before you leave."}`, { cause: e });
+  }
+}
+
+/** Send a recording kept from an earlier try. Null when it has already gone (another tab sent it, or it was deleted). */
+export function sendKeptRecording(clientId: string, owner: string): Promise<{ materialId: string } | null> {
+  return oneAtATime(clientId, async () => {
+    const r = await readRecording(owner, clientId);
+    return r ? send({ blob: new Blob([r.bytes], { type: r.type }), seconds: r.seconds }, clientId, owner, () => undefined) : null;
   });
+}
+
+/** Two tabs never send the same recording at once (the server also saves each only once). */
+function oneAtATime<T>(clientId: string, work: () => Promise<T>): Promise<T> {
+  return navigator.locks ? (navigator.locks.request(`wc-recording:${clientId}`, work) as Promise<T>) : work();
+}
+
+async function send(rec: Take, clientId: string, owner: string, onProgress: Progress): Promise<{ materialId: string }> {
+  try {
+    let body: { materialId?: string | null };
+    if (rec.blob.size > DIRECT_UPLOAD_OVER) {
+      // The host refuses request bodies over ~4.5 MB (about five minutes of sound): longer ones go straight to storage.
+      const file = new File([rec.blob], "voice-note", { type: rec.blob.type });
+      const { uploads } = await api<{ uploads: DirectUpload[] }>("/api/v1/send/uploads", { method: "POST", json: { files: [{ name: file.name, size: file.size }] } });
+      await putDirect(uploads[0]!, file, onProgress);
+      body = await api("/api/v1/capture", { method: "POST", json: { kind: "voice", clientId, path: uploads[0]!.path, seconds: rec.seconds, type: rec.blob.type.slice(0, 100) } });
+    } else {
+      const form = new FormData();
+      form.set("clientId", clientId);
+      form.set("seconds", String(rec.seconds));
+      form.set("file", new File([rec.blob], "voice-note", { type: rec.blob.type }));
+      body = JSON.parse(await xhrSend("POST", "/api/v1/capture", form, onProgress));
+    }
+    if (!body.materialId) throw new Error("We couldn't save it.");
+    await forgetRecording(owner, clientId);
+    return { materialId: body.materialId };
+  } catch (e) {
+    // `fetch` says only "Failed to fetch" when the connection drops.
+    throw e instanceof TypeError ? new Error(connectionMessage()) : e;
+  } finally {
+    onProgress(null);
+  }
 }

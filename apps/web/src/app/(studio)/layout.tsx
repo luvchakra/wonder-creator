@@ -4,6 +4,7 @@ import { FeaturesProvider } from "@/components/features";
 import { PaletteProvider } from "@/components/creative-palette";
 import { NavMemory } from "@/components/nav-memory";
 import { AudioProvider } from "@/components/soundtrack/audio-provider";
+import { ViewerProvider } from "@/components/viewer";
 import { MiniPlayer, SoundtrackPanel } from "@/components/soundtrack/soundtrack-ui";
 import { mediaLink } from "@wonder/core/server";
 import { preloadPaletteButton } from "@/lib/brand-preload";
@@ -22,6 +23,7 @@ export default async function StudioLayout({ children }: { children: React.React
   return (
     // CreativeRadio lives above every route so music keeps playing while the creator moves around (music-player §18).
     <FeaturesProvider value={flags()}>
+    <ViewerProvider id={s.creator.id}>
     <AudioProvider>
       <PaletteProvider>
         <AppNav me={{ name: s.creator.display_name || "You", handle: s.creator.handle, avatarUrl }} />
@@ -33,6 +35,7 @@ export default async function StudioLayout({ children }: { children: React.React
         <SoundtrackPanel />
       </PaletteProvider>
     </AudioProvider>
+    </ViewerProvider>
     </FeaturesProvider>
   );
 }

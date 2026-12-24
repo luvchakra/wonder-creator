@@ -11,6 +11,7 @@ import {
   sha256Hex,
 } from "@/components/sources/local-photos";
 import { api, errorMessage } from "@/lib/client";
+import { sendToCreator } from "@/lib/send";
 import type { CandidateItem } from "@/lib/sources";
 
 const ORDER: SourceType[] = ["photo", "note", "email", "event", "file"];
@@ -67,6 +68,8 @@ export function ItemPicker({
 
   const [missing, setMissing] = useState(0);
   const again = useRef<HTMLInputElement>(null);
+  // Photos already brought in, so trying again after one fails doesn't bring the others in twice.
+  const uploaded = useRef(new Map<string, string>());
 
   /** Upload the originals of the chosen photos (from this device, this visit) — only now, only these. */
   async function photoOriginals(): Promise<Record<string, string> | null> {
@@ -82,18 +85,21 @@ export function ItemPicker({
     }
     const out: Record<string, string> = {};
     for (const p of photos) {
-      const form = new FormData();
-      form.append("files", localOriginal(p.fingerprint!)!);
-      const r = await api<{
-        accepted: Array<{ materialId: string | null }>;
-        rejected: Array<{ message: string }>;
-      }>("/api/v1/send", { method: "POST", body: form });
+      const already = uploaded.current.get(p.id);
+      if (already) {
+        out[p.id] = already;
+        continue;
+      }
+      const r = await sendToCreator({
+        files: [localOriginal(p.fingerprint!)!],
+      });
       const mid = r.accepted[0]?.materialId;
       if (!mid)
         throw new Error(
           r.rejected[0]?.message ?? "A photo couldn't be brought in.",
         );
       out[p.id] = mid;
+      uploaded.current.set(p.id, mid);
     }
     return out;
   }

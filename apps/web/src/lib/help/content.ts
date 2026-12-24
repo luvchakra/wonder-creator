@@ -178,7 +178,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         steps: [
           "On Home, the two round buttons at the top right, beside the greeting, are Quick note and Voice note.",
           "A note or a voice note opens full screen, with just that one thing on it. For a note, type anything — a line, an idea, something you noticed — or tap the small mic and say it; the words appear as you speak. Tap it again or start typing to go back to the keyboard; you can mix both. There’s no Save button: the note saves itself as you write, and closing the screen keeps it. The three marks at the top make words bold, italic or a bulleted list.",
-          "For a voice note, recording starts as soon as the screen opens, and it saves itself when you choose Stop. Then you can play it, select a stretch (drag across the waveform, or use the two sliders) and Trim to it or Cut it out, as many times as you like; Undo steps back. Your edits never change the recording itself. Under More: Share to another app (your phone’s share sheet), Export as WAV (with your edits), Export the original, or Delete. The same editor is on the voice note’s own page. A recording stops by itself at 20 minutes.",
+          "For a voice note, recording starts as soon as the screen opens, and it saves itself when you choose Stop. Then you can play it, select a stretch (drag across the waveform, or use the two sliders) and Trim to it or Cut it out, as many times as you like; Undo steps back. Your edits never change the recording itself. Under More: Share to another app (your phone’s share sheet), Export as WAV (with your edits), Export the original, or Delete. The same editor is on the voice note’s own page. A recording stops by itself at 20 minutes. If it can’t be saved, it’s kept on this device and waits on Home until it is.",
           "To bring in a picture or a video, open Materials and choose Bring Material in the Palette.",
           "Once it’s saved, add it to a DejaVu if you like (suggested ones appear when there are any). Then choose Make something to start a Creation from it, or Done.",
         ],
@@ -1062,7 +1062,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         keywords: ["not working", "broken", "error", "bug", "stuck", "problem", "blank", "slow", "doesn't load", "failed", "checklist", "troubleshoot"],
         steps: [
           "Reload the page.",
-          "Check you’re online. A note written offline is kept on your device and sent when you’re back, and a recording that didn’t save stays on screen so you can try again.",
+          "Check you’re online. A note written offline is kept on your device and sent when you’re back, and a recording that didn’t save is kept on your device: it’s sent the next time you open Home, or choose Try again.",
           "Look for a “Not connected” or “isn’t connected” note nearby. Some features, like images, video rendering and Huddle voice and video, depend on services that may not be switched on yet.",
           "Sign out from your account menu, then sign back in.",
           "Try another browser or a private window, and check that nothing is blocking the microphone, scripts or pop-ups for this site.",
@@ -1110,7 +1110,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "If it says microphone access is off, allow it for this site in your browser’s site settings, then try again.",
           "If it says no microphone was found, connect one.",
           "If your browser can’t record audio, try another browser, or write a quick note instead.",
-          "If saving fails, the recording is still on screen. Try Save again.",
+          "If saving fails, choose Try again. You can also leave: the recording is kept on this device, in this browser, and Home sends it when you’re back online. If your browser can’t keep it (a private window, for example), it says so — try again before you leave.",
         ],
       },
       {

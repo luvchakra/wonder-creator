@@ -8,7 +8,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { TESTIMONIALS_FROM, TESTIMONIALS_FROM_HINT, TESTIMONIALS_FROM_LABEL, type TestimonialsFrom } from "@wonder/creator-identity/testimonials-options";
+import { useViewerId } from "@/components/viewer";
 import { api, errorMessage } from "@/lib/client";
+import { forgetAllRecordings } from "@/lib/kept-recordings";
 import { OpenToEditor } from "@/components/community/open-to";
 import { PrivacyPanel } from "./privacy-panel";
 import { SecurityPanel } from "./security-panel";
@@ -644,6 +646,7 @@ function BlockedRow({ b }: { b: { id: string; name: string; handle: string | nul
 }
 
 function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const viewerId = useViewerId();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -659,6 +662,7 @@ function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             setError(null);
             try {
               await api("/api/v1/account/delete", { method: "POST", json: { password, confirm } });
+              await forgetAllRecordings(viewerId);
               // Account is gone: full reload so no signed-in state survives.
               // eslint-disable-next-line @next/next/no-location-assign-relative-destination
               window.location.href = "/sign-up";
