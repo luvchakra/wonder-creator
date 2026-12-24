@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
-import { formatMinor, toMinor, fromMinor } from "./money";
+import { describe, expect, it, vi } from "vitest";
+import { formatMinor, fromMinor, providerFor, toMinor } from "./money";
 import { hmacHex } from "./providers/signature";
 import { RazorpayProvider } from "./providers/razorpay";
 import { StripeProvider } from "./providers/stripe";
 import { chooseProvider, paymentsConfigFromEnv } from "./router";
+import { openCheckout, type PaymentDeps } from "./service";
 
 const stripe = new StripeProvider("sk_test_x", "whsec_test");
 const razorpay = new RazorpayProvider("rzp_test", "secret", "rzp_whsec");
@@ -33,8 +34,20 @@ describe("routing", () => {
   it("is honest when nothing (or nothing for that currency) is connected", () => {
     expect(() => chooseProvider("INR", {})).toThrow("Payments aren't connected.");
     expect(() => chooseProvider("EUR", { razorpay: both.razorpay })).toThrow("Payments in EUR aren't connected.");
+    expect(providerFor("INR", { stripe: false, razorpay: false })).toBeNull();
+    expect(providerFor("EUR", { stripe: false, razorpay: true })).toBeNull();
+    expect(providerFor("inr", { stripe: false, razorpay: true })).toBe("razorpay");
     // A half-configured provider doesn't count.
     expect(paymentsConfigFromEnv({ STRIPE_SECRET_KEY: "sk" }).stripe).toBeUndefined();
+  });
+});
+
+describe("checkout with nothing connected", () => {
+  it("refuses before recording an order", async () => {
+    const rpc = vi.fn();
+    const db = { rpc } as unknown as PaymentDeps["db"];
+    await expect(openCheckout({ db, service: db, config: {}, appOrigin: "http://localhost" }, "licence")).rejects.toThrow("Payments aren't connected.");
+    expect(rpc).not.toHaveBeenCalled();
   });
 });
 
