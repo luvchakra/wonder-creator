@@ -12,7 +12,7 @@ export default function SecurityPolicyPage() {
       <ul>
         <li>Passwords of at least 10 characters with letters and numbers, checked in your browser and again by our servers.</li>
         <li>Optional two-step verification with an authenticator app; once on, nothing in your account works until the code is entered.</li>
-        <li>Your password is asked for again before high-impact actions: deleting your account, transferring ownership, activating commercial licences, changing your password and issuing refunds.</li>
+        <li>Your password (or, if you joined with Google and have none, a code sent to your email) is asked for again before high-impact actions: deleting your account, transferring ownership, activating commercial licences, changing your password and issuing refunds.</li>
         <li>A security history in Settings shows sign-ins, exports and other sensitive actions, and can be downloaded.</li>
       </ul>
 
