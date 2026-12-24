@@ -4,6 +4,9 @@ import { resolveContextStrip } from "./resolve";
 describe("resolveContextStrip", () => {
   it("shows a Creation's version and stage, not its title", () => {
     expect(resolveContextStrip({ page: "creation", lifecycle: "in-progress", facts: { version: 4 } }).primary?.text).toBe("v4 · In progress");
+    // A page others can open comes first, however far along the working copy is.
+    expect(resolveContextStrip({ page: "creation", lifecycle: "in-progress", facts: { version: 4, liveOnPage: "Public" } }).primary).toMatchObject({ text: "Published · Public", tone: "success" });
+    expect(resolveContextStrip({ page: "creation", lifecycle: "archived", facts: { liveOnPage: "Public" } }).primary?.text).toBe("Archived · Public");
     expect(resolveContextStrip({ page: "creation", lifecycle: "finished", facts: { visibility: "private" } }).primary?.text).toBe("Finished · Private");
     expect(resolveContextStrip({ page: "creation", lifecycle: "published", facts: { publishedTo: "Instagram" } }).primary).toMatchObject({ text: "Published · Instagram", tone: "success" });
   });

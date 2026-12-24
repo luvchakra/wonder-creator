@@ -166,9 +166,16 @@ export async function getArtifact(db: Db, id: string): Promise<Artifact> {
   return must(await db.from("artifacts").select(ARTIFACT_COLUMNS).eq("id", id).maybeSingle(), "We couldn't find that Creation.") as Artifact;
 }
 
-export async function listArtifacts(db: Db, opts: { status?: ArtifactStatus[]; q?: string; limit?: number; creatorId?: string } = {}) {
-  let q = db.from("artifacts").select(ARTIFACT_COLUMNS).order("updated_at", { ascending: false }).limit(Math.min(opts.limit ?? 60, 200));
+export async function listArtifacts(db: Db, opts: { status?: ArtifactStatus[]; standing?: "progress" | "created"; q?: string; limit?: number; creatorId?: string } = {}) {
+  // Work with a page others can open counts as created, whatever its own status says; the rest is still in progress. The
+  // pages are read with the caller's own access, so this split is for a creator's own list.
+  const live = `published_works!published_works_artifact_id_fkey(id)` as const;
+  let q = db.from("artifacts").select(opts.standing ? (`${ARTIFACT_COLUMNS},${live}` as typeof ARTIFACT_COLUMNS) : ARTIFACT_COLUMNS).order("updated_at", { ascending: false }).limit(Math.min(opts.limit ?? 60, 200));
   if (opts.status?.length) q = q.in("status", opts.status);
+  if (opts.standing) {
+    q = q.is("published_works.unpublished_at", null).in("published_works.visibility", ["public", "unlisted"]).not("published_works.current_revision_id", "is", null);
+    q = opts.standing === "created" ? q.or("status.in.(final,published),published_works.not.is.null") : q.in("status", ["draft", "in_review"]).is("published_works", null);
+  }
   if (opts.creatorId) q = q.eq("creator_id", opts.creatorId);
   if (opts.q?.trim()) {
     const { toTsQuery } = await import("@wonder/creator-library");
