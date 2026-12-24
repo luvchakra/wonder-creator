@@ -1,5 +1,6 @@
 "use client";
 import { api } from "./client";
+import { splitForUpload } from "./direct-upload";
 
 export interface SendResult {
   batchId: string;
@@ -7,15 +8,10 @@ export interface SendResult {
   rejected: Array<{ name: string; message: string }>;
 }
 
-/** Files above this go browser → storage directly (serverless request bodies are capped). */
-const DIRECT_UPLOAD_OVER = 3 * 1024 * 1024;
-
 /** Bring things in through CreatorSend. Returns the created material ids (originals are safe even if processing fails). */
 export async function sendToCreator(input: { files?: File[]; urls?: string[]; text?: string; kind?: "camera" | "voice" }): Promise<SendResult> {
   const fd = new FormData();
-  const files = input.files ?? [];
-  const big = files.filter((f) => f.size > DIRECT_UPLOAD_OVER);
-  const small = files.filter((f) => f.size <= DIRECT_UPLOAD_OVER);
+  const { small, big } = splitForUpload(input.files ?? []);
   if (big.length) {
     const { uploads } = await api<{ uploads: Array<{ name: string; path: string; token: string }> }>("/api/v1/send/uploads", {
       method: "POST",

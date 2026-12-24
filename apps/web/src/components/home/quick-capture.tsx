@@ -8,7 +8,9 @@ import type { CreationSource } from "@/components/new-creation-sheet";
 import { useStripSignal } from "@/components/creative-palette";
 import { api, errorMessage } from "@/lib/client";
 import { PRIORITY } from "@/lib/context-strip/types";
-import { MAX_RECORD_SECONDS, uploadRecording, useAudioRecorder } from "@/components/audio/use-recorder";
+import { MAX_RECORD_SECONDS, sendKeptRecording, uploadRecording, useAudioRecorder } from "@/components/audio/use-recorder";
+import { useViewerId } from "@/components/viewer";
+import { forgetRecording, KEPT_EVENT, keptRecordings } from "@/lib/kept-recordings";
 import { useDictation } from "@/components/audio/use-dictation";
 import { autosaveLine, useAutosave } from "@/lib/use-autosave";
 import { NoteEditor } from "./note-editor";
@@ -83,6 +85,60 @@ function useCaptureStatus(materialId: string | null) {
   return { status: current, drop };
 }
 
+/**
+ * Recordings an earlier save couldn't deliver (kept on this device): sent when Home opens and when the connection
+ * returns. What's still waiting stays on Home with a way to try again or let it go.
+ */
+function useKeptRecordings(onSent: (n: number) => void) {
+  const owner = useViewerId();
+  const [waiting, setWaiting] = useState<string[]>([]);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const busy = useRef(false);
+  const send = useCallback(async () => {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      const ids = await keptRecordings(owner);
+      setWaiting(ids);
+      if (!ids.length || !navigator.onLine) return;
+      setSending(true);
+      setError(null);
+      let sent = 0;
+      for (const id of ids) {
+        try {
+          if (await sendKeptRecording(id, owner)) sent++;
+        } catch (e) {
+          setError(errorMessage(e));
+        }
+      }
+      setWaiting(await keptRecordings(owner));
+      if (sent) onSent(sent);
+    } finally {
+      busy.current = false;
+      setSending(false);
+    }
+  }, [owner, onSent]);
+  useEffect(() => {
+    const t = setTimeout(() => void send(), 0);
+    const online = () => void send();
+    // The sheet kept or saved one: read what's waiting again, without sending (the sheet is doing that).
+    const changed = () => void keptRecordings(owner).then(setWaiting);
+    window.addEventListener("online", online);
+    window.addEventListener(KEPT_EVENT, changed);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("online", online);
+      window.removeEventListener(KEPT_EVENT, changed);
+    };
+  }, [owner, send]);
+  const discard = async () => {
+    for (const id of waiting) await forgetRecording(owner, id);
+    setError(null);
+  };
+  return { waiting: waiting.length, sending, error, send, discard };
+}
+
 export function QuickCapture() {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"text" | "voice">("text");
@@ -128,6 +184,15 @@ export function QuickCapture() {
     };
   }, [flush, strip]);
 
+  const [syncedVoice, setSyncedVoice] = useState(0);
+  const kept = useKeptRecordings(
+    useCallback((n: number) => {
+      setSyncedVoice(n);
+      window.dispatchEvent(new Event(CAPTURED_EVENT));
+    }, []),
+  );
+  const [discarding, setDiscarding] = useState(false);
+
   const { status } = useCaptureStatus(saved?.materialId ?? null);
   // "Make something": the sheet opens with what was just caught — its words as the first draft, the Material as source.
   const [making, setMaking] = useState<CreationSource | null>(null);
@@ -170,7 +235,9 @@ export function QuickCapture() {
           : "Note saved"
     : synced
       ? `${synced === 1 ? "Your offline note is" : `${synced} offline notes are`} saved now.`
-      : null;
+      : syncedVoice
+        ? `${syncedVoice === 1 ? "Your recording is" : `${syncedVoice} recordings are`} saved now.`
+        : null;
 
   return (
     <section aria-label="Quick Capture">
@@ -207,6 +274,38 @@ export function QuickCapture() {
           </span>
         ) : null}
       </p>
+      {/* A recording that couldn't be saved is never lost quietly: it waits here until it's saved or let go. */}
+      {!open && kept.waiting ? (
+        <div role="status" className="mt-1 text-[13px] text-ink-muted">
+          <p>
+            {kept.sending
+              ? `Saving ${kept.waiting === 1 ? "a recording" : `${kept.waiting} recordings`} kept on this device…`
+              : `${kept.waiting === 1 ? "A recording hasn't" : `${kept.waiting} recordings haven't`} been saved yet. ${kept.waiting === 1 ? "It's" : "They're"} kept on this device.${kept.error ? ` ${kept.error}` : ""}`}
+          </p>
+          {kept.sending ? null : (
+            <span className="flex gap-4">
+              <button type="button" onClick={() => void kept.send()} className="inline-flex min-h-11 items-center font-medium text-accent-ink hover:underline">
+                Try again
+              </button>
+              <button type="button" onClick={() => setDiscarding(true)} className="inline-flex min-h-11 items-center hover:underline">
+                Delete
+              </button>
+            </span>
+          )}
+        </div>
+      ) : null}
+      <ConfirmDialog
+        open={discarding}
+        onOpenChange={setDiscarding}
+        destructive
+        title={kept.waiting === 1 ? "Delete this recording?" : `Delete these ${kept.waiting} recordings?`}
+        body="It was never saved to your account, so it's removed for good. This can't be undone."
+        confirmLabel="Delete"
+        onConfirm={async () => {
+          await kept.discard();
+          setDiscarding(false);
+        }}
+      />
       {making ? <NewCreationSheet open onOpenChange={(o) => !o && setMaking(null)} from={making} /> : null}
 
       <Dialog
@@ -335,6 +434,7 @@ function VoiceBody({ onSaved, onWriteInstead, onDiscarded }: { onSaved: (r: { ma
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const clientId = useRef<string>(crypto.randomUUID());
+  const owner = useViewerId();
 
   const recorded = state.phase === "recorded" ? state : null;
   // The recording's address is handed to the saved panel for playback; otherwise it's released.
@@ -356,14 +456,14 @@ function VoiceBody({ onSaved, onWriteInstead, onDiscarded }: { onSaved: (r: { ma
     if (!recorded) return;
     setError(null);
     setProgress(0);
-    uploadRecording(recorded, clientId.current, setProgress)
+    uploadRecording(recorded, clientId.current, owner, setProgress)
       .then((r) => {
         kept.current = true;
         setMaterialId(r.materialId);
         onSaved({ materialId: r.materialId, seconds: recorded.seconds, url: recorded.url });
       })
       .catch((e) => setError(errorMessage(e)));
-  }, [recorded, onSaved]);
+  }, [recorded, owner, onSaved]);
   const started = useRef(false);
   useEffect(() => {
     if (!recorded || started.current) return;
@@ -403,7 +503,7 @@ function VoiceBody({ onSaved, onWriteInstead, onDiscarded }: { onSaved: (r: { ma
         {error ? (
           <div role="alert" className="mt-2 flex items-center justify-center gap-2 text-[13px] text-danger">
             <span>{error}</span>
-            <Button size="sm" variant="secondary" onClick={save}>
+            <Button size="sm" variant="secondary" className="shrink-0 whitespace-nowrap" onClick={save}>
               Try again
             </Button>
           </div>
@@ -420,6 +520,7 @@ function VoiceBody({ onSaved, onWriteInstead, onDiscarded }: { onSaved: (r: { ma
             setDeleting(true);
             try {
               if (materialId) await api(`/api/v1/materials/${materialId}?confirm=true`, { method: "DELETE" });
+              else await forgetRecording(owner, clientId.current);
               setConfirmDelete(false);
               onDiscarded();
             } catch (e) {

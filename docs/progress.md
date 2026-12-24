@@ -14,7 +14,7 @@ the gap listed) · **In progress** (being built, or waiting to merge) · **Not s
 |---|---|---|---|
 | 1 | Creator Identity | Done | Onboarding (one screen since 8 Oct 2026: name and handle — the rest in Settings), profile, disciplines/skills/languages, voice, boundaries, visibility |
 | 2 | Creative Material | Partial | Create/import, view, search (FTS + semantic via Gemini embeddings/pgvector), filter, tags, provenance, security status, archive/delete (confirmed), reuse. **Open (24 Dec 2026):** the Materials list shows the newest 24 (All) or 120 (Ideas) with no way to load more; search still finds the rest. |
-| 3 | CreatorSend | Partial | Text, files, camera, voice notes, PDFs, Word (.docx) text, URLs (SSRF-guarded), multiple URLs, YouTube (oEmbed), explicit states, failure preservation, retry. Audio/video transcription via the AI provider (Gemini; inline ≤14 MB, File API above, deleted after use). Optional malware check by SHA-256 reputation (VirusTotal) before storage **Open (24 Dec 2026):** voice notes over about 4.5 MB are refused on the live site, because `uploadRecording` posts them through the app; videos over 50 MB are accepted by the app but not by live storage. |
+| 3 | CreatorSend | Partial | Text, files, camera, voice notes, PDFs, Word (.docx) text, URLs (SSRF-guarded), multiple URLs, YouTube (oEmbed), explicit states, failure preservation, retry. Audio/video transcription via the AI provider (Gemini; inline ≤14 MB, File API above, deleted after use). Optional malware check by SHA-256 reputation (VirusTotal) before storage Long recordings and large photos go straight to storage, and a recording that didn't save is kept on the device (24 Dec 2026). **Open (24 Dec 2026):** videos over 50 MB are accepted by the app but not by live storage. |
 | 4 | CreatorTalk | Done | Text + browser dictation, attachments, persistence, grounding (server-resolved IDs), ambiguity question, streamed progress |
 | 5 | CreatorBrain | Done (provider-gated) | Context minimisation, intent, discovery, generation pipeline, quality, governance, run tracking. Live with `WONDERCREATOR_AI_PROVIDER` (gemini/anthropic) + `WONDERCREATOR_AI_API_KEY`; offline deterministic model in dev/CI |
 | 6 | Creative Context | Done | Per-intent `CreativeContext` assembly with privacy enforcement |
@@ -292,7 +292,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Protection against AI-assisted copying | Done | 21 Oct 2026. Owner steps are in its section |
 | Autosave instead of Save buttons | Done | 21 Oct 2026 |
 | Quick note: no buttons, a few formats | Done | 21 Oct 2026 |
-| Voice note editor | Done | 21 Oct 2026. Long recordings not saving is counted under CreatorSend |
+| Voice note editor | Done | 21 Oct 2026 |
 | Quick Pic saves faster | Done | 21 Oct 2026 |
 | Careers through WonderJobs | Done (provider-gated) | 21 Oct 2026; a finished page while no key is saved, 24 Dec 2026 |
 | Books: shelf and reader | Done | 6–14 Dec 2026 |
@@ -311,6 +311,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Sign-up and password reset emails | Done | 24 Dec 2026. A reset email arrived on live; a live sign-up is not tried yet |
 | Remove someone from a Huddle | Done | 24 Dec 2026 |
 | Reports and privacy requests reach the administrators | Done | 24 Dec 2026 |
+| Long recordings and large photos save | Done | 24 Dec 2026. A recording that didn't save waits on Home until it does |
 | Privacy notice and terms for launch | In progress | Written (PR 246); merging waits on the owner, because every creator is asked to agree again |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)

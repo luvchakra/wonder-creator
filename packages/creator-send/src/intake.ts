@@ -114,6 +114,14 @@ export function isOwnIncomingPath(creatorId: string, path: string): boolean {
   return new RegExp(`^${creatorId}/${INCOMING_PREFIX}/[0-9a-f-]{36}$`).test(path);
 }
 
+/** Remove a direct upload that turned out not to be needed. A file something already uses is left alone. */
+export async function dropIncoming(deps: Pick<IntakeDeps, "service" | "creatorId">, path: string): Promise<void> {
+  if (!isOwnIncomingPath(deps.creatorId, path)) return;
+  const used = await deps.service.from("storage_objects").select("id").eq("bucket", MATERIAL_BUCKET).eq("path", path).limit(1);
+  if (used.error || used.data.length) return;
+  await deps.service.storage.from(MATERIAL_BUCKET).remove([path]).catch(() => undefined);
+}
+
 /**
  * A file the browser uploaded directly to storage. It is downloaded and validated exactly like a
  * posted file; rejected bytes are deleted, never registered.

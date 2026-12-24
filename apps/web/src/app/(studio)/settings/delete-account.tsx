@@ -3,7 +3,9 @@ import type { SharedSpace } from "@wonder/creator-projects";
 import { Button, Dialog, DialogContent, Field, Input } from "@wonder/ui";
 import { useEffect, useState } from "react";
 import { stepUpErrorMessage, useStepUp } from "@/components/step-up";
+import { useViewerId } from "@/components/viewer";
 import { api, errorMessage } from "@/lib/client";
+import { forgetAllRecordings } from "@/lib/kept-recordings";
 
 const DELETE = "delete";
 const ROLE = { admin: " (moderator)", member: "", part: " (on one part)" } as const;
@@ -23,6 +25,7 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
 }
 
 function DeleteForm({ onCancel }: { onCancel: () => void }) {
+  const viewerId = useViewerId();
   const [spaces, setSpaces] = useState<SharedSpace[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [tries, setTries] = useState(0);
@@ -79,6 +82,8 @@ function DeleteForm({ onCancel }: { onCancel: () => void }) {
           try {
             const choices = spaces.map((s) => ({ id: s.id, to: choice[s.id] === DELETE ? null : choice[s.id] }));
             await stepUp.run((password) => api("/api/v1/account/delete", { method: "POST", json: { password, confirm, spaces: choices } }));
+            // Recordings still waiting on this device go with the account.
+            await forgetAllRecordings(viewerId);
             // Account is gone: full reload so no signed-in state survives.
             // eslint-disable-next-line @next/next/no-location-assign-relative-destination
             window.location.href = "/sign-up";
