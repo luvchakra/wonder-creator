@@ -5,6 +5,7 @@ export class ApiError extends Error {
     message: string,
     public code: string,
     public status: number,
+    public details?: unknown,
   ) {
     super(message);
   }
@@ -25,18 +26,20 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
   });
   if (!res.ok) {
     let msg = res.status === 413 ? "That's too large to send. Try a smaller file." : "Something went wrong. Please try again.";
+    let details: unknown;
     let code = res.status === 413 ? "payload_too_large" : "internal";
     try {
-      const body = (await res.json()) as { error?: { message?: string; code?: string } };
+      const body = (await res.json()) as { error?: { message?: string; code?: string; details?: unknown } };
       msg = body.error?.message ?? msg;
       code = body.error?.code ?? code;
+      details = body.error?.details;
     } catch {
       /* non-JSON */
     }
     // Session expired: a full reload clears client state before signing in again.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     if (res.status === 401 && typeof window !== "undefined") window.location.href = "/sign-in";
-    throw new ApiError(msg, code, res.status);
+    throw new ApiError(msg, code, res.status, details);
   }
   const type = res.headers.get("content-type") ?? "";
   return (type.includes("application/json") ? res.json() : res.text()) as Promise<T>;

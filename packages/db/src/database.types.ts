@@ -4222,6 +4222,19 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"step_up_codes": {
+                  Row: {
+                    "action": string,"code_hash": string,"expires_at": string,"sent_at": string,"tries": number,"user_id": string
+                  }
+                  Insert: {
+                    "action": string,"code_hash": string,"expires_at"?: string,"sent_at"?: string,"tries"?: number,"user_id": string
+                  }
+                  Update: {
+                    "action"?: string,"code_hash"?: string,"expires_at"?: string,"sent_at"?: string,"tries"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"storage_objects": {
                   Row: {
                     "bucket": string,"created_at": string,"creator_id": string,"declared_mime_type": string | null,"id": string,"mime_type": string,"original_filename": string | null,"path": string,"privacy": Database["public"]['Enums']["privacy_class"],"security_status": string,"sha256": string,"size_bytes": number
@@ -4533,6 +4546,17 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"account_hand_over_spaces":
+{ Args: { "p_choices": Json,"p_creator": string }; Returns: number
+                           },
+"account_has_password":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"account_shared_spaces":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "community": boolean,"id": string,"people": Json,"people_count": number,"title": string
+            }[]
+                           },
 "act_on_license_request":
 { Args: { "p_action": string,"p_request": string }; Returns: {
               "artifact_id": string,
@@ -5332,6 +5356,15 @@ isOneToOne: false
 { Args: { "p_creator"?: string,"p_limit"?: number }; Returns: {
               "creator_id": string,"subject_id": string,"subject_type": string
             }[]
+                           },
+"step_up_code_drop":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
+"step_up_code_store":
+{ Args: { "p_action": string,"p_hash": string,"p_user": string }; Returns: boolean
+                           },
+"step_up_code_use":
+{ Args: { "p_action": string,"p_hash": string,"p_user": string }; Returns: string
                            },
 "testimonial_decide":
 { Args: { "p_action": string,"p_id": string,"p_on_creator_page"?: boolean }; Returns: undefined

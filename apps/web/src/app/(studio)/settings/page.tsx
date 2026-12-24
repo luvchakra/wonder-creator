@@ -28,7 +28,7 @@ async function adminWaiting(db: Db): Promise<{ reports: number; privacy: number 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ section?: string }> }) {
   const { db, creator } = await requireSession();
   const sp = await searchParams;
-  const [identity, voice, boundaries, autonomy, blocks, avatars, { data: user }, collaboration, brand, kindle, waiting] = await Promise.all([
+  const [identity, voice, boundaries, autonomy, blocks, avatars, { data: user }, collaboration, brand, kindle, waiting, hasPassword] = await Promise.all([
     getIdentity(db, creator.id),
     getVoice(db, creator.id),
     getBoundaries(db, creator.id),
@@ -40,6 +40,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     getBrandProfile(db, creator.id),
     flagOn("books_enabled") ? getKindleSettings(db, creator.id).catch(() => null) : null,
     adminWaiting(db),
+    db.rpc("account_has_password"),
   ]);
   return (
     <>
@@ -49,6 +50,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <SettingsView
           section={sp.section ?? "profile"}
           email={user.user?.email ?? ""}
+          hasPassword={hasPassword.data ?? true}
           avatarUrl={avatars[creator.id] ?? null}
           profile={{
             displayName: creator.display_name,

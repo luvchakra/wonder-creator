@@ -67,6 +67,8 @@ function describe(a: Activity): string {
       return `${them} declined the invitation`;
     case "role_changed":
       return a.detail.access ? `${who} made ${them} ${CREW_ACCESS_LABEL[a.detail.access as CrewAccess]?.toLowerCase() ?? "a member"}` : `${who} changed ${them}'s role${role ? ` to ${String(a.detail.role)}` : ""}`;
+    case "owner_changed":
+      return `${them} became the owner`;
     case "asked":
       return `${them} asked a question about the invitation`;
     case "answered":
