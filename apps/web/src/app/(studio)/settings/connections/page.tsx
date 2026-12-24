@@ -16,7 +16,8 @@ export const metadata = { title: "Platform connections", robots: { index: false,
  */
 export default async function PlatformConnectionsPage() {
   const { db } = await requireSession();
-  if (!(await platformAdminEmail(db))) notFound();
+  const adminEmail = await platformAdminEmail(db);
+  if (!adminEmail) notFound();
   const connections = await platformConnectionsView();
   return (
     <>
@@ -24,7 +25,7 @@ export default async function PlatformConnectionsPage() {
       <div className="mx-auto max-w-3xl">
         <BackLink home="/settings" homeLabel="Settings" />
         <PageTitle title="Platform connections" subtitle="The keys behind making Reels from what's trending, and the mailbox that sends books to Kindle. They apply to everyone; only you can see this page." />
-        <ConnectionsForm initial={connections} />
+        <ConnectionsForm initial={connections} adminEmail={adminEmail} />
       </div>
     </>
   );

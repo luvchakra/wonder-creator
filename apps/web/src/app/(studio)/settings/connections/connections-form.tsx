@@ -44,7 +44,7 @@ const GROUPS: { title: string; hint: string; items: { name: Name; label: string;
 const SOURCE: Record<View["source"], string> = { settings: "saved here", environment: "from the server's environment", none: "" };
 
 /** One row per value: what's set now (a mask for secrets), a field to replace it, and Clear for values saved here. */
-export function ConnectionsForm({ initial }: { initial: View[] }) {
+export function ConnectionsForm({ initial, adminEmail }: { initial: View[]; adminEmail: string }) {
   const [views, setViews] = useState(initial);
   const [drafts, setDrafts] = useState<Partial<Record<Name, string>>>({});
   const [busy, setBusy] = useState<Name | null>(null);
@@ -54,7 +54,7 @@ export function ConnectionsForm({ initial }: { initial: View[] }) {
 
   const byName = new Map(views.map((v) => [v.name, v]));
 
-  async function save(name: Name) {
+  async function save(name: Name): Promise<boolean> {
     setBusy(name);
     setErrors((e) => ({ ...e, [name]: undefined }));
     setLine(null);
@@ -63,8 +63,10 @@ export function ConnectionsForm({ initial }: { initial: View[] }) {
       setViews(r.connections);
       setDrafts((d) => ({ ...d, [name]: "" }));
       setLine("Saved. It's used from the next request (within half a minute everywhere).");
+      return true;
     } catch (err) {
       setErrors((e) => ({ ...e, [name]: errorMessage(err) }));
+      return false;
     } finally {
       setBusy(null);
     }
@@ -147,6 +149,13 @@ export function ConnectionsForm({ initial }: { initial: View[] }) {
                 </form>
               );
             })}
+            {g.title === "Email" ? (
+              <TestEmail
+                adminEmail={adminEmail}
+                unsaved={g.items.map((it) => it.name).filter((n) => (drafts[n] ?? "").trim())}
+                save={save}
+              />
+            ) : null}
           </div>
         </section>
       ))}
@@ -164,5 +173,56 @@ export function ConnectionsForm({ initial }: { initial: View[] }) {
         onConfirm={() => clearing && void clear(clearing)}
       />
     </div>
+  );
+}
+
+/**
+ * Sends a test email from the saved mailbox, so what was typed can be checked here. Anything typed above but not saved
+ * yet is saved first (the button says so); a value that can't be saved stops there, with its reason under its field.
+ */
+function TestEmail({ adminEmail, unsaved, save }: { adminEmail: string; unsaved: Name[]; save: (name: Name) => Promise<boolean> }) {
+  const [to, setTo] = useState(adminEmail);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ sent: boolean; message: string } | null>(null);
+
+  async function send() {
+    setBusy(true);
+    setResult(null);
+    try {
+      for (const name of unsaved) {
+        if (!(await save(name))) {
+          setResult({ sent: false, message: "Not sent: one of the details above couldn't be saved." });
+          return;
+        }
+      }
+      setResult(await api<{ sent: boolean; message: string }>("/api/v1/admin/platform-connections/test-email", { method: "POST", json: { to } }));
+    } catch (err) {
+      setResult({ sent: false, message: errorMessage(err) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      className="py-2.5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void send();
+      }}
+    >
+      <label htmlFor="pc-test-to" className="text-[14px] font-medium text-ink">
+        Send a test email to
+      </label>
+      <div className="mt-1.5 flex flex-wrap gap-2">
+        <Input id="pc-test-to" type="email" required autoComplete="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="you@example.com" aria-describedby="pc-test-help" className="min-w-0 flex-1 basis-52" />
+        <Button type="submit" size="sm" loading={busy} disabled={!to.trim()}>
+          {unsaved.length ? "Save and send test" : "Send test email"}
+        </Button>
+      </div>
+      <p id="pc-test-help" role="status" aria-live="polite" className={result ? `mt-1 text-[13px] ${result.sent ? "text-ink" : "text-danger"}` : "mt-1 text-[12px] text-ink-subtle"}>
+        {result?.message ?? "Checks that the mailbox above can really send."}
+      </p>
+    </form>
   );
 }

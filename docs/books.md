@@ -173,6 +173,8 @@ on the margin like page 1; Escape toggles the controls. The page-turn zones are 
   `SMTP_USER`, `SMTP_PASS`; `lib/books/kindle-mail.ts`). One book per email, as an attachment named after its title.
   A platform administrator sets the mailbox in Settings › Platform connections › Email (Vault, migration …101); a
   saved value wins over the environment variable of the same name. Contact-page notes read the same values.
+  **Send test email**, on the same page, sends one short email from that mailbox to an address the administrator types
+  and says what went wrong if it can't (`lib/test-mail.ts`). Details typed but not saved are saved first.
 * **Automatic.** With an address saved and automatic sending on, each new book is sent after the upload response
   (`after()`); nothing waits on the mail server. `POST /api/v1/books/{id}/kindle` sends, or sends again, on request.
 * **State per book**: `none → sending → sent | failed`, shown under the cover in words and an icon. A failure carries a

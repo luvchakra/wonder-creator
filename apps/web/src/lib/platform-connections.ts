@@ -82,7 +82,15 @@ async function readSaved(): Promise<Map<string, Saved>> {
  * The environment the providers read, with saved values laid over it (saved wins). Asked once per request; the
  * saved values are kept on this instance for half a minute, and forgotten at once after a save or clear here.
  */
-export const platformEnv = cache(async (): Promise<Record<string, string | undefined>> => {
+export const platformEnv = cache(readPlatformEnv);
+
+/** The same, read again now: a test right after a save must not use what another instance remembered before it. */
+export async function freshPlatformEnv() {
+  savedCache = null;
+  return readPlatformEnv();
+}
+
+async function readPlatformEnv(): Promise<Record<string, string | undefined>> {
   const saved = await readSaved();
   const env: Record<string, string | undefined> = { ...process.env };
   for (const c of PLATFORM_CONNECTIONS) {
@@ -90,7 +98,7 @@ export const platformEnv = cache(async (): Promise<Record<string, string | undef
     if (v) env[c.env] = v;
   }
   return env;
-});
+}
 
 export type PlatformConnectionView = {
   name: PlatformConnectionName;
