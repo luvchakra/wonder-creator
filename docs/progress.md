@@ -449,3 +449,7 @@ good are caught too. docs/app-errors.md.
 Cards, covers and avatars load a version near the size they're shown at instead of the stored original. Made on first
 view and kept, so pictures already in the app are covered and no migration was needed. Scrapbook pictures are now kept by
 the browser as well. docs/performance.md › Small pictures.
+
+## Test email (Kunal, 24 Dec 2026)
+Settings › Platform connections › Email has Send test email: it sends one message from the saved mailbox to an address the
+administrator types, and names what to fix when the mail server refuses. docs/books.md › Send to Kindle.
