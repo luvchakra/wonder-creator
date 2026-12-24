@@ -57,6 +57,8 @@ export function ConfirmDialog({
   onConfirm,
   destructive,
   busy,
+  disabled,
+  children,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -66,16 +68,20 @@ export function ConfirmDialog({
   onConfirm: () => void;
   destructive?: boolean;
   busy?: boolean;
+  /** Something in `children` has to be answered first. */
+  disabled?: boolean;
+  children?: React.ReactNode;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={title}>
         <p className="text-[15px] leading-relaxed text-ink-muted">{body}</p>
+        {children}
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button variant={destructive ? "danger" : "primary"} loading={busy} onClick={onConfirm}>
+          <Button variant={destructive ? "danger" : "primary"} loading={busy} disabled={disabled} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </div>

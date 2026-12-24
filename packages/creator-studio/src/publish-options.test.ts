@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_OVERLAY, DEFAULT_TRANSFORM } from "./carousel";
-import { descriptorFor, experiencesFor, manifestFor, slugify, type PublishedSnapshot } from "./publish-options";
+import { descriptorFor, experiencesFor, manifestFor, slugify, withoutObjects, type PublishedSnapshot } from "./publish-options";
 
 const snap = (over: Partial<PublishedSnapshot> = {}): PublishedSnapshot => ({ title: "T", description: null, typeLabel: "Poem", artifactType: "poem", versionNumber: 1, content: "", ...over });
 
@@ -34,7 +34,7 @@ describe("CreatorPublish experiences (§4–5)", () => {
     const s = snap({ content: "words", images: [{ objectId: "o", alt: "" }] });
     expect(manifestFor("essay", s, { experience: "watch" }).experience).toBe("read");
     expect(manifestFor("essay", s, { experience: "view", treatment: "museum" })).toMatchObject({ experience: "view", treatment: "museum", allowZoom: true });
-    expect(manifestFor("poem", snap({ content: "x" }), { treatment: "nonsense" })).toMatchObject({ poem: true, treatment: "page", theme: "paper" });
+    expect(manifestFor("poem", snap({ content: "gone" }), { treatment: "nonsense" })).toMatchObject({ poem: true, treatment: "page", theme: "paper" });
     expect(manifestFor("short_film", snap({ media: { kind: "video", objectId: "v", title: "t" } }), {}).theme).toBe("cinematic");
   });
 
@@ -42,5 +42,38 @@ describe("CreatorPublish experiences (§4–5)", () => {
     expect(slugify("A Life in Moments!")).toBe("a-life-in-moments");
     expect(slugify("Café · Nuit")).toBe("cafe-nuit");
     expect(slugify("चाँद अमावस")).toBe("work");
+  });
+});
+
+describe("taking a file off a published page", () => {
+  const over = { overlay: DEFAULT_OVERLAY, transform: DEFAULT_TRANSFORM };
+  const full = snap({
+    content: "words",
+    coverObjectId: "gone",
+    look: "cover",
+    slides: [{ objectId: "gone", text: "says something", ...over }, { objectId: "gone", text: " ", ...over }, { objectId: "y", text: "", ...over }, { objectId: null, text: "", ...over }],
+    images: [{ objectId: "gone", alt: "" }, { objectId: "y", alt: "" }],
+    media: { kind: "video", objectId: "y", title: "t", posterObjectId: "gone" },
+    voice: { objectId: "gone" },
+    deck: { theme: "paper", slides: [{ title: "Hello", body: "", objectId: "gone" }, { title: "", body: "", objectId: "gone" }] },
+    blocks: [{ kind: "text", text: "p" }, { kind: "image", objectId: "gone", alt: "" }, { kind: "video", objectId: "y", title: "f", posterObjectId: "gone" }],
+  });
+
+  it("removes it from everywhere it shows and leaves the rest", () => {
+    const { snapshot: s, empty } = withoutObjects(full, ["gone"]);
+    expect(JSON.stringify(s)).not.toContain('"gone"');
+    expect(empty).toBe(false);
+    expect(s).toMatchObject({ content: "words", coverObjectId: null, look: "paper", images: [{ objectId: "y" }], media: { objectId: "y", posterObjectId: null }, voice: null });
+    expect(s.slides?.map((x) => [x.objectId, x.text])).toEqual([[null, "says something"], ["y", ""], [null, ""]]);
+    expect(s.deck?.slides.map((x) => x.title)).toEqual(["Hello"]);
+    expect(s.blocks?.map((b) => b.kind)).toEqual(["text", "video"]);
+    // The published snapshot itself never changes.
+    expect(full.coverObjectId).toBe("gone");
+  });
+
+  it("says when nothing is left to show", () => {
+    expect(withoutObjects(snap({ images: [{ objectId: "gone", alt: "" }], coverObjectId: "gone" }), ["gone"]).empty).toBe(true);
+    expect(withoutObjects(snap({ media: { kind: "audio", objectId: "gone", title: "t" } }), ["gone"]).empty).toBe(true);
+    expect(withoutObjects(snap({ images: [{ objectId: "y", alt: "" }] }), ["gone"]).empty).toBe(false);
   });
 });

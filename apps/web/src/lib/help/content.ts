@@ -236,6 +236,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         notes: [
           "To delete a card quickly, press and hold it, or right-click it. You’re always asked first.",
           "Deleting a Material can’t be undone. Archiving keeps it out of the way instead, and you can unarchive it.",
+          "If it’s on a page you published, you choose what happens there: keep it on the page, or take it off the page too. If you keep it, visitors go on seeing it until you next update the page or take it down.",
           "Deleting a Collection keeps the Materials in it.",
         ],
         links: [

@@ -1,8 +1,10 @@
 import { DomainError } from "@wonder/core";
 import { attachSong, listParts, partWords, songAgreement, songOf } from "@wonder/creator-projects";
 import { createArtifact, publishCreation, saveAudioTake } from "@wonder/creator-studio";
+import { after } from "next/server";
 import { z } from "zod";
 import { readJson, requireUuid, withApi } from "@/lib/api";
+import { releaseKeptFiles } from "@/lib/published-files";
 
 const schema = z.object({
   /** The mix as heard, rendered on the device and kept as the owner's recording. */
@@ -37,6 +39,7 @@ export const POST = withApi<{ id: string }>(
     const words = writing ? ((await partWords(db, writing.id).catch(() => null))?.current.content ?? "") : "";
     await saveAudioTake(db, creatorId, songId, { materialId: input.materialId, seconds: input.seconds, content: words });
     const pub = await publishCreation(db, creatorId, songId, { visibility: input.visibility });
+    after(() => releaseKeptFiles(creatorId));
     const { data: me } = await db.from("creators").select("handle").eq("id", creatorId).maybeSingle();
     return { artifactId: songId, url: me?.handle ? `/p/${me.handle}/${pub.slug}` : null };
   },

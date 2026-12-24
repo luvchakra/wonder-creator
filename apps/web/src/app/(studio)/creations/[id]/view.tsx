@@ -504,7 +504,7 @@ export function ArtifactView(props: {
             destructive
             busy={busy}
             title="Delete this Creation permanently?"
-            body="All versions, lineage and rights records for this Creation will be removed. Your source material stays safe. This can't be undone."
+            body="All versions, lineage and rights records for this Creation will be removed, and its published page if it has one. Your source material stays safe. This can't be undone."
             confirmLabel="Delete permanently"
             onConfirm={async () => {
               setBusy(true);

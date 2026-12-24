@@ -3,6 +3,7 @@ import { ConfirmDialog } from "@wonder/ui";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
+import { DeleteMaterialDialog, deleteMaterialPath, type OnPages } from "@/components/delete-material-dialog";
 import { forget } from "@/components/nav-memory";
 
 /**
@@ -33,10 +34,10 @@ export function HoldToDelete({ kind, id, title, children }: { kind: "material" |
     setOpen(true);
   };
 
-  async function remove() {
+  async function remove(onPages?: OnPages) {
     setBusy(true);
     try {
-      await api(kind === "material" ? `/api/v1/materials/${id}?confirm=true` : `/api/v1/artifacts/${id}?confirm=true`, { method: "DELETE" });
+      await api(kind === "material" ? deleteMaterialPath(id, onPages) : `/api/v1/artifacts/${id}?confirm=true`, { method: "DELETE" });
       forget(kind === "material" ? `/materials/${id}` : `/creations/${id}`);
       setOpen(false);
       router.refresh();
@@ -87,21 +88,28 @@ export function HoldToDelete({ kind, id, title, children }: { kind: "material" |
       <span id={hint} className="sr-only">
         Press and hold, or open the context menu, to delete.
       </span>
-      <ConfirmDialog
-        open={open}
-        onOpenChange={setOpen}
-        destructive
-        busy={busy}
-        title={`Delete “${name}”?`}
-        body={
-          error ??
-          (kind === "material"
-            ? "The original and its details are removed. Creations made from it keep their words but lose this source. This can't be undone."
-            : "All its versions, lineage and rights records are removed. The Materials it was made from stay. This can't be undone.")
-        }
-        confirmLabel="Delete"
-        onConfirm={() => void remove()}
-      />
+      {kind === "material" ? (
+        <DeleteMaterialDialog
+          materialId={open ? id : null}
+          onClose={() => setOpen(false)}
+          busy={busy}
+          error={error}
+          title={`Delete “${name}”?`}
+          body="The original and its details are removed. Creations made from it keep their words but lose this source. This can't be undone."
+          onConfirm={(onPages) => void remove(onPages)}
+        />
+      ) : (
+        <ConfirmDialog
+          open={open}
+          onOpenChange={setOpen}
+          destructive
+          busy={busy}
+          title={`Delete “${name}”?`}
+          body={error ?? "All its versions, lineage and rights records are removed, and its published page if it has one. The Materials it was made from stay. This can't be undone."}
+          confirmLabel="Delete"
+          onConfirm={() => void remove()}
+        />
+      )}
     </div>
   );
 }
