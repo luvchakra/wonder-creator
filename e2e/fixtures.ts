@@ -144,6 +144,14 @@ export async function appErrorRow(row: Record<string, unknown>): Promise<void> {
   if (!res.ok) throw new Error(`appErrorRow: ${res.status} ${await res.text()}`);
 }
 
+/** Names of the files stored under a folder of the creators' media bucket, read as the server would. */
+export async function storedMediaNames(prefix: string): Promise<string[]> {
+  const headers = { apikey: SUPABASE_SECRET, authorization: `Bearer ${SUPABASE_SECRET}`, "content-type": "application/json" };
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/list/creator-media`, { method: "POST", headers, body: JSON.stringify({ prefix, limit: 100 }) });
+  if (!res.ok) throw new Error(`storedMediaNames: ${res.status} ${await res.text()}`);
+  return ((await res.json()) as Array<{ name: string }>).map((f) => f.name);
+}
+
 /** Create a confirmed auth user through the Supabase admin API (no UI). */
 export async function createAuthUser(name: string, fixedEmail?: string): Promise<Omit<Creator, "handle">> {
   if (!SUPABASE_SECRET) throw new Error("No Supabase secret key: set E2E_SUPABASE_SECRET_KEY or apps/web/.env.local SUPABASE_SECRET_KEY");

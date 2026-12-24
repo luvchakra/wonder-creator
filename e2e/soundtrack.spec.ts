@@ -104,7 +104,7 @@ test.describe("CreativeRadio", () => {
     await expect(mini).toHaveCount(0);
   });
 
-  test("the open player never covers the page's primary action, and keeps clear of the Palette", async ({ page }) => {
+  for (const arrival of ["at once", "after the player opened"]) test(`the open player never covers the page's primary action, and keeps clear of the Palette (page arrives ${arrival})`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await page.getByRole("button", { name: "Open Creative Palette" }).click();
@@ -118,18 +118,33 @@ test.describe("CreativeRadio", () => {
       .first()
       .click();
     await page.keyboard.press("Escape");
+    // A slow page: its placeholder shows first, and its buttons arrive under the already open player.
+    const late = arrival !== "at once";
+    let release = () => {};
+    if (late) {
+      const held = new Promise<void>((r) => (release = r));
+      await page.route(/\/rooms\?.*_rsc=/, async (route) => {
+        if (!route.request().headers()["next-router-prefetch"]) await held;
+        await route.continue();
+      });
+    }
     // Home is a menu with no primary button (owner, 12 Dec 2026): carry the music to Creative Rooms, whose empty state
     // has one (New Creative Room), through Home's own row.
     await page.getByRole("navigation", { name: "Books, Rooms, Videos, Trending and Pulse" }).getByRole("link", { name: /Creative Rooms/ }).click();
     await expect(page).toHaveURL(/\/rooms$/);
+    // The page's primary action (in its header and in the empty state).
+    const ctas = page.getByRole("main").getByRole("button", { name: "New Creative Room" });
+    if (!late) await expect(ctas.first()).toBeVisible();
     await page.getByRole("button", { name: /^Open audio player/ }).click();
     const mini = page.getByRole("region", { name: "CreativeRadio" });
     await expect(mini).toBeVisible();
+    if (late) {
+      await expect(ctas).toHaveCount(0); // still the loading placeholder
+      release();
+      await expect(ctas.first()).toBeVisible();
+    }
     await page.waitForTimeout(400); // placement settles on the next frame
     const p = (await mini.boundingBox())!;
-    // The page's primary action (in its header and in the empty state).
-    const ctas = page.getByRole("main").getByRole("button", { name: "New Creative Room" });
-    await expect(ctas.first()).toBeVisible();
     for (const b of await ctas.all()) {
       const cta = (await b.boundingBox())!;
       const overlaps = p.x < cta.x + cta.width && p.x + p.width > cta.x && p.y < cta.y + cta.height && p.y + p.height > cta.y;
