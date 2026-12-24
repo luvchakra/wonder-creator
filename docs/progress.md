@@ -450,14 +450,20 @@ Cards, covers and avatars load a version near the size they're shown at instead 
 view and kept, so pictures already in the app are covered and no migration was needed. Scrapbook pictures are now kept by
 the browser as well. docs/performance.md › Small pictures.
 
-## Test email (Kunal, 24 Dec 2026)
-Settings › Platform connections › Email has Send test email: it sends one message from the saved mailbox to an address the
-administrator types, and names what to fix when the mail server refuses. docs/books.md › Send to Kindle.
-
 ## Remove someone from a Huddle (Kunal, 24 Dec 2026)
 The host opens More › Remove someone. The person leaves at once, loses the chat, and is told the host removed them; their
 voice and video token is revoked. They can't walk back in: they have to ask again, and only the host can
 answer; if the host declines, they can't ask that Huddle again (migration 108). `wasRemoved`, `cannotAskAgain` in `packages/creator-huddle/src/lifecycle.ts`.
+
+## Test email (Kunal, 24 Dec 2026)
+Settings › Platform connections › Email has Send test email: it sends one message from the saved mailbox to an address the
+administrator types, and names what to fix when the mail server refuses. docs/books.md › Send to Kindle.
+
+## Trend Kit: scripts on a creator's own Anthropic key (24 Dec 2026)
+All three live runs failed with "The scripts couldn't be written": they used the creator's own Anthropic key, and the
+request carried list limits (`minItems` 3, 2) that Anthropic documents as a 400 (inferred: the old runs' logs are gone). `anthropicSchema`
+now moves such limits into the field descriptions for every structured call, and Anthropic refusals are logged.
+Unit-tested against the documented rules; a live run after the merge is still to be confirmed.
 
 ## Sign-up and password reset emails (owner, 24 Dec 2026)
 Links in both emails open `/auth/confirm`, which works in any browser and waits for a button press; two-step accounts can reset; signing in before confirming sends a new link. The live Supabase settings it needs (mailbox, lowercase addresses, templates) are listed in `docs/sign-in-emails.md`.
