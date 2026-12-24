@@ -13,7 +13,7 @@ const A = ({ href, children }: { href: string; children: React.ReactNode }) => (
 
 /** Terms of Service, in plain language. Counsel reviews them before the public launch (docs/compliance/privacy.md). */
 export default function TermsPage() {
-  const { name, address } = operator();
+  const { name, where } = operator();
   const contact = contactLink(process.env.WONDERCREATOR_CONTACT_EMAIL) ?? contactLink(process.env.WONDERCREATOR_PRIVACY_CONTACT);
   const contactPage = (
     <Link href="/contact" className="underline">
@@ -28,8 +28,7 @@ export default function TermsPage() {
       body: (
         <>
           <p>
-            Wonder Creator is operated by {name}
-            {address ? <>, {address}</> : null} (&ldquo;we&rdquo;, &ldquo;us&rdquo;). These terms are the agreement between you and us. By creating an account or using Wonder Creator you accept them. If you don&rsquo;t, please
+            Wonder Creator is operated by {name}, {where} (&ldquo;we&rdquo;, &ldquo;us&rdquo;). These terms are the agreement between you and us. By creating an account or using Wonder Creator you accept them. If you don&rsquo;t, please
             don&rsquo;t use it.
           </p>
           <p>If you use Wonder Creator for a company or another organisation, you confirm that you may accept these terms for it.</p>

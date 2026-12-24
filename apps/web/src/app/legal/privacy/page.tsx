@@ -10,7 +10,7 @@ export const metadata = { title: "Privacy notice" };
  * NOTICE_VERSION, which asks every creator to agree again. Wording is reviewed by counsel (docs/compliance/privacy.md).
  */
 export default function PrivacyNoticePage() {
-  const { name, address } = operator();
+  const { name, where } = operator();
   const privacy = contactLink(process.env.WONDERCREATOR_PRIVACY_CONTACT);
   const grievance = process.env.WONDERCREATOR_GRIEVANCE_OFFICER?.trim();
 
@@ -21,8 +21,7 @@ export default function PrivacyNoticePage() {
       body: (
         <>
             <p>
-              Wonder Creator is operated by {name}
-              {address ? <>, {address}</> : null} (&ldquo;we&rdquo;, &ldquo;us&rdquo;). We are the controller (GDPR) and Data Fiduciary (DPDP) for the personal data described here.
+              Wonder Creator is operated by {name}, {where} (&ldquo;we&rdquo;, &ldquo;us&rdquo;). We are the controller (GDPR) and Data Fiduciary (DPDP) for the personal data described here.
               {privacy ? <> Write to us about privacy at <a href={privacy.href} className="underline">{privacy.label}</a>.</> : " You can reach us about privacy from Settings › Privacy & Security › Make a privacy request."}
             </p>
         </>

@@ -449,7 +449,7 @@ good are caught too. docs/app-errors.md.
 
 Kunal asked for the legal pages to be finished the way other applications do them. The Privacy notice and Terms are
 rewritten with a date, contents and numbered sections. They name who operates Wonder Creator (`lib/legal.ts`:
-`WONDERCREATOR_LEGAL_NAME`, `WONDERCREATOR_LEGAL_ADDRESS`; WonderApps and no address until set). `NOTICE_VERSION` is
+`WONDERCREATOR_LEGAL_NAME`, `WONDERCREATOR_LEGAL_ADDRESS`; "WonderApps, based in India" until set). `NOTICE_VERSION` is
 2026-12-24, so every creator is asked to agree again. Owner: the registered name and address, and a lawyer's review
 (docs/compliance/privacy.md › Owner actions before launch).
 
