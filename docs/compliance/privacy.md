@@ -23,7 +23,7 @@ reviewed by counsel before launch, and the controller details below must be comp
 | Children | Art. 8 | §9 | Service is 18+: declaration at sign-up (`age_confirmation`); no tracking or targeted advertising of anyone |
 | Access / portability | Arts. 15, 20 | §11 | `GET /api/v1/account/export` — every table holding the creator's rows (`EXPORT_TABLES`), with a DB test that fails when a new `creator_id` table is neither exported nor excluded with a reason |
 | Correction | Art. 16 | §12 | Direct editing; `privacy_requests` kind `correction` for anything else |
-| Erasure | Art. 17 | §12 | Per-item delete everywhere; account deletion with step-up cascades all creator data and storage objects |
+| Erasure | Art. 17 | §12 | Per-item delete everywhere; account deletion with step-up cascades all creator data and storage objects; spaces shared with others are handed over or deleted, as the owner chooses |
 | Objection / restriction | Arts. 18, 21 | — | `privacy_requests` kind `objection` |
 | Nomination | — | §14 | `privacy_requests` kind `nomination` |
 | Grievance redressal | Art. 77 (complaint to SA) | §§8(10), 13 | `privacy_requests` kind `grievance`; Grievance Officer in the notice; Data Protection Board / supervisory authority named |

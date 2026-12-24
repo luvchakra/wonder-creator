@@ -186,7 +186,8 @@ export function withApi<P = Record<string, string>>(
       if (isDomainError(e)) {
         // "Not connected" is an answer, not a failure: nobody needs telling.
         if (e.status >= 500) log(e.code === "provider_unavailable" ? "warn" : "error", "api.error", { requestId, route: req.nextUrl.pathname, pattern: await patternOf(req, route.params), code: e.code, ms, cause: causeOf(e.cause) });
-        return problem(e.status, e.code, e.message, requestId);
+        // Which proof to ask for is the only detail a caller needs; the rest stay in the log.
+        return problem(e.status, e.code, e.message, requestId, e.code === "step_up_required" ? e.details : undefined);
       }
       log("error", "api.unhandled", { requestId, route: req.nextUrl.pathname, pattern: await patternOf(req, route.params), ms, error: e instanceof Error ? e.message : String(e) });
       return problem(500, "internal", "Something went wrong on our side. Nothing you shared was lost.", requestId);

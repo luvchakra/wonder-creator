@@ -8,3 +8,4 @@ export * from "./completion";
 export * from "./messaging";
 export * from "./campaigns";
 export * from "./parts";
+export * from "./hand-over";

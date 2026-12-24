@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -165,6 +165,38 @@ export async function createAuthUser(name: string, fixedEmail?: string): Promise
   if (!res.ok) throw new Error(`admin createUser failed: ${res.status} ${await res.text()}`);
   const user = (await res.json()) as { id: string };
   return { id: user.id, email, password: PASSWORD, name, firstName: name.split(" ")[0] };
+}
+
+/**
+ * Someone who joined without a password, as with Google, signed in on `page` and onboarded. (A user made directly by the
+ * admin API is given a random password; an invited one has none.)
+ */
+export async function newCreatorWithoutPassword(page: Page, name: string): Promise<{ id: string; email: string; name: string; handle: string }> {
+  const headers = { apikey: SUPABASE_SECRET, "content-type": "application/json" };
+  const email = `e2e-${uid()}@example.com`;
+  const link = async (type: "invite" | "recovery") => {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/generate_link`, { method: "POST", headers, body: JSON.stringify({ type, email, data: { display_name: name } }) });
+    if (!res.ok) throw new Error(`generate_link ${type}: ${res.status} ${await res.text()}`);
+    return (await res.json()) as { id: string; hashed_token: string };
+  };
+  const { id } = await link("invite");
+  const ok = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${id}`, { method: "PUT", headers, body: JSON.stringify({ email_confirm: true }) });
+  if (!ok.ok) throw new Error(`confirm failed: ${ok.status}`);
+  await page.goto(`/auth/confirm?token_hash=${(await link("recovery")).hashed_token}&type=recovery`);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL("**/reset-password");
+  const handle = uniqueHandle();
+  await acceptNoticeViaApi(page);
+  await onboardViaApi(page, { name, handle });
+  return { id, email, name, handle };
+}
+
+/** Test-only: the code the app would have emailed (docs/security.md, Step-up), put where the server keeps it. */
+export async function plantStepUpCode(userId: string, action: string, code: string): Promise<void> {
+  const hash = createHmac("sha256", SUPABASE_SECRET).update(`step-up:${userId}:${action}:${code}`).digest("hex");
+  const headers = { apikey: SUPABASE_SECRET, authorization: `Bearer ${SUPABASE_SECRET}`, "content-type": "application/json" };
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/step_up_code_store`, { method: "POST", headers, body: JSON.stringify({ p_user: userId, p_action: action, p_hash: hash }) });
+  if (!res.ok || (await res.json()) !== true) throw new Error("plantStepUpCode failed");
 }
 
 /** Sign in through the real sign-in form and wait until the app is loaded. */
