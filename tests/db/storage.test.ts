@@ -74,4 +74,15 @@ describe("creator-media bucket", () => {
     const res = await anonClient().storage.from(BUCKET).download(aPath);
     expect(res.error).not.toBeNull();
   });
+
+  it("small versions belong to the server: their owner can't plant, read or delete one", async () => {
+    const path = `_small/${a.creatorId}/${randomUUID()}-240.webp`;
+    const planted = await a.client.storage.from(BUCKET).upload(path, textBlob("planted"), { contentType: "text/html" });
+    expect(planted.error).not.toBeNull();
+    expectOk(await admin.storage.from(BUCKET).upload(path, textBlob("small"), { contentType: "image/webp" }));
+    expect((await a.client.storage.from(BUCKET).createSignedUrl(path, 60)).data?.signedUrl).toBeFalsy();
+    await a.client.storage.from(BUCKET).remove([path]);
+    expect((await admin.storage.from(BUCKET).download(path)).error).toBeNull();
+    await admin.storage.from(BUCKET).remove([path]);
+  });
 });

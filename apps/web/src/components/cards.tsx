@@ -1,4 +1,4 @@
-import { relativeTime } from "@wonder/core";
+import { relativeTime, smallPicture } from "@wonder/core";
 import { artifactType } from "@wonder/creator-studio/types";
 import { BACKGROUNDS, Badge, cn } from "@wonder/ui";
 import { AudioLines, FileText, Film, Globe, Lightbulb, Mic, PlayCircle } from "lucide-react";
@@ -37,7 +37,7 @@ export function MaterialVisual({ m, className }: { m: MaterialCardData; classNam
   const external = meta.thumbnailUrl ?? meta.previewImageUrl;
   if ((m.type === "image" || m.type === "sketch") && m.previewUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={m.previewUrl} alt="" className={cn("size-full object-cover", className)} />;
+    return <img src={smallPicture(m.previewUrl, 640)} alt="" className={cn("size-full object-cover", className)} />;
   }
   if ((m.type === "url" || m.type === "reference") && external) {
     return (
@@ -120,7 +120,7 @@ export function MaterialWallCard({ m }: { m: MaterialCardData }) {
       <div className="overflow-hidden rounded-2xl border border-border-soft bg-surface shadow-[var(--shadow-card)] transition-shadow group-hover:shadow-[var(--shadow-lift)]">
         {isPhoto ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={m.previewUrl!} alt="" loading="lazy" decoding="async" className="block h-auto min-h-24 w-full object-cover" />
+          <img src={smallPicture(m.previewUrl!, 640)} alt="" loading="lazy" decoding="async" className="block h-auto min-h-24 w-full object-cover" />
         ) : isPaper ? (
           <div className="bg-[#f8f1e7] p-4">
             <p className="line-clamp-[9] whitespace-pre-line font-display text-[15px] italic leading-snug text-ink-muted">{m.text_content || m.title || "A thought"}</p>
@@ -163,7 +163,7 @@ export function ArtifactCard({ a }: { a: ArtifactCardData }) {
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border-soft bg-surface shadow-[var(--shadow-card)] transition-shadow group-hover:shadow-[var(--shadow-lift)]">
         {a.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img loading="lazy" decoding="async" src={a.coverUrl} alt="" className="size-full object-cover" />
+          <img loading="lazy" decoding="async" src={smallPicture(a.coverUrl, 640)} alt="" className="size-full object-cover" />
         ) : (
           <div className="relative size-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}

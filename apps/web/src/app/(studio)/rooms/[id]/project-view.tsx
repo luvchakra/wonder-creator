@@ -3,6 +3,7 @@ import type { CommunityPrivacy } from "@wonder/creator-community/shared";
 import { CREW_STATUS_LABEL, MAX_GOALS, PROJECT_ITEM_LABEL, type CrewStatus, PROJECT_STATUSES, PROJECT_STATUS_LABEL, type ProjectItemKind, type ProjectStatus } from "@wonder/creator-projects/options";
 import { AvatarStack, BACKGROUNDS, Badge, CreativeMindInsight, KitArt, KIT, Button, ConfirmDialog, Dialog, DialogContent, Field, Input, Menu, MenuContent, MenuItem, MenuTrigger, SectionHeader, Select, Switch, Textarea, buttonClasses, cn, chipBase } from "@wonder/ui";
 import { MessageCircle, MoreHorizontal, PenLine, Plus, Search, Sparkles, Users } from "lucide-react";
+import { smallPicture } from "@wonder/core/pictures";
 import { CrewChat, type ChatMessage } from "./crew-chat";
 import { ContributionsPanel } from "./contributions-panel";
 import { RightsPanel } from "./rights-panel";
@@ -196,7 +197,7 @@ export function ProjectView({
         {showOverview ? (
           <div className="relative h-24 sm:h-40">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={project.coverUrl ?? BACKGROUNDS.botanicalLeaves} alt="" className={cn("size-full object-cover", !project.coverUrl && "opacity-60")} />
+            <img src={smallPicture(project.coverUrl, 1280) ?? BACKGROUNDS.botanicalLeaves} alt="" className={cn("size-full object-cover", !project.coverUrl && "opacity-60")} />
           </div>
         ) : null}
         <div className="space-y-3 p-4 sm:p-6">
@@ -911,7 +912,7 @@ function RoomNow({ projectId, canEdit, items, nextSteps, onCreate }: { projectId
         <Link href={`/creations/${current.id}`} aria-label={`Continue ${current.title}`} className="group relative block overflow-hidden rounded-3xl shadow-[var(--shadow-lift)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
           {current.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={current.coverUrl} alt="" className="aspect-[2/1] w-full object-cover sm:aspect-[21/9]" />
+            <img src={smallPicture(current.coverUrl, 1280)} alt="" className="aspect-[2/1] w-full object-cover sm:aspect-[21/9]" />
           ) : (
             <div aria-hidden className="relative aspect-[2/1] w-full overflow-hidden bg-[linear-gradient(135deg,#efe9ff_0%,#fdf2e6_100%)] sm:aspect-[21/9]">
               <KitArt art={KIT.painted.flowerBranch} sizes="18rem" className="absolute -bottom-6 -right-4 h-4/5 w-auto opacity-90" />

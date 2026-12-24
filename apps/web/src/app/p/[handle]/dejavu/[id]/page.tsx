@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { WorkCard } from "@/components/publish/work-page";
 import { loadPublicDejaVu, siteOrigin } from "@/lib/public-pages";
+import { smallPicture } from "@wonder/core/pictures";
 
 type Params = { params: Promise<{ handle: string; id: string }> };
 
@@ -46,7 +47,7 @@ export default async function PublicDejaVu({ params }: Params) {
                 <div className="mt-2 rounded-2xl bg-white/70 p-4">
                   {i.moment.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={i.moment.imageUrl} alt="" loading="lazy" className="mb-3 max-h-72 w-full rounded-xl object-cover" />
+                    <img src={smallPicture(i.moment.imageUrl, 1280)} alt="" loading="lazy" className="mb-3 max-h-72 w-full rounded-xl object-cover" />
                   ) : null}
                   <p className="whitespace-pre-line font-display text-[16px] leading-relaxed">{i.moment.body}</p>
                 </div>

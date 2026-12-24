@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 import type { MomentView } from "@/lib/moments";
+import { smallPicture } from "@wonder/core/pictures";
 
 type Page = { items: MomentView[]; nextCursor: string | null };
 
@@ -307,7 +308,7 @@ function MomentRow({ m, dejavuName, onRemove }: { m: MomentView; dejavuName: str
     <>
       {m.thumbUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img loading="lazy" decoding="async" src={m.thumbUrl} alt="" className="size-11 shrink-0 rounded-xl border border-border-soft object-cover" />
+        <img loading="lazy" decoding="async" src={smallPicture(m.thumbUrl, 240)} alt="" className="size-11 shrink-0 rounded-xl border border-border-soft object-cover" />
       ) : (
         <span aria-hidden className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-accent-ink">
           <Icon className="size-5" />

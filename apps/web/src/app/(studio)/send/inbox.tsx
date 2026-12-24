@@ -8,6 +8,7 @@ import { api, errorMessage } from "@/lib/client";
 import type { IntakeView } from "@/lib/intake-view";
 import { sendToCreator } from "@/lib/send";
 import { usePoll } from "@/lib/use-poll";
+import { smallPicture } from "@wonder/core/pictures";
 
 type Item = IntakeView;
 
@@ -249,7 +250,7 @@ function SendPreview({ item }: { item: Item }) {
   const type = item.material?.type ?? item.kind;
   if (item.preview.imageUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={item.preview.imageUrl} alt="" loading="lazy" decoding="async" className={cn(box, "border border-border-soft object-cover")} />;
+    return <img src={smallPicture(item.preview.imageUrl, 240)} alt="" loading="lazy" decoding="async" className={cn(box, "border border-border-soft object-cover")} />;
   }
   if (["text", "note", "idea"].includes(type)) {
     return (

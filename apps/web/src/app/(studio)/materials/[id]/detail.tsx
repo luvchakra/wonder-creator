@@ -13,6 +13,7 @@ import { parseEdit, type Range } from "@/lib/audio-edit";
 import { VisualDirections } from "@/components/visual-directions";
 import { BackLink } from "@/components/back-link";
 import { forget } from "@/components/nav-memory";
+import { smallPicture } from "@wonder/core/pictures";
 
 // Loaded when "Use in creation" is first chosen (from the Palette), like Create.
 const NewCreationSheet = dynamic(() => import("@/components/new-creation-sheet").then((m) => m.NewCreationSheet), { ssr: false });
@@ -503,7 +504,7 @@ export function MaterialDetail({
                       <Link href={`/materials/${s.id}`} className="block overflow-hidden rounded-xl border border-border-soft hover:border-accent">
                         {s.thumb ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img loading="lazy" decoding="async" src={s.thumb} alt="" className="aspect-square w-full bg-[#f3efe9] object-cover" />
+                          <img loading="lazy" decoding="async" src={smallPicture(s.thumb, 640)} alt="" className="aspect-square w-full bg-[#f3efe9] object-cover" />
                         ) : null}
                         <span className="block truncate px-2 py-1.5 text-[12px] text-ink">{s.title || `Untitled ${s.type}`}</span>
                       </Link>

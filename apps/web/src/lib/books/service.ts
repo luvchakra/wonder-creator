@@ -6,6 +6,7 @@ import { MATERIAL_BUCKET } from "@wonder/creator-library";
 import { incomingPath, isOwnIncomingPath } from "@wonder/creator-send";
 import sharp from "sharp";
 import { z } from "zod";
+import { removeSmallPictures } from "../small-pictures";
 import { serviceClient } from "../supabase/service";
 import { BOOK_MAX_BYTES, BOOKS_PER_UPLOAD, effectiveKindleStatus, kindleAddress, kindleMaxBytes, SENDING_STALE_MS, type BookFormat, type KindleError, type KindleStatus } from "./formats";
 import { inspectBook } from "./inspect";
@@ -234,6 +235,7 @@ export async function removeBook(db: Db, creatorId: string, id: string): Promise
   const { data: objs } = await service.from("storage_objects").select("id, bucket, path").in("id", ids).eq("creator_id", creatorId);
   if (objs?.length) {
     await service.storage.from(MATERIAL_BUCKET).remove(objs.map((o) => o.path));
+    await removeSmallPictures(service, creatorId, objs.map((o) => o.id));
     await service.from("storage_objects").delete().in("id", objs.map((o) => o.id)).eq("creator_id", creatorId);
   }
 }

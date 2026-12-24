@@ -14,6 +14,7 @@ import { communityView } from "@/lib/community";
 import { requireSession } from "@/lib/session";
 import { flagOn } from "@/lib/features";
 import { notFound } from "next/navigation";
+import { pictureLinks } from "@/lib/picture-links";
 
 export const metadata = { title: "Pulse" };
 
@@ -39,7 +40,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   const { db, creator } = await requireSession();
   // Streaming (docs/performance.md): the tabs, title and filters show at once; the feed follows behind a quiet placeholder.
   const before = sp.before && !Number.isNaN(Date.parse(sp.before)) ? sp.before : null;
-  const feedP = communityFeed(db, creator.id, filter, { before }).then((f) => communityView(db, f));
+  const feedP = communityFeed(db, creator.id, filter, { before, links: pictureLinks }).then((f) => communityView(db, f));
   void feedP.catch(() => undefined);
   return (
     <>

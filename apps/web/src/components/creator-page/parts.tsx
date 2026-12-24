@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import { Waveform } from "@/components/profile/shared";
 import type { PublicCard, PublicCreatorPage } from "@/lib/public-pages";
+import { smallPicture } from "@wonder/core/pictures";
 import { momentFaceOf, workForm, type PageModel } from "./model";
 
 export { pageModel, templateSettings, type PageModel } from "./model";
@@ -65,7 +66,7 @@ export function WorkVisual({ w, t, className, sizes = "(min-width: 768px) 30vw, 
       <span className={cn("relative flex items-end overflow-hidden rounded-xl", t === "dark" ? "bg-[#231d18]" : "bg-[#f1eeff]", className)}>
         {w.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={w.coverUrl} alt="" loading="lazy" sizes={sizes} className="absolute inset-0 size-full object-cover opacity-60" />
+          <img src={smallPicture(w.coverUrl, large ? 1280 : 640)} alt="" loading="lazy" sizes={sizes} className="absolute inset-0 size-full object-cover opacity-60" />
         ) : null}
         <span className="relative flex w-full items-center gap-2 p-2.5">
           <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-white">
@@ -89,7 +90,7 @@ export function WorkVisual({ w, t, className, sizes = "(min-width: 768px) 30vw, 
   return (
     <span className={cn("relative block overflow-hidden rounded-xl bg-black/5", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={w.coverUrl ?? undefined} alt="" loading={large ? "eager" : "lazy"} sizes={sizes} className="size-full object-cover" />
+      <img src={smallPicture(w.coverUrl, large ? 1280 : 640) ?? undefined} alt="" loading={large ? "eager" : "lazy"} sizes={sizes} className="size-full object-cover" />
       {w.experience === "watch" ? (
         <span className="absolute bottom-2 right-2 inline-flex size-9 items-center justify-center rounded-full border border-white/80 bg-black/30 text-white">
           <Play className="ml-0.5 size-4" aria-hidden />
@@ -144,7 +145,7 @@ export function DejaVuTile({ d, i, handle, t, className }: { d: PublicCreatorPag
       <span className="relative block aspect-square overflow-hidden rounded-xl">
         {d.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={d.coverUrl} alt="" loading="lazy" className="size-full object-cover" />
+          <img src={smallPicture(d.coverUrl, 640)} alt="" loading="lazy" className="size-full object-cover" />
         ) : (
           <KitArt art={WASHES[i % WASHES.length]!} sizes="10rem" className="size-full object-cover" />
         )}
@@ -168,7 +169,7 @@ export function MomentRow({ m, t }: { m: PublicCreatorPage["moments"][number]; t
     <div className="flex min-h-14 items-center gap-3 py-2">
       {m.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={m.imageUrl} alt="" loading="lazy" className="size-11 shrink-0 rounded-lg object-cover" />
+        <img src={smallPicture(m.imageUrl, 240)} alt="" loading="lazy" className="size-11 shrink-0 rounded-lg object-cover" />
       ) : (
         <span className={cn("inline-flex size-11 shrink-0 items-center justify-center rounded-lg", T.paper)}>
           <Icon className="size-4 opacity-70" aria-hidden />
@@ -190,7 +191,7 @@ export function MomentSlip({ m, t, className }: { m: PublicCreatorPage["moments"
     <figure className={cn("rounded-lg p-2 shadow-[0_6px_16px_-8px_rgb(90_70_48/0.35)]", T.card, className)}>
       {m.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={m.imageUrl} alt="" loading="lazy" className="aspect-[4/3] w-full rounded object-cover" />
+        <img src={smallPicture(m.imageUrl, 640)} alt="" loading="lazy" className="aspect-[4/3] w-full rounded object-cover" />
       ) : null}
       <figcaption className={cn("line-clamp-4 whitespace-pre-line px-0.5 pt-1.5", face === "quote" || face === "note" ? "font-display text-[14px] italic leading-snug" : "text-[12.5px]", T.ink)}>{m.body || "A moment"}</figcaption>
       <p className={cn("px-0.5 pt-1 text-[11px]", T.subtle)}>{fmtDate(m.createdAt)}</p>

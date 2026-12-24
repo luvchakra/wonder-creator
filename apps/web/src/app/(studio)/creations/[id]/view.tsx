@@ -9,6 +9,7 @@ import { ARTIFACT_TYPES, actionsFor } from "@wonder/creator-studio/types";
 import type { OrnamentKey, WritingStyle } from "@wonder/creator-studio/pages";
 import type { PartContext } from "@wonder/creator-projects/parts-options";
 import { WrittenPiece } from "@/components/writing/written-piece";
+import { smallPicture } from "@wonder/core/pictures";
 import { PartChangesSheet, PartNotice, type PartOther } from "./studio/part-context";
 import {
   Avatar,
@@ -168,7 +169,7 @@ export function ArtifactView(props: {
         <section aria-label="Preview" className="overflow-hidden rounded-3xl border border-border-soft bg-cream shadow-[var(--shadow-card)]">
           {props.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={props.coverUrl} alt="" className="h-36 w-full object-cover sm:h-48" />
+            <img src={smallPicture(props.coverUrl, 1280)} alt="" className="h-36 w-full object-cover sm:h-48" />
           ) : null}
           <article aria-label="Current version" className="max-h-[34rem] overflow-auto px-6 pb-6 pt-7 sm:px-10">
             <WrittenPiece
@@ -194,7 +195,7 @@ export function ArtifactView(props: {
           {props.coverUrl ? (
             <div className="relative h-52 sm:h-auto sm:aspect-[16/9]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={props.coverUrl} alt="" className="size-full object-cover" />
+              <img src={smallPicture(props.coverUrl, 1280)} alt="" className="size-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-navy/75 via-navy/10 to-transparent" />
               <h1 className="absolute bottom-4 left-4 right-4 break-words font-display text-[22px] italic leading-tight text-white sm:left-6 sm:text-3xl">{a.title}</h1>
             </div>

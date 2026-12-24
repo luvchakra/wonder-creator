@@ -4,6 +4,7 @@ import { KIT, Ornament, cn } from "@wonder/ui";
 import { ArrowLeft, Lock, MessagesSquare, Sparkles } from "lucide-react";
 import Link from "next/link";
 import type { PublicCard, PublicWorkView } from "@/lib/public-pages";
+import { smallPicture } from "@wonder/core/pictures";
 import { SaveReferenceButton, ShareButton, ViewBeacon } from "./beacons";
 import { ListenRenderer, ViewRenderer, VoiceChip, WatchRenderer } from "./media";
 import { SwipeRenderer } from "./swipe";
@@ -48,7 +49,7 @@ export function PublishedWorkPage({ work, url, visitor = null }: { work: PublicW
       {blurred ? (
         <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={cover!} alt="" className="size-full scale-110 object-cover blur-2xl" />
+          <img src={smallPicture(cover!, 640)} alt="" className="size-full scale-110 object-cover blur-2xl" />
           <span className="absolute inset-0 bg-[#f7f2ea]/20" />
         </div>
       ) : null}
@@ -297,7 +298,7 @@ export function WorkCard({ card, dark, large }: { card: PublicCard; dark?: boole
       <span className={cn("relative block overflow-hidden rounded-xl", large ? "aspect-[4/5]" : "aspect-square", dark ? "bg-white/10" : "bg-[#efe6da]")}>
         {card.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={card.coverUrl} alt="" loading="lazy" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none" />
+          <img src={smallPicture(card.coverUrl, 640)} alt="" loading="lazy" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none" />
         ) : (
           <span className="flex size-full items-end p-3 font-display text-[17px] leading-snug">{card.title}</span>
         )}

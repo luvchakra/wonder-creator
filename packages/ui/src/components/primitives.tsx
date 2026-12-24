@@ -1,5 +1,6 @@
 import { AlertCircle, RotateCcw } from "lucide-react";
 import * as React from "react";
+import { smallPicture } from "@wonder/core/pictures";
 import { KIT, type KitAsset } from "../brand/kit";
 import { cn } from "../cn";
 import { KitArt } from "./brand";
@@ -151,7 +152,7 @@ export function Avatar({ name, src, size = 40, className, ring }: { name: string
   const style = { width: size, height: size, fontSize: Math.max(11, Math.round(size * 0.38)) };
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" width={size} height={size} style={style} className={cn("shrink-0 rounded-full object-cover", ring && "ring-2 ring-white", className)} />
+    <img src={smallPicture(src, size > 96 ? 640 : 240)} alt="" width={size} height={size} style={style} className={cn("shrink-0 rounded-full object-cover", ring && "ring-2 ring-white", className)} />
   ) : (
     <span aria-hidden style={style} className={cn("inline-flex shrink-0 items-center justify-center rounded-full bg-accent-soft font-semibold text-accent-ink", ring && "ring-2 ring-white", className)}>
       {initials}

@@ -4,6 +4,7 @@ import { KIT, KitArt, cn } from "@wonder/ui";
 import { BookmarkPlus, Briefcase, ChevronDown, HeartHandshake, Layers, UserRound } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { smallPicture } from "@wonder/core/pictures";
 import type { ProfileCreation } from "./creations";
 import { IconTile, SectionHead, TILE, Tag, surface } from "./shared";
 
@@ -86,7 +87,7 @@ export function OverviewTab({ base, isMe, about, brand, collab, series, glimpses
                 <Link href={`/creations/${c.id}`} className="group block">
                   {c.coverUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.coverUrl} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-lg object-cover" />
+                    <img src={smallPicture(c.coverUrl, 640)} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-lg object-cover" />
                   ) : (
                     <span className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-accent-softer">
                       <KitArt art={WASHES[i % WASHES.length]!} sizes="8rem" className="absolute inset-0 size-full object-cover" />
@@ -111,7 +112,7 @@ export function OverviewTab({ base, isMe, about, brand, collab, series, glimpses
                 <Link href={`/scrapbook/${g.id}`} className="block" aria-label={g.text || "A moment"}>
                   {g.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={g.imageUrl} alt="" loading="lazy" className="aspect-square w-full rounded-lg object-cover" />
+                    <img src={smallPicture(g.imageUrl, 640)} alt="" loading="lazy" className="aspect-square w-full rounded-lg object-cover" />
                   ) : (
                     <span className="flex aspect-square items-center rounded-lg bg-[#f8f3ea] p-1.5 font-display text-[11px] italic leading-tight text-ink">
                       <span className="line-clamp-4">{g.text}</span>

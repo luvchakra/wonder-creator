@@ -6,6 +6,7 @@ import type { Db } from "@wonder/db";
 import { MATERIAL_BUCKET } from "@wonder/creator-library";
 import sharp from "sharp";
 import { z } from "zod";
+import { removeSmallPictures } from "./small-pictures";
 import { serviceClient, serviceConfigured } from "./supabase/service";
 
 /**
@@ -151,6 +152,7 @@ export async function removeAlbumPhoto(db: Db, creatorId: string, id: string): P
   const { data: objs } = await service.from("storage_objects").select("id, path").in("id", [row.object_id, row.thumb_object_id]).eq("creator_id", creatorId);
   if (objs?.length) {
     await service.storage.from(MATERIAL_BUCKET).remove(objs.map((o) => o.path));
+    await removeSmallPictures(service, creatorId, objs.map((o) => o.id));
     await service.from("storage_objects").delete().in("id", objs.map((o) => o.id));
   }
 }
