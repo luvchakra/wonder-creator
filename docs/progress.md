@@ -445,6 +445,13 @@ new once a mailbox is connected. Never who it happened to, or what they wrote. C
 in a production build: both were recorded and emailed. Failed Contact and Kindle emails and background work that fails for
 good are caught too. docs/app-errors.md.
 
+## Reports and privacy requests reach the administrators (24 Dec 2026)
+
+Both were saved and never seen. Settings › Reports lists what was reported with the item itself, and removes it, puts it back
+or settles the report; Settings › Privacy requests lists them by due date and answers them. Settings shows how many wait, and
+administrators are emailed when a mailbox is connected, daily once a privacy answer is due within a week. No migration.
+docs/moderation.md.
+
 ## Small versions of pictures (owner, 24 Dec 2026)
 Cards, covers and avatars load a version near the size they're shown at instead of the stored original. Made on first
 view and kept, so pictures already in the app are covered and no migration was needed. Scrapbook pictures are now kept by

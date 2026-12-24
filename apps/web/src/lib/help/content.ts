@@ -854,7 +854,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         summary: "How to ask for feedback kindly, and what to do if something isn’t right.",
         keywords: ["report", "mute", "block", "unblock", "abuse", "harassment", "moderation", "safety", "feedback"],
         steps: [
-          "To report a post, reply or conversation, open its More menu and choose Report. Reports go to the moderators, and the person isn’t told who reported.",
+          "To report a post, reply or conversation, open its More menu and choose Report. Reports go to the people who run Wonder Creator, who can remove it. The person isn’t told who reported.",
           "To block someone, open their profile and choose More › Block. To mute someone, use the menu on one of their posts in a conversation. Blocking means you won’t see each other’s conversations or replies, and they can’t find or join your Huddles.",
           "To see who you’ve blocked, or to unblock, go to Settings, then Privacy & Security.",
         ],
@@ -1018,7 +1018,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         steps: [
           "Open Settings › Privacy & Security and find Make a privacy request.",
           "Choose what you’d like: a copy of your data and how it’s used, correct or complete your data, erase specific data, move your data elsewhere, object to or restrict a use, withdraw a consent, nominate someone to act for you, or raise a grievance. Add details and send.",
-          "The page shows the date by which the request will be answered, and keeps a list of your requests with their status.",
+          "The page shows the date by which the request will be answered, and keeps a list of your requests with their status and our answer.",
           "Your optional choices — usage measures, and occasional emails about new features — are listed there too, and you can change them any time.",
         ],
         notes: [

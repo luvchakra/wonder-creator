@@ -545,7 +545,7 @@ function ReportSheet({
   const [error, setError] = useState<string | null>(null);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Report" description="Reports go to the moderators. The person isn't told who reported." art={KIT.iconChip.message}>
+      <DialogContent title="Report" description="Reports go to the people who run Wonder Creator. The person isn't told who reported." art={KIT.iconChip.message}>
         <form
           className="space-y-3"
           onSubmit={async (e) => {
