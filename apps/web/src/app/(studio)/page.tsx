@@ -71,7 +71,7 @@ async function HomeLine({ db, creatorId, home: homeP }: { db: Db; creatorId: str
   const line = home.mode === "quiet" ? (journeyLine(home.journey?.step ?? null) ?? "Nothing needs your attention.") : home.contextLine;
   return (
     <>
-      <PaletteScope context={{ page: "home", strip: { continueTitle: home.continue ? home.continue.title : null, homeLine: home.contextLine } }} />
+      <PaletteScope context={{ page: "home", strip: { continueTitle: home.continue ? home.continue.title : null, continuePublished: !!home.continue?.published, homeLine: home.contextLine } }} />
       <p data-home-mode={home.mode} className="mt-0.5 pr-28 text-[13px] text-ink-muted">
         {line}
       </p>

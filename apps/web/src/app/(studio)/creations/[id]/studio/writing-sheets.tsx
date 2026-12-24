@@ -4,6 +4,7 @@ import { LOOK_LABEL, LOOKS, ORNAMENT_KEYS, WRITING_KINDS, writingStyleOf, type C
 import { artifactType } from "@wonder/creator-studio/types";
 import { Button, Dialog, DialogContent, KIT, KitArt, ORNAMENT_LABEL, Ornament, Segmented, Switch, buttonClasses, cn } from "@wonder/ui";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 import { VisualDirections } from "@/components/visual-directions";
@@ -202,6 +203,7 @@ export function PublishLinkSheet({ open, onOpenChange, artifactId, unsaved, onSa
 }
 
 function PublishBody({ artifactId, unsaved, onSaveFirst }: { artifactId: string; unsaved: boolean; onSaveFirst: () => void }) {
+  const router = useRouter();
   const [state, setState] = useState<{ publication: Publication | null; suggestedSlug: string; handle: string | null } | null>(null);
   const [onPage, setOnPage] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -232,6 +234,7 @@ function PublishBody({ artifactId, unsaved, onSaveFirst }: { artifactId: string;
     try {
       await fn();
       setState(await api(`/api/v1/artifacts/${artifactId}/publication`));
+      router.refresh(); // the live link under the title, and the state in the navbar
     } catch (e) {
       setError(errorMessage(e));
     } finally {

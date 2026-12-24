@@ -10,6 +10,7 @@ import {
 } from "@wonder/creator-studio/publish";
 import { Button, Dialog, DialogContent, Input, KIT, Menu, MenuContent, MenuItem, MenuTrigger, Switch, cn } from "@wonder/ui";
 import { Check, Copy, ExternalLink, Globe, MoreHorizontal } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 import { smallPicture } from "@wonder/core/pictures";
@@ -41,6 +42,7 @@ interface State {
  * experience is inferred, with two or three treatments to choose from.
  */
 export function PublishOnPage({ artifactId, title }: { artifactId: string; title: string }) {
+  const router = useRouter();
   const [s, setS] = useState<State | null>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -65,6 +67,7 @@ export function PublishOnPage({ artifactId, title }: { artifactId: string; title
     try {
       await fn();
       await load();
+      router.refresh(); // the Creation's own label says whether it's published
     } catch (e) {
       setError(errorMessage(e));
     } finally {

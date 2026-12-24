@@ -4830,6 +4830,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"creation_publications":
+{ Args: { "p_artifacts": (string)[] }; Returns: {
+              "artifact_id": string,"path": string,"visibility": string
+            }[]
+                           },
 "creator_page_preview":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

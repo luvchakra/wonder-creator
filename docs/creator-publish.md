@@ -102,3 +102,15 @@ transcripts, and social share connectors.
 
 `packages/creator-studio/src/publish-options.test.ts`, `tests/db/creator-publish.test.ts`,
 `e2e/creator-publish-pages.spec.ts`.
+
+## What a Creation is called (24 Dec 2026)
+
+Publishing doesn't change a Creation's own `status` or `privacy`: they govern the working copy, the page shows a frozen
+revision. So every label asks `creation_publications` (the same rule as `public_work`) and passes the answer to
+`creationStanding` in `publish-options.ts`. Never label a Creation from `status` and `privacy` alone.
+
+* A live page: **Published · Public** or **Published · Anyone with the link**. Archiving doesn't close a page, so an
+  archived Creation with one says **Archived · Public**.
+* No live page (never published, private, taken down): its own status. "Public" needs finished work.
+* Someone else on the piece is told of a public page, never of a link-only one.
+* Publishing again without naming a visibility keeps the one it has.

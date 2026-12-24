@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createMaterial } from "@wonder/creator-library";
-import { createArtifact, getCreatorPage, publishCreation, savePublishedWork, savedPublishedWork, saveCreatorPage, saveCreatorVersion, unpublishCreation, updatePublishedWork, type PublishedSnapshot } from "@wonder/creator-studio";
+import { createArtifact, getCreatorPage, listArtifacts, livePublications, updateArtifact, publishCreation, savePublishedWork, savedPublishedWork, saveCreatorPage, saveCreatorVersion, unpublishCreation, updatePublishedWork, type PublishedSnapshot } from "@wonder/creator-studio";
 import type { Db as AppDb } from "@wonder/db";
 import { adminClient, anonClient, cleanupTestCreators, createTestCreator, expectDenied, expectOk, loose, registerStorageObject, type TestCreator } from "./helpers";
 
@@ -62,6 +62,46 @@ describe("published revisions", () => {
     expect(await work(handle, "waiting-rooms")).not.toBeNull();
     await unpublishCreation(db(a), essay.id);
     expect(await work(handle, "waiting-rooms")).toBeNull();
+  });
+
+  it("a Creation's state is what readers can really open, and unpublishing puts it back", async () => {
+    const t = await createArtifact(db(a), a.creatorId, { artifactType: "essay", title: "Standing Still", content: "A draft that was published.", authorKind: "creator", provenance: { origin: "typed" } });
+    const live = async (x: TestCreator) => (await livePublications(db(x), [t.id]))[t.id] ?? null;
+    const lists = async () =>
+      Promise.all((["progress", "created"] as const).map(async (standing) => (await listArtifacts(db(a), { creatorId: a.creatorId, standing })).some((x) => x.id === t.id)));
+    expect(await live(a)).toBeNull();
+    expect(await lists()).toEqual([true, false]);
+
+    await publishCreation(db(a), a.creatorId, t.id, { visibility: "unlisted" });
+    expect(await live(a)).toEqual({ visibility: "unlisted", path: `/p/${handle}/standing-still` });
+    expect(await lists()).toEqual([false, true]);
+    // Publishing the latest version again never opens a link-only page to everyone; nor does featuring.
+    await publishCreation(db(a), a.creatorId, t.id, {});
+    expect((await live(a))?.visibility).toBe("unlisted");
+    await updatePublishedWork(db(a), t.id, { featured: false });
+    expect((await live(a))?.visibility).toBe("unlisted");
+
+    // Someone on the piece hears of a public page, never of a link-only one; a stranger hears of neither.
+    expectOk(await admin.from("artifact_contributors").insert({ artifact_id: t.id, contributor_creator_id: b.creatorId, added_by_creator_id: a.creatorId, role: "editor" }).select("artifact_id"));
+    expect(await live(b)).toBeNull();
+    await updatePublishedWork(db(a), t.id, { visibility: "public" });
+    expect((await live(b))?.visibility).toBe("public");
+    expectOk(await admin.from("artifact_contributors").delete().eq("artifact_id", t.id).select("artifact_id"));
+    expect(await live(b)).toBeNull();
+    expectDenied(await loose(anon).rpc("creation_publications", { p_artifacts: [t.id] }));
+
+    // Archiving doesn't close the page; private and unpublished do.
+    await updateArtifact(db(a), t.id, { status: "archived" });
+    expect(await live(a)).not.toBeNull();
+    expect(await work(handle, "standing-still")).not.toBeNull();
+    await updateArtifact(db(a), t.id, { status: "draft" });
+    await updatePublishedWork(db(a), t.id, { visibility: "private" });
+    expect(await live(a)).toBeNull();
+    expect(await lists()).toEqual([true, false]);
+    await updatePublishedWork(db(a), t.id, { visibility: "public" });
+    await unpublishCreation(db(a), t.id);
+    expect(await live(a)).toBeNull();
+    expect(await lists()).toEqual([true, false]);
   });
 
   it("a Carousel publishes as a Swipe with its slides, words and overlays", async () => {

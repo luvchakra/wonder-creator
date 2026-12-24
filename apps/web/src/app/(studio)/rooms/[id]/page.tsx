@@ -27,6 +27,7 @@ import { avatarUrls } from "@/lib/avatars";
 import { coverUrls } from "@/lib/covers";
 import { PaletteScope } from "@/components/creative-palette";
 import { flagOn } from "@/lib/features";
+import { liveOf } from "@/lib/live-publications";
 import { requireSession } from "@/lib/session";
 import { ProjectView, type ProjectTab } from "./project-view";
 
@@ -123,13 +124,14 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           ];
         })()
       : [];
-  const [avatars, owner, manages, excerpt, coverFallback] = await Promise.all([
+  const [avatars, owner, manages, excerpt, coverFallback, live] = await Promise.all([
     avatarUrls(db, [...new Set([...(crew?.active ?? []).map((m) => m.creatorId), ...parts.flatMap((x) => x.people.map((y) => y.id)), ...timeline.map((e) => e.actor?.id).filter((x): x is string => !!x)])]),
     canEdit ? Promise.resolve({ data: { display_name: creator.display_name } }) : db.from("creators").select("display_name").eq("id", p.creator_id).maybeSingle(),
     canEdit ? Promise.resolve(true) : parts.length ? db.rpc("project_role_of", { p_project: id }).then((r) => r.data === "admin") : Promise.resolve(false),
     partExcerpt(db, parts),
     // The cover's picture, when it isn't one of the items already signed above.
     coverObject && !previews[coverObject] ? signedUrlsFor(db, [coverObject]) : Promise.resolve({} as Record<string, string>),
+    liveOf(db, items.filter((i) => i.artifact).map((i) => i.itemId)),
   ]);
   const coverUrl = coverObject ? (previews[coverObject] ?? coverFallback[coverObject] ?? null) : null;
 
@@ -174,7 +176,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           note: i.note,
           at: i.at,
           material: i.material ? { id: i.itemId, ...i.material, previewUrl: i.material.storage_object_id ? (previews[i.material.storage_object_id] ?? null) : null } : null,
-          artifact: i.artifact ? { id: i.itemId, ...i.artifact, coverUrl: covers[i.itemId] ?? null } : null,
+          artifact: i.artifact ? { id: i.itemId, ...i.artifact, coverUrl: covers[i.itemId] ?? null, live: !!live[i.itemId] } : null,
           shared: i.shared,
           linkedBy: i.linkedBy,
         }))}
