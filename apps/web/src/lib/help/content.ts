@@ -31,7 +31,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         keywords: ["sign up", "create account", "register", "join", "new account", "start creating", "confirm email", "handle", "username"],
         steps: [
           "Choose Start Creating. Add your name, your email and a password of at least 10 characters with letters and numbers, tick the box to say you’re 18 or older and agree to the Terms and Privacy notice, then choose Let’s begin. Where it’s switched on, Continue with Google works too.",
-          "If you’re asked to confirm your email, open the message we sent, then come back and sign in.",
+          "If you’re asked to confirm your email, open the message we sent and choose Confirm email address. The link works once, for an hour.",
           "On the welcome screen, give your name and a handle, then choose Enter your studio. Your handle becomes part of your public address: 3 to 30 lowercase letters, numbers or underscores.",
         ],
         notes: ["Everything else about you — a photo, a bio, your disciplines, languages, tone and style — is asked later, in Settings, when it matters. Nothing else is required to begin."],
@@ -71,7 +71,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         steps: [
           "Sign in with your email and password. Where it’s switched on, Continue with Google also appears on the sign-in and sign-up pages.",
           "If you’ve turned on two-step verification, you’re asked for the 6-digit code from your authenticator app right after your password.",
-          "Forgot your password? Choose Forgot your password? on the sign-in page and follow the email.",
+          "Forgot your password? Choose Forgot your password? on the sign-in page and follow the link in the email. It works once, for an hour, in any browser.",
           "To change your password or turn two-step verification on or off, go to Settings, then Privacy & Security. Changing your password asks for your current one.",
         ],
         notes: [
@@ -1080,8 +1080,8 @@ export const HELP_SECTIONS: HelpSection[] = [
         keywords: ["can't sign in", "cannot login", "wrong password", "expired link", "code", "two-step", "google sign-in", "confirm email", "locked out"],
         steps: [
           "“That email and password don’t match.” Check the email and the password, then try again. Use Forgot your password? if you need a new one.",
-          "“Check your email to confirm your account.” Open the message we sent, then come back and sign in.",
-          "“That link has expired or was already used.” Sign in again to get a fresh link.",
+          "“Check your email to confirm your account.” Open the message we sent and follow its link. If it has expired, sign in with your email and password and we’ll send a new one.",
+          "“That link has expired or was already used.” For a password reset, choose Forgot your password? again. To confirm your email, sign in and we’ll send a new link.",
           "“Google sign-in didn’t finish.” Try again, or use your email and password.",
           "“That code isn’t right, or it expired.” Use the latest 6-digit code in your authenticator app.",
         ],

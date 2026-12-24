@@ -25,8 +25,8 @@ Production: app `https://wonder-creator.vercel.app`, Supabase project `dgyjzyyha
 1. **Authentication → Sign In / Providers → Google**: enable, paste Client ID and Client secret, save.
    (Leave "Skip nonce check" off.)
 2. **Authentication → URL Configuration**:
-   - Site URL: `https://wonder-creator.vercel.app`
-   - Redirect URLs: `https://wonder-creator.vercel.app/auth/callback**` (there are no preview deployments, so the
+   - Site URL: `https://creator.wonderapps.biz` (all lowercase: the match is case-sensitive)
+   - Redirect URLs: `https://creator.wonderapps.biz/auth/callback**` (there are no preview deployments, so the
      production address is the only one). The trailing `**` matters for the email links, which come
      back as `/auth/callback?next=…`; Google comes back to exactly `/auth/callback` (its destination waits in a
      10-minute `wc_oauth_next` cookie), so it matches with or without it.

@@ -570,3 +570,48 @@ export async function useMaterialInCreation(page: Page) {
     location.hash = "use";
   });
 }
+
+/** Test-only: an account made by email sign-up that hasn't been confirmed (the local stack confirms new ones by itself). */
+export async function unconfirmedSignUp(email: string): Promise<{ email: string; password: string }> {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/generate_link`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_SECRET, "content-type": "application/json" },
+    body: JSON.stringify({ type: "signup", email, password: PASSWORD }),
+  });
+  if (!res.ok) throw new Error(`unconfirmedSignUp failed: ${res.status} ${await res.text()}`);
+  return { email, password: PASSWORD };
+}
+
+/** The app link in the newest matching message, from the local stack's mail catcher (path only, so it opens on the test's own address). */
+export async function linkFromEmail(to: string, subject: string): Promise<string> {
+  const mail = process.env.E2E_MAIL_URL ?? "http://127.0.0.1:54324";
+  let link = "";
+  await expect
+    .poll(async () => {
+      const found = (await (await fetch(`${mail}/api/v1/search?query=${encodeURIComponent(`to:"${to}" subject:"${subject}"`)}`)).json()) as { messages: Array<{ ID: string }> };
+      if (!found.messages[0]) return false;
+      const { HTML } = (await (await fetch(`${mail}/api/v1/message/${found.messages[0].ID}`)).json()) as { HTML: string };
+      const href = /href="([^"]*\/auth\/confirm[^"]*)"/.exec(HTML)?.[1];
+      if (href) {
+        const u = new URL(href.replaceAll("&amp;", "&"));
+        link = u.pathname + u.search;
+      }
+      return Boolean(link);
+    }, { message: `an email to ${to} with a link` })
+    .toBe(true);
+  return link;
+}
+
+/** Test-only: turn on two-step verification for an account; returns the authenticator secret. */
+export async function enrolTotp(c: { email: string; password: string }, codeFor: (secret: string) => string): Promise<string> {
+  const call = async <T>(path: string, body: unknown, token?: string): Promise<T> => {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, { method: "POST", headers: { apikey: SUPABASE_SECRET, "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error(`enrolTotp ${path}: ${res.status} ${await res.text()}`);
+    return (await res.json()) as T;
+  };
+  const { access_token: token } = await call<{ access_token: string }>("token?grant_type=password", { email: c.email, password: c.password });
+  const factor = await call<{ id: string; totp: { secret: string } }>("factors", { factor_type: "totp", friendly_name: "e2e" }, token);
+  const challenge = await call<{ id: string }>(`factors/${factor.id}/challenge`, {}, token);
+  await call(`factors/${factor.id}/verify`, { challenge_id: challenge.id, code: codeFor(factor.totp.secret) }, token);
+  return factor.totp.secret;
+}

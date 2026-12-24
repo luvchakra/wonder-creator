@@ -453,3 +453,6 @@ the browser as well. docs/performance.md › Small pictures.
 ## Test email (Kunal, 24 Dec 2026)
 Settings › Platform connections › Email has Send test email: it sends one message from the saved mailbox to an address the
 administrator types, and names what to fix when the mail server refuses. docs/books.md › Send to Kindle.
+
+## Sign-up and password reset emails (owner, 24 Dec 2026)
+Links in both emails open `/auth/confirm`, which works in any browser and waits for a button press; two-step accounts can reset; signing in before confirming sends a new link. The live Supabase settings it needs (mailbox, lowercase addresses, templates) are listed in `docs/sign-in-emails.md`.
