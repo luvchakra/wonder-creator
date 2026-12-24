@@ -72,11 +72,11 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Sign in with your email and password. Where it’s switched on, Continue with Google also appears on the sign-in and sign-up pages.",
           "If you’ve turned on two-step verification, you’re asked for the 6-digit code from your authenticator app right after your password.",
           "Forgot your password? Choose Forgot your password? on the sign-in page and follow the link in the email. It works once, for an hour, in any browser.",
-          "To change your password or turn two-step verification on or off, go to Settings, then Privacy & Security. Changing your password asks for your current one.",
+          "To change your password or turn two-step verification on or off, go to Settings, then Privacy & Security. Changing your password asks for your current one. If you joined with Google, choose Set a password there to add one.",
         ],
         notes: [
           "Turning two-step verification off needs a verified session, so you’ll be asked for a code first.",
-          "Deleting your account asks for your password again, to make sure it’s you.",
+          "Deleting your account, and a few other important actions, ask for your password again to make sure it’s you. If you joined with Google and have no password, we email you a code instead.",
         ],
         links: [
           { label: "Sign in", href: "/sign-in" },
@@ -937,7 +937,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         notes: [
           "Changes to rights are kept in a history that records what changed and when. It can’t be edited.",
           "When you change a Creation’s format, its rights carry over and the note names the source and version.",
-          "Sensitive rights changes, such as transferring ownership, ask for your password.",
+          "Sensitive rights changes, such as transferring ownership, ask for your password, or a code by email if you don’t have one.",
         ],
       },
       {
@@ -951,7 +951,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "To ask for permission to use someone’s public Creation, open its Rights tab and choose Request a license. Say how you’d like to use it.",
           "The owner can approve, decline or suggest other terms. If they suggest other terms, you can accept them or withdraw.",
         ],
-        notes: ["Commercial, paid, limited-edition and exclusive licenses need your password to activate."],
+        notes: ["Commercial, paid, limited-edition and exclusive licenses need your password to activate, or a code by email if you don’t have one."],
       },
       {
         slug: "license-fees",
@@ -1005,10 +1005,11 @@ export const HELP_SECTIONS: HelpSection[] = [
         keywords: ["export", "download my data", "delete account", "erase", "remove", "portability", "gdpr", "dpdp", "close account", "leave"],
         steps: [
           "To download your data, go to Settings › Privacy & Security and choose Export my data. It’s one machine-readable file with everything we hold about you.",
-          "To delete your account, choose Delete my account in the same place. Enter your password and type DELETE to confirm.",
+          "To delete your account, choose Delete my account in the same place and type DELETE. We then ask for your password, or email you a code if you joined with Google and have none.",
+          "If other people are in a Creative Room or Community you own, choose who takes it over, or that it’s deleted for everyone. Whoever you choose becomes its owner straight away and is told in their notifications.",
         ],
         notes: [
-          "Deleting is permanent. It removes your profile, Materials, Creations, memories and conversations, and it can’t be undone.",
+          "Deleting is permanent. It removes your profile, Materials, Creations, memories and conversations, and it can’t be undone. That includes what you made or posted in spaces you hand over.",
           "Want a copy first? Export before you delete.",
         ],
         links: [{ label: "Privacy & Security settings", href: "/settings?section=privacy" }],

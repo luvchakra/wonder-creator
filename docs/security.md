@@ -36,8 +36,17 @@
   answers 401 until the code is entered (`mfaPending`, `withApi`). Turning it off needs a verified (`aal2`) session.
 - **Password change / reset**: change needs the current password (step-up) and is audited; reset uses a single-use
   email link and answers identically whether or not the email has an account (no account enumeration).
-- **Step-up** (password re-entry) for account deletion, ownership transfer, commercial licences, password change and
-  refunds.
+- **Step-up** (`apps/web/src/lib/step-up.ts`) for account deletion, ownership transfer, commercial licences, password
+  change and refunds: the password again. Someone who joined with Google has none (`account_has_password`), so the server
+  emails a 6-digit code to their sign-in address from the connected mailbox (Settings › Platform connections). A code is
+  for one person and one action, once, for 10 minutes, with 5 tries; at most 10 an hour. Only a keyed hash is kept
+  (`step_up_codes`, server only). Anyone who has a password is always asked for that instead. Without a mailbox the answer
+  is an honest "can't email you a code"; Forgot password still gives them a password to use.
+- **Deleting an account**: a Creative Room or Community belongs to one creator and goes with their account. For each one
+  other people are in, the owner first chooses who takes it over, or that it is deleted for everyone
+  (`account_shared_spaces`, `account_hand_over_spaces`; a missing choice is refused by the server and the database).
+  The new owner doesn't have to accept; the bell tells them. The leaver's own Creations, topics (with their replies) and
+  posts still go.
 
 ## Platform
 - CSP (`object-src 'none'`, `frame-ancestors 'none'`, `upgrade-insecure-requests` in production), HSTS with preload,
