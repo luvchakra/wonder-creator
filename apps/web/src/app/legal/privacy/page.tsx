@@ -189,12 +189,12 @@ export default function PrivacyNoticePage() {
       ),
     },
     {
-      id: "grievance-officer-and-complaints",
-      title: "Grievance Officer and complaints",
+      id: "grievances-and-complaints",
+      title: "Grievances and complaints",
       body: (
         <>
             <p>
-              {grievance ? <>Our Grievance Officer: {grievance}. </> : "Our Grievance Officer can be reached through a privacy request in Settings. "}
+              {grievance ? <>Our Grievance Officer: {grievance}. </> : "Raise a grievance with us through a privacy request in Settings. "}
               If you&rsquo;re not satisfied with our answer, you may complain to the Data Protection Board of India, or, in the EU/UK, to your local data-protection authority.
             </p>
         </>

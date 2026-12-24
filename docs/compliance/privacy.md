@@ -7,7 +7,7 @@ reviewed by counsel before launch, and the controller details below must be comp
 ## Owner actions before launch
 - Set `WONDERCREATOR_LEGAL_NAME` and `WONDERCREATOR_LEGAL_ADDRESS` (Vercel, then redeploy). Until then `/legal/privacy` and
   `/legal/terms` say "WonderApps, based in India". If needed, add an EU/UK representative.
-- Appoint a Grievance Officer (DPDP §8(10)) and, if required, a DPO; set `WONDERCREATOR_GRIEVANCE_OFFICER` and
+- Nobody is appointed yet (24 Dec 2026), so the pages name no one. Appoint a Grievance Officer (DPDP §8(10)) and, if required, a DPO; set `WONDERCREATOR_GRIEVANCE_OFFICER` and
   `WONDERCREATOR_PRIVACY_CONTACT`.
 - Sign DPAs with every subprocessor (`apps/web/src/app/legal/subprocessors/data.ts`), with SCCs where data leaves the EU/UK.
 - Decide whether Wonder Creator could be notified as a Significant Data Fiduciary (DPDP §10): if so, DPIA + audit.
