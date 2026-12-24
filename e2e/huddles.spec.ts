@@ -156,6 +156,82 @@ test.describe("Huddles", () => {
     await expect(b.getByText(`— ${creatorA.name}`)).toBeVisible();
   });
 
+  test("the host removes one person; the Huddle carries on, and they can only come back by asking", async ({ page: a, creator: _creatorA, openContext }) => {
+    test.setTimeout(180_000);
+    const { page: b } = await openContext("B");
+    const { page: c } = await openContext("C");
+    const creatorB = await newCreator(b, { name: `Bo ${uid()}` });
+    const creatorC = await newCreator(c, { name: `Cy ${uid()}` });
+    const topic = `kept calm ${uid()}`;
+    const huddleId = await startHuddle(a, topic);
+    const requests = a.getByRole("region", { name: "Join requests" });
+
+    // Alone, there is nobody to remove.
+    await a.getByRole("button", { name: "More" }).click();
+    await expect(a.getByRole("menuitem", { name: "End Huddle for everyone" })).toBeVisible();
+    await expect(a.getByRole("menuitem", { name: "Remove someone" })).toHaveCount(0);
+    await a.keyboard.press("Escape");
+
+    for (const [p, who] of [[b, creatorB], [c, creatorC]] as const) {
+      await p.goto(`/huddles/${huddleId}`);
+      await p.getByRole("button", { name: "Request to Join" }).click();
+      await expect(requests).toContainText(who.name, { timeout: 20_000 });
+      await expect(requests).not.toContainText("You removed them earlier");
+      await requests.getByRole("button", { name: "Accept" }).click();
+      await p.getByRole("button", { name: "Enter Huddle" }).click({ timeout: 20_000 });
+      await expect(a.getByRole("region", { name: "Participants" })).toContainText(who.name, { timeout: 20_000 });
+    }
+
+    // A member isn't offered it, and the server refuses them.
+    await c.getByRole("button", { name: "More" }).click();
+    await expect(c.getByRole("menuitem", { name: "Report a problem" })).toBeVisible();
+    await expect(c.getByRole("menuitem", { name: "Remove someone" })).toHaveCount(0);
+    await c.keyboard.press("Escape");
+    const bId = await creatorIdOf(creatorB.id);
+    expect((await c.request.post(`/api/v1/huddles/${huddleId}/remove`, { data: { creatorId: bId } })).status()).toBe(403);
+
+    // The host picks B.
+    await a.getByRole("button", { name: "More" }).click();
+    await a.getByRole("menuitem", { name: "Remove someone" }).click();
+    const dialog = a.getByRole("dialog", { name: "Remove someone" });
+    await expect(dialog.getByRole("button", { name: "Remove", exact: true })).toBeDisabled();
+    await dialog.getByLabel("Who should leave?").selectOption({ label: creatorB.name });
+    await dialog.getByRole("button", { name: "Remove", exact: true }).click();
+    await expect(a.getByRole("status").filter({ hasText: `${creatorB.name} was removed.` })).toBeVisible();
+    await expect(a.getByRole("region", { name: "Participants" })).not.toContainText(creatorB.name);
+    await expect(a.getByRole("region", { name: "Participants" })).toContainText(creatorC.name);
+
+    // B is out, is told so, and can't walk back in.
+    await expect(b.getByText("The host removed you from this Huddle.")).toBeVisible({ timeout: 40_000 });
+    await expect(chat(b)).toHaveCount(0);
+    expect((await b.request.post(`/api/v1/huddles/${huddleId}/enter`)).status()).toBe(403);
+    expect((await b.request.post(`/api/v1/huddles/${huddleId}/media-token`)).status()).toBe(403);
+    expect((await b.request.post(`/api/v1/huddles/${huddleId}/messages`, { data: { body: "still here" } })).status()).toBe(403);
+    await b.reload();
+    await expect(b.getByText("The host removed you from this Huddle.")).toBeVisible();
+
+    // B asks again. C sees why but can't answer, on the page or past it; the host can.
+    await b.getByRole("button", { name: "Request to Join" }).click();
+    await expect(requests).toContainText(creatorB.name, { timeout: 20_000 });
+    await expect(requests).toContainText("You removed them earlier");
+    const seenByC = c.getByRole("region", { name: "Join requests" });
+    await expect(seenByC).toContainText("Only the host can let them back in.", { timeout: 20_000 });
+    await expect(seenByC.getByRole("button")).toHaveCount(0);
+    const requestId = ((await (await c.request.get(`/api/v1/huddles/${huddleId}`)).json()) as { requests: Array<{ id: string }> }).requests[0].id;
+    expect((await c.request.post(`/api/v1/huddles/requests/${requestId}`, { data: { approve: true } })).status()).toBe(403);
+    await requests.getByRole("button", { name: "Decline" }).click();
+    await expect(requests).toBeHidden();
+
+    // The host said no: B can't ask this Huddle again.
+    await expect(b.getByText("you can't ask to join it again")).toBeVisible({ timeout: 20_000 });
+    await expect(b.getByRole("button", { name: "Request to Join" })).toHaveCount(0);
+    expect((await b.request.post(`/api/v1/huddles/${huddleId}/join`, { data: {} })).status()).toBe(403);
+
+    // C is still inside.
+    await say(c, `Still here ${uid()}`);
+    expect((await a.request.post(`/api/v1/huddles/${huddleId}/end`)).ok()).toBe(true);
+  });
+
   test("an invite-only Huddle is not discoverable by other creators", async ({ page: a, creator: _creatorA, openContext }) => {
     const { page: c } = await openContext("C");
     await newCreator(c);

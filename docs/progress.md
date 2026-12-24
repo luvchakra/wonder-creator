@@ -450,6 +450,11 @@ Cards, covers and avatars load a version near the size they're shown at instead 
 view and kept, so pictures already in the app are covered and no migration was needed. Scrapbook pictures are now kept by
 the browser as well. docs/performance.md › Small pictures.
 
+## Remove someone from a Huddle (Kunal, 24 Dec 2026)
+The host opens More › Remove someone. The person leaves at once, loses the chat, and is told the host removed them; their
+voice and video token is revoked. They can't walk back in: they have to ask again, and only the host can
+answer; if the host declines, they can't ask that Huddle again (migration 108). `wasRemoved`, `cannotAskAgain` in `packages/creator-huddle/src/lifecycle.ts`.
+
 ## Test email (Kunal, 24 Dec 2026)
 Settings › Platform connections › Email has Send test email: it sends one message from the saved mailbox to an address the
 administrator types, and names what to fix when the mail server refuses. docs/books.md › Send to Kindle.

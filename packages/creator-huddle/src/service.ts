@@ -2,6 +2,7 @@ import { DomainError, fromDbError, publishEvent } from "@wonder/core";
 import { createMaterial } from "@wonder/creator-library";
 import type { Db, Tables } from "@wonder/db";
 import { z } from "zod";
+import { cannotAskAgain, wasRemoved } from "./lifecycle";
 
 export type Huddle = Tables<"huddles">;
 
@@ -31,8 +32,10 @@ const rpcError = (e: { code?: string; message?: string }) => {
   if (msg.includes("already a participant")) return new DomainError("conflict", "You're already in this Huddle.");
   if (msg.includes("cannot resolve own")) return new DomainError("forbidden", "Someone already in the Huddle needs to approve your request.");
   if (msg.includes("already resolved")) return new DomainError("conflict", "That request was already handled.");
+  if (msg.includes("removed for good")) return new DomainError("forbidden", "The host removed you from this Huddle, so you can't ask to join it again.");
   if (msg.includes("only the host")) return new DomainError("forbidden", "Only the host can do that.");
   if (msg.includes("not admitted")) return new DomainError("forbidden", "Your request needs to be approved first.");
+  if (msg.includes("participant not found")) return new DomainError("not_found", "They're not in this Huddle anymore.");
   if (msg.includes("not a participant")) return new DomainError("forbidden", "You're not in this Huddle.");
   if (msg.includes("saving not allowed")) return new DomainError("forbidden", "Only your own messages can be saved, unless the host allowed saving chat when it was sent.");
   if (msg.includes("invalid related item")) return new DomainError("validation", "You can only link your own material, or a Creation you can open.");
@@ -161,9 +164,8 @@ export async function roomState(db: Db, huddleId: string, myCreatorId: string) {
     db.from("huddles").select("*").eq("id", huddleId).maybeSingle(),
     db
       .from("huddle_participants")
-      .select("creator_id, role, status, audio_on, video_on, joined_at, last_seen_at, creators(id, display_name, handle, avatar_object_id)")
+      .select("creator_id, role, status, audio_on, video_on, joined_at, left_at, last_seen_at, creators(id, display_name, handle, avatar_object_id)")
       .eq("huddle_id", huddleId)
-      .in("status", ["joined", "joining"])
       .order("joined_at"),
     db
       .from("huddle_join_requests")
@@ -177,22 +179,29 @@ export async function roomState(db: Db, huddleId: string, myCreatorId: string) {
       .select("invitee_creator_id, status, created_at, creators!huddle_invitations_invitee_creator_id_fkey(display_name, handle)")
       .eq("huddle_id", huddleId)
       .order("created_at"),
-    db.from("huddle_join_requests").select("id").eq("huddle_id", huddleId).eq("requester_creator_id", myCreatorId).eq("status", "pending").maybeSingle(),
+    // My latest request: a pending one is always the latest.
+    db.from("huddle_join_requests").select("id, status, resolved_at").eq("huddle_id", huddleId).eq("requester_creator_id", myCreatorId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   if (huddle.error) throw fromDbError(huddle.error);
+  // People who left are read too, only to tell who the host removed; the room lists who is here or let in.
+  const present = (participants.data ?? []).filter((p) => p.status !== "left");
+  const removed = new Set((participants.data ?? []).filter(wasRemoved).map((p) => p.creator_id));
   const disciplines = await db
     .from("creator_disciplines")
     .select("creator_id, value")
-    .in("creator_id", [...(participants.data ?? []).map((p) => p.creator_id), ...(requests.data ?? []).map((r) => r.requester_creator_id)])
+    .in("creator_id", [...present.map((p) => p.creator_id), ...(requests.data ?? []).map((r) => r.requester_creator_id)])
     .eq("position", 0);
   const firstDiscipline = new Map((disciplines.data ?? []).map((d) => [d.creator_id, d.value]));
-  const me = (participants.data ?? []).find((p) => p.creator_id === myCreatorId);
+  const mine = (participants.data ?? []).find((p) => p.creator_id === myCreatorId);
+  const me = present.find((p) => p.creator_id === myCreatorId);
   return {
     huddle: huddle.data,
     me: me ? { role: me.role, status: me.status } : null,
-    myPendingRequestId: myRequest.data?.id ?? null,
-    participants: (participants.data ?? []).map((p) => ({ ...p, discipline: firstDiscipline.get(p.creator_id) ?? null })),
-    requests: (requests.data ?? []).map((r) => ({ ...r, discipline: firstDiscipline.get(r.requester_creator_id) ?? null })),
+    myPendingRequestId: myRequest.data?.status === "pending" ? myRequest.data.id : null,
+    wasRemoved: removed.has(myCreatorId),
+    cannotAskAgain: !!mine && cannotAskAgain(mine, myRequest.data),
+    participants: present.map((p) => ({ ...p, discipline: firstDiscipline.get(p.creator_id) ?? null })),
+    requests: (requests.data ?? []).map((r) => ({ ...r, discipline: firstDiscipline.get(r.requester_creator_id) ?? null, wasRemoved: removed.has(r.requester_creator_id) })),
     messages: messages.data ?? [],
     // Invitations are visible to participants (and to each invitee, their own).
     invitations: (invitations.data ?? []).map((i) => ({ creatorId: i.invitee_creator_id, status: i.status, name: (i.creators as { display_name: string } | null)?.display_name ?? "Creator" })),
