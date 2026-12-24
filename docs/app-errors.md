@@ -28,8 +28,13 @@ last seen. An instance writes the same failure at most every ten seconds and car
   Email): the first time, when a fixed one returns, and once a day while it goes on. At most ten an hour. The page says when
   alerts aren't being emailed.
 
+- **Send a test alert**, on the same page once a mailbox is connected, logs a made-up failure (`alerts.test`) that goes the
+  same way as a real one: counted, listed, emailed. Press it after changing the mailbox. The email says nothing is broken;
+  mark the row fixed afterwards. Each test is emailed again, within the limit of ten an hour.
+
 ## Code and tests
 
 `apps/web/src/instrumentation.ts`, `lib/app-errors/` (`describe.ts` pure, `report.ts` the sink and email, `service.ts` reading),
-`setErrorSink` in `packages/core/src/log.ts`, `/api/v1/admin/errors/[id]`. Tests: `lib/app-errors/*.test.ts`,
+`setErrorSink` in `packages/core/src/log.ts`, `/api/v1/admin/errors/[id]`,
+`/api/v1/admin/errors/test`. Tests: `lib/app-errors/*.test.ts`,
 `tests/db/app-errors.test.ts`, `e2e/app-errors.spec.ts`.
