@@ -1253,7 +1253,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Open a position to read it, share it, or apply. Add your name, email and a link to your résumé (Google Drive, Dropbox, LinkedIn or your own site), and tick the box to agree to how your application is kept.",
           "You get an email confirming it, with a link to follow your application. That page shows its status and lets you withdraw it while that's still possible.",
         ],
-        notes: ["Applications are handled by our hiring team's own system, not kept in your Wonder Creator account. If Careers says it isn't set up or is unavailable, try again later."],
+        notes: ["Applications are handled by our hiring team's own system, not kept in your Wonder Creator account. If Careers says it's unavailable, try again later."],
         links: [{ label: "Careers", href: "/careers" }],
       },
     ],

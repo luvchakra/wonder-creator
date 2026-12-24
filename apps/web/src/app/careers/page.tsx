@@ -11,18 +11,20 @@ export const metadata: Metadata = { title: "Careers", description: "Open positio
 
 /**
  * /careers (owner, 21 Oct 2026; docs/careers.md): the open jobs WonderJobs links to this site, each opening its own page.
- * Never sample jobs: with none open it says so; unconfigured or unreachable, it says that (administrators see why).
+ * Never sample jobs: with none open, or not connected, it says none are listed (administrators see why); unreachable, it says that.
  */
 export default async function CareersPage() {
   const r = await careersJobs();
   // Only when something is wrong: an administrator sees why.
   const admin = !r.ok && (r.kind === "not_configured" || r.kind === "unauthorized") ? await viewerIsPlatformAdmin() : false;
+  // The introduction describes a list, so it shows only above one.
+  const listed = r.ok && r.data.jobs.length > 0;
   return (
     <>
       <header className="mb-7">
         <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-accent-ink">Careers</p>
         <h1 className="mt-3 font-display text-[36px] leading-[1.05] tracking-[-0.01em] [text-wrap:balance] sm:text-[48px]">Make things with us</h1>
-        <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-ink-muted">The positions open right now. Each one says where, how and what it involves, and how to apply.</p>
+        {listed ? <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-ink-muted">The positions open right now. Each one says where, how and what it involves, and how to apply.</p> : null}
       </header>
       {r.ok ? (
         r.data.jobs.length ? (
@@ -65,21 +67,25 @@ export default async function CareersPage() {
   );
 }
 
+/** Not connected to WonderJobs: visitors see the same calm page as a day with nothing open; an administrator sees why. */
 function NotSetUp({ reason, admin }: { reason: "not_configured" | "unauthorized"; admin: boolean }) {
-  if (reason === "unauthorized" && !admin) return <CareersNotice title="Careers is unavailable right now" body="Please try again later." action={{ href: "/careers", label: "Try again" }} />;
+  if (!admin)
+    return reason === "unauthorized" ? (
+      <CareersNotice title="Careers is unavailable right now" body="Please try again later." action={{ href: "/careers", label: "Try again" }} />
+    ) : (
+      <CareersNotice title="No positions are listed right now" body="Check back soon." />
+    );
   return (
     <CareersNotice
       title="Careers isn't set up yet"
       body={
-        admin ? (
-          <p>
-            {reason === "not_configured" ? "No WonderJobs career-site key is saved." : "WonderJobs refused the saved career-site key: it may have been revoked."} Add one in{" "}
-            <Link href="/settings/careers" className="font-medium text-accent-ink underline underline-offset-2">
-              Settings › Careers
-            </Link>
-            .
-          </p>
-        ) : undefined
+        <p>
+          {reason === "not_configured" ? "No WonderJobs career-site key is saved." : "WonderJobs refused the saved career-site key: it may have been revoked."} Add one in{" "}
+          <Link href="/settings/careers" className="font-medium text-accent-ink underline underline-offset-2">
+            Settings › Careers
+          </Link>
+          . Until then, visitors see that no positions are listed.
+        </p>
       }
     />
   );

@@ -44,13 +44,15 @@ describe("/careers", () => {
     expect(html).toContain("Try again");
   });
 
-  it("says it isn't set up; only an administrator sees why", async () => {
+  it("not connected: visitors see that nothing is listed, and only an administrator sees why", async () => {
     jobs.mockResolvedValue({ ok: false, kind: "not_configured" });
     let html = await render();
-    expect(html).toContain("Careers isn&#x27;t set up yet");
+    expect(html).toContain("No positions are listed right now");
+    expect(html).not.toContain("set up");
     expect(html).not.toContain("career-site key");
     admin.mockResolvedValue(true);
     html = await render();
+    expect(html).toContain("Careers isn&#x27;t set up yet");
     expect(html).toContain("No WonderJobs career-site key is saved");
     expect(html).toContain('href="/settings/careers"');
   });
