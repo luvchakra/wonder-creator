@@ -175,7 +175,8 @@ test.describe("Quick Capture", () => {
     await expect(page.getByRole("region", { name: "Quick Capture" }).getByRole("status")).toContainText("Transcription unavailable", { timeout: 30_000 });
   });
 
-  test("a long recording goes straight to storage; one that can't be saved is kept, and saves itself later", async ({ page }) => {
+  test("a long recording goes straight to storage; one that can't be saved is kept, and saves itself later", async ({ page, consoleGuard }) => {
+    consoleGuard.allow(/ERR_FAILED .*\/object\/upload\/sign\//);
     await fakeMicrophone(page, true);
     // A real recording, made as big as a full-length one (~19 MB): the container's header stays, silence follows.
     await page.addInitScript(() => {

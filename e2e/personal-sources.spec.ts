@@ -85,6 +85,22 @@ test.describe("Personal Sources", () => {
     expect(uploads).toHaveLength(3);
   });
 
+  test("a photo too big for one request still comes in, whole", async ({ page, creator }) => {
+    void creator;
+    // The live host refuses bodies over 4.5 MB.
+    await page.route("**/api/v1/send", (r) => ((r.request().postDataBuffer()?.byteLength ?? 0) > 4_500_000 ? r.fulfill({ status: 413, body: "Request Entity Too Large" }) : r.continue()));
+    // Real pictures; what follows a PNG's last chunk is ignored, so padding makes the first one phone-sized.
+    const big = Buffer.concat([pngBytes(20), Buffer.alloc(12 * 1024 * 1024)]);
+    await page.goto("/sources");
+    await page.getByLabel("Choose photos").setInputFiles([big, pngBytes(22), pngBytes(24), pngBytes(26)].map((buffer, n) => ({ name: `IMG_${n}.png`, mimeType: "image/png", buffer })));
+    await expect(page.getByRole("status").filter({ hasText: "Looked at 4 photos." })).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("link", { name: /A day you kept in photos/ }).click();
+    await page.getByRole("button", { name: "Add selected to Materials · 4 items" }).click();
+    await expect(page).toHaveURL(/\/materials\?tab=ideas/, { timeout: 30_000 });
+    const { items } = (await (await page.request.get("/api/v1/send")).json()) as { items: unknown[] };
+    expect(items).toHaveLength(4);
+  });
+
   test("search your world, and look further back only when asked", async ({ page, creator }) => {
     await seedNotes(creator.id, [
       { title: "Howrah at sunrise", text: "Railway bridge and the river in Kolkata.", daysAgo: 600 },
