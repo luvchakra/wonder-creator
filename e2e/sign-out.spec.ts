@@ -53,8 +53,8 @@ test("the account menu fits short screens: Sign out is in view and can be tapped
     await page.getByRole("button", { name: "Your account" }).click();
     await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeInViewport({ ratio: 1 });
     // The item just above isn't left hidden behind it either.
-    await page.getByRole("menuitem", { name: "Give feedback" }).scrollIntoViewIfNeeded();
-    await expect(page.getByRole("menuitem", { name: "Give feedback" })).toBeInViewport({ ratio: 1 });
+    await page.getByRole("menuitem", { name: "Get help" }).scrollIntoViewIfNeeded();
+    await expect(page.getByRole("menuitem", { name: "Get help" })).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Escape");
   }
   await page.setViewportSize({ width: 740, height: 360 });

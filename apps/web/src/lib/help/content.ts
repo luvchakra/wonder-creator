@@ -90,13 +90,13 @@ export const HELP_SECTIONS: HelpSection[] = [
         summary: "The top bar, the Palette in the corner, and how Back works.",
         keywords: ["navigation", "menu", "palette", "where is", "back", "top bar", "search", "home", "account menu", "move", "drag", "corner", "shortcut"],
         body: [
-          "There are no rows of tabs. The top bar holds the logo (it takes you Home), search, messages, notifications and your account menu.",
+          "There are no rows of tabs. The top bar holds the logo (it takes you Home), search, Feedback, messages, notifications and your account menu. On a phone, Give feedback is on Home and first in your account menu instead.",
           "Home is a short menu under the greeting. The first card holds My captures, My Scrapbook, My Creations and Creative Rooms; the second holds Books, Teasers & videos, Trending, Pulse and My Testimonials. Each opens its own page.",
           "The Palette is the painted button in the corner. Open it to see what you can do next on the page you’re on, then More… for the rest or Go to… for other places. Away from Home, the places include Home, Create, Materials, Explore and Me.",
           "Drag the Palette to either side and it stays where you leave it on this device. From the keyboard, hold Shift and use the arrow keys to move it.",
           "Back arrows return you to the page you came from, even after a few steps, rather than to a fixed parent page.",
           "Explore opens onto Ideas, Materials, People, Pulse and Huddles.",
-          "Your account menu (your picture, top right) holds your profile, Scrapbook, Creative Memory, Creative Rooms, Publishing, Campaigns, Business, Settings, Get help, Give feedback and Sign out.",
+          "Your account menu (your picture, top right) holds your profile, Scrapbook, Creative Memory, Creative Rooms, Publishing, Campaigns, Business, Settings, Get help and Sign out.",
         ],
         notes: [
           "Search looks across your own world — your Materials, Creations, Creative Rooms (yours and the ones you’re on the crew of), Collections and references — and the conversations and people you can already see. Someone else’s private work never appears in your results.",
@@ -196,10 +196,11 @@ export const HELP_SECTIONS: HelpSection[] = [
         slug: "my-captures",
         title: "Looking back at what you caught",
         summary: "Your notes, voice notes, pictures and videos, newest first — on Home and day by day.",
-        keywords: ["my captures", "captures", "look back", "recent", "notes", "voice notes", "pictures", "videos", "history", "delete capture"],
+        keywords: ["my captures", "captures", "look back", "recent", "notes", "voice notes", "pictures", "videos", "history", "delete capture", "grid", "list"],
         steps: [
           "On Home, under the greeting, choose My captures to see everything you caught, by day. Voice notes play in place.",
           "Filter by All, Notes, Voice, Pictures or Videos.",
+          "To see them as a grid of squares, choose Show as a grid at the end of the filters; Show as a list brings the list back. Your choice is remembered on this device.",
           "Open one to see it as a Material. To delete one, use its bin; you’re asked first, and it’s removed everywhere.",
         ],
         links: [{ label: "My captures", href: "/captures" }],
@@ -1212,7 +1213,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         summary: "Send a message, make a privacy request, or report a security problem.",
         keywords: ["contact", "support", "message", "email", "feedback", "idea", "founder", "team", "report a bug", "security report", "vulnerability", "privacy contact"],
         steps: [
-          "To tell us about a feature, how something works, an idea or an issue, use Give feedback in your account menu.",
+          "To tell us about a feature, how something works, an idea or an issue, use Feedback at the top of any page. On a phone, it’s on Home and in your account menu.",
           "For a question, or if you can’t sign in, open Contact and use Send us a message. Choose what it’s about — A question, Help with my account, Feedback or an idea, Working together, My data and privacy, or A security issue. Add your name, your email and your message. We’ll reply to the email you give.",
           "For your data, signed in, use Settings › Privacy & Security › Make a privacy request. The page shows the date it will be answered by.",
           "To report a vulnerability, please tell us privately before sharing it anywhere else. How we handle reports is on the Security page.",
@@ -1231,7 +1232,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         summary: "Tell us about a feature, how something works, an idea, an issue, or anything else.",
         keywords: ["feedback", "suggestion", "suggest", "feature request", "idea", "bug", "issue", "problem", "comment", "complaint", "improve"],
         steps: [
-          "Open your account menu (your picture, top right) and choose Give feedback.",
+          "Choose Feedback at the top of any page. On a phone, choose Give feedback on Home, or in your account menu (your picture, top right).",
           "Choose what it’s about: A feature, How something works, An idea, An issue or A comment.",
           "Say it in your own words and choose Send feedback. If you came from another page, we note which one, and the form says so.",
         ],

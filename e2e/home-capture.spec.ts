@@ -311,6 +311,36 @@ test.describe("Quick Capture", () => {
     await expect(page.getByRole("link", { name: new RegExp(drop) })).toHaveCount(0);
   });
 
+  test("My captures as a grid: every kind is a tile that still opens, plays and deletes, and the choice is kept", async ({ page }) => {
+    const words = `Grid: rain on the tin roof ${uid()}`;
+    expect((await page.request.post("/api/v1/capture", { data: { kind: "note", clientId: crypto.randomUUID(), text: words } })).ok()).toBe(true);
+    await page.goto("/captures");
+    const note = page.getByRole("link", { name: new RegExp(words) });
+    await expect(note).toBeVisible();
+    await page.getByRole("button", { name: "Show as a grid" }).click();
+    const shape = async () => {
+      const b = (await note.boundingBox())!;
+      return Math.abs(b.width - b.height);
+    };
+    await expect.poll(shape).toBeLessThan(3);
+
+    // Kept across the filters and a reload.
+    await page.getByRole("navigation", { name: "Kind of capture" }).getByRole("link", { name: "Notes" }).click();
+    await expect(page).toHaveURL(/kind=note/);
+    await expect.poll(shape).toBeLessThan(3);
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Show as a list" })).toBeVisible();
+    await expect.poll(shape).toBeLessThan(3);
+
+    // A tile deletes like a row does.
+    await page.getByRole("button", { name: /^Delete note: Grid: rain/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+    await expect(note).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Show as a list" }).click();
+    await expect(page.getByRole("button", { name: "Show as a grid" })).toBeVisible();
+  });
+
   test("with the microphone refused, it says so and offers a quick note instead", async ({ page }) => {
     await fakeMicrophone(page, false);
     await page.goto("/");
