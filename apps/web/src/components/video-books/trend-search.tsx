@@ -56,7 +56,7 @@ export function TrendSearch({ connected }: { connected: TrendsConnected }) {
             Find trends
           </Button>
         </div>
-        <p className="mt-2 text-[12.5px] text-ink-subtle">Finding trends is free. Writing scripts from them is a paid step: you see the cost first, and nothing starts until you choose it.</p>
+        <p className="mt-2 text-[12.5px] text-ink-subtle">Finding trends is free. Writing scripts is marked paid because the AI behind it costs money. Wonder Creator doesn’t charge you for it; if you use your own AI key, its provider does. You see the cost first.</p>
         {notes.length ? (
           <ul id="trend-notes" className="mt-2 space-y-1 text-[13px] text-ink-muted">
             {notes.map((n) => (

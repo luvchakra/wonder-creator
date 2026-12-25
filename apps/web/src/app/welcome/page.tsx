@@ -19,6 +19,7 @@ import {
 } from "@/components/landing/scenes";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
 import { flags } from "@/lib/features";
+import { FREE_AFTER, FREE_TITLE, freePeriodOn } from "@/lib/free-period";
 import { googleSourcesOffered } from "@/lib/sources";
 
 export const metadata: Metadata = {
@@ -55,7 +56,7 @@ const eyebrow = "text-[12px] font-semibold uppercase tracking-[0.18em] text-acce
 const h2 = "font-display text-[34px] leading-[1.05] tracking-[-0.01em] text-ink [text-wrap:balance] sm:text-[48px] lg:text-[56px]";
 const lede = "mt-3 max-w-[34rem] text-[16px] leading-relaxed text-ink-muted sm:text-[18px]";
 
-/** Rebuilt in the background at most every five minutes, so it follows Platform admin › Feature flags. */
+/** Rebuilt in the background at most every five minutes, so it follows Platform admin › Feature flags and the end of the free period. */
 export const revalidate = 300;
 
 export default async function WelcomePage() {
@@ -89,6 +90,11 @@ export default async function WelcomePage() {
                 Explore Wonder Creator <ArrowDown className="size-4" aria-hidden />
               </a>
             </div>
+            {freePeriodOn() ? (
+              <p className="mt-5 max-w-[30rem] text-[15px] leading-relaxed text-ink-muted">
+                <strong className="font-semibold text-ink">{FREE_TITLE}.</strong> {FREE_AFTER} Until then, enjoy it{on.feedback_enabled ? " and tell us what you think" : ""}.
+              </p>
+            ) : null}
           </div>
           <HeroScene dejavu={on.dejavu_enabled} />
         </section>

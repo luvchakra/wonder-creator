@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { PLATFORM_ADMIN_EMAIL, accountMenu, expect, feedbackRows, newCreator, test, uid, type Page } from "./fixtures";
+import { FREE_AFTER, FREE_TITLE, freePeriodOn } from "../apps/web/src/lib/free-period";
 
 // Feedback on Wonder Creator (docs/feedback.md): sent from the top bar (or Home and the account menu on a phone), read and answered in the administrators' inbox.
 
@@ -150,6 +151,28 @@ test.describe("Finding Give feedback", () => {
     await page.goto("/scrapbook");
     await accountMenu(page, "Give feedback");
     await expect(page.getByText("the page you came from: /scrapbook", { exact: false })).toBeVisible();
+  });
+});
+
+test.describe("Free until 31 March 2027", () => {
+  const shown = () => (freePeriodOn() ? 1 : 0);
+  test("the landing page and sign-up say so, and what comes after", async ({ page }) => {
+    for (const path of ["/", "/sign-up"]) {
+      await page.goto(path);
+      const main = page.getByRole("main");
+      await expect(main.getByText(FREE_TITLE, { exact: false })).toHaveCount(shown());
+      await expect(main.getByText(FREE_AFTER, { exact: false })).toHaveCount(shown());
+    }
+  });
+
+  test("Home says so at every width, above Give feedback on a phone", async ({ page, creator }) => {
+    void creator;
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto("/");
+      await expect(page.getByRole("main").getByText(FREE_TITLE)).toHaveCount(shown());
+      expect(await noSidewaysScroll(page)).toBe(true);
+    }
   });
 });
 
