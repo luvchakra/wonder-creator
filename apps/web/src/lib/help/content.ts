@@ -265,12 +265,14 @@ export const HELP_SECTIONS: HelpSection[] = [
         slug: "scrapbook",
         title: "Scrapbook",
         summary: "A place for thoughts, reflections, sketches and fragments, in the order they happened.",
-        keywords: ["scrapbook", "post", "thought", "reflection", "sketch", "fragment", "share", "replies", "attach"],
+        keywords: ["scrapbook", "post", "thought", "reflection", "sketch", "fragment", "share", "replies", "attach", "draft", "write", "mine"],
         steps: [
           "Open Scrapbook from your account menu, or choose My Scrapbook on Home, under the greeting.",
-          "Tap the box under “What’s on your mind?” and write. The rest opens as you do: choose whether it’s a thought, reflection, sketch or fragment.",
-          "Choose Who can see it: people who can see your profile, or only you. Choose Who can reply.",
-          "Attach one of your own Materials or Creations if you like, then choose Share.",
+          "Tap the box and write. It grows with your words, and an unfinished draft is kept on the device you’re writing on until you share it or clear it.",
+          "Beside Share you can see who it’s for: On your profile (people who can see your profile) or Only you. Tap that to change it, to choose who can reply, or to call it a thought, reflection, sketch or fragment.",
+          "Attach one of your own Materials or Creations if you like, then choose Share. When it’s only for you, the button says Keep.",
+          "Choose Mine to see only what you wrote.",
+          "Choose Keep writing on something of yours to start a Writing with those words. The new Creation is private, and the post stays as it is.",
         ],
         notes: [
           "Attaching shares its title, a short excerpt and its file with whoever can see the post. Nothing else from your Materials is shared.",
