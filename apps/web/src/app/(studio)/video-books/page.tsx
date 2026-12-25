@@ -5,6 +5,7 @@ import { VideoBooksHome } from "@/components/video-books/home";
 import { flagOn } from "@/lib/features";
 import { requireSession } from "@/lib/session";
 import { listVideoBooks, videoBookReadiness } from "@/lib/video-books/service";
+import { BackLink } from "@/components/back-link";
 
 export const metadata = { title: "Teasers & videos" };
 
@@ -16,6 +17,7 @@ export default async function VideoBooksPage() {
   return (
     <div className="mx-auto max-w-5xl">
       <PaletteScope context={{ page: "video-books" }} />
+      <BackLink home="/" homeLabel="Home" className="mb-1" />
       <PageTitle art={KIT.painted.coralLeaves} title="Teasers & videos" subtitle="Tell the story and name your characters. You get a reference book to make it from: every character, place, prop, shot, voice and sound." />
       <VideoBooksHome books={books} writing={connected.writing} />
     </div>

@@ -94,7 +94,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Home is a short menu under the greeting. The first card holds My captures, My Scrapbook, My Creations and My Communities; the second holds Books, Creative Rooms, Teasers & videos, Trending, Pulse and My Testimonials. Each opens its own page.",
           "The Palette is the painted button in the corner. Open it to see what you can do next on the page you’re on, then More… for the rest or Go to… for other places. Away from Home, the places include Home, Create, Materials, Explore and Me.",
           "Drag the Palette to either side and it stays where you leave it on this device. From the keyboard, hold Shift and use the arrow keys to move it.",
-          "Back arrows return you to the page you came from, even after a few steps, rather than to a fixed parent page.",
+          "Every page has a Back link at its top left. It returns you to the page you came from, even after a few steps. In a live Huddle, use Leave instead.",
           "Explore opens onto Ideas, Materials, People, Pulse and Huddles.",
           "Your account menu (your picture, top right) holds your profile, Scrapbook, Creative Memory, Creative Rooms, Publishing, Campaigns, Business, Settings, Get help and Sign out.",
         ],

@@ -43,6 +43,11 @@ export function forget(prefix: string) {
   write(read().filter((e) => { const path = pathOf(e.p); return path !== prefix && !path.startsWith(`${prefix}/`); }));
 }
 
+/** Drop the whole trail (signing out): the next person in this tab never sees where the last one was. */
+export function forgetTrail() {
+  write([]);
+}
+
 /** The trail's raw value, for useSyncExternalStore (a stable string between changes). */
 export function trailSnapshot(): string {
   try {

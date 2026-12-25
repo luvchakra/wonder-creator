@@ -5,6 +5,7 @@ import { Check, MoreHorizontal, Plus, RotateCcw, StickyNote, Trash2, X } from "l
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
+import { BackLink } from "@/components/back-link";
 
 type Row = BusinessRecord & { artifactTitle: string | null };
 type Filter = "all" | "in" | "out" | "expected";
@@ -44,6 +45,7 @@ export function Ledger({ initial, paymentsConnected }: { initial: Row[]; payment
 
   return (
     <div className="mx-auto max-w-3xl space-y-3">
+      <BackLink home="/" homeLabel="Home" className="-mb-2" />
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="font-display text-[22px] leading-tight text-ink sm:text-[26px]">Business</h1>

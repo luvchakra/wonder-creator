@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { GoogleButton } from "./google-button";
+import { BackLink } from "@/components/back-link";
 
 /** Why a redirect back to sign-in happened (set by /auth/callback). */
 const RETURN_ERRORS: Record<string, string> = {
@@ -77,6 +78,7 @@ export function AuthForm({ mode, google = false }: { mode: "sign-in" | "sign-up"
 
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
+      <BackLink plain home="/" homeLabel="Home" className="-mb-2" />
       <div>
         <h1 className="font-display text-3xl text-ink">{mode === "sign-in" ? "Welcome back" : "Welcome to Wonder Creator"}</h1>
         <p className="mt-1.5 text-ink-muted">{mode === "sign-in" ? "Pick up where you left off." : "A place to think, create and bring your creative ideas to life."}</p>

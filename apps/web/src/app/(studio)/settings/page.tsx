@@ -6,6 +6,7 @@ import { SettingsView } from "./settings-view";
 import { PaletteScope } from "@/components/creative-palette";
 import { getKindleSettings } from "@/lib/books/service";
 import { flagOn } from "@/lib/features";
+import { BackLink } from "@/components/back-link";
 
 export const metadata = { title: "Settings" };
 
@@ -35,6 +36,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     <>
       <PaletteScope context={{ page: "settings" }} />
       <div>
+        <BackLink home="/" homeLabel="Home" className="mb-1" />
         <PageTitle title="Settings" />
         <SettingsView
           section={sp.section ?? "profile"}

@@ -3,6 +3,7 @@ import { PageTitle, KIT } from "@wonder/ui";
 import { requireSession } from "@/lib/session";
 import { pictureLinks } from "@/lib/picture-links";
 import { ScrapbookFeed } from "./feed";
+import { BackLink } from "@/components/back-link";
 
 export const metadata = { title: "Scrapbook" };
 
@@ -22,6 +23,7 @@ export default async function ScrapbookPage({ searchParams }: { searchParams: Pr
   ]);
   return (
     <div className="mx-auto max-w-2xl">
+      <BackLink home="/" homeLabel="Home" className="mb-1" />
       <PageTitle art={KIT.painted.blossomSprig} title="Scrapbook" subtitle="A place to write before it’s finished. Newest first, no likes, no rankings." />
       <ScrapbookFeed
         tab={tab}
