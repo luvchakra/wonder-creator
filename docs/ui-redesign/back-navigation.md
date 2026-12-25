@@ -14,6 +14,20 @@ Today most pages hard-wire a parent (`Writing page → Creation page`, `Room →
 from a Room sends the writer to a page they never visited. A few pages carry `?from=studio:<id>`, and the Carousel's
 Studio alone reads the per-tab page memory (`NavMemory`). This contract makes that memory the rule everywhere.
 
+## Every page has one
+
+Owner, 25 Dec 2026: "Have a back button on all the pages." Every page shows Back at its top left, the main sections
+(Materials, Explore, Pulse, Messages, Settings…) included; their home is Home. A new page adds a `BackLink` and its row in
+`e2e/back-navigation.spec.ts` › "Every page has a Back".
+
+The ones without, on purpose: **Home** (nothing above it) and the landing page; **a Huddle you're in**, where Leave is the
+way out, so a tap never drops the call by accident; **required steps** (onboarding, consent, two-step verification, a new
+password); links from an email that stand alone (email-off, a job application's status); and **pages for visitors**
+(`/p/…`, `/s/…`, embeds), which are opened from outside the app.
+
+Help, About, Contact, Careers and the legal pages join the trail too. Sign in, Sign up, Forgot password and Account help
+use `plain`: always their home, never the trail, whose last page may need signing in. Signing out clears the trail.
+
 ## How it decides
 
 Back on page **P** goes to the first of these that exists:
@@ -37,7 +51,15 @@ Back on page **P** goes to the first of these that exists:
    | A Huddle summary | Huddles |
    | A Pulse conversation / a Scrapbook post / a Message thread | Pulse / Scrapbook / Messages |
    | An Approval / a run | Approvals / Create |
-   | A Settings page | Settings |
+   | A Settings page, Creative Memory | Settings |
+   | A DejaVu | DejaVus |
+   | The Reference Shelf / CreatorSend | Materials |
+   | Creative Discovery | meTalk |
+   | Your Creator Page | Me |
+   | A Huddle you're not in | Huddles |
+   | A payment | its Creation, or Business |
+   | Someone's profile | People |
+   | Every other section, and the public pages | Home |
 
 ## The trail
 

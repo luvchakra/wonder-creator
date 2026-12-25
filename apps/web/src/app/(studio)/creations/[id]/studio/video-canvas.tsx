@@ -1,7 +1,7 @@
 "use client";
 import { blankShot, MAX_SHOTS, runtimeOf, SHOT_SECONDS, type Shot, type Storyboard } from "@wonder/creator-studio/storyboard";
 import { clockOf } from "@wonder/creator-studio/audio";
-import { Dialog, DialogContent, KIT, KitArt, cn } from "@wonder/ui";
+import { DictatedTextarea, Dialog, DialogContent, KIT, KitArt, cn } from "@wonder/ui";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ImagePlus, Minus, Pause, Play, Plus, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { YourPictures } from "@/components/images/your-pictures";
@@ -125,7 +125,7 @@ export function VideoCanvas({ artifactId, initial, frames: initialFrames, baseVe
 
       {writing && shot ? (
         <div className="mt-3 space-y-2 rounded-2xl bg-surface-muted/60 p-3">
-          <textarea ref={lineField} aria-label="What's seen or said" value={shot.line} maxLength={1000} rows={3} placeholder="What's seen or said in this shot." onChange={(e) => edit({ line: e.target.value })} className="block w-full resize-y rounded-xl border border-border-soft bg-surface px-3 py-2 font-display text-[16px] text-ink outline-none focus:border-accent" />
+          <DictatedTextarea ref={lineField} aria-label="What's seen or said" value={shot.line} maxLength={1000} rows={3} placeholder="What's seen or said in this shot." onChange={(e) => edit({ line: e.target.value })} className="block w-full resize-y rounded-xl border border-border-soft bg-surface px-3 py-2 font-display text-[16px] text-ink outline-none focus:border-accent" />
           <input aria-label="Camera and staging" value={shot.direction} maxLength={500} placeholder="Camera and staging — wide, close, slow push in…" onChange={(e) => edit({ direction: e.target.value })} className="block w-full rounded-xl border border-border-soft bg-surface px-3 py-2 text-[13.5px] text-ink-muted outline-none focus:border-accent" />
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <div role="group" aria-label="How long it holds" className="flex items-center">

@@ -7,6 +7,8 @@ const jobs = vi.fn();
 const status = vi.fn();
 const admin = vi.fn(async () => false);
 vi.mock("@/lib/careers/wonderjobs", () => ({ careersJobs: () => jobs(), careersStatus: (t: string, a: string) => status(t, a), careersJob: vi.fn() }));
+// Back (components/back-link.tsx) reads the app's router, which a page rendered on its own doesn't have.
+vi.mock("next/navigation", async (real) => ({ ...(await real<typeof import("next/navigation")>()), useRouter: () => ({ push: vi.fn() }), usePathname: () => "/careers" }));
 vi.mock("./admin-reason", () => ({ viewerIsPlatformAdmin: () => admin() }));
 
 const render = async () => {

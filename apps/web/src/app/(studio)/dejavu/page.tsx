@@ -4,6 +4,7 @@ import Link from "next/link";
 import { requireSession } from "@/lib/session";
 import { flagOn } from "@/lib/features";
 import { notFound } from "next/navigation";
+import { BackLink } from "@/components/back-link";
 
 export const metadata = { title: "DejaVus" };
 
@@ -16,6 +17,7 @@ export default async function DejaVusPage() {
   const all = await listDejaVus(db);
   return (
     <div className="mx-auto max-w-2xl space-y-3">
+      <BackLink home="/" homeLabel="Home" className="-mb-2" />
       <h1 className="font-display text-[22px] leading-tight text-ink">DejaVus</h1>
       {all.length ? (
         <ul className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border-soft bg-surface" aria-label="Your DejaVus">

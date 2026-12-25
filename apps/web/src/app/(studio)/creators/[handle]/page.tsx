@@ -26,6 +26,7 @@ import { flags } from "@/lib/features";
 import { requireSession } from "@/lib/session";
 import { pictureLinks } from "@/lib/picture-links";
 import { ProfileActions } from "./profile-actions";
+import { BackLink } from "@/components/back-link";
 
 export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }) {
   const { handle } = await params;
@@ -157,7 +158,9 @@ export default async function CreatorProfilePage({ params, searchParams }: { par
   return (
     <>
       <PaletteScope context={{ page: isMe ? "me" : "creator", ids: { creatorHandle: c.handle ?? handle }, facts: { canWrite: canWrite && !testimonials.some((t) => t.from.id === me.id) } }} />
-      <div className="mx-auto max-w-3xl space-y-3">
+      <div className="relative mx-auto max-w-3xl space-y-3">
+        {/* Over the hero, so the profile starts where it did. */}
+        <BackLink variant="icon" home={isMe ? "/" : "/people"} homeLabel={isMe ? "Home" : "People"} className="absolute -left-1 top-2 z-10 bg-surface/85 shadow-[var(--shadow-card)] backdrop-blur hover:bg-surface lg:left-3 lg:top-3" />
         <BrandBackground src={BACKGROUNDS.mistyMountains} overlay="none" position="center 40%" className="-mx-4 h-36 sm:-mx-6 sm:h-44 lg:mx-0 lg:rounded-3xl" />
         <section aria-label="Profile" className={cn(surface, "relative -mt-16 rounded-3xl bg-surface/95 px-3.5 pb-3.5 pt-3.5 backdrop-blur-sm")}>
           <div className="flex items-center gap-3">

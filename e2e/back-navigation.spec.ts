@@ -86,4 +86,59 @@ test.describe("Back navigation", () => {
     const trail = await page.evaluate(() => sessionStorage.getItem("wc.nav.trail") ?? "");
     expect(trail).not.toContain(`/creations/${art.id}`);
   });
+
+  // Owner, 25 Dec 2026: "Have a back button on all the pages." A new page adds its row here.
+  test("Every page has a Back, at the top, naming where it goes", async ({ page, creator }) => {
+    const sections: Array<[string, string, string]> = [
+      ["/approvals", "Home", "/"], ["/books", "Home", "/"], ["/business", "Home", "/"], ["/campaigns", "Home", "/"], ["/captures", "Home", "/"],
+      ["/create", "Home", "/"], ["/create/discover", "meTalk", "/create"], ["/creator-page", "Me", "/me"], ["/dejavu", "Home", "/"], ["/explore", "Home", "/"],
+      ["/feedback", "Home", "/"], ["/huddles", "Home", "/"], ["/materials", "Home", "/"], ["/materials?tab=ideas", "Home", "/"], ["/materials/references", "Materials", "/materials?tab=ideas"],
+      ["/memory", "Settings", "/settings"], ["/messages", "Home", "/"], ["/people", "Home", "/"], ["/publishing", "Home", "/"], ["/pulse", "Home", "/"],
+      ["/pulse?filter=communities", "Home", "/"], ["/rooms", "Home", "/"], ["/scrapbook", "Home", "/"], ["/send", "Materials", "/materials?tab=ideas"], ["/settings", "Home", "/"],
+      ["/shared", "Home", "/"], ["/sources", "Home", "/"], ["/trends", "Home", "/"], ["/video-books", "Home", "/"], [`/creators/${creator.handle}`, "Home", "/"],
+      ["/help", "Home", "/"], ["/about", "Home", "/"], ["/contact", "Home", "/"], ["/legal/privacy", "Home", "/"], ["/legal/terms", "Home", "/"],
+    ];
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width: 360, height: 780 });
+    for (const [path, name, home] of sections) {
+      await test.step(path, async () => {
+        // As in a new tab: no trail, so Back is the page's home.
+        await page.evaluate(() => sessionStorage.clear()).catch(() => undefined);
+        await page.goto(path);
+        const back = page.getByRole("link", { name: `Back to ${name}`, exact: true });
+        await expect(back).toHaveCount(1);
+        await expect(back).toHaveAttribute("href", home);
+        const box = (await back.boundingBox())!;
+        expect(box.height, "a 44px target").toBeGreaterThanOrEqual(44);
+        expect(box.x, "at the left").toBeLessThan(40);
+        expect(box.y, "at the top").toBeLessThan(200);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), "no sideways scroll").toBeLessThanOrEqual(360);
+      });
+    }
+  });
+
+  test("Back from a section returns to where it was opened; Help joins the trail; signing out clears it", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: /^Back to / })).toHaveCount(0);
+    await page.goto("/materials?tab=ideas");
+    await page.goto("/help");
+    await page.goto("/contact");
+    await page.getByRole("link", { name: "Back to Help" }).click();
+    await expect(page).toHaveURL(/\/help$/);
+    await page.getByRole("link", { name: "Back to Creative Space" }).click();
+    await expect(page).toHaveURL(/\/materials\?tab=ideas$/);
+    await page.getByRole("link", { name: "Back to Home" }).click();
+    await expect(page).toHaveURL(/\/$/);
+
+    await page.goto("/messages");
+    await page.getByRole("button", { name: "Your account" }).click();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/sign-in/);
+    expect(await page.evaluate(() => sessionStorage.getItem("wc.nav.trail") ?? "[]")).toBe("[]");
+    await page.goto("/forgot-password");
+    await page.getByRole("link", { name: "Back to Sign in" }).click();
+    await expect(page).toHaveURL(/\/sign-in$/);
+    await page.getByRole("link", { name: "Back to Home" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("wonder");
+  });
 });

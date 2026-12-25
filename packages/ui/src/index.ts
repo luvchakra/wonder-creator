@@ -2,6 +2,8 @@ export { cn } from "./cn";
 export * from "./components/button";
 export * from "./components/primitives";
 export * from "./components/form";
+export * from "./components/dictated-textarea";
+export * from "./components/use-dictation";
 export * from "./components/overlay";
 export * from "./components/atmosphere";
 export * from "./components/brand";

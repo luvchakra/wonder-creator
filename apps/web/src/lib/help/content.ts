@@ -99,7 +99,7 @@ const SOURCE: HelpSection[] = [
           "Home is a short menu under the greeting. The first card holds My captures, My Scrapbook, My Creations and My Communities; the second holds [[books_enabled:Books, ]][[video_books_enabled:Teasers & videos, ]][[trends_enabled:Trending, ]]Creative Rooms and Pulse. Each opens its own page.",
           "The Palette is the painted button in the corner. Open it to see what you can do next on the page you’re on, then More… for the rest or Go to… for other places. Away from Home, the places include Home, Create, Materials, Explore and Me.",
           "Drag the Palette to either side and it stays where you leave it on this device. From the keyboard, hold Shift and use the arrow keys to move it.",
-          "Back arrows return you to the page you came from, even after a few steps, rather than to a fixed parent page.",
+          "Every page has a Back link at its top left. It returns you to the page you came from, even after a few steps. In a live Huddle, use Leave instead.",
           "Explore opens onto Ideas, Materials, People, Pulse and Huddles.",
           "Your account menu (your picture, top right) holds your profile, Scrapbook, Creative Memory, Creative Rooms, [[destinations_enabled:Publishing, ]][[brand_work_enabled:Campaigns, Business, ]]Settings, Get help and Sign out.",
         ],
@@ -287,6 +287,21 @@ const SOURCE: HelpSection[] = [
           "There are no likes or rankings. Posts and replies can be reported from their menus.",
         ],
         links: [{ label: "Scrapbook", href: "/scrapbook" }],
+      },
+      {
+        slug: "dictation",
+        title: "Speaking instead of typing",
+        summary: "Every big text box has a small mic: tap it and say it.",
+        keywords: ["dictate", "dictation", "microphone", "mic", "speech to text", "speak", "talk", "voice typing", "text box", "listening"],
+        steps: [
+          "Tap the mic in the top corner of a big text box. The first time, your browser asks to use your microphone.",
+          "Speak. The words go in where your cursor is, or at the end if you weren’t writing in that box.",
+          "Tap the mic again to stop. Typing, or going to another box, stops it too, and you can mix both.",
+        ],
+        notes: [
+          "It uses your browser’s own speech-to-text, so it works only in browsers that offer it (some do it on their maker’s service). Where it isn’t available, the box says so. Wonder Creator keeps the words, not a recording.",
+          "It listens in the language your browser is set to.",
+        ],
       },
       {
         slug: "personal-sources",
@@ -717,9 +732,10 @@ const SOURCE: HelpSection[] = [
         summary: "Lasting, interest-based places with topics and posts — Public, Unlisted or Private.",
         keywords: ["community", "communities", "join", "forum", "topic", "post", "moderator", "private", "unlisted", "public", "start a community"],
         steps: [
-          "Open Pulse and choose Communities. Your communities come first, then others you can discover.",
+          "Open Pulse and choose Communities. The latest topics in your communities come first, then every community you belong to, then others you can discover.",
           "Join with one tap. A Private community takes only people its hosts invited.",
           "Once you’ve joined, start a topic or reply. Only members can add anything.",
+          "“New” marks a topic someone else has posted in since you last read it. Only you see it.",
           "To start one, choose Start a community, or open a Creative Room’s menu and choose Open as a community.",
         ],
         notes: [

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { flagOn } from "@/lib/features";
 import { requireSession } from "@/lib/session";
 import { NewCampaign } from "./new-campaign";
+import { BackLink } from "@/components/back-link";
 
 export const metadata = { title: "Campaigns" };
 
@@ -32,6 +33,7 @@ export default async function CampaignsPage() {
   );
   return (
     <div className="mx-auto max-w-3xl space-y-5">
+      <BackLink home="/" homeLabel="Home" className="-mb-3" />
       <PageTitle art={KIT.painted.flowerBranch} title="Campaigns" subtitle="Brand collaborations: the brief, who's in, what's delivered and approved." action={<NewCampaign />} />
       {joined.length ? (
         <section aria-labelledby="joined" className="rounded-2xl border border-border-soft bg-surface p-2">

@@ -53,6 +53,10 @@ conversations, asks and people (`/pulse`, the `creator-community` package) is ca
   metadata stripped), or a painted monogram. It shows on the community page (hosts change it from the camera on the
   picture), in community lists and beside "In ‹community›" on topics, and can be chosen when starting a community. It
   belongs to the Community: when the owner or moderator who chose it deletes their account, it passes to the owner.
+* **What's new to a member** (owner, 25 Dec 2026: "make this more useful from a community member perspective"; migration
+  123). `community_topics_for_me` returns the latest topics of the communities the viewer belongs to, each with its last
+  post and whether it is new: someone else posted after the viewer last read it, or after they joined. Private to the
+  reader; a mark, never a count. Muted and blocked people are left out. Private communities' topics go to members only.
 * **No popularity.** Lists are ordered by latest activity. No likes, follower counts, trending or ranking.
 
 ## Where it lives
@@ -63,7 +67,8 @@ conversations, asks and people (`/pulse`, the `creator-community` package) is ca
 * API: `/api/v1/communities` (list, start with `privacy`), `/api/v1/communities/:id` (read; PATCH `{privacy}` opens a
   room as a community or changes its privacy), `join`, `leave`,
   `topics`, `topics/:topicId` (remove). Flag `communities_enabled`.
-* UI: Explore › Pulse › **Communities** (`/pulse?filter=communities`, search, Your communities, Discover);
+* UI: Explore › Pulse › **Communities** (`/pulse?filter=communities`, search, Latest in your
+  communities, Your communities from `community_mine` so Unlisted and Private ones are there too, Discover);
   `/communities/[id]` (Forum · Creations · Huddles · Members; the owner's privacy pill beside Start a topic); the room
   owner's **Open as a community…** (with the privacy choice); a topic shows **In ‹community›** above its title.
 * Home (owner, 3 Oct 2026: "make communities easier to find from home", "rename Worth hearing to Communities"): a

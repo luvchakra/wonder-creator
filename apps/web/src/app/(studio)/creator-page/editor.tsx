@@ -10,6 +10,7 @@ import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 import type { PublicCreatorPage } from "@/lib/public-pages";
 import { Appearance } from "./appearance";
+import { BackLink } from "@/components/back-link";
 
 interface PageState {
   isPublished: boolean;
@@ -96,6 +97,7 @@ export function CreatorPageEditor({ handle, initial, preview, works, dejavus, mo
 
   return (
     <div className="mx-auto max-w-2xl space-y-7 pb-10">
+      <BackLink home="/me" homeLabel="Me" className="-mb-6" />
       <header>
         <h1 className="font-display text-[24px] leading-tight text-ink">Your Creator Page</h1>
         <p className="text-[13.5px] text-ink-muted">Your public home. Only what you choose here is shown — never your whole Profile.</p>
