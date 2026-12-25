@@ -20,7 +20,7 @@ test("an administrator switches a feature off for everyone, and on again with no
 
     await other.goto("/dejavu");
     await expect(other.getByRole("heading", { level: 1, name: "DejaVu" })).toHaveCount(0);
-    expect((await other.request.get("/api/v1/dejavu")).status()).toBe(404);
+    expect((await other.request.get("/api/v1/dejavus")).status()).toBe(404);
     await other.goto("/help");
     await expect(other.locator("#dejavu")).toHaveCount(0);
     // Switching isn't something a creator can do, or even see.
@@ -30,7 +30,7 @@ test("an administrator switches a feature off for everyone, and on again with no
   }
   await other.goto("/help");
   await expect(other.locator("#dejavu")).toHaveCount(1);
-  expect((await other.request.get("/api/v1/dejavu")).status()).toBe(200);
+  expect((await other.request.get("/api/v1/dejavus")).status()).toBe(200);
   expect((await page.request.post("/api/v1/admin/features", { data: { name: "community_enabled", enabled: false } })).status()).toBe(422);
   await other.context().close();
 });

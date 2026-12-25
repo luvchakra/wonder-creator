@@ -24,7 +24,7 @@ describe("optional features (docs/feature-flags.md)", () => {
 
   it("are off until switched on, while everything else stays on", () => {
     for (const f of OPTIONAL_FLAGS) expect(off[f], f).toBe(false);
-    for (const f of ["home_orchestration_enabled", "quick_capture_voice_enabled", "community_enabled", "communities_enabled", "moments_enabled"] as const) expect(off[f], f).toBe(true);
+    for (const f of ["home_orchestration_enabled", "quick_capture_voice_enabled", "community_enabled", "communities_enabled", "moments_enabled", "video_books_enabled", "trends_enabled"] as const) expect(off[f], f).toBe(true);
     expect(flagsForStage("E", { books_enabled: true }).books_enabled).toBe(true);
   });
 
@@ -40,6 +40,7 @@ describe("optional features (docs/feature-flags.md)", () => {
   });
 
   it("links to them only while they are on", () => {
+    const off = flagsForStage("E", { trends_enabled: false, video_books_enabled: false });
     for (const href of ["/trends", "/trends/1", "/video-books", "/books?open=1", "/settings?section=kindle", "/dejavu/1", "/sources", "/creators/ana/album", "/publishing", "/creations/1/derivatives", "/campaigns", "/business"]) {
       expect(linkOn(off, href), href).toBe(false);
       expect(linkOn(on, href), href).toBe(true);

@@ -46,8 +46,6 @@ export type Flags = Record<Flag, boolean>;
  * while one is off; it all comes back with the switch.
  */
 export const OPTIONAL_FLAGS = [
-  "trends_enabled",
-  "video_books_enabled",
   "books_enabled",
   "soundtrack_enabled",
   "dejavu_enabled",
@@ -75,8 +73,8 @@ export function flagsForStage(stage: RolloutStage, overrides: Partial<Record<Fla
   return on;
 }
 
-/** The app's addresses that belong to an optional feature: links to them are left out while it is off. */
-const PAGES: Array<[RegExp, OptionalFlag]> = [
+/** The app's addresses that belong to a switchable feature: links to them are left out while it is off. */
+const PAGES: Array<[RegExp, Flag]> = [
   [/^\/trends(?=[/?#]|$)/, "trends_enabled"],
   [/^\/video-books(?=[/?#]|$)/, "video_books_enabled"],
   [/^\/books(?=[/?#]|$)/, "books_enabled"],
@@ -98,12 +96,12 @@ export function linkOn(flags: Flags, href: string): boolean {
 }
 
 /**
- * The API addresses of the optional features that had no flag of their own. `withApi` refuses them while the feature is
+ * The API addresses of the switchable features that had no flag of their own. `withApi` refuses them while the feature is
  * off, so hiding a button is never the only thing in the way. Payment providers' webhooks are deliberately not here: what
  * they report about money already paid is always recorded. Neither are saved publications (`/publications/[id]`): a post
  * a creator approved earlier can still be cancelled.
  */
-const APIS: Array<[RegExp, OptionalFlag, method?: string]> = [
+const APIS: Array<[RegExp, Flag, method?: string]> = [
   [/^\/api\/v1\/trend-(runs|outputs)(\/|$)/, "trends_enabled"],
   [/^\/api\/v1\/(campaigns|campaign-deliverables|business)(\/|$)/, "brand_work_enabled"],
   [/^\/api\/v1\/publishing(\/|$)/, "destinations_enabled"],
@@ -114,6 +112,6 @@ const APIS: Array<[RegExp, OptionalFlag, method?: string]> = [
   [/^\/api\/v1\/payments\/checkout$/, "licensing_enabled"],
 ];
 
-export function apiFeature(pathname: string, method: string): OptionalFlag | null {
+export function apiFeature(pathname: string, method: string): Flag | null {
   return APIS.find(([at, , only]) => at.test(pathname) && (!only || only === method))?.[1] ?? null;
 }

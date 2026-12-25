@@ -4,15 +4,13 @@ Kunal, 25 Dec 2026: keep only the minimum useful features for creators and commu
 finished, not designed well enough or not very useful is off by default, and can be switched on later.
 
 **Platform admin › Feature flags** (`/admin/features`, platform administrators only) lists every switchable feature with
-what it does and why it starts off. A switch applies to everyone, within about half a minute, and is audited
+what it does and why it starts on or off. A switch applies to everyone, within about half a minute, and is audited
 (`admin.feature_switched`).
 
 ## What starts off
 
 | Feature | Flag | Why |
 |---|---|---|
-| Trending | `trends_enabled` | Still being finished; limited searches a day; writing scripts costs money |
-| Teasers & videos | `video_books_enabled` | Not yet tried with live AI |
 | Books | `books_enabled` | Sending to Kindle not confirmed; not part of creating |
 | CreativeRadio | `soundtrack_enabled` | Nice to have. An Audio Creation's own background music is separate and stays |
 | DejaVu | `dejavu_enabled` | Takes explaining. Takes the AI connections built on it along |
@@ -22,6 +20,9 @@ what it does and why it starts off. A switch applies to everyone, within about h
 | Publishing elsewhere | `destinations_enabled` | Webhooks and scheduling only; no other network connected |
 | Licences and fees | `licensing_enabled` | Payments off. The Rights record stays |
 | Brand work and business | `brand_work_enabled` | For creators who already work with brands |
+
+**Teasers & videos** (`video_books_enabled`) and **Trending** (`trends_enabled`) can be switched too, and start on: Kunal
+is having them merged into one feature (25 Dec 2026).
 
 Everything else is on: Home, capture, Materials, the six formats, CreativeMind, versions, sharing, publishing to a page,
 Creator Page, Profile, Scrapbook, Creative Rooms, Communities, Pulse, Huddles, People, Messages, notifications, Creative

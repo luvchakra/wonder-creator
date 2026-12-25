@@ -267,7 +267,7 @@ describe("searchHelp", () => {
 });
 
 describe("features that are switched off (docs/feature-flags.md)", () => {
-  const off = flagsForStage("E");
+  const off = flagsForStage("E", { trends_enabled: false, video_books_enabled: false });
   const sections = helpFor(off);
   const all = allTopics(sections).map(({ topic }) => text(topic)).join("\n");
 
