@@ -139,8 +139,8 @@ with five creators — judge them by `pg_stat_user_indexes.idx_scan` once there 
   queried; indexing them only slows writes. Add one when a query filters by it.
 * **`experimental.staleTimes` / `cacheComponents`**: would make navigation instant but shows stale lists after a write
   made through an API call. Needs one app-wide rule for invalidation first; owner decision.
-* **A Postgres function for `materialCounts` and `topTags`** (they count rows in JavaScript, capped at 1,000): needs the
-  generated types regenerated against a local database; do it with the next migration that can run `npm run db:types`.
+* **A Postgres function for `topTags`** (it counts rows in JavaScript, capped at 1,000). `materialCounts` has one since
+  migration 115 (`material_counts`).
 * **Removing `api/v1` from the session-refresh proxy**: a long-lived tab that only polls would stop refreshing its
   session. Needs a test with an expiring token first.
 

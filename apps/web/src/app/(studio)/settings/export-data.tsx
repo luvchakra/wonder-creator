@@ -24,7 +24,6 @@ export function ExportData() {
     try {
       const r = await api<{ parts: Part[] }>("/api/v1/account/export/parts");
       setParts(r.parts);
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       if (r.parts.length === 1) window.location.assign(r.parts[0].href);
     } catch (e) {
       setError(errorMessage(e));
