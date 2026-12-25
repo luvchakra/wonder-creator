@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 import type { BookMedia } from "@/lib/video-books/types";
+import { MEDIA_MAX_MB } from "@/lib/video-books/upload";
 import { FileDrop } from "./file-drop";
 
 const when = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -58,7 +59,7 @@ export function Cuts({ bookId, cuts, onChange }: { bookId: string; cuts: BookMed
           {body(latest, cuts.length)}
         </article>
       ) : null}
-      <FileDrop bookId={bookId} itemId={null} accept="video/*" multiple={false} label={latest ? "Add a new cut" : "Add your first cut"} onDone={onChange} />
+      <FileDrop bookId={bookId} itemId={null} accept="video/*" multiple={false} label={`${latest ? "Add a new cut" : "Add your first cut"} (up to ${MEDIA_MAX_MB} MB)`} onDone={onChange} />
       {older.length ? (
         <div className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border-soft bg-surface">
           {older.map((c, i) => (

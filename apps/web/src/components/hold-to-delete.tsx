@@ -14,7 +14,7 @@ import { forget } from "@/components/nav-memory";
 const HOLD_MS = 550;
 const SLOP = 10;
 
-export function HoldToDelete({ kind, id, title, children }: { kind: "material" | "creation"; id: string; title: string; children: React.ReactNode }) {
+export function HoldToDelete({ kind, id, title, onDeleted, children }: { kind: "material" | "creation"; id: string; title: string; onDeleted?: () => void; children: React.ReactNode }) {
   const router = useRouter();
   const hint = useId();
   const [open, setOpen] = useState(false);
@@ -40,6 +40,7 @@ export function HoldToDelete({ kind, id, title, children }: { kind: "material" |
       await api(kind === "material" ? deleteMaterialPath(id, onPages) : `/api/v1/artifacts/${id}?confirm=true`, { method: "DELETE" });
       forget(kind === "material" ? `/materials/${id}` : `/creations/${id}`);
       setOpen(false);
+      onDeleted?.();
       router.refresh();
     } catch (e) {
       setError(errorMessage(e));

@@ -99,7 +99,7 @@ export function SendInbox({ initial }: { initial: Item[] }) {
         >
           <CloudUpload className="size-10 text-accent-ink" aria-hidden />
           <p className="mt-3 font-medium text-ink">Drop files here, or choose them</p>
-          <p className="mt-1 text-sm text-ink-muted">Images, videos, audio, PDFs, documents</p>
+          <p className="mt-1 text-sm text-ink-muted">Videos and recordings up to 50 MB, photos up to 20 MB, PDFs and Word documents up to 25 MB</p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <Button onClick={() => fileRef.current?.click()} loading={busy}>
               <FileText className="size-4" aria-hidden /> Upload files

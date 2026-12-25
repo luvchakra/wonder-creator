@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import { fileTypeFromBuffer } from "file-type";
 import { DomainError } from "../errors";
+import { MAX_UPLOAD_BYTES, SIZE_LIMITS, type MediaKind } from "../upload-limits";
 
-export type MediaKind = "image" | "audio" | "video" | "pdf" | "document" | "text";
+export { MAX_UPLOAD_BYTES, SIZE_LIMITS, type MediaKind };
 
 /** Allow-list of content-detected MIME types. Extensions and declared types are never trusted. */
 const ALLOWED: Record<string, MediaKind> = {
@@ -30,17 +31,6 @@ const ALLOWED: Record<string, MediaKind> = {
   "text/plain": "text",
   "text/markdown": "text",
 };
-
-export const SIZE_LIMITS: Record<MediaKind, number> = {
-  image: 20 * 1024 * 1024,
-  audio: 50 * 1024 * 1024,
-  video: 100 * 1024 * 1024,
-  pdf: 25 * 1024 * 1024,
-  document: 25 * 1024 * 1024,
-  text: 2 * 1024 * 1024,
-};
-
-export const MAX_UPLOAD_BYTES = Math.max(...Object.values(SIZE_LIMITS));
 
 export interface InspectedFile {
   mime: string;

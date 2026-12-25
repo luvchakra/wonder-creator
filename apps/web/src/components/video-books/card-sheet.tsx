@@ -6,6 +6,7 @@ import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 import { autosaveLine, useAutosave } from "@/lib/use-autosave";
 import { masterOf, type BookCard, type VideoBook } from "@/lib/video-books/types";
+import { MEDIA_MAX_MB } from "@/lib/video-books/upload";
 import { CopyButton } from "./copy-button";
 import { FileDrop } from "./file-drop";
 import { playSketch, SKETCH_LABEL } from "./sketch";
@@ -126,7 +127,7 @@ export function CardSheet({ book, card, number, pictures, onClose, onChange }: {
               </p>
             ) : null}
             {failed ? <p className="text-[13.5px] text-danger">The last picture couldn’t be made. Change the description or try again.</p> : null}
-            <FileDrop bookId={book.id} itemId={card.id} accept={seen ? "image/*" : "audio/*,video/*"} label={seen ? "Add pictures" : "Add a recording or a short video"} onDone={onChange} />
+            <FileDrop bookId={book.id} itemId={card.id} accept={seen ? "image/*" : "audio/*,video/*"} label={seen ? "Add pictures" : `Add a recording or a short video (up to ${MEDIA_MAX_MB} MB)`} onDone={onChange} />
             <p className="text-[13px] text-ink-muted">Helpful here: {card.needs || info.needs}</p>
             {seen ? (
               pictures ? (

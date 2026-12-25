@@ -1,4 +1,6 @@
-import { createAuthUser, expect, signInViaUi, test } from "./fixtures";
+import { readFileSync } from "node:fs";
+import { strFromU8, unzipSync } from "fflate";
+import { createAuthUser, expect, pngBytes, sendItem, signInViaUi, test, uid, uploadViaInbox } from "./fixtures";
 
 // Privacy compliance (GDPR / DPDP): notice and consent before use, choices and requests in Settings, a full export.
 test.describe("Privacy", () => {
@@ -43,9 +45,23 @@ test.describe("Privacy", () => {
     await expect(list).toContainText(/Received · answer by/);
     await info.attach("privacy-settings.png", { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
 
-    const res = await page.request.get("/api/v1/account/export");
-    expect(res.status()).toBe(200);
-    const data = (await res.json()) as Record<string, unknown>;
+    // Export my data: a .zip with every row and the creator's own files.
+    const name = `lantern-${uid()}`;
+    const png = pngBytes();
+    await uploadViaInbox(page, [{ name: `${name}.png`, mimeType: "image/png", buffer: png }]);
+    await expect(sendItem(page, name).getByLabel("Ready")).toBeVisible({ timeout: 30_000 });
+    await page.goto("/settings?section=privacy");
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Export my data/ }).click()]);
+    expect(download.suggestedFilename()).toBe("wonder-creator-export.zip");
+    await expect(page.getByText(/Your download is starting/)).toBeVisible();
+    const zip = unzipSync(readFileSync(await download.path()));
+    const photo = Object.keys(zip).find((n) => n.startsWith("files/") && n.includes(name))!;
+    expect(Buffer.from(zip[photo]).equals(png)).toBe(true);
+    const listed = JSON.parse(strFromU8(zip["files.json"])) as Array<{ storage_object_id: string; file: string }>;
+    const data = JSON.parse(strFromU8(zip["data.json"])) as Record<string, unknown>;
+    const material = (data.creative_materials as Array<{ title: string; storage_object_id: string }>).find((m) => m.title.includes(name))!;
+    expect(listed.find((f) => f.storage_object_id === material.storage_object_id)?.file).toBe(photo);
+    expect((await page.request.get("/api/v1/account/export?after=nonsense")).status()).toBe(422);
     expect((data.account as { email: string }).email).toBe(creator.email);
     expect(data.noticeVersion).toBeTruthy();
     expect((data.consent_records as Array<{ purpose: string }>).some((c) => c.purpose === "product_emails")).toBe(true);

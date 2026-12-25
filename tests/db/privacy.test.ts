@@ -1,5 +1,7 @@
-import { EXPORT_EXCLUDED, EXPORT_TABLES, exportPersonalData, filePrivacyRequest, recordConsents } from "@wonder/creator-identity";
+import { randomUUID } from "node:crypto";
+import { EXPORT_EXCLUDED, EXPORT_KEYS, EXPORT_SOURCES, EXPORT_TABLES, exportPersonalData, exportRows, filePrivacyRequest, recordConsents } from "@wonder/creator-identity";
 import { consentNeeded } from "@wonder/creator-identity/privacy-options";
+import { materialCounts } from "@wonder/creator-library";
 import type { Db as AppDb } from "@wonder/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { adminClient, anonClient, cleanupTestCreators, createTestCreator, expectDenied, expectNoRowsAffected, expectOk, loose, SECRET_KEY, SUPABASE_URL, type TestCreator } from "./helpers";
@@ -98,8 +100,47 @@ describe("export", () => {
     expect(EXPORT_TABLES.filter((t) => t !== "creators" && !withCreator.includes(t))).toEqual([]);
   });
 
+  it("knows the key of every table it reads in pieces", async () => {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/`, { headers: { apikey: SECRET_KEY, authorization: `Bearer ${SECRET_KEY}` } });
+    const spec = (await res.json()) as { definitions: Record<string, { properties?: Record<string, { description?: string }> }> };
+    const keyOf = (t: string) => Object.entries(spec.definitions[t]?.properties ?? {}).filter(([, p]) => p.description?.includes("<pk/>")).map(([c]) => c).sort();
+    for (const { table } of EXPORT_SOURCES) expect([table, keyOf(table)]).toEqual([table, [...(EXPORT_KEYS[table] ?? ["id"])].sort()]);
+  });
+
+  it("reads past the 1,000 rows one request returns, each row once", async () => {
+    const c = await createTestCreator("privacyMany");
+    const prov = expectOk(await admin.from("provenance_records").insert({ creator_id: c.creatorId, origin: "upload" }).select("id").single());
+    const rows = Array.from({ length: 1203 }, (_, i) => ({ creator_id: c.creatorId, type: i % 3 ? ("note" as const) : ("image" as const), title: `N${i}`, text_content: "words", provenance_id: prov.id, status: i < 3 ? "archived" : "active" }));
+    expectOk(await admin.from("creative_materials").insert(rows));
+    const mine = expectOk(await admin.from("creative_materials").select("id").eq("creator_id", c.creatorId).limit(400));
+    expectOk(await admin.from("creative_material_tags").insert(mine.flatMap((m) => ["a", "b", "c"].map((tag) => ({ creator_id: c.creatorId, material_id: m.id, tag })))));
+    const app = c.client as unknown as AppDb;
+    const read = async (table: string) => {
+      const out: Array<Record<string, unknown>> = [];
+      for await (const page of exportRows(app, c.creatorId, { table, column: "creator_id" })) out.push(...page);
+      return out;
+    };
+    const [materials, tags] = await Promise.all([read("creative_materials"), read("creative_material_tags")]);
+    expect(new Set(materials.map((m) => m.id)).size).toBe(1203);
+    expect(materials).toHaveLength(1203);
+    expect(materials[0]).not.toHaveProperty("search");
+    expect(new Set(tags.map((t) => `${t.material_id}${t.tag}`)).size).toBe(1200);
+    // The numbers on Materials count every row too, and only the creator's own.
+    expect(await materialCounts(app)).toMatchObject({ all: 1200, images: 400, notes: 800, archived: 3 });
+    expect((await materialCounts(b.client as unknown as AppDb)).all).toBe(0);
+    expectDenied(await anonClient().rpc("material_counts"));
+  });
+
+  it("stops rather than leave a table out", async () => {
+    await expect(exportRows(a.client as unknown as AppDb, a.creatorId, { table: "no_such_table", column: "creator_id" }).next()).rejects.toThrow(/couldn't read all of your data/);
+  });
+
   it("the export holds the creator's own data and none of anyone else's", async () => {
+    // One row each: nobody could read this table, so the export left it empty without saying so.
+    const huddle = randomUUID();
+    expectOk(await admin.from("huddle_events").insert([a, b].map((c) => ({ huddle_id: huddle, creator_id: c.creatorId, event: "joined" }))));
     const out = await exportPersonalData(a.client as unknown as AppDb, a.creatorId);
+    expect(out.huddle_events).toMatchObject([{ huddle_id: huddle, creator_id: a.creatorId }]);
     expect((out.account as { email: string }).email).toBe(a.email);
     expect((out.consent_records as unknown[]).length).toBeGreaterThan(0);
     expect((out.privacy_requests as unknown[]).length).toBeGreaterThan(0);

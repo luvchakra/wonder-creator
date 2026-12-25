@@ -1,17 +1,15 @@
-import { collectionCards, listMaterials, MATERIAL_FILTERS, materialCounts, signedUrlsFor, type MaterialFilter } from "@wonder/creator-library";
-import { listArtifacts } from "@wonder/creator-studio";
+import { collectionCards, MATERIAL_FILTERS, materialCounts, signedUrlsFor, type MaterialFilter } from "@wonder/creator-library";
 import { BACKGROUNDS, Badge, EmptyState, PageTitle, buttonClasses, cn, KIT, chipBase } from "@wonder/ui";
 import { Layers, Lock, Plus } from "lucide-react";
 import Link from "next/link";
-import { ArtifactCard, MaterialCard, MaterialWallCard } from "@/components/cards";
-import { coverUrls } from "@/lib/covers";
-import { liveOf } from "@/lib/live-publications";
+import { FeedList } from "@/components/materials/feed-list";
+import { LoadMore } from "@/components/materials/load-more";
+import { loadFeed, materialFilter } from "@/lib/materials-feed";
 import { requireSession } from "@/lib/session";
 import { smallPicture } from "@wonder/core/pictures";
 import { NewCollectionButton } from "./collections/new-collection";
 import { SpaceSearch } from "./space-controls";
 import { PaletteScope } from "@/components/creative-palette";
-import { HoldToDelete } from "@/components/hold-to-delete";
 
 export const metadata = { title: "Creative Space" };
 
@@ -42,49 +40,21 @@ export default async function SpacePage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const tab = (TABS.find((t) => t.key === sp.tab)?.key ?? "all") as (typeof TABS)[number]["key"];
   const q = sp.q?.slice(0, 200) ?? "";
-  const mFilter = ((MATERIAL_FILTERS as readonly string[]).includes(sp.type ?? "") ? sp.type : "all") as MaterialFilter;
+  const mFilter = materialFilter(sp.type);
 
-  const wantMaterials = tab === "all" || tab === "ideas";
-  const wantArtifacts = tab !== "ideas" && tab !== "collections";
   const showArchived = sp.archived === "1";
-  const [materials, counts, artifacts] = await Promise.all([
-    wantMaterials ? listMaterials(db, { filter: tab === "ideas" ? mFilter : "all", q, limit: tab === "all" ? 24 : 120 }) : Promise.resolve([]),
-    tab === "ideas" ? materialCounts(db) : Promise.resolve(null),
-    wantArtifacts
-      ? listArtifacts(db, { creatorId: creator.id, q, standing: tab === "progress" || tab === "created" ? tab : undefined, status: ["draft", "in_review", "final", "published"], limit: 60 })
-      : Promise.resolve([]),
+  const [feed, counts, allCollections] = await Promise.all([
+    tab === "collections" ? { entries: [], next: null } : loadFeed(db, creator.id, { tab, q, filter: mFilter }),
+    tab === "ideas" ? materialCounts(db) : null,
+    tab === "collections" ? collectionCards(db, { includeArchived: showArchived }) : [],
   ]);
-  const allCollections = tab === "collections" ? await collectionCards(db, { includeArchived: showArchived }) : [];
   const collections = q ? allCollections.filter((c) => `${c.name} ${c.description ?? ""}`.toLowerCase().includes(q.toLowerCase())) : allCollections;
   const collectionCovers = await signedUrlsFor(db, collections.map((c) => c.coverObjectId));
-  const [previews, covers, live] = await Promise.all([
-    signedUrlsFor(db, materials.map((m) => m.storage_object_id)),
-    coverUrls(db, artifacts),
-    liveOf(db, artifacts.map((a) => a.id)),
-  ]);
-  const shownArtifacts = tab === "shared" ? artifacts.filter((a) => a.privacy !== "creator_private" || live[a.id]) : artifacts;
+  const active = feed.entries.find((e) => e.kind === "creation" && (e.card.status === "draft" || e.card.status === "in_review"));
 
-  const items = [
-    // Press and hold a card to delete it (owner, 4 Oct 2026); a tap still opens it.
-    ...shownArtifacts.map((a) => ({
-      key: `a${a.id}`,
-      at: a.updated_at,
-      node: (
-        <HoldToDelete kind="creation" id={a.id} title={a.title}>
-          <ArtifactCard a={{ ...a, coverUrl: covers[a.id] ?? null, live: !!live[a.id] }} />
-        </HoldToDelete>
-      ),
-    })),
-    ...materials.map((m) => ({
-      key: `m${m.id}`,
-      at: m.created_at,
-      node: (
-        <HoldToDelete kind="material" id={m.id} title={m.title ?? ""}>
-          <MaterialCard m={{ ...m, previewUrl: m.storage_object_id ? previews[m.storage_object_id] : null }} />
-        </HoldToDelete>
-      ),
-    })),
-  ].sort((x, y) => y.at.localeCompare(x.at));
+  const feedQuery = new URLSearchParams({ tab, ...(q ? { q } : {}), ...(tab === "ideas" && mFilter !== "all" ? { type: mFilter } : {}) }).toString();
+  const look = tab === "ideas" ? "wall" : "grid";
+  const more = feed.next ? <LoadMore key={`${feedQuery}|${feed.next}`} query={feedQuery} after={feed.next} look={look} /> : null;
 
   const href = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams({ ...(tab !== "all" ? { tab } : {}), ...(q ? { q } : {}), ...(sp.type ? { type: sp.type } : {}), ...patch } as Record<string, string>);
@@ -113,21 +83,20 @@ export default async function SpacePage({ searchParams }: { searchParams: Promis
             ))}
           </nav>
         ) : null}
-        {materials.length ? (
-          <ul aria-label="Materials" className="columns-2 gap-3 sm:columns-3 lg:columns-4 [&>li]:mb-4 [&>li]:break-inside-avoid">
-            <li>
-              <Link href="/send" className="flex h-24 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-border bg-surface/60 text-[13px] text-ink-muted hover:border-accent hover:text-accent-ink">
-                <Plus className="size-5" aria-hidden /> Bring Material
-              </Link>
-            </li>
-            {materials.map((m) => (
-              <li key={m.id}>
-                <HoldToDelete kind="material" id={m.id} title={m.title ?? ""}>
-                  <MaterialWallCard m={{ ...m, previewUrl: m.storage_object_id ? previews[m.storage_object_id] : null }} />
-                </HoldToDelete>
-              </li>
-            ))}
-          </ul>
+        {feed.entries.length ? (
+          <>
+            <FeedList
+              entries={feed.entries}
+              look="wall"
+              label="Materials"
+              lead={
+                <Link href="/send" className="flex h-24 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-border bg-surface/60 text-[13px] text-ink-muted hover:border-accent hover:text-accent-ink">
+                  <Plus className="size-5" aria-hidden /> Bring Material
+                </Link>
+              }
+            />
+            {more}
+          </>
         ) : (
           <EmptyState
             image={BACKGROUNDS.studioDesk}
@@ -146,7 +115,7 @@ export default async function SpacePage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PaletteScope context={{ page: "spaces", facts: { activeCreationId: shownArtifacts.find((a) => a.status === "draft" || a.status === "in_review")?.id ?? null } }} />
+      <PaletteScope context={{ page: "spaces", facts: { activeCreationId: active?.card.id ?? null } }} />
       <div>
         <PageTitle
           art={KIT.painted.flowerBranch}
@@ -216,12 +185,11 @@ export default async function SpacePage({ searchParams }: { searchParams: Promis
               />
             )}
           </section>
-        ) : items.length ? (
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {items.map((i) => (
-              <li key={i.key}>{i.node}</li>
-            ))}
-          </ul>
+        ) : feed.entries.length ? (
+          <>
+            <FeedList entries={feed.entries} look="grid" />
+            {more}
+          </>
         ) : (
           <EmptyState
             image={BACKGROUNDS.studioDesk}

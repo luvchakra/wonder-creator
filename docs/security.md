@@ -74,7 +74,7 @@
 - Private by default; artifacts become visible only when final **and** public.
 - AI context minimisation per intent; privacy classes enforced before retrieval.
 - Huddles leave no transcript, recording or participant history; only explicitly preserved outcomes persist.
-- Data export (`/api/v1/account/export`) and permanent deletion (cascade + storage cleanup).
+- Data export (`/api/v1/account/export`, every row and file; docs/data-export.md) and permanent deletion (cascade + storage cleanup).
 
 ## Automated access (owner, 21 Oct 2026)
 Guards against someone using an AI model or agent to read, crawl and rebuild the product. No obfuscation, no right-click

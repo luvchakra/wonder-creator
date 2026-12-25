@@ -5022,6 +5022,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"material_counts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "n": number,"status": string,"type": Database["public"]['Enums']["material_type"]
+            }[]
+                           },
 "material_public_uses":
 { Args: { "p_material": string }; Returns: Json
                            },
