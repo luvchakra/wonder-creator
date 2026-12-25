@@ -11,7 +11,7 @@ const DELETE = "delete";
 const ROLE = { admin: " (moderator)", member: "", part: " (on one part)" } as const;
 
 /**
- * Delete my account. A Creative Room or Community that other people are in needs a choice first: hand it to one of
+ * Delete my account. A Creative Room that other people are in needs a choice first: hand it to one of
  * them, or delete it for everyone. Nothing is chosen for the owner.
  */
 export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -50,7 +50,7 @@ function DeleteForm({ onCancel }: { onCancel: () => void }) {
     return (
       <div className="space-y-3">
         <p role="alert" className="text-sm text-danger">
-          We couldn&apos;t check whether you share any Creative Rooms or Communities. {loadError}
+          We couldn&apos;t check whether you share any Creative Rooms. {loadError}
         </p>
         <Button
           variant="secondary"
@@ -66,7 +66,7 @@ function DeleteForm({ onCancel }: { onCancel: () => void }) {
   if (!spaces)
     return (
       <p role="status" className="py-6 text-sm text-ink-muted">
-        Checking your Creative Rooms and Communities…
+        Checking your Creative Rooms…
       </p>
     );
 
@@ -104,7 +104,7 @@ function DeleteForm({ onCancel }: { onCancel: () => void }) {
                   <label htmlFor={`del-space-${s.id}`} className="block text-sm">
                     <span className="block text-ink [overflow-wrap:anywhere]">{s.title}</span>
                     <span className="text-[13px] text-ink-muted">
-                      {s.community ? "Community" : "Creative Room"} · {s.peopleCount} other {s.peopleCount === 1 ? "person" : "people"}
+                      Creative Room · {s.peopleCount} other {s.peopleCount === 1 ? "person" : "people"}
                     </span>
                   </label>
                   <select

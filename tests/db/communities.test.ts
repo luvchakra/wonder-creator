@@ -5,7 +5,7 @@ import { adminClient, cleanupTestCreators, createTestCreator, expectDenied, expe
 /**
  * Communities (docs/communities.md): a Creative Room opened as a community — Public, Unlisted or Private. Public ones
  * anyone signed in may find and join; the room's private details stay private; only members add anything; hosts
- * moderate; ordinary rooms are unchanged.
+ * moderate; every room is Private until its owner opens it.
  */
 const admin = adminClient();
 let owner: TestCreator; // Priya, the community's owner
@@ -157,9 +157,9 @@ describe("Communities — topics and posts", () => {
   });
 });
 
-describe("Communities — Public, Unlisted and Private; ordinary rooms unchanged", () => {
-  it("rooms aren't communities until the owner opens one; only the owner chooses its privacy", async () => {
-    expect(expectOk(await owner.client.from("projects").select("community_privacy, visibility").eq("id", privateRoom).single())).toEqual({ community_privacy: null, visibility: "private" });
+describe("Creative Rooms — Private, Unlisted or Public", () => {
+  it("every room is Private until its owner opens it; only the owner chooses its privacy", async () => {
+    expect(expectOk(await owner.client.from("projects").select("community_privacy, visibility").eq("id", privateRoom).single())).toEqual({ community_privacy: "private", visibility: "private" });
     expect(expectOk(await stranger.client.from("projects").select("id").eq("id", privateRoom))).toEqual([]);
     expectDenied(await owner.client.from("projects").update({ community_privacy: "everyone" }).eq("id", privateRoom));
     const later = await room(stranger, "Night Trains");
@@ -171,10 +171,39 @@ describe("Communities — Public, Unlisted and Private; ordinary rooms unchanged
     expect(expectOk(await stranger.client.from("projects").select("visibility").eq("id", later).single()).visibility).toBe("discoverable");
     const legacy = await room(stranger, "Old Client Room", "discoverable");
     expect(expectOk(await stranger.client.from("projects").select("community_privacy").eq("id", legacy).single()).community_privacy).toBe("public");
-    // A community stays a community.
-    expectDenied(await stranger.client.from("projects").update({ community_privacy: null }).eq("id", later), "42501");
-    const audit = expectOk(await admin.from("audit_logs").select("action").eq("object_id", later).eq("action", "community.opened"));
+    // A room always has a privacy.
+    expectDenied(await loose(stranger.client).from("projects").update({ community_privacy: null }).eq("id", later), "42501");
+    const audit = expectOk(await admin.from("audit_logs").select("action").eq("object_id", later).eq("action", "community.privacy_changed"));
     expect(audit).toHaveLength(1);
+  });
+
+  it("the conversation a room was started from keeps its own readers, and isn't one of the room's topics", async () => {
+    const theirs = await topic(maya, "Who wants to record the harbour?");
+    const made = await room(owner, "Harbour recordings");
+    expectOk(await owner.client.rpc("open_conversation_link", { p_conversation: theirs, p_kind: "origin", p_target: made }));
+    // The room is Private, yet everyone who could read and answer the conversation still can.
+    expect(expectOk(await stranger.client.from("open_conversations").select("id").eq("id", theirs))).toHaveLength(1);
+    expect(expectOk(await stranger.client.rpc("open_conversation_can_add", { p_conversation: theirs }))).toBe(true);
+    expect(expectOk(await stranger.client.rpc("open_conversations_unlisted_for_me", { p_ids: [theirs] }))).toEqual([]);
+    // Nor can a room's owner make someone else's conversation a topic, which would close it to others.
+    const other = await topic(maya, "Another open question");
+    expectOk(await owner.client.rpc("open_conversation_link", { p_conversation: other, p_kind: "project", p_target: made }));
+    expect(expectOk(await maya.client.from("open_conversation_links").select("kind").eq("conversation_id", other))).toEqual([{ kind: "origin" }]);
+    expect(expectOk(await stranger.client.from("open_conversations").select("id").eq("id", other))).toHaveLength(1);
+    // Only the room's owner records where it came from.
+    expectDenied(await maya.client.rpc("open_conversation_link", { p_conversation: theirs, p_kind: "origin", p_target: privateRoom }), "42501");
+  });
+
+  it("an invitation past its date opens nothing", async () => {
+    const quiet = await room(owner, "Quiet Room");
+    const crew = expectOk(await owner.client.rpc("community_join", { p_project: quiet }));
+    const late = await createTestCreator("cLate");
+    expectOk(await owner.client.rpc("crew_invite", { p_crew: crew, p_creator: late.creatorId }));
+    expect(expectOk(await late.client.rpc("community_card", { p_project: quiet }))).toHaveLength(1);
+    expectOk(await admin.from("crew_members").update({ expires_at: new Date(Date.now() - 1000).toISOString() }).eq("crew_id", crew).eq("creator_id", late.creatorId).select("creator_id"));
+    expect(expectOk(await late.client.rpc("community_card", { p_project: quiet }))).toEqual([]);
+    expect(expectOk(await late.client.rpc("community_members", { p_project: quiet }))).toEqual([]);
+    expectDenied(await late.client.rpc("community_join", { p_project: quiet }), "P0002");
   });
 
   it("an unlisted community is never listed or searched, but anyone with the link sees and joins it", async () => {
@@ -272,11 +301,9 @@ describe("Communities — Public, Unlisted and Private; ordinary rooms unchanged
     expectOk(await maya.client.rpc("open_conversation_link", { p_conversation: open, p_kind: "project", p_target: community }));
     expectDenied(await maya.client.from("open_conversations").update({ visibility: "limited" }).eq("id", open), "42501");
     expectOk(await maya.client.from("open_conversations").update({ visibility: "public" }).eq("id", open));
-    // An ordinary room's owner still links limited topics as before.
+    // The same holds in a Private room: its topics are its members'.
     const own = await topic(owner, "Room notes", "limited");
-    expectOk(await owner.client.rpc("open_conversation_link", { p_conversation: own, p_kind: "project", p_target: privateRoom }));
-    expectOk(await owner.client.from("open_conversations").update({ visibility: "community" }).eq("id", own));
-    expectOk(await owner.client.from("open_conversations").update({ visibility: "limited" }).eq("id", own));
+    expectDenied(await owner.client.rpc("open_conversation_link", { p_conversation: own, p_kind: "project", p_target: privateRoom }), "22023");
   });
 });
 
@@ -312,8 +339,8 @@ describe("Communities — profile picture", () => {
     expectDenied(await owner.client.rpc("community_set_avatar", { p_project: community, p_object: await image(owner, "image/png", "pending") }), "42501");
     // Not even a direct owner update can point at someone else's file.
     expectDenied(await owner.client.from("projects").update({ avatar_object_id: await image(m) }).eq("id", community), "42501");
-    // A private room isn't a community.
-    expectDenied(await owner.client.rpc("community_set_avatar", { p_project: privateRoom, p_object: await image(owner) }), "P0002");
+    // A Private room has a picture too, set the same way.
+    expectOk(await owner.client.rpc("community_set_avatar", { p_project: privateRoom, p_object: await image(owner) }));
     // Clearing it is allowed.
     expectOk(await owner.client.rpc("community_set_avatar", { p_project: community, p_object: null as unknown as string }));
   });

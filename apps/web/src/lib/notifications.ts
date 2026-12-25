@@ -119,7 +119,7 @@ export async function listNotifications(db: Db, creatorId: string): Promise<Noti
     out.push({ id: `song:${g.id}`, kind: "song_signoff", title: `Sign off on the credits for “${title}”`, detail: "Who's credited for what, and the shares", href: `/rooms/${g.project_id}#credits`, at: g.created_at });
   }
   for (const h of handedOver) {
-    out.push({ id: `handed-over:${h.id}`, kind: "handed_over", title: `“${h.title}” is yours now`, detail: `Its owner left and handed you the ${h.community ? "Community" : "Creative Room"}`, href: h.community ? `/communities/${h.project_id}` : `/rooms/${h.project_id}`, at: h.created_at });
+    out.push({ id: `handed-over:${h.id}`, kind: "handed_over", title: `“${h.title}” is yours now`, detail: `Its owner left and handed you the Creative Room`, href: `/rooms/${h.project_id}`, at: h.created_at });
   }
   for (const c of crewInvites) {
     out.push({ id: `crew:${c.crewId}`, kind: "crew_invite", title: `${c.invitedBy} invited you to join ${c.crewName}`, detail: c.roleTitle ? `As ${c.roleTitle} · ${c.projectTitle}` : c.projectTitle, href: `/crews/${c.crewId}`, at: c.invitedAt, actor: { id: null, name: c.invitedBy } });
@@ -257,7 +257,7 @@ async function feedFromQueries(db: Db, creatorId: string) {
   return { proposals, requests, invites, cards, failed, runs, licenseAsks, licenseAnswers, shared, crewInvites, crewThreads, toReview, decided, addedAs, claims, unread, testimonials: testimonialRows, songs: songs ?? [], mine: mine ?? [], handedOver: [] as HandedOver[] };
 }
 /** Spaces a departing owner handed to me this week (`notifications_feed` only; the fallback goes without). */
-type HandedOver = { id: string; project_id: string; title: string; community: boolean; created_at: string };
+type HandedOver = { id: string; project_id: string; title: string; created_at: string };
 type Feed = Awaited<ReturnType<typeof feedFromQueries>>;
 
 /**

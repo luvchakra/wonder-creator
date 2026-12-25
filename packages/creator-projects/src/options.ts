@@ -30,6 +30,8 @@ export interface ProjectCard {
   title: string;
   brief: string;
   status: ProjectStatus;
+  /** Who can find it (docs/communities.md). */
+  privacy: "public" | "unlisted" | "private";
   updatedAt: string;
   coverObjectId: string | null;
   counts: Record<ProjectItemKind, number>;

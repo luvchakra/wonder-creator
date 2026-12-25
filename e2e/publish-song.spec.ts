@@ -12,7 +12,6 @@ test.describe("Creative Room parts: publishing the song", () => {
     const create = page.getByRole("dialog", { name: "New Creative Room" });
     await create.getByLabel("Name").fill(title);
     await create.getByLabel(/^Song/).check();
-    await create.getByLabel("Already underway").check();
     await create.getByRole("button", { name: "Create Creative Room" }).click();
     await expect(page).toHaveURL(/\/rooms\/[0-9a-f-]{36}$/);
     const room = page.url();

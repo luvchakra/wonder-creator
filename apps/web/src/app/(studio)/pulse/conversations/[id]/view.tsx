@@ -77,7 +77,7 @@ export function ConversationView({ detail, viewerId, attachments, dejavus, summa
   return (
     <article className="mx-auto max-w-2xl lg:max-w-none space-y-3">
       {home ? (
-        <Link href={`/communities/${home.id}`} className="inline-flex min-h-11 max-w-full items-center gap-1.5 text-[13.5px] text-ink-muted hover:text-ink">
+        <Link href={`/rooms/${home.id}?tab=topics`} className="inline-flex min-h-11 max-w-full items-center gap-1.5 text-[13.5px] text-ink-muted hover:text-ink">
           <ArrowLeft className="size-4 shrink-0" aria-hidden />
           <CommunityAvatar id={home.id} title={home.title} src={home.picture} size={22} className="ring-1" />
           <span className="truncate">
@@ -409,7 +409,7 @@ export function ConversationView({ detail, viewerId, attachments, dejavus, summa
               })
             }
           >
-            Join community
+            Join
           </Button>
         </div>
       ) : (

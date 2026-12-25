@@ -7,18 +7,18 @@ import { HomeList, HomeRow } from "./home-row";
  * what you wrote in the Scrapbook, each one tap away. Home no longer shows their contents, so it asks nothing for them.
  * Books and the reel generator (Trend Kit) joined them on 10 Dec 2026, as full-width rows (owner). On 12 Dec 2026 the
  * owner swapped them with My Creations and My Communities (arrows on a screenshot): the creator's own work and people
- * first, Books and Trending in the second card.
+ * first, Books and Trending in the second card. My Communities and Creative Rooms became one row on 25 Dec 2026 (owner).
  */
 const DOORS = [
   { href: "/captures", title: "My captures", hint: "Notes and voice notes", art: KIT.iconChip.layers },
   { href: "/scrapbook", title: "My Scrapbook", hint: "Thoughts, written down", art: KIT.iconChip.pencil },
   { href: "/creations", title: "My Creations", hint: "Everything you're making", art: KIT.iconChip.sparkles },
-  { href: "/pulse?filter=communities", title: "My Communities", hint: "People who make what you make", art: KIT.iconChip.users },
+  { href: "/rooms", title: "Creative Rooms", hint: "Make things with others, or meet around an interest", art: KIT.iconChip.users },
 ] as const;
 
 export function HomeDoors() {
   return (
-    <nav aria-label="Your captures, Scrapbook, Creations and Communities">
+    <nav aria-label="Your captures, Scrapbook, Creations and Creative Rooms">
       <HomeList>
         {DOORS.map((d) => (
           <HomeRow key={d.href} href={d.href} icon={<KitArt art={d.art} sizes="2rem" className="size-8" />} title={d.title} hint={d.hint} />
@@ -37,7 +37,6 @@ export function HomeDoors() {
  */
 const PLACES = [
   { href: "/books", title: "Books", hint: "Your shelf and Kindle", art: KIT.iconChip.book },
-  { href: "/rooms", title: "Creative Rooms", hint: "Make something with others", art: KIT.iconChip.home },
   { href: "/video-books", title: "Teasers & videos", hint: "From your story, or what’s trending", art: KIT.iconChip.camera },
   { href: "/pulse", title: "Pulse", hint: "Conversations, asks and people", art: KIT.iconChip.message },
 ] as const;

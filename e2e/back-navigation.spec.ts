@@ -10,7 +10,6 @@ test.describe("Back navigation", () => {
     const create = page.getByRole("dialog", { name: "New Creative Room" });
     await create.getByLabel("Name").fill(title);
     await create.getByLabel(/^Song/).check();
-    await create.getByLabel("Already underway").check();
     await create.getByRole("button", { name: "Create Creative Room" }).click();
     await expect(page).toHaveURL(/\/rooms\/[0-9a-f-]{36}$/);
     const room = new URL(page.url()).pathname;
@@ -94,7 +93,7 @@ test.describe("Back navigation", () => {
       ["/create", "Home", "/"], ["/create/discover", "meTalk", "/create"], ["/creator-page", "Me", "/me"], ["/dejavu", "Home", "/"], ["/explore", "Home", "/"],
       ["/feedback", "Home", "/"], ["/huddles", "Home", "/"], ["/materials", "Home", "/"], ["/materials?tab=ideas", "Home", "/"], ["/materials/references", "Materials", "/materials?tab=ideas"],
       ["/memory", "Settings", "/settings"], ["/messages", "Home", "/"], ["/people", "Home", "/"], ["/publishing", "Home", "/"], ["/pulse", "Home", "/"],
-      ["/pulse?filter=communities", "Home", "/"], ["/rooms", "Home", "/"], ["/scrapbook", "Home", "/"], ["/send", "Materials", "/materials?tab=ideas"], ["/settings", "Home", "/"],
+      ["/rooms", "Home", "/"], ["/scrapbook", "Home", "/"], ["/send", "Materials", "/materials?tab=ideas"], ["/settings", "Home", "/"],
       ["/shared", "Home", "/"], ["/sources", "Home", "/"], ["/video-books", "Home", "/"], [`/creators/${creator.handle}`, "Home", "/"],
       ["/help", "Home", "/"], ["/about", "Home", "/"], ["/contact", "Home", "/"], ["/legal/privacy", "Home", "/"], ["/legal/terms", "Home", "/"],
     ];

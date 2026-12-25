@@ -17,8 +17,10 @@ import { ArtifactCard, MaterialCard, type ArtifactCardData, type MaterialCardDat
 import { RelativeTime } from "@/components/client-time";
 import { api, errorMessage } from "@/lib/client";
 import { autosaveLine, useAutosave } from "@/lib/use-autosave";
-import { CommunityPrivacyDialog } from "@/components/community/community-actions";
-import { CommunityArt } from "@/components/community/community-art";
+import { CommunityPrivacyButton, JoinCommunityButton, StartTopicButton } from "@/components/community/community-actions";
+import { CommunityArt, CommunityAvatar } from "@/components/community/community-art";
+import { CommunityAvatarButton } from "@/components/community/community-avatar-button";
+import { RoomTopics } from "@/components/rooms/room-topics";
 import { BackLink } from "@/components/back-link";
 
 interface Project {
@@ -32,9 +34,10 @@ interface Project {
   rightsNote: string | null;
   budget: { enabled: boolean; amount: number | null; currency: string | null; note: string | null };
   updatedAt: string;
-  /** Communities (docs/communities.md): null when communities are off; otherwise whether anyone can find and join it. */
-  /** Communities on (flag): the room's community privacy, or null while it's an ordinary room. */
-  community: { privacy: CommunityPrivacy | null } | null;
+  /** The picture its hosts chose, or null for its painted monogram. */
+  pictureUrl: string | null;
+  /** Who can find it: Private, Unlisted or Public (docs/communities.md). Null while open Rooms are switched off. */
+  privacy: CommunityPrivacy | null;
 }
 
 interface Item {
@@ -63,7 +66,7 @@ export interface SharedSummary {
   mine: boolean;
 }
 
-export type ProjectTab = "overview" | "work" | "tasks" | "chat" | "contributions" | "rights";
+export type ProjectTab = "overview" | "topics" | "work" | "tasks" | "chat" | "contributions" | "rights";
 const SHAREABLE: ProjectItemKind[] = ["material", "reference", "artifact"];
 
 /** Sections in the order the work matters: what's being made, what it's made from, then how it's being made. */
@@ -101,11 +104,17 @@ export function ProjectView({
   rights,
   parts,
   avatars,
+  topics,
+  membership,
 }: {
   project: Project;
   /** The Room's parts (docs/creative-room-parts.md), when it has any. */
   parts: PartsData | null;
   avatars: Record<string, string | null>;
+  /** Its topics, for a Room that has them (the list is filled in on that tab). */
+  topics: Omit<React.ComponentProps<typeof RoomTopics>, "roomId" | "isMember" | "viewerId"> | null;
+  /** How the viewer belongs: its owner, on its crew, or on one of its parts only. */
+  membership: "owner" | "member" | "part";
   items: Item[];
   approvals: Array<{ id: string; actionLabel: string; understood: string; urgent: boolean }>;
   nextSteps: Array<{ id: string; title: string; status: string; dueOn: string | null }>;
@@ -128,6 +137,8 @@ export function ProjectView({
   const items = allItems.filter((i) => i.linkedBy === viewerId && (canEdit || i.available));
   const fromCrew = shared.filter((x) => !x.mine);
   const showOverview = tab === "overview";
+  // A Room others can find opens on its topics, so that view carries its art and what it's about.
+  const showTopics = tab === "topics" && !!topics && project.privacy !== "private";
   // Without a crew, a project's work sits on its overview.
   const showWork = crew ? tab === "work" : tab === "overview";
   const [sharing, setSharing] = useState(false);
@@ -138,7 +149,6 @@ export function ProjectView({
   const [editing, setEditing] = useState(false);
   const [noteFor, setNoteFor] = useState<Item | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [opening, setOpening] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -197,7 +207,7 @@ export function ProjectView({
       </div>
 
       <section aria-labelledby="project-title" className="overflow-hidden rounded-3xl border border-border-soft bg-surface shadow-[var(--shadow-card)]">
-        {showOverview ? (
+        {showOverview || showTopics ? (
           <div className="relative h-24 sm:h-40">
             {project.coverUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -209,6 +219,11 @@ export function ProjectView({
         ) : null}
         <div className="space-y-3 p-4 sm:p-6">
           <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-start gap-3">
+            <span className="relative shrink-0">
+              <CommunityAvatar id={project.id} title={project.title} src={project.pictureUrl} size={56} />
+              {topics?.isHost ? <CommunityAvatarButton communityId={project.id} className="absolute -bottom-3 -right-3" /> : null}
+            </span>
             <div className="min-w-0">
               <h1 id="project-title" className="break-words font-display text-2xl leading-tight text-ink sm:text-3xl">
                 {project.title}
@@ -239,11 +254,9 @@ export function ProjectView({
                   Updated <RelativeTime iso={project.updatedAt} />
                 </p>
               </div>
-              {project.community?.privacy ? (
-                <Link href={`/communities/${project.id}`} className="mt-0.5 inline-flex min-h-11 items-center gap-1.5 text-[13.5px] font-medium text-accent-ink hover:underline">
-                  <Users className="size-4" aria-hidden /> This room is a community · View community
-                </Link>
-              ) : null}
+              {/* Who can find it, said once: for its owner this line is also how it's changed. */}
+              {project.privacy ? <CommunityPrivacyButton id={project.id} privacy={project.privacy} canChange={canEdit} /> : null}
+            </div>
             </div>
             {canEdit ? (
             <div className="-mr-2 -mt-1 shrink-0">
@@ -254,7 +267,6 @@ export function ProjectView({
                 <MenuContent>
                   <MenuItem onSelect={() => setEditing(true)}>Edit details</MenuItem>
                   <MenuItem onSelect={() => router.push(`/people?project=${project.id}`)}>Find collaborators</MenuItem>
-                  {project.community && !project.community.privacy ? <MenuItem onSelect={() => setOpening(true)}>Open as a community…</MenuItem> : null}
                   {destinationsOn ? <MenuItem onSelect={() => router.push("/publishing")}>Publishing</MenuItem> : null}
                   <MenuItem onSelect={() => router.push(`/rooms/${project.id}/complete`)}>{closed ? "Reopen or review completion" : crew ? "Complete, archive or dissolve crew…" : "Complete or archive…"}</MenuItem>
                   <MenuItem destructive onSelect={() => setDeleting(true)}>
@@ -267,6 +279,7 @@ export function ProjectView({
               <Badge tone={status === "active" ? "success" : "accent"}>{PROJECT_STATUS_LABEL[status]}</Badge>
             )}
           </div>
+          {showTopics && project.brief ? <p className="max-w-3xl whitespace-pre-line break-words font-display text-[16.5px] italic leading-snug text-ink-muted">{project.brief}</p> : null}
           {showOverview ? (
             <>
           {project.brief ? <p className="max-w-3xl whitespace-pre-line text-[15px] leading-relaxed text-ink-muted">{project.brief}</p> : null}
@@ -310,7 +323,9 @@ export function ProjectView({
           <ul className="flex gap-2">
             {(
               [
-                ["overview", "Overview", `/rooms/${project.id}`],
+                ...(topics && project.privacy !== "private" && !parts ? ([["topics", "Topics", `/rooms/${project.id}?tab=topics`]] as const) : []),
+                ["overview", "Overview", `/rooms/${project.id}?tab=overview`],
+                ...(topics && (project.privacy === "private" || parts) ? ([["topics", "Topics", `/rooms/${project.id}?tab=topics`]] as const) : []),
                 ...(crew ? ([["work", "Work", `/rooms/${project.id}?tab=work`]] as const) : []),
                 ["tasks", "Tasks", `/rooms/${project.id}?tab=tasks`],
                 ...(crew ? ([["chat", "Chat", `/rooms/${project.id}?tab=chat`]] as const) : []),
@@ -331,6 +346,16 @@ export function ProjectView({
           </ul>
         </nav>
       ) : null}
+
+      {tab === "topics" && topics ? (
+        <div className="space-y-3">
+          <StartTopicButton communityId={project.id} title={project.title} />
+          <RoomTopics roomId={project.id} isMember viewerId={viewerId} {...topics} />
+        </div>
+      ) : null}
+
+      {/* Someone on one part of an open Room may join the rest of it; a member may leave. */}
+      {membership === "part" && project.privacy && project.privacy !== "private" ? <JoinCommunityButton id={project.id} joined={false} /> : null}
 
       {showOverview ? <CrewStrip projectId={project.id} crew={crew} canEdit={canEdit} projectTitle={project.title} /> : null}
 
@@ -500,9 +525,7 @@ export function ProjectView({
       {adding ? <AddDialog projectId={project.id} initialKind={adding} onOpenChange={(o) => !o && setAdding(null)} onAdded={(n, kind) => (setMsg(n ? `Added ${n} ${(n === 1 ? PROJECT_ITEM_LABEL[kind].one : PROJECT_ITEM_LABEL[kind].many).toLowerCase()} to the Creative Room.` : "Those were already here."), router.refresh())} /> : null}
       {editing ? <EditDialog project={project} onOpenChange={setEditing} onSaved={() => (setEditing(false), setMsg("Creative Room saved."), router.refresh())} /> : null}
       {noteFor ? <NoteDialog projectId={project.id} item={noteFor} onOpenChange={(o) => !o && setNoteFor(null)} onSaved={() => (setNoteFor(null), router.refresh())} /> : null}
-      {project.community && !project.community.privacy && opening ? (
-        <CommunityPrivacyDialog id={project.id} privacy="public" opening open={opening} onOpenChange={setOpening} onDone={() => setMsg("This room is now a community.")} />
-      ) : null}
+      {tab === "topics" && membership === "member" ? <JoinCommunityButton id={project.id} joined /> : null}
       <ConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}

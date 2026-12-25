@@ -12,7 +12,6 @@ test.describe("Writing page: the last lines", () => {
     const create = page.getByRole("dialog", { name: "New Creative Room" });
     await create.getByLabel("Name").fill(`make a song ${uid()}`);
     await create.getByLabel(/^Song/).check();
-    await create.getByLabel("Already underway").check();
     await create.getByRole("button", { name: "Create Creative Room" }).click();
     await expect(page).toHaveURL(/\/rooms\/[0-9a-f-]{36}$/);
     const work = page.getByRole("region", { name: "The work" });

@@ -1,4 +1,26 @@
-# Communities
+# Communities and Creative Rooms: one feature
+
+**Owner, 25 Dec 2026: "Merge community and creative room features into one feature."** (Migration 124.)
+
+* **One thing, one name.** Everything is a **Creative Room** (`projects`). "Community" is no longer a word people see for
+  a kind of place; it stays in code (`creator-community`, `community_*` functions, `/api/v1/communities`).
+* **One choice.** Every Room is **Private** (the default), **Unlisted** or **Public**; `projects.community_privacy` is never
+  null. Its owner changes it from the line under the Room's name. Opening a Private Room says what others will see.
+* **One list, `/rooms`**: invitations, search, *Latest in your Rooms*, your Rooms, *Discover* (Public ones, latest activity first).
+* **One page, `/rooms/[id]`**: Topics, Overview, Work, Tasks, Chat, Contributions, Rights. An Unlisted or Public Room opens
+  on Topics; a Private one, or one made of parts, opens on Overview. A Private Room has Topics once it has a crew.
+* **From outside** (`visitor-view.tsx`), an open Room shows its name, brief, pictures, members and topics, and Join. Never its
+  work, tasks, chat, budget or rights. An invited person is sent to the invitation's own page to answer.
+* **Nobody gained sight of anything.** Existing Rooms became Private, with the same readers as before. An invitation past its
+  date opens nothing.
+* **Where a Room came from isn't a topic.** The conversation a Room was started from is linked as `kind = 'origin'`: it keeps
+  its own audience. Only a conversation's author can make it a topic.
+* **Old addresses**: `/communities`, `/communities/[id]` and `/pulse?filter=communities` lead to the Room pages.
+* **Undoing it**: `app.room_merge_backup` lists the Rooms that had no privacy set and the links that changed kind.
+* `communities_enabled` off leaves Private Rooms only: no topics, privacy choice, Discover or outside view.
+
+Below is how the open side of a Room came to be. Where it differs from the list above, the list above wins.
+
 
 Owner brief, 2 Oct 2026: interest-based communities, with topics and posts, in the spirit of Orkut. Owner, 3 Oct 2026:
 Public, Unlisted and Private communities; only members add anything; communities easy to find from Home.
@@ -38,7 +60,7 @@ conversations, asks and people (`/pulse`, the `creator-community` package) is ca
   community's topic are invite-only, inviting the topic's people.
 * **Topics stay with their community.** A `limited` topic can't join a community, and a topic in one can't be narrowed
   to `limited`.
-* **Ordinary rooms are unchanged.** Rooms aren't communities until their owner opens one. Reads of the `projects` table
+* **Every Room is Private until its owner opens it.** Reads of the `projects` table
   stay owner + crew only.
 * **Safe fields only.** Non-members see a community through security-definer functions (`community_list`,
   `community_card`, `community_members`) that return its name, what it's about, cover, owner and members. Budget, rights
@@ -67,14 +89,6 @@ conversations, asks and people (`/pulse`, the `creator-community` package) is ca
 * API: `/api/v1/communities` (list, start with `privacy`), `/api/v1/communities/:id` (read; PATCH `{privacy}` opens a
   room as a community or changes its privacy), `join`, `leave`,
   `topics`, `topics/:topicId` (remove). Flag `communities_enabled`.
-* UI: Explore › Pulse › **Communities** (`/pulse?filter=communities`, search, Latest in your
-  communities, Your communities from `community_mine` so Unlisted and Private ones are there too, Discover);
-  `/communities/[id]` (Forum · Creations · Huddles · Members; the owner's privacy pill beside Start a topic); the room
-  owner's **Open as a community…** (with the privacy choice); a topic shows **In ‹community›** above its title.
-* Home (owner, 3 Oct 2026: "make communities easier to find from home", "rename Worth hearing to Communities"): a
-  **Communities** section — what's new in one of your communities (a lively topic first; else the conversation, live
-  Huddle or thought that used to be "Worth hearing"), your communities as a row of faces (`community_mine`), and
-  Discover. With none yet, one invitation: "Find people who make what you make". You could help names the community.
-* Palette (`page: "community"`): members get Share a Creation here, Chat & Huddle, Open Creative Room, All communities.
-  Start a topic is the page's own primary action, so it isn't repeated in the Palette.
+* UI: `apps/web/src/app/(studio)/rooms/`, `components/rooms/room-topics.tsx`, `components/community/`. Home has one row, Creative Rooms.
+* Palette (`page: "community"`): a Room seen from outside. Inside, it is `page: "room"`.
 * E2E: `e2e/communities.spec.ts`.

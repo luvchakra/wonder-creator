@@ -73,10 +73,8 @@ describe("context-aware Palette", () => {
     expect(room(null)[0]).toBe("Start Creation");
   });
 
-  it("a community offers what's next beyond its own page controls, by membership", () => {
-    const community = (member: boolean) => labels({ page: "community", ids: { projectId: "p1" }, facts: { member, host: false } });
-    expect(community(true)).toEqual(["Share a Creation here", "Chat & Huddle", "Open Creative Room"]);
-    expect(community(false)).toEqual(["All communities", "Pulse"]);
+  it("a Creative Room seen from outside offers what's next beyond Join, its own action", () => {
+    expect(labels({ page: "community", ids: { projectId: "p1" }, facts: { member: false, host: false } })).toEqual(["All Creative Rooms", "Pulse"]);
   });
 
   it("Settings only offers a way out", () => {

@@ -64,7 +64,7 @@ function emptyCounts(): Record<ProjectItemKind, number> {
 
 /** The creator's projects, most recently touched first. Archived ones only when asked. */
 export async function listProjects(db: Db, opts: { status?: ProjectStatus | "open" | "all"; viewerId?: string } = {}): Promise<ProjectCard[]> {
-  let q = db.from("projects").select("id, title, brief, status, updated_at, cover_material_id, creator_id, creators(display_name)").order("updated_at", { ascending: false }).limit(200);
+  let q = db.from("projects").select("id, title, brief, status, updated_at, cover_material_id, creator_id, community_privacy, creators(display_name)").order("updated_at", { ascending: false }).limit(200);
   const s = opts.status ?? "open";
   if (s === "open") q = q.neq("status", "archived");
   else if (s !== "all") q = q.eq("status", s);
@@ -98,6 +98,7 @@ export async function listProjects(db: Db, opts: { status?: ProjectStatus | "ope
     title: p.title,
     brief: p.brief,
     status: p.status as ProjectStatus,
+    privacy: p.community_privacy as ProjectCard["privacy"],
     updatedAt: p.updated_at,
     coverObjectId: (p.cover_material_id && coverObject.get(p.cover_material_id)) || firstImage.get(p.id) || null,
     counts: counts.get(p.id)!,
@@ -298,13 +299,13 @@ export async function projectsWith(db: Db, kind: ProjectItemKind, itemId: string
  * ones they're on the crew of — RLS decides) and which of them already hold the item. In a Room they don't own, their
  * work goes in shared with the crew, as the database requires.
  */
-export async function roomChoices(db: Db, creatorId: string, kind: "material" | "artifact", itemId: string): Promise<{ rooms: Array<{ id: string; title: string; own: boolean; community: boolean }>; inRooms: string[] }> {
+export async function roomChoices(db: Db, creatorId: string, kind: "material" | "artifact", itemId: string): Promise<{ rooms: Array<{ id: string; title: string; own: boolean }>; inRooms: string[] }> {
   const [{ data, error }, inRooms] = await Promise.all([
-    db.from("projects").select("id, title, creator_id, visibility").neq("status", "archived").order("updated_at", { ascending: false }).limit(100),
+    db.from("projects").select("id, title, creator_id").neq("status", "archived").order("updated_at", { ascending: false }).limit(100),
     projectsWith(db, kind, itemId),
   ]);
   if (error) throw fromDbError(error);
-  return { rooms: (data ?? []).map((r) => ({ id: r.id, title: r.title, own: r.creator_id === creatorId, community: r.visibility === "discoverable" })), inRooms };
+  return { rooms: (data ?? []).map((r) => ({ id: r.id, title: r.title, own: r.creator_id === creatorId})), inRooms };
 }
 
 /** Conversations that belong to a project: started from it, or linked to it. */

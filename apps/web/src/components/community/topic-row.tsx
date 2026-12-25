@@ -1,4 +1,5 @@
-import { INTENT_LABEL, type CommunityTopic } from "@wonder/creator-community";
+import type { CommunityTopic } from "@wonder/creator-community";
+import { INTENT_LABEL } from "@wonder/creator-community/shared";
 import { cn } from "@wonder/ui";
 import Link from "next/link";
 import { RelativeTime } from "@/components/client-time";

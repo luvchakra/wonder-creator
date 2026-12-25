@@ -25,7 +25,7 @@ what it does and why it starts on or off. A switch applies to everyone, within a
 which had a flag of its own until the two became one feature (25 Dec 2026). **Give feedback** (`feedback_enabled`) starts on too (`feedback.md`).
 
 Everything else is on: Home, capture, Materials, the six formats, CreativeMind, versions, sharing, publishing to a page,
-Creator Page, Profile, Scrapbook, Creative Rooms, Communities, Pulse, Huddles, People, Messages, notifications, Creative
+Creator Page, Profile, Scrapbook, Creative Rooms, Pulse, Huddles, People, Messages, notifications, Creative
 Memory, approvals, Settings, Help and Feedback.
 
 ## Rules

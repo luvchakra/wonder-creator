@@ -109,7 +109,7 @@ const SOURCE: HelpSection[] = [
         keywords: ["navigation", "menu", "palette", "where is", "back", "top bar", "search", "home", "account menu", "move", "drag", "corner", "shortcut"],
         body: [
           "There are no rows of tabs. The top bar holds the logo (it takes you Home), search, [[feedback_enabled:Feedback, ]]messages, notifications and your account menu.[[feedback_enabled: On a phone, Give feedback is on Home and first in your account menu instead.]]",
-          "Home is a short menu under the greeting. The first card holds My captures, My Scrapbook, My Creations and My Communities; the second holds [[books_enabled:Books, ]][[video_books_enabled:Teasers & videos, ]]Creative Rooms and Pulse. Each opens its own page.",
+          "Home is a short menu under the greeting. The first card holds My captures, My Scrapbook, My Creations and Creative Rooms; the second holds Pulse[[books_enabled:, Books]][[video_books_enabled:, Teasers & videos]]. Each opens its own page.",
           "The Palette is the painted button in the corner. Open it to see what you can do next on the page you’re on, then More… for the rest or Go to… for other places. Away from Home, the places include Home, Create, Materials, Explore and Me.",
           "Drag the Palette to either side and it stays where you leave it on this device. From the keyboard, hold Shift and use the arrow keys to move it.",
           "Every page has a Back link at its top left. It returns you to the page you came from, even after a few steps. In a live Huddle, use Leave instead.",
@@ -174,7 +174,6 @@ const SOURCE: HelpSection[] = [
           { term: "Scrapbook", text: "Thoughts, sketches and fragments, shared only as widely as you choose." },
           { term: "Creative Room", text: "A shared space to make one piece of work with other people." },
           { term: "Pulse", text: "The open square for conversations, asks and people." },
-          { term: "Community", text: "A lasting place for people who share an interest, with a Forum of topics and posts." },
           { term: "Huddle", text: "A small live conversation that ends when the last person leaves." },
           { term: "Creator Page", text: "Your public home, showing only what you choose." },
           { feature: "soundtrack_enabled", term: "CreativeRadio", text: "Music to work to, chosen by mood. It keeps playing as you move around." },
@@ -730,7 +729,7 @@ const SOURCE: HelpSection[] = [
         summary: "An open square to ask, offer a thought, and discover someone’s work — with no likes or ranking.",
         keywords: ["pulse", "conversation", "ask", "critique", "feedback", "help", "looking for", "share knowledge", "explore together", "people", "open to"],
         steps: [
-          "Open Explore, then Pulse. The views are For you, Communities, Conversations and Help.",
+          "Open Explore, then Pulse. The views are For you, Conversations and Help.",
           "Start a conversation and choose what it is: Discuss, Ask, Critique, Share knowledge, Looking for or Explore together. Choose who can see it: Signed-in creators, Public (anyone who can see your profile) or Limited (only the people you add).",
           "Offer a thought on someone else’s ask. Asks, critiques and “looking for” requests also appear under Help.",
           "To ask about a part of your own work, select the text in the Studio and choose More › Ask Pulse. Only that part is shared.",
@@ -740,24 +739,6 @@ const SOURCE: HelpSection[] = [
           "On your profile, you can say what you’re open to — giving feedback, Huddles, collaborating, sharing references, mentoring or being asked a question. It is always your choice.",
         ],
         links: [{ label: "Pulse", href: "/pulse" }],
-      },
-      {
-        slug: "communities",
-        title: "Communities",
-        summary: "Lasting, interest-based places with topics and posts — Public, Unlisted or Private.",
-        keywords: ["community", "communities", "join", "forum", "topic", "post", "moderator", "private", "unlisted", "public", "start a community"],
-        steps: [
-          "Open Pulse and choose Communities. The latest topics in your communities come first, then every community you belong to, then others you can discover.",
-          "Join with one tap. A Private community takes only people its hosts invited.",
-          "Once you’ve joined, start a topic or reply. Only members can add anything.",
-          "“New” marks a topic someone else has posted in since you last read it. Only you see it.",
-          "To start one, choose Start a community, or open a Creative Room’s menu and choose Open as a community.",
-        ],
-        notes: [
-          "Public communities are listed and open to join. Unlisted ones appear only to people with the link. Private ones are visible only to members and invitees; everyone else gets “not found”.",
-          "The owner and moderators can remove a topic from the forum or a post from a topic. Leaving a community asks first, and you can rejoin unless the hosts removed you.",
-        ],
-        links: [{ label: "Communities", href: "/pulse?filter=communities" }],
       },
       {
         slug: "huddles",
@@ -781,11 +762,14 @@ const SOURCE: HelpSection[] = [
       },
       {
         slug: "creative-rooms",
-        title: "Creative Rooms and making one thing together",
-        summary: "A shared space around one piece of work, with parts for each person.",
-        keywords: ["creative room", "room", "crew", "invite", "parts", "song", "lyrics", "tune", "voice", "podcast", "together", "collaborate", "team", "project", "add to room", "add to project"],
+        title: "Creative Rooms",
+        summary: "A shared space for making something together, or for people who share an interest. Private, Unlisted or Public.",
+        keywords: ["community", "communities", "join", "forum", "topic", "post", "moderator", "private", "unlisted", "public", "discover", "creative room", "room", "crew", "invite", "parts", "song", "lyrics", "tune", "voice", "podcast", "together", "collaborate", "team", "project", "add to room", "add to project"],
         steps: [
-          "Choose Create, then Collaborate with others, or open Creative Rooms from your account menu and start a room. You’ll be its owner.",
+          "Choose Create, then Collaborate with others, or open Creative Rooms from Home and choose New Creative Room. You’ll be its owner.",
+          "Choose who can find it. Private is for the people you invite. Unlisted opens to anyone with the link. Public is listed under Discover for anyone to join. As its owner, you can change this at any time from the line under its name.",
+          "To join a Room others opened, search or look under Discover in Creative Rooms, and choose Join. Then you can start topics and reply under Topics.",
+          "The latest topics from all your Rooms are at the top of Creative Rooms. “New” marks one someone else has posted in since you last read it. Only you see it.",
           "Invite people. They choose whether to join.",
           "For a joint piece, say what it’s made of: Song (Lyrics, Tune, Voice), Podcast episode (Script, Host, Edit) or Illustrated story (Words, Pictures). Or choose Just a Room and add parts later, or none.",
           "Each person claims a part, which is a Creation of its own made on that format’s page. Several people can share a part, and someone can be invited to just one part without joining the whole room.",
@@ -793,6 +777,9 @@ const SOURCE: HelpSection[] = [
           "To bring something you already have into a room, open the Material and choose Add to a Creative Room in the Palette, or open a Creation’s Context › Creative Rooms, then pick the room and choose Add.",
         ],
         notes: [
+          "Before joining, people see an open Room’s name, brief, pictures, members and topics. Members also see the work shared with the crew, the tasks, the chat and the budget. A Private Room can’t be found by anyone who isn’t invited.",
+          "Only members can start topics or reply. The owner and moderators can remove a topic from the Room or a reply from a topic. Lists follow time, never popularity.",
+          "Leaving asks first. You can rejoin an open Room unless its hosts removed you.",
           "A part is final when the people on it say so, and it can go back into rounds.",
           "Only your own Materials and Creations can go into a room. In a room someone else owns, what you add is shared with its crew to read; it stays yours. To take something out, remove it in the room.",
         ],
@@ -1064,10 +1051,10 @@ const SOURCE: HelpSection[] = [
         steps: [
           "To download your data, go to Settings › Privacy & Security and choose Export my data. You get a .zip with everything we hold about you (data.json, which other software can read) and your own photos, recordings, videos and documents. A very large account comes in parts: download each one and unzip them into the same folder.",
           "To delete your account, choose Delete my account in the same place and type DELETE. We then ask for your password, or email you a code if you joined with Google and have none.",
-          "If other people are in a Creative Room or Community you own, choose who takes it over, or that it’s deleted for everyone. Whoever you choose becomes its owner straight away and is told in their notifications.",
+          "If other people are in a Creative Room you own, choose who takes it over, or that it’s deleted for everyone. Whoever you choose becomes its owner straight away and is told in their notifications.",
         ],
         notes: [
-          "Deleting is permanent. It removes your profile, Materials, Creations, memories and conversations, and it can’t be undone. That includes what you made or posted in spaces you hand over. A Community that stays keeps its profile picture, even if you chose it.",
+          "Deleting is permanent. It removes your profile, Materials, Creations, memories and conversations, and it can’t be undone. That includes what you made or posted in spaces you hand over. A Creative Room that stays keeps its picture, even if you chose it.",
           "Want a copy first? Export before you delete.",
         ],
         links: [{ label: "Privacy & Security settings", href: "/settings?section=privacy" }],

@@ -201,9 +201,9 @@ async function build(db: Db, creatorId: string, now: number): Promise<HomePayloa
       .sort((a, b) => b.at.localeCompare(a.at))
       .slice(0, 3);
   });
-  // Has a Creative Room (their own, or one they were invited to) — an ordinary one: a Community is a Room opened as one,
-  // and joining it isn't making something together (journey.ts). Row security shows only rooms the creator belongs to.
-  const roomCountP = safe("room_count", async () => (await db.from("projects").select("id").is("community_privacy", null).neq("status", "archived").limit(1)).data?.length ?? 0); // only "any?" is used, so stop at the first
+  // Has a Creative Room (their own, or one they were invited to) — a Private one: joining a
+  // Room open to anyone isn't making something together (journey.ts). Row security shows only rooms the creator belongs to.
+  const roomCountP = safe("room_count", async () => (await db.from("projects").select("id").eq("community_privacy", "private").neq("status", "archived").limit(1)).data?.length ?? 0); // only "any?" is used, so stop at the first
   const communitiesP = f.communities_enabled
     ? safe("communities", async () => {
         const mine = await myCommunities(db, 12);

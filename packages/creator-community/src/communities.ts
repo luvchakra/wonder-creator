@@ -201,25 +201,25 @@ export async function communityHuddles(db: Db, projectId: string): Promise<Array
 export async function joinCommunity(db: Db, projectId: string): Promise<string> {
   const { data, error } = await db.rpc("community_join", { p_project: projectId });
   if (error) {
-    if (error.code === "42501") throw new DomainError("forbidden", "The hosts of this community removed you, so you can't join again.");
-    throw fromDbError(error, "We couldn't join you to that community.");
+    if (error.code === "42501") throw new DomainError("forbidden", "The hosts of this Creative Room removed you, so you can't join again.");
+    throw fromDbError(error, "We couldn't join you to that Creative Room.");
   }
   return data as string;
 }
 
 export async function leaveCommunity(db: Db, projectId: string): Promise<void> {
   const c = await getCommunity(db, projectId);
-  if (!c?.crewId || !c.isMember) throw new DomainError("not_found", "You're not a member of that community.");
+  if (!c?.crewId || !c.isMember) throw new DomainError("not_found", "You're not a member of that Creative Room.");
   const { error } = await db.rpc("crew_leave", { p_crew: c.crewId });
-  if (error) throw error.code === "42501" ? new DomainError("forbidden", "The owner can't leave their own community. Make it private instead.") : fromDbError(error);
+  if (error) throw error.code === "42501" ? new DomainError("forbidden", "The owner can't leave their own Creative Room. Make it Private instead.") : fromDbError(error);
 }
 
 /** The owner opens their room as a community, or changes its privacy. A community stays one (it can go Private). */
 export async function setCommunityPrivacy(db: Db, projectId: string, privacy: CommunityPrivacy): Promise<void> {
   const { error } = await db.rpc("community_set_privacy", { p_project: projectId, p_privacy: communityPrivacySchema.parse(privacy) });
   if (error) {
-    if (error.code === "42501") throw new DomainError("forbidden", "Only the owner can change who can find this community.");
-    if (error.code === "P0002") throw new DomainError("not_found", "We couldn't find that room.");
+    if (error.code === "42501") throw new DomainError("forbidden", "Only the owner can change who can find this Creative Room.");
+    if (error.code === "P0002") throw new DomainError("not_found", "We couldn't find that Creative Room.");
     if (error.code === "22023") throw new DomainError("validation", error.message);
     throw fromDbError(error);
   }
@@ -250,8 +250,8 @@ export const topicSchema = z.object({
 export async function startTopic(db: Db, creatorId: string, projectId: string, raw: unknown): Promise<OpenConversation> {
   const input = topicSchema.parse(raw);
   const c = await getCommunity(db, projectId);
-  if (!c) throw new DomainError("not_found", "We couldn't find that community.");
-  if (!c.isMember) throw new DomainError("forbidden", "Join the community to start a topic.");
+  if (!c) throw new DomainError("not_found", "We couldn't find that Creative Room.");
+  if (!c.isMember) throw new DomainError("forbidden", "Join the Creative Room to start a topic.");
   // The topic's audience is the community's: who can see it follows the community's privacy (enforced in the database).
   const conv = await createConversation(db, creatorId, { ...input, visibility: "public" });
   const { error } = await db.rpc("open_conversation_link", { p_conversation: conv.id, p_kind: "project", p_target: projectId });
@@ -281,8 +281,8 @@ export async function topicCommunities(db: Db, conversationId: string): Promise<
 export async function setCommunityAvatar(db: Db, projectId: string, objectId: string | null): Promise<void> {
   const { error } = await db.rpc("community_set_avatar", { p_project: projectId, p_object: objectId as string });
   if (error) {
-    if (error.code === "42501") throw new DomainError("forbidden", "Only the owner and moderators can change the community's picture.");
-    if (error.code === "P0002") throw new DomainError("not_found", "We couldn't find that community.");
+    if (error.code === "42501") throw new DomainError("forbidden", "Only the owner and moderators can change the Creative Room's picture.");
+    if (error.code === "P0002") throw new DomainError("not_found", "We couldn't find that Creative Room.");
     throw fromDbError(error);
   }
 }

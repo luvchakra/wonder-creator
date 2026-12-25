@@ -195,7 +195,7 @@ export default async function WelcomePage() {
             <div className="mt-10 grid gap-5 md:grid-cols-3">
               {[
                 { title: "Pulse", kicker: "The open square", line: rename("Open Conversations across Wonder Creator: ask, offer a thought, discover someone's work."), Scene: PulseScene },
-                { title: "Communities", kicker: "Places you belong", line: "Lasting, interest-based communities anyone can join, with a Forum of topics and posts.", Scene: CommunityScene },
+                { title: "Creative Rooms", kicker: "Places you belong", line: "Make something with a few people, or open a Room to everyone who shares an interest, with topics to talk in.", Scene: CommunityScene },
                 { title: "Huddles", kicker: "Talk it through, live", line: "Small live sessions that start from a topic and end when everyone leaves.", Scene: HuddleScene },
               ].map(({ title, kicker, line, Scene }) => (
                 <article key={title} className="flex flex-col gap-4 rounded-[1.8rem] bg-[linear-gradient(170deg,#ffffff_0%,#faf5ef_100%)] p-4 shadow-[0_24px_50px_-36px_rgb(76_60_120/0.45)] sm:p-5">

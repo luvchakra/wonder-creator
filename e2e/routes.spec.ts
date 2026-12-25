@@ -11,7 +11,7 @@ test("old addresses land on the same page under its new name", async ({ page, cr
     ["/discover", /\/people$/],
     ["/community", /\/pulse$/],
     ["/projects", /\/rooms$/],
-    ["/communities", /\/pulse\?filter=communities$/],
+    ["/communities", /\/rooms$/],
     ["/creations", /\/materials\?tab=creations$/],
     ["/artifacts", /\/materials\?tab=creations$/],
   ];
