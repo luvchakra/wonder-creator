@@ -107,6 +107,7 @@ const OTHER_OWNER_COLUMNS: Array<[string, string]> = [
   // their writer only — RLS shows the receiver nothing withdrawn).
   ["creator_testimonials", "from_creator_id"],
   ["creator_testimonials", "to_creator_id"],
+  ["creator_past_handles", "creator_id"],
 ];
 
 export async function exportPersonalData(db: Db, creatorId: string): Promise<Record<string, unknown>> {

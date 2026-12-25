@@ -624,6 +624,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         ],
         notes: [
           "Your link needs a handle. If you haven’t picked one yet, the sheet sends you to your Profile.",
+          "Changing your handle doesn’t break links you’ve shared. The old ones open the new address, and nobody else can take your old handle while you have an account. We keep your ten latest old handles; you can take any of them back.",
           "A link shows the latest saved version. If you see “You have unsaved words”, choose Save a version first.",
           "Published pages show no counts — no likes, followers or views.",
           "Rights stay as you set them. Being public doesn’t give anyone the right to reuse the work.",

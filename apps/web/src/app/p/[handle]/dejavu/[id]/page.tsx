@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { WorkCard } from "@/components/publish/work-page";
-import { loadPublicDejaVu, siteOrigin } from "@/lib/public-pages";
+import { followHandleChange, loadPublicDejaVu, siteOrigin } from "@/lib/public-pages";
 import { smallPicture } from "@wonder/core/pictures";
 
 type Params = { params: Promise<{ handle: string; id: string }> };
@@ -24,6 +24,7 @@ export default async function PublicDejaVu({ params }: Params) {
   const { handle, id } = await params;
   const d = await loadPublicDejaVu(handle, id);
   if (!d) notFound();
+  followHandleChange(handle, d.creator.handle, `/dejavu/${d.dejavu.id}`);
   const year = (iso: string) => new Date(iso).getUTCFullYear();
   return (
     <div className="min-h-dvh bg-[#f7f2ea] text-ink">
