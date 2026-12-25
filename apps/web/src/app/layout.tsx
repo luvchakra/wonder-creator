@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { InstallBanner } from "@/components/install-banner";
 import { INSTALL_CAPTURE_SCRIPT } from "@/lib/install-banner";
+import { isTestSite } from "@/lib/test-site";
 import "./globals.css";
 
 // Brand typography (brand board §8): Inter for UI, Playfair Display for display/headings.
@@ -45,6 +46,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-surface focus:px-4 focus:py-2 focus:shadow-lg">
           Skip to content
         </a>
+        {/* Only on the test site (docs/test-site.md), so it's never mistaken for the live one. */}
+        {isTestSite() && <p className="bg-accent-ink px-4 pb-1 pt-[max(0.25rem,env(safe-area-inset-top))] text-center text-xs font-medium text-white">Test site · made-up data only</p>}
         {/* Phones and tablets that can install the app, above every top bar (docs/install-banner.md). */}
         <InstallBanner />
         {children}
