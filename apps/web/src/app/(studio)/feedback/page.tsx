@@ -18,7 +18,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PaletteScope context={{ page: "settings", strip: { label: "Feedback" } }} />
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto max-w-2xl lg:max-w-none">
         <BackLink home="/" homeLabel="Home" />
         <PageTitle art={KIT.painted.blossomSprig} title="Give feedback" subtitle="Tell us what works, what doesn’t and what you wish were here." />
         <FeedbackView page={feedbackPage(from)} initial={sent} />

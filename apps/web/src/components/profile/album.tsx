@@ -44,10 +44,10 @@ export function AlbumPreview({ photos, href, isMe }: { photos: AlbumItem[]; href
       <h2 id="album-preview-title" className="flex min-h-9 items-center gap-0.5 px-1.5 pb-1.5 text-[15px] font-semibold text-ink">
         Album <ChevronRight className="size-4 text-ink-subtle" aria-hidden />
       </h2>
-      <div className={cn("grid gap-1.5", rest.length ? "grid-cols-3 grid-rows-2" : "grid-cols-1")}>
-        <Tile p={hero!} className={cn(rest.length ? "col-span-2 row-span-2 aspect-square" : "aspect-[4/3]")} sizes="(min-width: 768px) 32rem, 66vw" priority />
+      <div className={cn("grid gap-1.5", "lg:h-[24rem]", rest.length ? "grid-cols-3 grid-rows-2" : "grid-cols-1")}>
+        <Tile p={hero!} className={cn("lg:aspect-auto lg:min-h-0", rest.length ? "col-span-2 row-span-2 aspect-square" : "aspect-[4/3]")} sizes="(min-width: 768px) 32rem, 66vw" priority />
         {rest.slice(0, 2).map((p) => (
-          <Tile key={p.id} p={p} className="aspect-square" sizes="(min-width: 768px) 16rem, 33vw" />
+          <Tile key={p.id} p={p} className="aspect-square lg:aspect-auto lg:min-h-0" sizes="(min-width: 768px) 16rem, 33vw" />
         ))}
       </div>
       </Link>
@@ -121,7 +121,7 @@ export function AlbumGallery({ photos: initial, isMe, name }: { photos: AlbumIte
         </p>
       ) : null}
       {photos.length ? (
-        <ul aria-label={`${name}'s album`} className="columns-2 gap-2.5 sm:columns-3 [&>li]:mb-2.5">
+        <ul aria-label={`${name}'s album`} className="columns-2 gap-2.5 sm:columns-3 lg:columns-4 [&>li]:mb-2.5">
           {photos.map((p, i) => (
             <li key={p.id} className="break-inside-avoid">
               <figure>

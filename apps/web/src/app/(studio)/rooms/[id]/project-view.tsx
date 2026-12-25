@@ -269,7 +269,7 @@ export function ProjectView({
           </div>
           {showOverview ? (
             <>
-          {project.brief ? <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink-muted">{project.brief}</p> : null}
+          {project.brief ? <p className="max-w-3xl whitespace-pre-line text-[15px] leading-relaxed text-ink-muted">{project.brief}</p> : null}
           {project.goals.length ? (
             <div>
               <h2 className="text-sm font-medium text-ink">Goals</h2>

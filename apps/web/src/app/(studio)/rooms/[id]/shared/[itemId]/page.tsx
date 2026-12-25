@@ -18,7 +18,7 @@ export default async function SharedItemPage({ params }: { params: Promise<{ id:
   if (!item || item.projectId !== id) notFound();
   const image = item.kind === "material" && item.fileUrl && item.mimeType?.startsWith("image/");
   return (
-    <article className="mx-auto max-w-3xl space-y-6">
+    <article className="mx-auto max-w-3xl lg:max-w-none space-y-6">
       <BackLink home={`/rooms/${id}?tab=work`} homeLabel="the Creative Room" />
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -31,14 +31,14 @@ export default async function SharedItemPage({ params }: { params: Promise<{ id:
         {item.kind === "artifact" && item.versionNumber ? <p className="text-sm text-ink-subtle">Version {item.versionNumber}</p> : null}
       </header>
       {item.kind === "artifact" ? (
-        <div className="whitespace-pre-wrap rounded-3xl border border-border-soft bg-surface p-5 font-serif text-[17px] leading-relaxed text-ink sm:p-8">{item.content || "This Creation is empty so far."}</div>
+        <div className="whitespace-pre-wrap rounded-3xl border border-border-soft bg-surface p-5 font-serif text-[17px] leading-relaxed text-ink sm:p-8 lg:px-[max(2rem,calc(50%-22rem))]">{item.content || "This Creation is empty so far."}</div>
       ) : (
         <div className="space-y-4">
           {image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={item.fileUrl!} alt={item.title} className="max-h-[70vh] w-full rounded-3xl border border-border-soft object-contain" />
           ) : null}
-          {item.text ? <div className="whitespace-pre-wrap rounded-3xl border border-border-soft bg-surface p-5 text-[15px] leading-relaxed text-ink sm:p-8">{item.text}</div> : null}
+          {item.text ? <div className="whitespace-pre-wrap rounded-3xl border border-border-soft bg-surface p-5 text-[15px] leading-relaxed text-ink sm:p-8 lg:px-[max(2rem,calc(50%-22rem))]">{item.text}</div> : null}
           {item.fileUrl && !image ? (
             <a href={item.fileUrl} className={buttonClasses({ variant: "secondary" })} rel="noreferrer">
               Open the file

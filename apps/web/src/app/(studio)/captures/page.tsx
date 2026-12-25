@@ -21,7 +21,7 @@ export default async function CapturesPage({ searchParams }: { searchParams: Pro
   const filters: (CaptureKind | null)[] = [null, ...CAPTURE_KINDS];
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl lg:max-w-none">
       <BackLink home="/" homeLabel="Home" className="mb-1" />
       <PageTitle art={KIT.painted.leafSprigSage} title="My captures" subtitle="Notes, voice notes, pictures and videos — as you caught them." className="mb-3 sm:mb-4" />
       <div className="mb-3 flex items-center gap-1">

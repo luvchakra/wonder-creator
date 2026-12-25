@@ -48,7 +48,7 @@ export function CreationsTab({ base, shelf, items, isMe }: { base: string; shelf
         ))}
       </nav>
       {shown.length ? (
-        <ul aria-label="Creations" className="columns-2 gap-2.5 sm:columns-3 [&>li]:mb-2.5">
+        <ul aria-label="Creations" className="columns-2 gap-2.5 sm:columns-3 lg:columns-4 [&>li]:mb-2.5">
           {shown.map((c) => (
             <li key={c.id} className="break-inside-avoid">
               <CreationCard c={c} isMe={isMe} />

@@ -158,7 +158,7 @@ export default async function CreatorProfilePage({ params, searchParams }: { par
   return (
     <>
       <PaletteScope context={{ page: isMe ? "me" : "creator", ids: { creatorHandle: c.handle ?? handle }, facts: { canWrite: canWrite && !testimonials.some((t) => t.from.id === me.id) } }} />
-      <div className="relative mx-auto max-w-3xl space-y-3">
+      <div className="relative mx-auto max-w-3xl lg:max-w-none space-y-3">
         {/* Over the hero, so the profile starts where it did. */}
         <BackLink variant="icon" home={isMe ? "/" : "/people"} homeLabel={isMe ? "Home" : "People"} className="absolute -left-1 top-2 z-10 bg-surface/85 shadow-[var(--shadow-card)] backdrop-blur hover:bg-surface lg:left-3 lg:top-3" />
         <BrandBackground src={BACKGROUNDS.mistyMountains} overlay="none" position="center 40%" className="-mx-4 h-36 sm:-mx-6 sm:h-44 lg:mx-0 lg:rounded-3xl" />

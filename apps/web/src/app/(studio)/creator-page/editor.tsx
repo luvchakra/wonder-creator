@@ -96,7 +96,7 @@ export function CreatorPageEditor({ handle, initial, preview, works, dejavus, mo
   );
 
   return (
-    <div className="mx-auto max-w-2xl space-y-7 pb-10">
+    <div className="mx-auto max-w-2xl lg:max-w-none space-y-7 pb-10">
       <BackLink home="/me" homeLabel="Me" className="-mb-6" />
       <header>
         <h1 className="font-display text-[24px] leading-tight text-ink">Your Creator Page</h1>

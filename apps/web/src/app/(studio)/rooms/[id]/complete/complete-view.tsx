@@ -74,7 +74,7 @@ export function CompleteView({
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl lg:max-w-none space-y-6">
       <BackLink home={`/rooms/${project.id}`} homeLabel={project.title} />
       <header className="space-y-2">
         <h1 className="font-display text-3xl text-ink sm:text-4xl">{closed ? "Creative Room closed" : "Complete this Creative Room"}</h1>

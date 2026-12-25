@@ -725,7 +725,7 @@ export function Studio({
     // --canvas-extra: what else takes height above the canvas (the offline notice), so the carousel canvas can size itself.
     // The page scrolls only when there's something below (owner, 29 Sep 2026): instead of the app's Palette clearance plus
     // its own, the Studio keeps just the room its fixed bottom bar needs.
-    <div className="mx-auto -mb-[calc(var(--palette-clearance)+env(safe-area-inset-bottom)+1rem)] max-w-3xl pb-[calc(4.25rem+env(safe-area-inset-bottom))]" style={{ ["--canvas-extra" as string]: offline ? "4rem" : "0rem" }}>
+    <div className="mx-auto -mb-[calc(var(--palette-clearance)+env(safe-area-inset-bottom)+1rem)] max-w-3xl pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:max-w-none" style={{ ["--canvas-extra" as string]: offline ? "4rem" : "0rem" }}>
       {/* Top bar (§6, §65): back · the Creation and its version · autosaved · who's on it · more. */}
       <header className="mb-2 flex items-center gap-1.5">
         {/* Back goes where the creator came from (back-navigation.md): the Room, Home, the Creation page… Its home, when
@@ -1105,7 +1105,7 @@ export function Studio({
                 <h2 className="font-display text-[34px] leading-[1.05] [text-shadow:0_1px_14px_rgba(0,0,0,0.45)] sm:text-[44px]">{title || "Untitled"}</h2>
                 <p
                   className={cn(
-                    "mt-4 whitespace-pre-wrap text-white/95 [text-shadow:0_1px_10px_rgba(0,0,0,0.5)]",
+                    "mt-4 max-w-3xl whitespace-pre-wrap text-white/95 [text-shadow:0_1px_10px_rgba(0,0,0,0.5)]",
                     artifact.format === "verse" ? "font-display text-[19px] leading-8" : "font-display text-[17px] leading-7",
                   )}
                 >
@@ -1142,7 +1142,7 @@ export function Studio({
               ) : null}
               {writing ? (
                 // The kind, above the words while writing too: a poem, an essay, news… changes how the page is set.
-                <div className="absolute left-5 top-4 z-10 text-[11px] font-semibold tracking-[0.16em] text-ink-subtle sm:left-10 sm:top-6">{kindButton(false)}</div>
+                <div className="absolute left-5 top-4 z-10 text-[11px] font-semibold tracking-[0.16em] text-ink-subtle sm:left-10 sm:top-6 lg:left-[max(2.5rem,calc(50%-18rem))]">{kindButton(false)}</div>
               ) : null}
               <label htmlFor="editor" className="sr-only">
                 {artifact.typeLabel} text
@@ -1173,7 +1173,8 @@ export function Studio({
                   // The bottom bar floats over the canvas: room beneath the last line so it can always scroll into view.
                   "block min-h-[22rem] w-full resize-none rounded-3xl bg-transparent px-5 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 text-ink focus:outline-none sm:px-10 sm:pt-10",
                   audioPage ? "min-h-[16rem] h-[calc(100dvh-var(--nav-height)-var(--canvas-extra)-16rem)]" : "h-[calc(100dvh-var(--nav-height)-var(--canvas-extra)-9.75rem)]",
-                  writing && "pt-14 sm:pt-16",
+                  // The paper is as wide as the page; the words keep a readable column in the middle of it.
+                  writing && "pt-14 sm:pt-16 lg:px-[max(2.5rem,calc(50%-18rem))]",
                   editorFont,
                 )}
                 style={writing ? { backgroundImage: `url(${KIT.texture.texturePaper.svg})`, backgroundSize: "512px" } : undefined}
@@ -1240,7 +1241,7 @@ export function Studio({
       {/* One quiet CreativeMind nudge about what's unused (§31–32). */}
       {/* On a Carousel the slide strip sits right above the bar, so the nudge lives in the bar itself (below). */}
       {showNudge && !isCarousel ? (
-        <div className="fixed inset-x-3 bottom-[4.75rem] z-20 mx-auto max-w-3xl motion-safe:animate-[fade-in_160ms_ease-out]" role="status">
+        <div className="fixed inset-x-3 bottom-[4.75rem] z-20 mx-auto max-w-3xl lg:inset-x-6 lg:max-w-[77rem] motion-safe:animate-[fade-in_160ms_ease-out]" role="status">
           <div className="flex items-start gap-2.5 rounded-2xl border border-border-soft bg-surface/95 p-3 pr-2 shadow-[var(--shadow-card)] backdrop-blur">
             <KitArt art={KIT.iconChip.sparkles} sizes="2rem" className="size-8 shrink-0" />
             <div className="min-w-0 flex-1">
@@ -1265,7 +1266,7 @@ export function Studio({
       ) : null}
 
       {selection && mode === "edit" && !proposal ? (
-        <div className="fixed inset-x-3 bottom-[4.75rem] z-20 mx-auto flex max-w-3xl justify-center" role="toolbar" aria-label="Selected text">
+        <div className="fixed inset-x-3 bottom-[4.75rem] z-20 mx-auto flex max-w-3xl lg:inset-x-6 lg:max-w-[77rem] justify-center" role="toolbar" aria-label="Selected text">
           <div className="flex items-center gap-1 rounded-full border border-border-soft bg-surface/95 p-1 shadow-[var(--shadow-card)] backdrop-blur">
             {(["Rewrite", "Expand", "Shorten"] as const).map((verb) => (
               <button
@@ -1287,7 +1288,7 @@ export function Studio({
           Sources pill, in the cover view only. Tapping a picture opens the Working Set on what's In use; + brings more in. */}
       {/* Not on the Images page: its text toolbar sits there, and the Working Table bar already names the sources. */}
       {mode === "view" && !isCarousel && !imagesPage && !deckPage && !videoPage && !proposal && !showNudge && thumbs.length ? (
-        <div className="pointer-events-none fixed inset-x-3 bottom-[4.25rem] z-20 mx-auto flex max-w-3xl">
+        <div className="pointer-events-none fixed inset-x-3 bottom-[4.25rem] z-20 mx-auto flex max-w-3xl lg:inset-x-6 lg:max-w-[77rem]">
           <ul className="pointer-events-auto flex items-center gap-1 rounded-xl border border-border-soft bg-surface/85 p-1 shadow-[var(--shadow-card)] backdrop-blur" aria-label="Pictures in use">
             {thumbs.map((t) => (
               <li key={t.id}>
@@ -1308,7 +1309,7 @@ export function Studio({
       ) : null}
 
       {toast ? (
-        <div className="pointer-events-none fixed inset-x-3 bottom-[4.25rem] z-30 mx-auto flex max-w-3xl justify-center" role="status">
+        <div className="pointer-events-none fixed inset-x-3 bottom-[4.25rem] z-30 mx-auto flex max-w-3xl lg:inset-x-6 lg:max-w-[77rem] justify-center" role="status">
           <p className="flex items-center gap-2 rounded-full border border-border-soft bg-surface/95 py-1 pl-1 pr-3.5 text-[13px] text-ink shadow-[var(--shadow-card)] backdrop-blur motion-safe:animate-[fade-in_160ms_ease-out]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={smallPicture(toast.thumbUrl, 240)} alt="" className="size-8 rounded-full object-cover" />
@@ -1318,7 +1319,7 @@ export function Studio({
       ) : null}
 
       {/* Bottom bar (§7, §64): pen · the Working Table bar (Sources N · M in use ^) */}
-      <div className="pointer-events-none fixed inset-x-3 bottom-3 z-20 mx-auto flex max-w-3xl items-center gap-2">
+      <div className="pointer-events-none fixed inset-x-3 bottom-3 z-20 mx-auto flex max-w-3xl lg:inset-x-6 lg:max-w-[77rem] items-center gap-2">
         {audioPage && !proposal ? (
           // Record: the Audio page's one primary action (Record again once there's a take; the earlier one is kept).
           <button type="button" onClick={record} aria-haspopup="dialog" className="pointer-events-auto inline-flex min-h-11 shrink-0 items-center">

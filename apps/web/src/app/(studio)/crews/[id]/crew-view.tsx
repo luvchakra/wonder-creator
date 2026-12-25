@@ -702,7 +702,7 @@ function Thread({ messages, viewerId }: { messages: Message[]; viewerId: string 
   return (
     <ol aria-label="Questions and answers" className="mt-4 space-y-2">
       {messages.map((m) => (
-        <li key={m.id} className={cn("max-w-[85%] rounded-2xl px-4 py-2 text-[15px]", m.authorId === viewerId ? "ml-auto bg-accent-soft text-ink" : "bg-surface text-ink")}>
+        <li key={m.id} className={cn("max-w-[min(85%,42rem)] rounded-2xl px-4 py-2 text-[15px]", m.authorId === viewerId ? "ml-auto bg-accent-soft text-ink" : "bg-surface text-ink")}>
           <p className="text-sm text-ink-subtle">
             {m.authorId === viewerId ? "You" : m.author} · <RelativeTime iso={m.at} />
           </p>

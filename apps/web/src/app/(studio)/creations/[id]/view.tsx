@@ -168,7 +168,7 @@ export function ArtifactView(props: {
   const [downloadOpen, setDownloadOpen] = useState(false);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-3">
+    <div className="mx-auto max-w-3xl lg:max-w-none space-y-3">
       {props.workPage === "write" ? (
         // Writing: the piece itself, set the way its kind is read (the Read page's renderer), on paper.
         <section aria-label="Preview" className="overflow-hidden rounded-3xl border border-border-soft bg-cream shadow-[var(--shadow-card)]">
@@ -176,7 +176,7 @@ export function ArtifactView(props: {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={smallPicture(props.coverUrl, 1280)} alt="" className="h-36 w-full object-cover sm:h-48" />
           ) : null}
-          <article aria-label="Current version" className="max-h-[34rem] overflow-auto px-6 pb-6 pt-7 sm:px-10">
+          <article aria-label="Current version" className="max-h-[34rem] overflow-auto px-6 pb-6 pt-7 sm:px-10 lg:px-[max(2.5rem,calc(50%-22rem))]">
             <WrittenPiece
               style={props.writingStyle}
               kicker={props.typeLabel}
@@ -198,7 +198,7 @@ export function ArtifactView(props: {
       ) : (
         <section aria-label="Preview" className="overflow-hidden rounded-3xl border border-border-soft bg-surface shadow-[var(--shadow-card)]">
           {props.coverUrl ? (
-            <div className="relative h-52 sm:h-auto sm:aspect-[16/9]">
+            <div className="relative h-52 sm:h-auto sm:aspect-[16/9] lg:aspect-auto lg:h-[26rem]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={smallPicture(props.coverUrl, 1280)} alt="" className="size-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-navy/75 via-navy/10 to-transparent" />

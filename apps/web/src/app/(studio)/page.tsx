@@ -35,7 +35,7 @@ export default async function HomePage() {
   const first = (creator.display_name || "Creator").split(" ")[0];
 
   return (
-    <div id="home" className="mx-auto max-w-3xl space-y-4">
+    <div id="home" className="mx-auto max-w-3xl lg:max-w-none space-y-4">
       <header className="relative isolate min-h-[4.5rem]">
         {/* The supplied floral corner behind the welcome — decoration only, outside the layout. */}
         <div aria-hidden className="pointer-events-none absolute -right-4 -top-3 -z-10 w-[8.5rem] sm:-right-2 sm:w-[11rem]">

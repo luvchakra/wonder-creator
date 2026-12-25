@@ -1292,6 +1292,18 @@ Instead use additional space for:
 
 Keep core controls approximately the same physical density.
 
+## 19.1 One page width (owner, 25 Dec 2026)
+
+"On desktop, keep the page size always this big": every signed-in page is as wide as the Huddles page.
+
+- From `lg` (1024px) a page fills the studio's `main` (`max-w-7xl`, 1232px of content). Give a page's outer column
+  `lg:max-w-none`; it may be narrower only below `lg`. `apps/web/src/lib/page-width.test.ts` checks this.
+- The page is wide, not the line: long text keeps a readable column inside it (`max-w-3xl`, or 36rem in Writing).
+- Pictures and slides don't grow past the height of the screen; picture grids get more columns.
+- Not pages, so not widened: full-screen reading, previews of the public page, the Slide Editor, a live Huddle,
+  printed sheets, sheets and dialogs, and one-card messages. Public pages keep their own layout; Help is signed-in, so
+  it is wide.
+
 ---
 
 # 20. Density Component Tokens

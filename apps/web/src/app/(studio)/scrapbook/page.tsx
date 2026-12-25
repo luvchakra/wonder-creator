@@ -22,7 +22,7 @@ export default async function ScrapbookPage({ searchParams }: { searchParams: Pr
     db.from("artifacts").select("id, title, artifact_type").eq("creator_id", creator.id).neq("status", "archived").order("updated_at", { ascending: false }).limit(20),
   ]);
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl lg:max-w-none">
       <BackLink home="/" homeLabel="Home" className="mb-1" />
       <PageTitle art={KIT.painted.blossomSprig} title="Scrapbook" subtitle="A place to write before it’s finished. Newest first, no likes, no rankings." />
       <ScrapbookFeed

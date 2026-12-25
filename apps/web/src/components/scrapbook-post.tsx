@@ -20,7 +20,7 @@ export function ScrapbookPostCard({ post, linkToDetail = true }: { post: Scrapbo
   return (
     // Anyone's public post shows in everyone's feed, so one unbroken word (a long link, "9999…") must wrap, not widen the page.
     <article className="rounded-2xl border border-border-soft bg-surface p-4 [overflow-wrap:anywhere]" aria-label={`${KIND[post.kind] ?? "Post"} by ${post.author.name}`}>
-      {post.body ? <p className={cn("whitespace-pre-wrap font-display text-[17px] leading-relaxed text-ink", long && "line-clamp-[10]")}>{post.body}</p> : null}
+      {post.body ? <p className={cn("max-w-3xl whitespace-pre-wrap font-display text-[17px] leading-relaxed text-ink", long && "line-clamp-[10]")}>{post.body}</p> : null}
       {long ? (
         <Link href={`/scrapbook/${post.id}`} className="inline-flex min-h-11 items-center text-sm font-medium text-accent-ink hover:underline">
           Read on

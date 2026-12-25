@@ -24,7 +24,7 @@ export async function FollowListPage({ handle, kind, before }: { handle: string;
   return (
     <>
       <PaletteScope context={{ page: c.id === me.id ? "me" : "creator" }} />
-      <div className="mx-auto max-w-2xl space-y-3">
+      <div className="mx-auto max-w-2xl lg:max-w-none space-y-3">
         <BrandBackground src={BACKGROUNDS.mistyMountains} overlay="none" className="-mx-4 h-20 sm:-mx-6 lg:mx-0 lg:rounded-3xl" />
         <header className="relative z-10 -mt-10 flex items-center gap-3 rounded-2xl bg-surface/95 px-2 py-2 shadow-[var(--shadow-card)] backdrop-blur-sm">
           <BackLink variant="icon" home={base} homeLabel={name} className="hover:bg-surface-muted" />

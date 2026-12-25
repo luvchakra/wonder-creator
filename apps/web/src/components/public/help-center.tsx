@@ -201,7 +201,7 @@ function TopicCard({ topic, kicker, open, onToggle }: { topic: HelpTopic; kicker
         </span>
         <ChevronDown aria-hidden className="mt-1 size-5 shrink-0 text-ink-subtle motion-safe:transition-transform motion-safe:duration-150 group-open:rotate-180" />
       </summary>
-      <div className="border-t border-border-soft/70 px-4 pb-5 pt-4 text-[15px] leading-relaxed text-ink-muted sm:px-5">
+      <div className="border-t border-border-soft/70 px-4 pb-5 pt-4 lg:pr-[max(1.25rem,calc(100%-48rem))] text-[15px] leading-relaxed text-ink-muted sm:px-5">
         {topic.body?.map((p) => (
           <p key={p} className="mb-3 last:mb-0">
             {p}

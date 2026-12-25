@@ -116,6 +116,7 @@ Contract: `docs/ui-redesign/compact-density.md` (§21 is the implementation chec
 - At 390×844, a non-immersive page shows the primary content and at least one useful next or context element above the fold.
 - Compact is not cramped: body text stays on the compact scale; touch targets stay intact; rights, approval and security clarity is never sacrificed.
 - Shorten a utility page by 15–25% when that loses nothing useful.
+- One desktop width [25 Dec 2026]: from `lg`, every signed-in page fills `main` like Huddles does (`lg:max-w-none` on its outer column); only long text keeps a narrower column inside (`compact-density.md` §19.1).
 - Check at 320, 360, 390, 430 and 480px, and at a desktop width.
 
 ## Carousel Composer
