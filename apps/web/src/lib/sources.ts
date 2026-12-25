@@ -4,6 +4,7 @@ import { countsLine, PROVIDER_LABEL, type ConnectionStatus, type JobStatus, type
 import { calendarConnector, gmailConnector, nativeNotes, runSyncJobs, type ConnectorRegistry, type GoogleClient, type GoogleSource, type SourcesDeps } from "@wonder/creator-sources/server";
 import type { Db } from "@wonder/db";
 import { serviceClient } from "./supabase/service";
+import { brandText } from "./branding";
 
 /**
  * Personal Sources in the app (docs/personal-sources.md). Which providers can be connected here, the deps the pipeline
@@ -108,6 +109,7 @@ export interface SourceRow {
 }
 
 export async function sourceRows(db: Db): Promise<SourceRow[]> {
+  const rename = await brandText();
   const [{ data: conns }, { data: jobs }] = await Promise.all([
     db.from("source_connections").select("id, provider, status, last_successful_sync_at, account_display_name"),
     db.from("source_sync_jobs").select("id, connection_id, status, phase, scanned_count").in("status", ["queued", "running", "paused"]).not("connection_id", "is", null),
@@ -120,7 +122,7 @@ export async function sourceRows(db: Db): Promise<SourceRow[]> {
     return {
       provider,
       label: PROVIDER_LABEL[provider],
-      hint: PROVIDER_HINT[provider],
+      hint: rename(PROVIDER_HINT[provider]),
       connectionId: c?.id ?? null,
       status: (c?.status ?? "not_connected") as ConnectionStatus,
       lastSyncedAt: c?.last_successful_sync_at ?? null,

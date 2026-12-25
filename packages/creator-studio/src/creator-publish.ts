@@ -666,7 +666,7 @@ export async function savedPublishedWork(db: Db, creatorId: string, workId: stri
  * the opening words), and the Studio treats it as reference only. Read through the publication-safe `public_work`
  * function, so only what any reader may see can be saved; saving twice returns the first save.
  */
-export async function savePublishedWork(db: Db, creatorId: string, raw: unknown, origin: string): Promise<{ materialId: string; already: boolean }> {
+export async function savePublishedWork(db: Db, creatorId: string, raw: unknown, origin: string, appName = "Wonder Creator"): Promise<{ materialId: string; already: boolean }> {
   const { handle, slug } = z.object({ handle: z.string().trim().min(1).max(60), slug: z.string().trim().min(1).max(120) }).parse(raw);
   const { data, error } = await db.rpc("public_work", { p_handle: handle, p_slug: slug });
   if (error) throw fromDbError(error);
@@ -700,7 +700,7 @@ export async function savePublishedWork(db: Db, creatorId: string, raw: unknown,
     textContent: [`${work.manifest.descriptor} by ${work.creator.name}`, opening].filter(Boolean).join("\n\n"),
     sourceUrl: url,
     sourceType: "published_work",
-    metadata: { published, siteName: `${work.creator.name} on Wonder Creator` },
+    metadata: { published, siteName: `${work.creator.name} on ${appName}` },
     provenance: { origin: "import", sourceUrl: url, details: { published: { workId: work.workId, revision: work.revision.number } } },
   });
   return { materialId: material.id, already: false };

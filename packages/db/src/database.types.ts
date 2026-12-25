@@ -2896,6 +2896,25 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"platform_branding": {
+                  Row: {
+                    "background_color": string | null,"description": string | null,"highlight_color": string | null,"icon": Json | null,"id": boolean,"logo": Json | null,"main_color": string | null,"name": string | null,"short_name": string | null,"tagline": string | null,"text_color": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  Insert: {
+                    "background_color"?: string | null,"description"?: string | null,"highlight_color"?: string | null,"icon"?: Json | null,"id"?: boolean,"logo"?: Json | null,"main_color"?: string | null,"name"?: string | null,"short_name"?: string | null,"tagline"?: string | null,"text_color"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "background_color"?: string | null,"description"?: string | null,"highlight_color"?: string | null,"icon"?: Json | null,"id"?: boolean,"logo"?: Json | null,"main_color"?: string | null,"name"?: string | null,"short_name"?: string | null,"tagline"?: string | null,"text_color"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "platform_branding_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "creators"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"platform_connections": {
                   Row: {
                     "display": string,"name": string,"updated_at": string,"updated_by": string | null,"vault_secret_id": string

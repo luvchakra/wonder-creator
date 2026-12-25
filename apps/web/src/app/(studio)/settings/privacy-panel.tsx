@@ -1,6 +1,6 @@
 "use client";
 import { CONSENT_HINT, CONSENT_LABEL, REQUEST_KINDS, REQUEST_LABEL, REQUEST_STATUS_LABEL, type PrivacyRequestKind } from "@wonder/creator-identity/privacy-options";
-import { Button, Field, Switch, Textarea } from "@wonder/ui";
+import { Button, Field, Switch, Textarea, useBrandText } from "@wonder/ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
@@ -16,6 +16,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 
  * answer within 30 days — each one tracked here with its status and due date.
  */
 export function PrivacyPanel() {
+  const rename = useBrandText();
   const [choices, setChoices] = useState<Record<Optional, boolean> | null>(null);
   const [mail, setMail] = useState<{ preferences: Record<PeopleMailKind, boolean>; connected: boolean } | null>(null);
   const [requests, setRequests] = useState<Request[] | null>(null);
@@ -79,10 +80,10 @@ export function PrivacyPanel() {
         {(["product_analytics", "product_emails"] as const).map((p) => (
           <li key={p} className="flex min-h-11 items-center justify-between gap-3 px-3 py-2">
             <span className="min-w-0 text-sm">
-              <span className="block text-ink">{CONSENT_LABEL[p]}</span>
+              <span className="block text-ink">{rename(CONSENT_LABEL[p])}</span>
               <span className="text-[13px] text-ink-muted">{CONSENT_HINT[p]}</span>
             </span>
-            {choices ? <Switch checked={choices[p]} onCheckedChange={(v) => void choose(p, v)} label={CONSENT_LABEL[p]} /> : null}
+            {choices ? <Switch checked={choices[p]} onCheckedChange={(v) => void choose(p, v)} label={rename(CONSENT_LABEL[p])} /> : null}
           </li>
         ))}
       </ul>

@@ -2,6 +2,8 @@ import { PLATFORM_ADMIN_EMAIL, expect, newCreator, test } from "./fixtures";
 
 // Platform admin and Settings are two pages with two permissions (docs/platform-admin.md).
 const PAGES = [["connections", "Platform connections"], ["careers", "Careers"], ["reports", "Reports"], ["privacy-requests", "Privacy requests"], ["feedback", "Feedback inbox"], ["errors", "App errors"]] as const;
+// Pages that were never in Settings, so have no old address.
+const NEW_PAGES = [["branding", "Branding"]] as const;
 
 test("a creator has Settings and no way into Platform admin", async ({ page, creator, consoleGuard }) => {
   void creator;
@@ -21,7 +23,11 @@ test("a creator has Settings and no way into Platform admin", async ({ page, cre
       await expect(page.getByRole("heading", { level: 1, name }), address).toHaveCount(0);
     }
   }
-  expect((await page.request.get("/api/v1/admin/platform-connections")).status()).toBe(404);
+  for (const [path, name] of NEW_PAGES) {
+    await page.goto(`/admin/${path}`);
+    await expect(page.getByRole("heading", { level: 1, name }), path).toHaveCount(0);
+  }
+  for (const api of ["platform-connections", "branding"]) expect((await page.request.get(`/api/v1/admin/${api}`)).status(), api).toBe(404);
 });
 
 test("a visitor is sent to sign in", async ({ page }) => {

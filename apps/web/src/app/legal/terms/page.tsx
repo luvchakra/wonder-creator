@@ -1,7 +1,9 @@
+import { AppName } from "@wonder/ui";
 import Link from "next/link";
 import { contactLink } from "@/components/public/site-chrome";
 import { operator } from "@/lib/legal";
 import { LegalDocument, type LegalSection } from "../legal-document";
+import { brandText } from "@/lib/branding";
 
 export const metadata = { title: "Terms of Service" };
 
@@ -12,7 +14,8 @@ const A = ({ href, children }: { href: string; children: React.ReactNode }) => (
 );
 
 /** Terms of Service, in plain language. Counsel reviews them before the public launch (docs/compliance/privacy.md). */
-export default function TermsPage() {
+export default async function TermsPage() {
+  const rename = await brandText();
   const { name, where } = operator();
   const contact = contactLink(process.env.WONDERCREATOR_CONTACT_EMAIL) ?? contactLink(process.env.WONDERCREATOR_PRIVACY_CONTACT);
   const contactPage = (
@@ -28,10 +31,10 @@ export default function TermsPage() {
       body: (
         <>
           <p>
-            Wonder Creator is operated by {name}, {where} (&ldquo;we&rdquo;, &ldquo;us&rdquo;). These terms are the agreement between you and us. By creating an account or using Wonder Creator you accept them. If you don&rsquo;t, please
+            <AppName /> is operated by {name}, {where} (&ldquo;we&rdquo;, &ldquo;us&rdquo;). These terms are the agreement between you and us. By creating an account or using <AppName /> you accept them. If you don&rsquo;t, please
             don&rsquo;t use it.
           </p>
-          <p>If you use Wonder Creator for a company or another organisation, you confirm that you may accept these terms for it.</p>
+          <p>If you use <AppName /> for a company or another organisation, you confirm that you may accept these terms for it.</p>
         </>
       ),
     },
@@ -55,7 +58,7 @@ export default function TermsPage() {
           <ul>
             <li>You keep every right you have in what you create and bring in.</li>
             <li>
-              You give us a worldwide, non-exclusive, royalty-free permission to store, copy, process, adapt (for example, resize or convert) and show your work, only so that we can run Wonder Creator for you and show the work to
+              You give us a worldwide, non-exclusive, royalty-free permission to store, copy, process, adapt (for example, resize or convert) and show your work, only so that we can run <AppName /> for you and show the work to
               the people you share it with or publish it to. Our service providers may do this for us, for the same purpose.
             </li>
             <li>That permission ends when you delete the work or your account, except for backups until they expire, copies other people were allowed to keep, and anything the law requires us to keep.</li>
@@ -97,7 +100,7 @@ export default function TermsPage() {
       title: "Acceptable use",
       body: (
         <>
-          <p>Don&rsquo;t use Wonder Creator to:</p>
+          <p>Don&rsquo;t use <AppName /> to:</p>
           <ul>
             <li>break the law, or infringe anyone&rsquo;s copyright, trade mark, privacy or other rights;</li>
             <li>share sexual content involving minors, or intimate images of anyone without their consent;</li>
@@ -115,7 +118,7 @@ export default function TermsPage() {
       body: (
         <>
           <p>
-            Signed in, you can report a post, a reply or a conversation from its More menu. Anyone can report something on Wonder Creator from our {contactPage}
+            Signed in, you can report a post, a reply or a conversation from its More menu. Anyone can report something on <AppName /> from our {contactPage}
             {contact ? <> or at <A href={contact.href}>{contact.label}</A></> : null}.
           </p>
           <p>If you believe something here infringes your copyright or another right, tell us:</p>
@@ -134,7 +137,7 @@ export default function TermsPage() {
       title: "Licences, payments and refunds",
       body: (
         <ul>
-          <li>When you license your work through Wonder Creator, the licence is between you and the licensee, on the terms you set.</li>
+          <li>When you license your work through <AppName />, the licence is between you and the licensee, on the terms you set.</li>
           <li>Payments are processed by Stripe or Razorpay under their own terms; we never see card or bank details.</li>
           <li>Amounts, currencies and any fees are shown before you pay.</li>
           <li>Refunds are issued by the creator who was paid, to the original payment method, and are recorded with the original payment. This doesn&rsquo;t limit any right to a refund the law gives you.</li>
@@ -159,8 +162,8 @@ export default function TermsPage() {
       title: "Our service",
       body: (
         <>
-          <p>We own Wonder Creator itself: its software, design, name and logo. You may use it as these terms allow, but not copy, resell or take apart the software, except where the law lets you.</p>
-          <p>We keep improving Wonder Creator, so features may change or end. If you send us ideas or feedback, we may use them without owing you anything.</p>
+          <p>We own <AppName /> itself: its software, design, name and logo. You may use it as these terms allow, but not copy, resell or take apart the software, except where the law lets you.</p>
+          <p>We keep improving <AppName />, so features may change or end. If you send us ideas or feedback, we may use them without owing you anything.</p>
         </>
       ),
     },
@@ -171,7 +174,7 @@ export default function TermsPage() {
         <ul>
           <li>You can stop at any time and delete your account in Settings. Export your data first if you want a copy. If other people are in a Creative Room or Community you own, you choose who takes it over, or that it&rsquo;s deleted for everyone.</li>
           <li>We may remove content, or suspend or close an account, if it breaks these terms or the law, or puts people or the service at risk. We&rsquo;ll tell you why, and you can ask us to look again, unless the law prevents it.</li>
-          <li>If we end Wonder Creator, we&rsquo;ll give reasonable notice and a chance to export your work.</li>
+          <li>If we end <AppName />, we&rsquo;ll give reasonable notice and a chance to export your work.</li>
           <li>Terms that by their nature should continue, such as those on licences already given, liability and disputes, do.</li>
         </ul>
       ),
@@ -181,7 +184,7 @@ export default function TermsPage() {
       title: "What we can't promise",
       body: (
         <p>
-          We run Wonder Creator with reasonable care, but it&rsquo;s provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo;. As far as the law allows, we give no other warranties: we can&rsquo;t promise that it will always be available, secure or
+          We run <AppName /> with reasonable care, but it&rsquo;s provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo;. As far as the law allows, we give no other warranties: we can&rsquo;t promise that it will always be available, secure or
           free of errors, or that it will suit a particular purpose. Keep your own copies of work that matters to you.
         </p>
       ),
@@ -194,7 +197,7 @@ export default function TermsPage() {
           <p>As far as the law allows:</p>
           <ul>
             <li>we aren&rsquo;t liable for indirect losses, or for lost profits, revenue, goodwill or data;</li>
-            <li>our total liability to you for everything connected with Wonder Creator is limited to the greater of what you paid us in the 12 months before the claim and ₹10,000;</li>
+            <li>our total liability to you for everything connected with <AppName /> is limited to the greater of what you paid us in the 12 months before the claim and ₹10,000;</li>
             <li>if someone brings a claim against us because of what you brought in or published, or because you broke these terms, you cover our reasonable losses and costs from it.</li>
           </ul>
           <p>Nothing here limits liability that can&rsquo;t be limited by law, such as for fraud, or the rights you have as a consumer.</p>
@@ -235,8 +238,8 @@ export default function TermsPage() {
   return (
     <LegalDocument
       title="Terms of Service"
-      intro="These terms say what you can expect from Wonder Creator and what we ask of you. The short version: your work is yours, be fair to other people, and you’re in charge of what you publish."
-      changed="This version says who runs Wonder Creator and spells out the permission we need to store and show your work, how to report something, what happens if an account is suspended, the limits on our liability, and which law applies."
+      intro={rename("These terms say what you can expect from Wonder Creator and what we ask of you. The short version: your work is yours, be fair to other people, and you’re in charge of what you publish.")}
+      changed={rename("This version says who runs Wonder Creator and spells out the permission we need to store and show your work, how to report something, what happens if an account is suspended, the limits on our liability, and which law applies.")}
       sections={sections}
     />
   );

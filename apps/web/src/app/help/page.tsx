@@ -5,13 +5,17 @@ import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
 import { HELP_SECTIONS } from "@/lib/help/content";
 import { requireSession } from "@/lib/session";
 import { BackLink } from "@/components/back-link";
+import { brandText, getBranding, renameAll } from "@/lib/branding";
 
-export const metadata: Metadata = {
-  title: "Help",
-  description: "Short guides to what's in Wonder Creator — capturing, creating, publishing, working together, rights and privacy — and what to try when something isn't working.",
-  // Behind sign-in: never indexed, never shown in search results.
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const rename = await brandText();
+  return {
+    title: "Help",
+    description: rename("Short guides to what's in Wonder Creator — capturing, creating, publishing, working together, rights and privacy — and what to try when something isn't working."),
+    // Behind sign-in: never indexed, never shown in search results.
+    robots: { index: false, follow: false },
+  };
+}
 
 /**
  * Help (docs/help.md). Signed-in only (owner, 16 Oct 2026): the session is checked here on the server, the same way every
@@ -31,7 +35,7 @@ export default async function HelpPage() {
       <SiteHeader signedIn />
       <main id="main" className="relative z-10 mx-auto max-w-3xl px-4 pb-20 lg:max-w-7xl pt-10 sm:px-6 sm:pt-16">
         <BackLink home="/" homeLabel="Home" className="-mt-6 mb-2 sm:-mt-10" />
-        <HelpCenter sections={HELP_SECTIONS} />
+        <HelpCenter sections={renameAll(HELP_SECTIONS, (await getBranding()).name)} />
       </main>
       <SiteFooter signedIn />
     </div>

@@ -1,7 +1,7 @@
 import { selectMediaProvider } from "@wonder/creator-huddle/media";
 import { paymentsConfigFromEnv, paymentsReadiness } from "@wonder/creator-payments";
 import { Badge, PageTitle } from "@wonder/ui";
-import { Briefcase, ChevronRight, FileLock2, Flag, Inbox, Plug, Scale, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Briefcase, ChevronRight, FileLock2, Flag, Inbox, Palette, Plug, Scale, TriangleAlert, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import { PaletteScope } from "@/components/creative-palette";
@@ -14,6 +14,7 @@ import { platformEnv } from "@/lib/platform-connections";
 import { openPrivacyRequestCount } from "@/lib/privacy-requests/service";
 import { requireAdminSession } from "@/lib/session";
 import { serviceClient } from "@/lib/supabase/service";
+import { brandText } from "@/lib/branding";
 
 export const metadata = { title: "Platform admin", robots: { index: false, follow: false } };
 
@@ -23,6 +24,7 @@ export const metadata = { title: "Platform admin", robots: { index: false, follo
  */
 export default async function PlatformAdminPage() {
   await requireAdminSession();
+  const rename = await brandText();
   const service = serviceClient();
   const [reports, privacy, feedback, errors, ai, env] = await Promise.all([openReportCount(service), openPrivacyRequestCount(service), newFeedbackCount(service), openErrorCount(service), platformReadiness(), platformEnv()]);
   const payments = paymentsReadiness(paymentsConfigFromEnv());
@@ -39,13 +41,16 @@ export default async function PlatformAdminPage() {
       <PaletteScope context={{ page: "settings", strip: { label: "Platform admin" } }} />
       <div className="mx-auto max-w-3xl lg:max-w-none">
         <BackLink home="/" homeLabel="Home" />
-        <PageTitle title="Platform admin" subtitle="What runs Wonder Creator for everyone. Your own settings are in Settings." className="mb-3" />
+        <PageTitle title="Platform admin" subtitle={rename("What runs Wonder Creator for everyone. Your own settings are in Settings.")} className="mb-3" />
         <div className="space-y-4">
           <Group title="Inboxes">
             <Row href="/admin/reports" icon={Flag} name="Reports" hint="People and posts someone asked you to look at" waiting={reports ? `${reports} waiting` : null} />
             <Row href="/admin/privacy-requests" icon={FileLock2} name="Privacy requests" hint="Questions about personal data, each with a date to answer by" waiting={privacy ? `${privacy} waiting` : null} />
             <Row href="/admin/feedback" icon={Inbox} name="Feedback inbox" hint="What creators say about the app" waiting={feedback ? `${feedback} new` : null} />
             <Row href="/admin/errors" icon={TriangleAlert} name="App errors" hint="What broke for people" waiting={errors ? `${errors} open` : null} />
+          </Group>
+          <Group title="Look and name">
+            <Row href="/admin/branding" icon={Palette} name="Branding" hint="The app’s name, logo, icon, tagline and colours, everywhere at once" />
           </Group>
           <Group title="Keys and connections">
             <Row href="/admin/connections" icon={Plug} name="Platform connections" hint="The app’s own Gemini, YouTube, Instagram, video and email details" />

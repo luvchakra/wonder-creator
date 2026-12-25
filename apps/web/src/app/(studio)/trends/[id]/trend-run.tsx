@@ -1,6 +1,6 @@
 "use client";
 import type { TrendOutputView, TrendRunView } from "@wonder/creator-brain";
-import { Badge, Button, buttonClasses, ConfirmDialog, ErrorState, Skeleton, cn } from "@wonder/ui";
+import { AppName, Badge, Button, buttonClasses, ConfirmDialog, ErrorState, Skeleton, cn, useBrandText } from "@wonder/ui";
 import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -220,13 +220,14 @@ export function TrendRun({ initial, connected, writer }: { initial: TrendRunView
 
 /** What a paid step uses and roughly costs, right beside the button that starts it. */
 function CostNote({ id, cost }: { id: string; cost: StepCost }) {
+  const rename = useBrandText();
   if (!cost.lines.length) return null;
   return (
     <div id={id} className="mt-2 text-[13px] text-ink-muted">
       <Badge tone={cost.paid ? "warning" : "success"}>{cost.paid ? "Paid step" : "Free"}</Badge>
       {cost.lines.map((l) => (
         <p key={l} className="mt-1">
-          {l}
+          {rename(l)}
         </p>
       ))}
     </div>
@@ -328,7 +329,7 @@ function StatusPanel({ run, connected, writer, asking, onWrite, confirming, onCo
   return (
     <div className={box}>
       <p className="text-[14px] text-ink">{run.outputs.some((o) => o.renderStatus === "ready" || o.renderStatus === "removed") ? "Everything is made. Download each video and upload it on YouTube or Instagram with its title, caption and tags." : "That's everything for this topic: your scripts, captions, tags and thumbnails are below."}</p>
-      <p className="mt-1 text-[12.5px] text-ink-subtle">Videos are removed from Wonder Creator about a day after you first download them (or after 7 days). The scripts, captions, tags and thumbnails stay here.</p>
+      <p className="mt-1 text-[12.5px] text-ink-subtle">Videos are removed from <AppName /> about a day after you first download them (or after 7 days). The scripts, captions, tags and thumbnails stay here.</p>
     </div>
   );
 }

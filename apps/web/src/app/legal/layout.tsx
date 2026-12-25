@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BackLink } from "@/components/back-link";
 import { NavMemory } from "@/components/nav-memory";
+import { brandText } from "@/lib/branding";
 
 const LINKS = [
   ["/legal/privacy", "Privacy notice"],
@@ -13,12 +14,13 @@ const LINKS = [
 ] as const;
 
 /** Public legal pages: readable editorial layout, no sign-in needed. */
-export default function LegalLayout({ children }: { children: ReactNode }) {
+export default async function LegalLayout({ children }: { children: ReactNode }) {
+  const rename = await brandText();
   return (
     <div className="relative min-h-dvh overflow-hidden bg-[#f8f3ea] text-ink">
       <KitArt art={KIT.painted.leafSprigSage} sizes="10rem" className="pointer-events-none absolute -right-6 top-6 h-40 w-auto opacity-50" />
       <header className="relative mx-auto flex max-w-3xl flex-col gap-1 px-5 pt-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        <Link href="/" aria-label="Wonder Creator home">
+        <Link href="/" aria-label={rename("Wonder Creator home")}>
           <Logo height={32} />
         </Link>
         <nav aria-label="Legal" className="-mx-5 flex gap-x-4 overflow-x-auto whitespace-nowrap px-5 text-[13px] text-ink-muted sm:mx-0 sm:px-0">

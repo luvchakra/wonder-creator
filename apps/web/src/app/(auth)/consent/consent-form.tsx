@@ -1,6 +1,6 @@
 "use client";
 import { CONSENT_HINT, CONSENT_LABEL } from "@wonder/creator-identity/privacy-options";
-import { Button } from "@wonder/ui";
+import { Button, useBrandText } from "@wonder/ui";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -10,6 +10,7 @@ type Optional = "product_analytics" | "product_emails";
 /** Required: Terms + Privacy notice + 18+ declaration (one explicit tick). Optional purposes: separate, off by default. */
 export function ConsentForm({ returning, initial }: { returning: boolean; initial: Record<Optional, boolean> }) {
   const router = useRouter();
+  const rename = useBrandText();
   const [agreed, setAgreed] = useState(false);
   const [optional, setOptional] = useState(initial);
   const [error, setError] = useState<string | null>(null);
@@ -70,7 +71,7 @@ export function ConsentForm({ returning, initial }: { returning: boolean; initia
           <label key={p} className="flex min-h-11 cursor-pointer items-start gap-3 py-1.5 text-sm text-ink">
             <input type="checkbox" checked={optional[p]} onChange={(e) => setOptional((o) => ({ ...o, [p]: e.target.checked }))} className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]" />
             <span>
-              {CONSENT_LABEL[p]}
+              {rename(CONSENT_LABEL[p])}
               <span className="mt-0.5 block text-[12.5px] text-ink-muted">{CONSENT_HINT[p]}</span>
             </span>
           </label>

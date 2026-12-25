@@ -15,6 +15,7 @@ import { ArtifactView } from "./view";
 import { CarouselComposer } from "./carousel/composer";
 import { carouselView } from "@wonder/creator-brain";
 import { serviceClient } from "@/lib/supabase/service";
+import { brandText } from "@/lib/branding";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -144,7 +145,7 @@ export default async function ArtifactPage({ params, searchParams }: { params: P
         rights={rights}
         licenseRequests={licenseRequests}
         commercialStance={commercialStance}
-        rightsDisclaimer={RIGHTS_DISCLAIMER}
+        rightsDisclaimer={(await brandText())(RIGHTS_DISCLAIMER)}
         contributors={(contributors.data ?? []).map((c) => ({
           role: c.role,
           name: (c.creators as { display_name: string } | null)?.display_name ?? "Creator",

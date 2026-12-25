@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CreatorPageView } from "@/components/creator-page/registry";
 import { followHandleChange, loadCreatorPage, siteOrigin, viewerCreatorId } from "@/lib/public-pages";
+import { brandText } from "@/lib/branding";
 
 type Params = { params: Promise<{ handle: string }> };
 
@@ -13,16 +14,17 @@ type Params = { params: Promise<{ handle: string }> };
  * popularity. The address never changes with the template.
  */
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const rename = await brandText();
   const { handle } = await params;
   const page = await loadCreatorPage(handle);
   if (!page) return { title: "Not found", robots: { index: false } };
   const description = page.headline || page.creator.bio || `Creations by ${page.creator.name}`;
   return {
-    title: { absolute: `${page.creator.name} · Wonder Creator` },
+    title: { absolute: `${page.creator.name} · ${rename("Wonder Creator")}` },
     description,
     metadataBase: new URL(await siteOrigin()),
     alternates: { canonical: `/p/${page.creator.handle}` },
-    openGraph: { title: page.creator.name, description, url: `/p/${page.creator.handle}`, siteName: "Wonder Creator", type: "profile" },
+    openGraph: { title: page.creator.name, description, url: `/p/${page.creator.handle}`, siteName: rename("Wonder Creator"), type: "profile" },
   };
 }
 

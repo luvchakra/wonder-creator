@@ -1,6 +1,6 @@
 "use client";
 import { channelLabels, describeTerms, isConsequential, LICENSE_MODES, LICENSE_USES, licenseTermsSchema, USAGE_CHANNELS, type LicenseTerms } from "@wonder/creator-studio/licensing";
-import { Badge, Button, Dialog, DialogContent, Field, Input, Switch, Textarea, chipBase, cn } from "@wonder/ui";
+import { Badge, Button, Dialog, DialogContent, Field, Input, Switch, Textarea, chipBase, cn, useBrandText } from "@wonder/ui";
 import { ArrowLeft, Scale } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -98,6 +98,7 @@ function TermsSteps({
   review?: React.ReactNode;
   children: (terms: LicenseTerms | null, error: string | null) => React.ReactNode;
 }) {
+  const rename = useBrandText();
   const [step, setStep] = useState(0);
   const [t, setT] = useState<LicenseTerms>(initial ?? DEFAULT_TERMS);
   const set = (patch: Partial<LicenseTerms>) => setT((x) => ({ ...x, ...patch }));
@@ -180,7 +181,7 @@ function TermsSteps({
           </Field>
           {needsFee ? (
             <>
-              <Field label={t.mode === "paid_nonexclusive" ? "Fee" : "Fee (optional)"} htmlFor="fee" hint="Recorded as terms. Wonder Creator doesn't take payments.">
+              <Field label={t.mode === "paid_nonexclusive" ? "Fee" : "Fee (optional)"} htmlFor="fee" hint={rename("Recorded as terms. Wonder Creator doesn't take payments.")}>
                 <Input id="fee" type="number" min={0} step="0.01" value={t.feeAmount ?? ""} onChange={(e) => set({ feeAmount: e.target.value === "" ? null : Number(e.target.value) })} />
               </Field>
               <Field label="Currency" htmlFor="currency">

@@ -1,9 +1,14 @@
 import { KIT } from "@wonder/ui";
+import { getBranding } from "@/lib/branding";
+import { brandFile } from "@/lib/branding-rules";
 
 /**
  * Browsers still ask for /favicon.ico directly (the metadata icons cover modern tabs). Point them at the supplied Vector
- * Kit app icon instead of a 404 — the brand's own asset, nothing new drawn.
+ * Kit app icon, or the one uploaded in Platform admin › Branding, instead of a 404. Not a permanent redirect: browsers keep
+ * those, and the icon can change.
  */
-export function GET(req: Request) {
-  return Response.redirect(new URL(KIT.appIconPng.s192.src, req.url), 308);
+export async function GET(req: Request) {
+  const { icon } = await getBranding();
+  const to = new URL(icon ? brandFile(`icon-${icon.version}-192`) : KIT.appIconPng.s192.src, req.url);
+  return new Response(null, { status: 307, headers: { location: to.href, "cache-control": "public, max-age=3600" } });
 }

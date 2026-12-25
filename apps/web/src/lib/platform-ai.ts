@@ -1,5 +1,6 @@
 import "server-only";
-import { providerReadiness, selectImageProvider, selectProvider } from "@wonder/creator-brain";
+import { providerReadiness, selectImageProvider, selectProvider, underName } from "@wonder/creator-brain";
+import { getBranding } from "./branding";
 import { platformEnv } from "./platform-connections";
 
 /**
@@ -7,6 +8,12 @@ import { platformEnv } from "./platform-connections";
  * connections, with the environment as the fallback, so app code asks here and never calls `selectProvider()` or
  * `selectImageProvider()` bare: those read the environment alone and would miss a key saved in the app.
  */
-export const platformProvider = async () => selectProvider(await platformEnv());
+export const platformProvider = async () => {
+  const [env, { name }] = await Promise.all([platformEnv(), getBranding()]);
+  return underName(selectProvider(env), name);
+};
 export const platformReadiness = async () => providerReadiness(await platformEnv());
-export const platformImageProvider = async () => selectImageProvider(await platformEnv());
+export const platformImageProvider = async () => {
+  const [env, { name }] = await Promise.all([platformEnv(), getBranding()]);
+  return underName(selectImageProvider(env), name);
+};

@@ -1,5 +1,5 @@
 "use client";
-import { Badge, Button, ConfirmDialog, Dialog, DialogContent, Field, Input, PageTitle, Segmented, Select, Textarea, buttonClasses, EmptyNote, KIT } from "@wonder/ui";
+import { AppName, Badge, Button, ConfirmDialog, Dialog, DialogContent, Field, Input, PageTitle, Segmented, Select, Textarea, buttonClasses, EmptyNote, KIT, useBrandText } from "@wonder/ui";
 import { ArrowUpRight, Globe, Webhook } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -293,14 +293,14 @@ export function PublishingHub({
               <code className="rounded bg-surface px-1">{`{ "metrics": { "views": 1204, "shares": 38 } }`}</code>, signed with the destination&apos;s secret the same way we sign what we send you (
               <code className="rounded bg-surface px-1">x-wonder-timestamp</code>, <code className="rounded bg-surface px-1">x-wonder-signature: v1=…</code>).
             </p>
-            <p className="mt-1">Accepted: views, plays, impressions, reach, watch seconds, completions, shares, saves, comments, clicks, new followers. Wonder Creator shows them as reported — it never scores your work, and doesn&apos;t count likes.</p>
+            <p className="mt-1">Accepted: views, plays, impressions, reach, watch seconds, completions, shares, saves, comments, clicks, new followers. <AppName /> shows them as reported — it never scores your work, and doesn&apos;t count likes.</p>
           </details>
         ) : null}
         <ul className="space-y-2">
           <li className="flex items-center gap-3 rounded-2xl border border-border-soft bg-surface px-4 py-3">
             <Globe className="size-5 text-accent" aria-hidden />
             <span className="min-w-0 flex-1 text-[15px] text-ink">
-              Your Wonder Creator profile <span className="block text-sm text-ink-muted">Always available</span>
+              Your <AppName /> profile <span className="block text-sm text-ink-muted">Always available</span>
             </span>
             <Badge tone="success">Connected</Badge>
           </li>
@@ -365,6 +365,7 @@ export function PublishingHub({
 }
 
 function PreferencesForm({ preferences, destinations, onSaved }: { preferences: Preferences; destinations: Array<{ id: string; name: string }>; onSaved: () => void }) {
+  const rename = useBrandText();
   const [chosen, setChosen] = useState(preferences.defaultDestinations);
   const [tags, setTags] = useState(preferences.defaultTags.join(", "));
   const [time, setTime] = useState(preferences.preferredTime ?? "");
@@ -374,7 +375,7 @@ function PreferencesForm({ preferences, destinations, onSaved }: { preferences: 
   const [error, setError] = useState<string | null>(null);
   // A fixed list (the same on server and browser), plus whatever was saved.
   const zones = useMemo(() => [...new Set([...(preferences.timeZone ? [preferences.timeZone] : []), ...TIME_ZONES])], [preferences.timeZone]);
-  const options = [{ id: "profile", name: "Your Wonder Creator profile" }, ...destinations];
+  const options = [{ id: "profile", name: rename("Your Wonder Creator profile") }, ...destinations];
   return (
     <section aria-label="Publishing preferences" className="rounded-2xl border border-border-soft bg-surface px-4 py-4 sm:px-5">
       <h2 className="text-lg font-semibold text-ink">Preferences</h2>

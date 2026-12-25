@@ -8,6 +8,7 @@ import { FEEDBACK_KIND, FEEDBACK_KINDS, FEEDBACK_STATUSES, FEEDBACK_STATUS_LABEL
 import { feedbackInbox, inboxQuery, type InboxQuery } from "@/lib/feedback/service";
 import { requireAdminSession } from "@/lib/session";
 import { serviceClient } from "@/lib/supabase/service";
+import { brandText } from "@/lib/branding";
 
 export const metadata = { title: "Feedback inbox", robots: { index: false, follow: false } };
 
@@ -35,6 +36,7 @@ function Filters<T extends string>({ label, options, value, to }: { label: strin
  */
 export default async function FeedbackInboxPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireAdminSession();
+  const rename = await brandText();
   const q = inboxQuery(await searchParams);
   const { items, next } = await feedbackInbox(serviceClient(), q);
   const filtered = !!(q.kind || q.status || q.before);
@@ -43,7 +45,7 @@ export default async function FeedbackInboxPage({ searchParams }: { searchParams
       <PaletteScope context={{ page: "settings", strip: { label: "Feedback inbox" } }} />
       <div className="mx-auto max-w-3xl lg:max-w-none">
         <BackLink home="/admin" homeLabel="Platform admin" />
-        <PageTitle title="Feedback inbox" subtitle="What creators say about Wonder Creator. They see the status you set." className="mb-2 sm:mb-3" />
+        <PageTitle title="Feedback inbox" subtitle={rename("What creators say about Wonder Creator. They see the status you set.")} className="mb-2 sm:mb-3" />
         <Filters label="Status" value={q.status} to={(status) => href({ kind: q.kind, status })} options={[{ value: null, label: "Any status" }, ...FEEDBACK_STATUSES.map((s) => ({ value: s, label: FEEDBACK_STATUS_LABEL[s] }))]} />
         <Filters label="About" value={q.kind} to={(kind) => href({ kind, status: q.status })} options={[{ value: null, label: "Everything" }, ...FEEDBACK_KINDS.map((k) => ({ value: k, label: FEEDBACK_KIND[k].label }))]} />
         {items.length ? (

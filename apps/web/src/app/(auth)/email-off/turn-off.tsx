@@ -1,5 +1,5 @@
 "use client";
-import { Button } from "@wonder/ui";
+import { AppName, Button } from "@wonder/ui";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 
@@ -22,12 +22,12 @@ export function TurnOff({ query, about }: { query: string; about: string }) {
   if (state === "done")
     return (
       <p role="status" className="text-[15px] text-ink">
-        Done. We won&rsquo;t email you about {about} any more. You&rsquo;ll still see them in Wonder Creator.
+        Done. We won&rsquo;t email you about {about} any more. You&rsquo;ll still see them in <AppName />.
       </p>
     );
   return (
     <div className="space-y-3">
-      <p className="text-[15px] text-ink-muted">You&rsquo;ll still see them in Wonder Creator, and you can turn the emails back on in Settings.</p>
+      <p className="text-[15px] text-ink-muted">You&rsquo;ll still see them in <AppName />, and you can turn the emails back on in Settings.</p>
       <Button onClick={() => void turnOff()} loading={state === "busy"}>
         Turn off
       </Button>

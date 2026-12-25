@@ -1,6 +1,7 @@
 import "server-only";
 import { log } from "@wonder/core";
-import { appOrigin, smtpConfig, smtpTransport } from "./contact-mail";
+import { appOrigin, fromNamed, smtpConfig, smtpTransport } from "./contact-mail";
+import { mailBrand } from "./mail-brand";
 import { mailLayout } from "./mail-layout";
 
 /**
@@ -27,12 +28,13 @@ export function mailProblem(e: unknown, host: string, port: number): string {
 export async function sendTestEmail(to: string, env: Env = process.env): Promise<TestMailResult> {
   const smtp = smtpConfig(env);
   if (!smtp) return { sent: false, message: "Not sent: no mailbox is connected yet. Save the mail server, mailbox and password first." };
+  const brand = await mailBrand();
   const transport = smtpTransport(smtp);
   try {
     await transport.sendMail({
-      from: smtp.from,
+      from: fromNamed(smtp, brand.name),
       to: { name: "", address: to },
-      subject: "Wonder Creator test email",
+      subject: `${brand.name} test email`,
       ...mailLayout(
         {
           title: "Your mailbox is working",
@@ -41,6 +43,7 @@ export async function sendTestEmail(to: string, env: Env = process.env): Promise
           footer: { text: "Someone pressed Send test email in Platform admin and typed this address." },
         },
         appOrigin(env),
+        brand,
       ),
     });
     return { sent: true, message: `Sent to ${to} from ${smtp.user}. If it isn't there in a few minutes, look in spam.` };
