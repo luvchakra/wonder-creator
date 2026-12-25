@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { LocalTime, RelativeTime } from "@/components/client-time";
 import { ConnectWebhookDialog as ConnectDialog } from "@/components/connect-webhook-dialog";
 import { api, errorMessage } from "@/lib/client";
+import { GoesOut } from "@/components/publish/goes-out";
 import { PublishOnPage } from "@/components/publish/publish-on-page";
 import { BackLink } from "@/components/back-link";
 
@@ -367,13 +368,13 @@ export function PublishFlow(props: {
                 <ul className="space-y-1 text-[15px] text-ink">
                   {chosen.map((k) => (
                     <li key={k}>
-                      {nameOf(k)}: {perDest[k]?.at ? <LocalTime iso={perDest[k]!.at!} options={{ dateStyle: "medium", timeStyle: "short" }} /> : "now"}
+                      {nameOf(k)}: {perDest[k]?.at ? <><LocalTime iso={perDest[k]!.at!} options={{ dateStyle: "medium", timeStyle: "short" }} /> <span className="text-sm text-ink-muted">(<GoesOut iso={perDest[k]!.at!} />)</span></> : "now"}
                     </li>
                   ))}
                 </ul>
               ) : null}
               {when === "later" ? (
-                <Field label="Publish at" htmlFor="pub-at" hint="Scheduled publications are sent by our publishing run once this time has passed; it runs daily, so allow up to a day.">
+                <Field label="Publish at" htmlFor="pub-at" hint={<>Scheduled posts go out once a day, at the first run after the time you pick. {at ? <GoesOut iso={at} /> : null}</>}>
                   <Input id="pub-at" type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} />
                 </Field>
               ) : null}
@@ -509,7 +510,7 @@ function ResultRow({ p, busy, history, onRetry, onApprove, onCancel }: { p: Publ
       </div>
       {p.status === "scheduled" && p.scheduled_for ? (
         <p className="mt-2 text-sm text-ink-muted">
-          Goes out after <LocalTime iso={p.scheduled_for} />.
+          Scheduled for <LocalTime iso={p.scheduled_for} />. <GoesOut iso={p.scheduled_for} />.
         </p>
       ) : null}
       {p.status === "failed" && p.failure_reason ? <p className="mt-2 text-sm text-danger">{p.failure_reason}</p> : null}

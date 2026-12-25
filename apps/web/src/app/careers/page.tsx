@@ -2,12 +2,15 @@ import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { jobFacts } from "@/lib/careers/format";
-import { careersJobs } from "@/lib/careers/wonderjobs";
+import { careersJobs, careersOffered } from "@/lib/careers/wonderjobs";
 import { viewerIsPlatformAdmin } from "./admin-reason";
 import { CareersNotice } from "./notice";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Careers", description: "Open positions at Wonder Creator." };
+export async function generateMetadata(): Promise<Metadata> {
+  // Not linked and not indexed until jobs can be listed (docs/careers.md).
+  return { title: "Careers", description: "Open positions at Wonder Creator.", ...((await careersOffered()) ? {} : { robots: { index: false } }) };
+}
 
 /**
  * /careers (owner, 21 Oct 2026; docs/careers.md): the open jobs WonderJobs links to this site, each opening its own page.

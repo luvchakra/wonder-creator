@@ -166,7 +166,7 @@ export const HELP_SECTIONS: HelpSection[] = [
   /* ----------------------------------------------------------------------------------------- Capturing and keeping */
   {
     id: "capturing",
-    updated: "2026-10-21",
+    updated: "2026-12-25",
     title: "Capturing and keeping",
     blurb: "Get ordinary moments in quickly, and find them again.",
     topics: [
@@ -280,11 +280,11 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         slug: "personal-sources",
         title: "Connecting your own sources",
-        summary: "Let Wonder Creator look at notes, photos, mail or calendar you point it to — and bring in only what you choose.",
-        keywords: ["sources", "personal sources", "connect your world", "gmail", "calendar", "photos", "notes", "sync", "disconnect", "import"],
+        summary: "Let Wonder Creator look at the notes and photos you point it to — and bring in only what you choose.",
+        keywords: ["sources", "personal sources", "connect your world", "photos", "notes", "sync", "disconnect", "import"],
         steps: [
           "Open Settings and choose Personal sources. The page is called Connect your world.",
-          "Choose a source and connect it. A source that isn’t available yet says “Not set up yet” — nothing pretends to be connected.",
+          "Choose a source and connect it. Only sources you can connect today are listed.",
           "Choose Sync now to discover what’s there. Wonder Creator groups what it finds into a few ideas for you to review.",
           "Pick the items you want. Only those become private Materials. Nothing is imported without your choice.",
           "To stop, disconnect. That removes the connection and what was discovered from it. Materials you already brought in stay, because they’re yours.",
@@ -589,7 +589,7 @@ export const HELP_SECTIONS: HelpSection[] = [
   /* ----------------------------------------------------------------------------------------- Publishing and sharing */
   {
     id: "publishing",
-    updated: "2026-10-16",
+    updated: "2026-12-25",
     title: "Publishing and sharing",
     blurb: "Share privately, publish a page, and keep a Creator Page of your own.",
     topics: [
@@ -653,13 +653,14 @@ export const HELP_SECTIONS: HelpSection[] = [
         slug: "other-destinations",
         title: "Other destinations and webhooks",
         summary: "Send a published Creation onward through a webhook, and see what has gone out.",
-        keywords: ["destinations", "webhook", "zapier", "make", "instagram", "youtube", "tiktok", "linkedin", "medium", "substack", "social", "connected apps", "publishing history"],
+        keywords: ["destinations", "webhook", "zapier", "make", "instagram", "youtube", "tiktok", "linkedin", "medium", "substack", "social", "schedule", "scheduled", "later", "connected apps", "publishing history"],
         steps: [
           "In a Creation’s Publish page, choose where it goes: your Wonder Creator profile and any webhooks you’ve connected.",
           "To connect a webhook, choose Connect a webhook and add the address of your site or tool. Each delivery is signed so your side can check it came from here.",
           "The Publishing page (account menu › Publishing) lists what’s waiting, what went out and where it can go.",
         ],
         notes: [
+          "You can publish now or pick a later time. Scheduled posts go out once a day, at the first run after the time you pick, and the page shows about when that is. If one doesn’t go through, a notification tells you and you can try again.",
           "Posting straight to other networks isn’t connected yet. The Publish page lists which ones, and a webhook can forward to them.",
           "Nothing is published without your approval, and nothing is marked published until the destination confirms it.",
         ],
@@ -1207,7 +1208,7 @@ export const HELP_SECTIONS: HelpSection[] = [
   /* --------------------------------------------------------------------------------------------------- Reaching us */
   {
     id: "contact",
-    updated: "2026-12-23",
+    updated: "2026-12-25",
     title: "Reaching us",
     blurb: "The ways to get in touch are the ones that already exist in the product.",
     topics: [
@@ -1253,7 +1254,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         summary: "Open positions, applying, and following your application.",
         keywords: ["careers", "jobs", "job", "hiring", "apply", "application", "work with us", "position", "vacancy", "resume", "résumé", "withdraw"],
         steps: [
-          "Open Careers, at the foot of every public page, to see the positions open right now: where, how (remote, hybrid or on-site), the type and, when given, the pay.",
+          "When we’re hiring, Careers appears at the foot of our public pages. Open it to see the positions open right now: where, how (remote, hybrid or on-site), the type and, when given, the pay.",
           "Open a position to read it, share it, or apply. Add your name, email and a link to your résumé (Google Drive, Dropbox, LinkedIn or your own site), and tick the box to agree to how your application is kept.",
           "You get an email confirming it, with a link to follow your application. That page shows its status and lets you withdraw it while that's still possible.",
         ],

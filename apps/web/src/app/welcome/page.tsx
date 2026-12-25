@@ -18,6 +18,7 @@ import {
   StudioScene,
 } from "@/components/landing/scenes";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
+import { googleSourcesOffered } from "@/lib/sources";
 
 export const metadata: Metadata = {
   title: { absolute: "Wonder Creator — Everything begins with a little wonder" },
@@ -35,7 +36,7 @@ const WORLD = [
   { key: "materials", title: "Materials", line: "Photos, voice memos, documents and links — private until you share.", Scene: MaterialsScene, span: "lg:col-span-2" },
   { key: "moments", title: "Moments", line: "Everyday fragments in your Scrapbook, in the order they happened.", Scene: MomentsScene, span: "lg:col-span-1" },
   { key: "dejavu", title: "DejaVu", line: "Threads you name — a place, a person, a feeling — across time.", Scene: DejaVuScene, span: "lg:col-span-1" },
-  { key: "sources", title: "Your sources", line: "Notes, photos, calendar and mail. Sync discovers; you decide what comes in.", Scene: SourcesScene, span: "lg:col-span-1" },
+  { key: "sources", title: "Your sources", line: `${googleSourcesOffered() ? "Notes, photos, calendar and mail" : "Your notes and photos"}. Sync discovers; you decide what comes in.`, Scene: () => <SourcesScene google={googleSourcesOffered()} />, span: "lg:col-span-1" },
 ] as const;
 
 const JOURNEY = [

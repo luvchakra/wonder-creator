@@ -9,6 +9,17 @@ import type { ImageEdits, TextBox } from "./image-options";
  * publishing treatments, not website themes.
  */
 
+/** The publishing run happens once a day (apps/web/vercel.json › crons, checked by a test), within the hour after this. */
+export const PUBLISHING_RUN_UTC_HOUR = 4;
+
+/** The first daily publishing run at or after a moment: when a post scheduled for then really goes out. */
+export function nextPublishingRun(after: Date): Date {
+  const run = new Date(after);
+  run.setUTCHours(PUBLISHING_RUN_UTC_HOUR, 0, 0, 0);
+  if (run < after) run.setUTCDate(run.getUTCDate() + 1);
+  return run;
+}
+
 export const EXPERIENCES = ["read", "view", "swipe", "watch", "listen", "journey"] as const;
 export type PublicationExperience = (typeof EXPERIENCES)[number];
 export const EXPERIENCE_LABEL: Record<PublicationExperience, string> = { read: "Read", view: "View", swipe: "Swipe", watch: "Watch", listen: "Listen", journey: "Journey" };

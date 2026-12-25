@@ -1,4 +1,4 @@
-import { DomainError, fromDbError, must, publishEvent } from "@wonder/core";
+import { DomainError, fromDbError, log, must, publishEvent } from "@wonder/core";
 import { parseExternalUrl, safeFetch, type SafeFetchOptions } from "@wonder/core/server";
 import type { Db, Tables } from "@wonder/db";
 import { z } from "zod";
@@ -388,8 +388,55 @@ async function publishToWebhook(deps: AttemptDeps, p: Publication): Promise<Outc
   return { ok: true, externalId: answer.id ?? null, externalUrl: answer.url ?? null, httpStatus: res.status };
 }
 
+const INTERRUPTED = "This didn't finish. Check the destination, then try again.";
+
+/**
+ * The daily publishing run: everything due, not only the first few, until the deadline (the rest waits for the next
+ * run and is reported). It also picks up what an interrupted attempt left behind, so nothing stays "Publishing…" for
+ * ever: a profile publication is simply done again; a webhook may already have received it, so it's marked as not gone
+ * through and the creator decides. An approval whose attempt never started is attempted now.
+ */
+export async function runDuePublications(deps: { service: Db; appOrigin: string; fetchOptions?: AttemptDeps["fetchOptions"] }, opts: { deadlineMs?: number; interruptedAfterMs?: number } = {}): Promise<{ results: Array<{ id: string; status: string }>; left: number }> {
+  const { service } = deps;
+  const stopAt = Date.now() + (opts.deadlineMs ?? 120_000);
+  const untouchedSince = new Date(Date.now() - (opts.interruptedAfterMs ?? 15 * 60_000)).toISOString();
+  const interrupted = await service
+    .from("publications")
+    .update({ status: "failed", failure_reason: INTERRUPTED })
+    .eq("status", "publishing")
+    .lt("updated_at", untouchedSince)
+    .select("id, creator_id, destination_kind");
+  if (interrupted.error) throw fromDbError(interrupted.error);
+  const stuck = interrupted.data ?? [];
+  const [unstarted, due] = await Promise.all([
+    service.from("publications").select("id, creator_id").eq("status", "approved").lt("updated_at", untouchedSince).order("approved_at").limit(100),
+    duePublications(service),
+    stuck.length
+      ? service.from("publication_attempts").update({ finished_at: new Date().toISOString(), outcome: "failed", error: INTERRUPTED }).in("publication_id", stuck.map((p) => p.id)).is("finished_at", null)
+      : null,
+  ]);
+  if (unstarted.error) throw fromDbError(unstarted.error);
+  const todo = [...due, ...unstarted.data, ...stuck.filter((p) => p.destination_kind === "profile")];
+  const results: Array<{ id: string; status: string }> = [];
+  let done = 0;
+  for (const p of todo) {
+    if (Date.now() >= stopAt) break;
+    done++;
+    try {
+      results.push({ id: p.id, status: (await attemptPublication({ ...deps, creatorId: p.creator_id }, p.id)).status });
+    } catch (e) {
+      // A conflict means the creator cancelled it or is trying it themselves right now.
+      const code = e instanceof DomainError ? e.code : "internal";
+      if (code !== "conflict") log("error", "jobs.publication_failed", { publicationId: p.id, error: code });
+    }
+  }
+  const left = todo.length - done;
+  if (left) log("error", "jobs.publications_left", { left });
+  return { results, left };
+}
+
 /** Scheduled publications whose time has come (for the jobs runner). */
-export async function duePublications(service: Db, limit = 20) {
+export async function duePublications(service: Db, limit = 500) {
   const { data, error } = await service.from("publications").select("id, creator_id").eq("status", "scheduled").lte("scheduled_for", new Date().toISOString()).order("scheduled_for").limit(limit);
   if (error) throw fromDbError(error);
   return data ?? [];
