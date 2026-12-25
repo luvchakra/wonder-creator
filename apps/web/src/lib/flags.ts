@@ -32,7 +32,6 @@ export const FLAG_STAGE = {
   semantic_connections_enabled: "D",
   dejavu_ai_suggestions_enabled: "D",
   conversation_summaries_enabled: "D",
-  trends_enabled: "B",
   brand_work_enabled: "B",
   licensing_enabled: "B",
   destinations_enabled: "B",
@@ -76,7 +75,7 @@ export function flagsForStage(stage: RolloutStage, overrides: Partial<Record<Fla
 
 /** The app's addresses that belong to a switchable feature: links to them are left out while it is off. */
 const PAGES: Array<[RegExp, Flag]> = [
-  [/^\/trends(?=[/?#]|$)/, "trends_enabled"],
+  [/^\/trends(?=[/?#]|$)/, "video_books_enabled"],
   [/^\/feedback(?=[/?#]|$)/, "feedback_enabled"],
   [/^\/video-books(?=[/?#]|$)/, "video_books_enabled"],
   [/^\/books(?=[/?#]|$)/, "books_enabled"],
@@ -104,7 +103,7 @@ export function linkOn(flags: Flags, href: string): boolean {
  * a creator approved earlier can still be cancelled.
  */
 const APIS: Array<[RegExp, Flag, method?: string]> = [
-  [/^\/api\/v1\/trend-(runs|outputs)(\/|$)/, "trends_enabled"],
+  [/^\/api\/v1\/trend-(runs|outputs)(\/|$)/, "video_books_enabled"],
   [/^\/api\/v1\/(campaigns|campaign-deliverables|business)(\/|$)/, "brand_work_enabled"],
   [/^\/api\/v1\/publishing(\/|$)/, "destinations_enabled"],
   [/^\/api\/v1\/artifacts\/[^/]+\/(derivatives$|publications\/)/, "destinations_enabled"],

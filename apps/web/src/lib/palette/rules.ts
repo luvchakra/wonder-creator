@@ -325,11 +325,10 @@ export function rulesFor(ctx: PaletteContext): Rules {
       };
 
     case "video-books":
-      // Making a book, adding cards and opening the finished book are on the page; the Palette offers what sits beside them.
+      // Both ways to start, adding cards and opening the finished book are on the page; the Palette offers what sits beside them.
       return {
         title: "Teasers & videos",
         items: [
-          { id: "trends", label: "Make from what's trending", class: "navigation", target: route("/trends"), hint: "Reels and a video from a topic", score: 70 },
           { id: "materials", label: "Materials", icon: "images", class: "navigation", target: route("/materials?tab=ideas"), score: 50 },
           { id: "creations", label: "My Creations", icon: "pen", class: "navigation", target: route("/materials?tab=progress"), score: 40 },
         ],
