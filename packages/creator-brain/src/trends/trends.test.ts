@@ -40,7 +40,7 @@ describe("discovery helpers", () => {
 describe("YouTube", () => {
   it("searches short and regular videos, sends the key in a header, and keeps no like counts", async () => {
     const { f, calls } = recorder((url) => {
-      if (url.includes("/search?")) return json({ items: url.includes("videoDuration=short") ? [{ id: { videoId: "short_abc123" } }] : [{ id: { videoId: "long_abc1234" } }] });
+      if (url.includes("/search?")) return json({ items: [{ id: { videoId: "short_abc123" } }, { id: { videoId: "long_abc1234" } }] });
       return json({
         items: [
           { id: "short_abc123", snippet: { title: "60s tea hack", channelTitle: "Chai", publishedAt: "2026-12-01T00:00:00Z", description: "Try this", tags: ["tea"] }, statistics: { viewCount: "50000", likeCount: "9" }, contentDetails: { duration: "PT45S" } },
@@ -59,6 +59,47 @@ describe("YouTube", () => {
       expect(c.url).not.toContain("key=");
       expect((c.init?.headers as Record<string, string>)["x-goog-api-key"]).toBe("k");
     }
+  });
+});
+
+describe("YouTube searches are scarce", () => {
+  const yt = (found: Record<string, Array<[string, string]>>, more: boolean) =>
+    recorder((url) => {
+      const u = new URL(url);
+      if (u.pathname.endsWith("/search")) {
+        const hit = found[u.searchParams.get("videoDuration")!];
+        if (!hit) return json({ error: {} }, 403);
+        return json({ items: hit.map(([videoId]) => ({ id: { videoId } })), ...(more ? { nextPageToken: "n" } : {}) });
+      }
+      const length = new Map(Object.values(found).flat());
+      return json({ items: u.searchParams.get("id")!.split(",").map((id) => ({ id, snippet: { title: id }, statistics: { viewCount: "10" }, contentDetails: { duration: length.get(id) } })) });
+    });
+  const many = (name: string, n: number, length: string) => Array.from({ length: n }, (_, i): [string, string] => [`${name}_${String(i).padStart(4, "0")}`, length]);
+  const run = async (r: ReturnType<typeof recorder>) => {
+    const items = await new YouTubeTrends({ apiKey: "k", fetch: r.f }).search("tea", NOW);
+    return {
+      shorts: items.filter((i) => i.format === "short").length,
+      longs: items.filter((i) => i.format === "long").length,
+      asked: r.calls.filter((c) => c.url.includes("/search?")).map((c) => new URL(c.url).searchParams.get("videoDuration")),
+    };
+  };
+
+  it("asks once when one search has enough of both lengths", async () => {
+    expect(await run(yt({ any: [...many("short", 20, "PT40S"), ...many("long", 20, "PT8M")] }, true))).toEqual({ shorts: 6, longs: 4, asked: ["any"] });
+  });
+
+  it("asks once more, for the length that is missing", async () => {
+    expect(await run(yt({ any: many("short", 50, "PT40S"), medium: many("long", 5, "PT8M") }, true))).toEqual({ shorts: 6, longs: 4, asked: ["any", "medium"] });
+    expect(await run(yt({ any: many("long", 50, "PT8M"), short: many("short", 9, "PT40S") }, true))).toEqual({ shorts: 6, longs: 4, asked: ["any", "short"] });
+  });
+
+  it("doesn't ask again when YouTube has nothing more, and keeps what it has when the second search is refused", async () => {
+    expect(await run(yt({ any: many("short", 3, "PT40S") }, false))).toEqual({ shorts: 3, longs: 0, asked: ["any"] });
+    expect(await run(yt({ any: many("short", 50, "PT40S") }, true))).toEqual({ shorts: 6, longs: 0, asked: ["any", "medium"] });
+  });
+
+  it("leaves out live streams and very long videos", async () => {
+    expect(await run(yt({ any: [...many("live", 2, "P0D"), ...many("film", 2, "PT2H"), ...many("long", 1, "PT8M")] }, false))).toEqual({ shorts: 0, longs: 1, asked: ["any"] });
   });
 });
 

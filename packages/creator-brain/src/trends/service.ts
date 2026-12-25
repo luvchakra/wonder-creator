@@ -22,6 +22,8 @@ import type { VideoProvider } from "./video";
 export const TREND_BUCKET = "creator-media";
 const POLL_MS = 10_000;
 const LEASE_MS = 3 * 60_000;
+/** A topic YouTube was asked about this recently isn't searched again. Its data may never be kept past 30 days. */
+const REUSE_MS = 24 * 3_600_000;
 const STALE_WRITING_MS = 10 * 60_000;
 const KEEP_AFTER_DOWNLOAD_MS = 24 * 3_600_000;
 const KEEP_UNDOWNLOADED_MS = 7 * 24 * 3_600_000;
@@ -80,20 +82,41 @@ function missingSourcesCode(status: Record<TrendPlatform, TrendSourceState>): st
   return "no_trends";
 }
 
+/** What YouTube answered for this topic in the last day, for anyone: public videos only, never whose topic it was. */
+async function recentYouTube(service: Db, topicKey: string | null, now: number): Promise<{ items: TrendItem[]; foundAt: string } | null> {
+  if (!topicKey) return null;
+  const { data } = await service
+    .from("trend_runs")
+    .select("trends, youtube_found_at")
+    .eq("topic_key", topicKey)
+    .gt("youtube_found_at", iso(now - REUSE_MS))
+    .order("youtube_found_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!data?.youtube_found_at) return null;
+  const items = (Array.isArray(data.trends) ? data.trends : []) as unknown as TrendItem[];
+  return { items: items.filter((i) => i.platform === "youtube"), foundAt: data.youtube_found_at };
+}
+
 /**
  * The free part: search the platforms and stop. No model is called here, so it costs nobody anything. Safe to repeat:
  * only a run still `discovering` takes the result.
  */
-export async function findRunTrends(deps: Pick<TrendDeps, "service" | "sources">, runId: string): Promise<void> {
+export async function findRunTrends(deps: Pick<TrendDeps, "service" | "sources" | "now">, runId: string): Promise<void> {
   const { service } = deps;
-  const { data: run } = await service.from("trend_runs").select("topic").eq("id", runId).eq("status", "discovering").maybeSingle();
+  const { data: run } = await service.from("trend_runs").select("topic, topic_key").eq("id", runId).eq("status", "discovering").maybeSingle();
   if (!run) return;
-  const found = await discoverTrends(deps.sources, run.topic);
+  const now = nowOf(deps);
+  const recent = deps.sources.youtube ? await recentYouTube(service, run.topic_key, now) : null;
+  const sources: TrendSources = recent ? { ...deps.sources, youtube: { platform: "youtube", search: async () => recent.items } } : deps.sources;
+  const found = await discoverTrends(sources, run.topic);
+  const answered = found.status.youtube === "ok" || found.status.youtube === "empty";
   await service
     .from("trend_runs")
     .update({
       ...(found.items.length ? { status: "found" } : { status: "failed", error_code: missingSourcesCode(found.status) }),
       source_status: found.status,
+      youtube_found_at: answered ? (recent?.foundAt ?? iso(now)) : null,
       trends: found.items as unknown as JsonValue,
     })
     .eq("id", runId)

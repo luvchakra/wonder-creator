@@ -43,14 +43,21 @@ With no video creation, the last button is "Make two thumbnails (paid)", and cap
 The script figures assume about 5,000 tokens in and 5,000 to 10,000 out. The video figures come from third-party reports
 of US$0.05–0.40 a second, not Google's own page: check them when a video model is named.
 
-**Search limits.** YouTube allows 100 `search.list` calls a day for the whole app and a topic uses two, so about 50 topics
-a day across all creators. Past that, YouTube refuses and the page says it didn't answer. A higher limit is free but Google
-has to approve it.
+**Search limits.** YouTube allows 100 `search.list` calls a day for the whole app, reset at midnight Pacific time. Past
+that, YouTube refuses and the page says it didn't answer. A higher limit is free but Google has to approve it. To make the
+100 go further:
+
+- A new topic uses one search, and a second only when the first is short of one length and YouTube has more. So 50 to 100
+  new topics a day.
+- The same topic (ignoring capitals and spacing) within 24 hours reuses YouTube's answer, whoever searched it first, and
+  uses none. Only the public video list is copied, never whose topic it was. `youtube_found_at` keeps the time YouTube was
+  really asked, so a reused answer never looks newer than it is.
 
 ## Discovery
 
-- **YouTube**: Data API v3. Two searches (short and medium length), most viewed in the last 30 days, then one
-  `videos.list` for views, duration and tags. Ranked by views per day. Up to 6 Shorts-length and 4 regular videos.
+- **YouTube**: Data API v3. One search, most viewed in the last 30 days (a second only for a missing length), each followed
+  by one `videos.list` for views, duration and tags. Live streams and videos over 20 minutes are left out. Ranked by
+  views per day. Up to 6 Shorts-length and 4 regular videos.
 - **Instagram**: Graph API hashtag search → `top_media`, Reels only. It needs an Instagram professional account
   connected to a Meta app; Instagram allows 30 different hashtags per account per week. The topic becomes one hashtag.
 - A platform without credentials is `not_connected`, said on the page. No scraping, no invented trends (invariant 7).
@@ -124,6 +131,8 @@ below are the fallback. `CRON_SECRET` and `WONDERCREATOR_APP_ORIGIN` stay in the
 
 ## Not done yet
 
+- Removing or refreshing YouTube's video details 30 days after `youtube_found_at`, as its Developer Policies (III.E.4.d)
+  require. Today they stay with the run.
 - Posting to YouTube or Instagram (the creator uploads by hand).
 - Watching the trending videos themselves (only their public metadata is studied).
 - Longer YouTube videos: the length is bounded by clip extension and by cost.
