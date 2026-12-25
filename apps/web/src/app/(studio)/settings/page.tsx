@@ -29,7 +29,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     db.auth.getUser(),
     getCollaborationProfile(db, creator.id),
     getBrandProfile(db, creator.id),
-    flagOn("books_enabled") ? getKindleSettings(db, creator.id).catch(() => null) : null,
+    (await flagOn("books_enabled")) ? getKindleSettings(db, creator.id).catch(() => null) : null,
     db.rpc("account_has_password"),
   ]);
   return (

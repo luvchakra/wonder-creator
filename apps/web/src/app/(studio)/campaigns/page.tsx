@@ -1,6 +1,8 @@
 import { listCampaigns } from "@wonder/creator-projects";
 import { Badge, EmptyState, KIT, PageTitle } from "@wonder/ui";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { flagOn } from "@/lib/features";
 import { requireSession } from "@/lib/session";
 import { NewCampaign } from "./new-campaign";
 import { BackLink } from "@/components/back-link";
@@ -11,6 +13,7 @@ const STATUS: Record<string, string> = { draft: "Draft", open: "Open", in_progre
 
 /** Campaigns (P1-16): the brand collaborations you run, and the invitations you've been sent. */
 export default async function CampaignsPage() {
+  if (!(await flagOn("brand_work_enabled"))) notFound();
   const { db, creator } = await requireSession();
   const { running, joined } = await listCampaigns(db, creator.id);
   const row = (c: { id: string; brand_name: string; title: string; status: string; due_on: string | null }, extra?: React.ReactNode) => (

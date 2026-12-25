@@ -18,7 +18,7 @@ export const metadata = { title: "Teasers & videos" };
  * script written from a topic.
  */
 export default async function VideoBooksPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  if (!flagOn("video_books_enabled")) notFound();
+  if (!(await flagOn("video_books_enabled"))) notFound();
   const [{ db, creator }, { start, script }] = await Promise.all([requireSession(), searchParams]);
   const scriptId = typeof script === "string" && /^[0-9a-f-]{36}$/i.test(script) ? script : null;
   const [books, topics, writer, trends, fromScript] = await Promise.all([

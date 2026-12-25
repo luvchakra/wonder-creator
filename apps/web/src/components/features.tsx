@@ -9,4 +9,5 @@ export function FeaturesProvider({ value, children }: { value: Flags; children: 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
+export const useFeatures = () => useContext(Ctx);
 export const useFeature = (f: Flag) => useContext(Ctx)[f];

@@ -2,7 +2,8 @@ import { KIT, KitArt } from "@wonder/ui";
 import type { Metadata } from "next";
 import { HelpCenter } from "@/components/public/help-center";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
-import { HELP_SECTIONS } from "@/lib/help/content";
+import { flags } from "@/lib/features";
+import { helpFor } from "@/lib/help/content";
 import { requireSession } from "@/lib/session";
 import { BackLink } from "@/components/back-link";
 
@@ -31,7 +32,7 @@ export default async function HelpPage() {
       <SiteHeader signedIn />
       <main id="main" className="relative z-10 mx-auto max-w-3xl px-4 pb-20 lg:max-w-7xl pt-10 sm:px-6 sm:pt-16">
         <BackLink home="/" homeLabel="Home" className="-mt-6 mb-2 sm:-mt-10" />
-        <HelpCenter sections={HELP_SECTIONS} />
+        <HelpCenter sections={helpFor(await flags())} />
       </main>
       <SiteFooter signedIn />
     </div>

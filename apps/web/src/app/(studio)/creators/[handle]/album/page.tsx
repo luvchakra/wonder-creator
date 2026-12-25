@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
 
 /** A creator's photo album (docs/photo-album.md): pictures they chose to show, in their order. RLS decides who sees it. */
 export default async function AlbumPage({ params }: { params: Promise<{ handle: string }> }) {
-  if (!flagOn("photo_album_enabled")) notFound();
+  if (!(await flagOn("photo_album_enabled"))) notFound();
   const { handle } = await params;
   if (!/^[a-z0-9_]{3,30}$/i.test(handle)) notFound();
   const { db, creator: me } = await requireSession();

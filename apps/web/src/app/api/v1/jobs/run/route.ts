@@ -9,6 +9,7 @@ import { platformProvider } from "@/lib/platform-ai";
 import { runSyncJobs } from "@wonder/creator-sources/server";
 import { connectors } from "@/lib/sources";
 import { purgeAppErrors } from "@/lib/app-errors/service";
+import { flagOn } from "@/lib/features";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { purgeEmailNotices } from "@/lib/people-mail";
 import { remindOfDueRequests } from "@/lib/privacy-requests/service";
@@ -81,10 +82,13 @@ async function run(req: NextRequest) {
     return 0;
   });
   // Personal Sources: sync slices left over (a yield, a crash, a rate-limit pause), within the global caps.
-  const sources = await runSyncJobs({ service, connectors: connectors() }, { deadlineMs: 60_000 }).catch((e) => {
-    log("error", "jobs.sources_failed", { error: e instanceof Error ? e.name : "unknown" });
-    return { ran: 0 };
-  });
+  // Nothing is read from anyone's sources while the feature is switched off.
+  const sources = !(await flagOn("personal_sources_enabled"))
+    ? { ran: 0 }
+    : await runSyncJobs({ service, connectors: connectors() }, { deadlineMs: 60_000 }).catch((e) => {
+        log("error", "jobs.sources_failed", { error: e instanceof Error ? e.name : "unknown" });
+        return { ran: 0 };
+      });
   // Trend Kit: clips whose hand-over between passes broke, then rendered videos past their keep time (docs/trend-kit.md).
   const trends = await advanceTrendRenders(await trendDeps(), { deadlineAt: Date.now() + 60_000 }).catch(() => ({ pending: -1 }));
   const trendMediaRemoved = await sweepTrendMedia(service).catch((e) => {

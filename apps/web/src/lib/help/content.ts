@@ -14,9 +14,14 @@ import "server-only";
  */
 
 export type { HelpLink, HelpSection, HelpTopic } from "./types";
+import { FLAGS, linkOn, type Flag, type Flags } from "@/lib/flags";
 import type { HelpSection, HelpTopic } from "./types";
 
-export const HELP_SECTIONS: HelpSection[] = [
+/**
+ * Everything Help can say. Words about an optional feature (docs/feature-flags.md) are marked, so they appear only while
+ * it is on: `feature` on a topic or a term, and `[[flag:words]]`, or `[[flag:words|words while off]]`, inside a line.
+ */
+const SOURCE: HelpSection[] = [
   /* ------------------------------------------------------------------------------------------------ Getting started */
   {
     id: "getting-started",
@@ -90,13 +95,13 @@ export const HELP_SECTIONS: HelpSection[] = [
         summary: "The top bar, the Palette in the corner, and how Back works.",
         keywords: ["navigation", "menu", "palette", "where is", "back", "top bar", "search", "home", "account menu", "move", "drag", "corner", "shortcut"],
         body: [
-          "There are no rows of tabs. The top bar holds the logo (it takes you Home), search, Feedback, messages, notifications and your account menu. On a phone, Give feedback is on Home and first in your account menu instead.",
-          "Home is a short menu under the greeting. The first card holds My captures, My Scrapbook, My Creations and My Communities; the second holds Books, Creative Rooms, Teasers & videos, Pulse and My Testimonials. Each opens its own page.",
+          "There are no rows of tabs. The top bar holds the logo (it takes you Home), search, [[feedback_enabled:Feedback, ]]messages, notifications and your account menu.[[feedback_enabled: On a phone, Give feedback is on Home and first in your account menu instead.]]",
+          "Home is a short menu under the greeting. The first card holds My captures, My Scrapbook, My Creations and My Communities; the second holds [[books_enabled:Books, ]][[video_books_enabled:Teasers & videos, ]]Creative Rooms and Pulse. Each opens its own page.",
           "The Palette is the painted button in the corner. Open it to see what you can do next on the page you’re on, then More… for the rest or Go to… for other places. Away from Home, the places include Home, Create, Materials, Explore and Me.",
           "Drag the Palette to either side and it stays where you leave it on this device. From the keyboard, hold Shift and use the arrow keys to move it.",
           "Every page has a Back link at its top left. It returns you to the page you came from, even after a few steps. In a live Huddle, use Leave instead.",
           "Explore opens onto Ideas, Materials, People, Pulse and Huddles.",
-          "Your account menu (your picture, top right) holds your profile, Scrapbook, Creative Memory, Creative Rooms, Publishing, Campaigns, Business, Settings, Get help and Sign out.",
+          "Your account menu (your picture, top right) holds your profile, Scrapbook, Creative Memory, Creative Rooms, [[destinations_enabled:Publishing, ]][[brand_work_enabled:Campaigns, Business, ]]Settings, Get help and Sign out.",
         ],
         notes: [
           "Search looks across your own world — your Materials, Creations, Creative Rooms (yours and the ones you’re on the crew of), Collections and references — and the conversations and people you can already see. Someone else’s private work never appears in your results.",
@@ -126,6 +131,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         slug: "creativeradio",
+        feature: "soundtrack_enabled",
         title: "Music while you work",
         summary: "CreativeRadio plays licensed music by mood, and keeps playing as you move around.",
         keywords: ["music", "creativeradio", "radio", "mood", "soundtrack", "player", "song", "background", "play", "stop"],
@@ -151,14 +157,14 @@ export const HELP_SECTIONS: HelpSection[] = [
           { term: "Working Table", text: "The sources you’ve gathered for the Creation you’re working on." },
           { term: "CreativeMind", text: "The AI beside you. It suggests; you decide." },
           { term: "meTalk", text: "A quick way to say where an idea is going, by typing or speaking. It appears when you need it and goes away — it isn’t a chat." },
-          { term: "DejaVu", text: "A thread you name — a person, place, idea or feeling — that connects things across time." },
+          { feature: "dejavu_enabled", term: "DejaVu", text: "A thread you name — a person, place, idea or feeling — that connects things across time." },
           { term: "Scrapbook", text: "Thoughts, sketches and fragments, shared only as widely as you choose." },
           { term: "Creative Room", text: "A shared space to make one piece of work with other people." },
           { term: "Pulse", text: "The open square for conversations, asks and people." },
           { term: "Community", text: "A lasting place for people who share an interest, with a Forum of topics and posts." },
           { term: "Huddle", text: "A small live conversation that ends when the last person leaves." },
           { term: "Creator Page", text: "Your public home, showing only what you choose." },
-          { term: "CreativeRadio", text: "Music to work to, chosen by mood. It keeps playing as you move around." },
+          { feature: "soundtrack_enabled", term: "CreativeRadio", text: "Music to work to, chosen by mood. It keeps playing as you move around." },
         ],
       },
     ],
@@ -181,7 +187,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "A note or a voice note opens with just that one thing on it: full screen on a phone, a small card on a larger screen. There, the Full screen button beside Close gives a note the whole window; the same button, or Escape, brings the card back. For a note, type anything — a line, an idea, something you noticed — or tap the small mic and say it; the words appear as you speak. Tap it again or start typing to go back to the keyboard; you can mix both. There’s no Save button: the note saves itself as you write, and closing the screen keeps it. The three marks at the top make words bold, italic or a bulleted list.",
           "For a voice note, recording starts as soon as the screen opens, and it saves itself when you choose Stop. Then you can play it, select a stretch (drag across the waveform, or use the two sliders) and Trim to it or Cut it out, as many times as you like; Undo steps back. Your edits never change the recording itself. Under More: Share to another app (your phone’s share sheet), Export as WAV (with your edits), Export the original, or Delete. The same editor is on the voice note’s own page. A recording stops by itself at 20 minutes. If it can’t be saved, it’s kept on this device and waits on Home until it is.",
           "To bring in a picture or a video, open Materials and choose Bring Material in the Palette.",
-          "Once it’s saved, add it to a DejaVu if you like (suggested ones appear when there are any). Then choose Make something to start a Creation from it, or Done.",
+          "Once it’s saved, [[dejavu_enabled:add it to a DejaVu if you like (suggested ones appear when there are any). Then ]]choose Make something to start a Creation from it, or Done.",
         ],
         notes: [
           "A note written while you’re offline is kept on your device and sent when you’re back online. Each note keeps its own identity, so nothing lands twice.",
@@ -232,7 +238,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         steps: [
           "Open Materials from the Palette. The tabs are All, Ideas & Material, In Progress, Created, Shared and Collections. Search sits at the top.",
           "In Ideas & Material you can filter by Notes, Photos, Audio, Video, Documents, Links or Archived.",
-          "Open a Material to read it, or to edit a note’s words; they save as you write. Add a DejaVu right on the page. In the Palette, choose Use in creation to start from it, or Details to give it a title and description (these save as you write too), add tags, write a source and rights note (where it came from, who made it, any permissions), add it to a Collection or a Creative Room, see which Creations use it, download the original, archive it or delete it.",
+          "Open a Material to read it, or to edit a note’s words; they save as you write. [[dejavu_enabled:Add a DejaVu right on the page. ]]In the Palette, choose Use in creation to start from it, or Details to give it a title and description (these save as you write too), add tags, write a source and rights note (where it came from, who made it, any permissions), add it to a Collection or a Creative Room, see which Creations use it, download the original, archive it or delete it.",
           "To make a Collection, open the Collections tab and choose New collection. Add Materials to it from a Material’s Palette (Add to Collection).",
         ],
         notes: [
@@ -248,6 +254,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         slug: "dejavu",
+        feature: "dejavu_enabled",
         title: "DejaVu: threads across time",
         summary: "Name a person, place, idea or feeling that keeps coming back, and gather what belongs to it.",
         keywords: ["dejavu", "thread", "moments", "connect", "theme", "recurring", "memory", "suggestion"],
@@ -298,6 +305,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         slug: "personal-sources",
+        feature: "personal_sources_enabled",
         title: "Connecting your own sources",
         summary: "Let Wonder Creator look at the notes and photos you point it to — and bring in only what you choose.",
         keywords: ["sources", "personal sources", "connect your world", "photos", "notes", "sync", "disconnect", "import"],
@@ -354,6 +362,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         slug: "make-from-trending",
+        feature: "video_books_enabled",
         title: "Teasers & videos: starting from what’s trending",
         summary: "See what’s trending on a topic for free. Then, as a paid step you choose, have three Reels and a YouTube video written the same way, with titles, captions and tags.",
         keywords: ["trending", "trend", "reel", "reels", "youtube", "instagram", "shorts", "topic", "script", "caption", "hashtags", "tags", "thumbnail", "download", "viral", "free", "paid", "cost", "price"],
@@ -378,6 +387,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         slug: "teasers-and-videos",
+        feature: "video_books_enabled",
         title: "Teasers & videos: starting from your story",
         summary: "Put in your story and characters and get a reference book: every character, place, prop, shot, voice and sound, each with a prompt to copy.",
         keywords: ["teaser", "trailer", "video", "film", "short film", "music video", "ad", "reel", "character", "characters", "scene", "scenes", "location", "prop", "shot", "storyboard", "reference book", "prompt", "voice", "sound", "pdf", "print", "cut", "import", "export", "backup", "copy", "zip"],
@@ -531,7 +541,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         steps: [
           "In the Studio, choose More › Change format (the Creation page calls it Transform or Create from this).",
           "Choose the format. A separate new Creation is made from the same ingredients, with a link back to the one it came from.",
-          "For a particular destination — a post, a YouTube description, a thumbnail — choose “For a destination” on the Transform page.",
+          "[[destinations_enabled:For a particular destination — a post, a YouTube description, a thumbnail — choose “For a destination” on the Transform page.]]",
         ],
         notes: ["The source, its contributors and its rights carry over to the new Creation, and its About tab shows what it was made from."],
       },
@@ -663,8 +673,8 @@ export const HELP_SECTIONS: HelpSection[] = [
         steps: [
           "Open your Profile and choose Creator Page.",
           "In Appearance, choose one of five styles — Immersive Artistic, Minimal Editorial, Cinematic Dark, Creative Collage or Soft Gradient — and look at the preview with your own content.",
-          "Write a headline and a short introduction. Switch sections on or off and put them in the order you like: Featured, Creations, DejaVu, Moments, About, Open to and Links. You can feature up to four works.",
-          "Choose which DejaVus and Scrapbook moments are public. Add your links.",
+          "Write a headline and a short introduction. Switch sections on or off and put them in the order you like: Featured, Creations, [[dejavu_enabled:DejaVu, ]]Moments, About, Open to and Links. You can feature up to four works.",
+          "Choose which [[dejavu_enabled:DejaVus and ]]Scrapbook moments are public. Add your links.",
           "Turn on Page is public when you’re ready. Your page lives at your handle’s address.",
         ],
         notes: [
@@ -675,6 +685,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         slug: "other-destinations",
+        feature: "destinations_enabled",
         title: "Other destinations and webhooks",
         summary: "Send a published Creation onward through a webhook, and see what has gone out.",
         keywords: ["destinations", "webhook", "zapier", "make", "instagram", "youtube", "tiktok", "linkedin", "medium", "substack", "social", "schedule", "scheduled", "later", "connected apps", "publishing history"],
@@ -814,13 +825,14 @@ export const HELP_SECTIONS: HelpSection[] = [
           "To start one, open someone’s profile and choose Message. It’s there when they’re open to collaborating, or when you already work together — a shared crew, a Creation you’ve made together, or someone you’re connected with.",
           "In a message, Draft with CreativeMind writes a draft for you to change or delete. Nothing is sent until you send it, and a message you send from a draft shows Drafted with CreativeMind.",
           "The bell in the top bar shows what’s waiting for you, such as a request to join your Huddle.",
-          "We also email you when someone writes to you and you haven’t read it, invites you, adds you to a Creation, or asks for or answers a licence. The email says who, never what they wrote. To stop these, use the link at the end of the email, or Settings › Privacy & Security › Your data & choices.",
+          "We also email you when someone writes to you and you haven’t read it, invites you[[licensing_enabled:, adds you to a Creation, or asks for or answers a licence| or adds you to a Creation]]. The email says who, never what they wrote. To stop these, use the link at the end of the email, or Settings › Privacy & Security › Your data & choices.",
         ],
         notes: ["You can’t message someone who has blocked you or whom you’ve blocked."],
         links: [{ label: "Messages", href: "/messages" }, { label: "Email choices", href: "/settings?section=privacy" }],
       },
       {
         slug: "books",
+        feature: "books_enabled",
         title: "Books and sending to your Kindle",
         summary: "A private shelf for your books: read them full screen here, and have them sent to your Kindle.",
         keywords: ["books", "shelf", "kindle", "send to kindle", "epub", "pdf", "reader", "read", "ebook", "library", "cover", "approved email", "find a book", "free books", "search", "download", "public domain", "gutenberg"],
@@ -848,17 +860,17 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         slug: "profile",
-        title: "Your profile, album and testimonials",
+        title: "Your profile[[photo_album_enabled:, album]][[testimonials_enabled: and testimonials]]",
         summary: "What others see when they visit you in Wonder Creator, and the parts you choose to show.",
         keywords: ["profile", "me", "album", "photos", "testimonials", "follow", "followers", "following", "overview", "moments", "write a testimonial"],
         steps: [
           "Open Me from the Palette to see your profile: Overview, Creations, Moments and Pulse.",
-          "Album: choose Add photos to show pictures on your profile, then add a caption to each and put them in order. Location and other hidden details are removed from the stored copy.",
-          "Testimonials: someone who knows your work can choose Write a testimonial. It appears only after you choose Show on my profile; Keep private hides it, and you can change your mind any time. The writer can rewrite or Withdraw it.",
+          "[[photo_album_enabled:Album: choose Add photos to show pictures on your profile, then add a caption to each and put them in order. Location and other hidden details are removed from the stored copy.]]",
+          "[[testimonials_enabled:Testimonials: someone who knows your work can choose Write a testimonial. It appears only after you choose Show on my profile; Keep private hides it, and you can change your mind any time. The writer can rewrite or Withdraw it.]]",
           "Choose Follow on someone’s profile to keep up with them. Your profile shows how many people follow you and whom you follow, and the lists open from there.",
         ],
         notes: [
-          "Who may write you a testimonial is set in Settings › Privacy & Security: anyone who can see your profile, only people you’ve worked with, or nobody for now.",
+          "[[testimonials_enabled:Who may write you a testimonial is set in Settings › Privacy & Security: anyone who can see your profile, only people you’ve worked with, or nobody for now.]]",
           "Your public Creator Page is separate: it shows only what you choose there, with no follower counts.",
         ],
         links: [{ label: "Settings", href: "/settings?section=privacy" }],
@@ -904,6 +916,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     topics: [
       {
         slug: "campaigns",
+        feature: "brand_work_enabled",
         title: "Campaigns",
         summary: "A brand collaboration from brief to approval: who’s in, what’s delivered and agreed.",
         keywords: ["campaign", "brand", "sponsorship", "brief", "deliverable", "invite", "approve", "ask for changes", "usage rights", "brand work"],
@@ -924,6 +937,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         slug: "business-records",
+        feature: "brand_work_enabled",
         title: "Business records",
         summary: "Income, costs and payouts by currency, in a record only you can see.",
         keywords: ["business", "income", "costs", "payout", "records", "money", "currency", "totals", "received", "paid", "accounts"],
@@ -970,6 +984,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         slug: "licenses",
+        feature: "licensing_enabled",
         title: "Creating and requesting licenses",
         summary: "Say what someone may do with a Creation, for how long and where — or ask for permission to use someone else’s.",
         keywords: ["license", "licence", "licensing", "request", "approve", "decline", "counter", "exclusive", "limited edition", "commercial", "territory", "channels", "terms"],
@@ -984,6 +999,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         slug: "license-fees",
+        feature: "licensing_enabled",
         title: "Fees and payments",
         summary: "A fee is a written term. Collecting it online depends on a payment service being connected.",
         keywords: ["fee", "payment", "pay", "money", "licence payments", "price", "currency", "paid", "not connected", "payout", "business"],
@@ -1169,7 +1185,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "If it says “You have unsaved words”, choose Save a version. A link shows the latest saved version.",
           "If the page says there are newer versions, choose Publish the latest version.",
           "If a link says it can’t be found, check that the work is still published (Take it down removes it) and that the whole link was copied.",
-          "Posting straight to other networks isn’t connected yet. Use a webhook to forward to them.",
+          "Posting straight to other networks isn’t connected yet.[[destinations_enabled: Use a webhook to forward to them.]]",
         ],
       },
       {
@@ -1217,16 +1233,16 @@ export const HELP_SECTIONS: HelpSection[] = [
         body: ["This is the first entry, so it covers everything in Wonder Creator today. Later releases list only what’s new since the one before."],
         terms: [
           { term: "Capture", text: "Quick note (typed, or dictated with the small mic), Voice note, Quick Pic and Video Note from Home. My captures lets you look back. Notes written offline are sent when you’re back online." },
-          { term: "Materials", text: "Bring in files, links and text, gather them in Collections, and keep a Source & rights note on each. Save someone’s published work to your Materials, with their name on it. DejaVu connects related things you’ve caught, and the Scrapbook keeps scraps." },
+          { term: "Materials", text: "Bring in files, links and text, gather them in Collections, and keep a Source & rights note on each. Save someone’s published work to your Materials, with their name on it. [[dejavu_enabled:DejaVu connects related things you’ve caught, and the|The]] Scrapbook keeps scraps." },
           { term: "Making a Creation", text: "Writing, Carousel, Images, Video, Audio and Presentation each have their own page. The Working Table brings sources together with Use together, Versions keep checkpoints, and Change format makes a new Creation from the same ingredients. Undo and Redo while you write." },
           { term: "Carousels", text: "Choose how many slides to start with, then Generate one more, Regenerate this image, Arrange the order, and edit each slide with text on the picture. Made from shows where a slide came from." },
           { term: "CreativeMind and AI", text: "CreativeMind helps in context only. You choose what it may do and approve what matters, and you can use your own AI key. Where a service isn’t connected, the screen says Not connected." },
-          { term: "Publishing and sharing", text: "Share privately, publish a Creation as a page, keep a Creator Page of your own, and send published work onward through destinations." },
+          { term: "Publishing and sharing", text: "Share privately, publish a Creation as a page, and keep a Creator Page of your own.[[destinations_enabled: Send published work onward through destinations.]]" },
           { term: "Together", text: "Pulse for conversations, asks and people. Communities (Public, Unlisted or Private). Huddles. Creative Rooms, where a piece is made of parts by different people, with Listen together, shared credits and publishing the song. Messages, and People to find collaborators." },
-          { term: "Brand work and business", text: "Campaigns with brands, and Business records for income and payouts. Not tax advice." },
-          { term: "Rights and licensing", text: "A Rights tab on every Creation, licenses you can offer, and plain-language guidance. Not legal advice." },
+          { feature: "brand_work_enabled", term: "Brand work and business", text: "Campaigns with brands, and Business records for income and payouts. Not tax advice." },
+          { term: "Rights and licensing", text: "A Rights tab on every Creation, [[licensing_enabled:licenses you can offer, ]]and plain-language guidance. Not legal advice." },
           { term: "Your data and privacy", text: "See who can see what, download your data or delete your account, and review Security & activity." },
-          { term: "Around the app", text: "CreativeRadio plays licensed music by mood. On a phone or tablet you can install Wonder Creator to your home screen. This Help centre, for signed-in creators, with Account help available before you sign in." },
+          { term: "Around the app", text: "[[soundtrack_enabled:CreativeRadio plays licensed music by mood. ]]On a phone or tablet you can install Wonder Creator to your home screen. This Help centre, for signed-in creators, with Account help available before you sign in." },
         ],
         notes: ["Anything that needs a service that isn’t connected shows Not connected on its own screen."],
       },
@@ -1261,6 +1277,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         slug: "give-feedback",
+        feature: "feedback_enabled",
         title: "Giving feedback on Wonder Creator",
         summary: "Tell us about a feature, how something works, an idea, an issue, or anything else.",
         keywords: ["feedback", "suggestion", "suggest", "feature request", "idea", "bug", "issue", "problem", "comment", "complaint", "improve"],
@@ -1292,6 +1309,33 @@ export const HELP_SECTIONS: HelpSection[] = [
     ],
   },
 ];
+
+const MARK = /\[\[([a-z_]+):([^\]|]*)(?:\|([^\]]*))?\]\]/g;
+
+/** Help as it reads with these features on: what is switched off isn't mentioned, linked or searchable. */
+export function helpFor(flags: Flags): HelpSection[] {
+  const on = (f?: Flag) => !f || flags[f];
+  const words = (line: string) => line.replace(MARK, (_, f: string, yes: string, no = "") => (flags[f as Flag] ? yes : no)).trim();
+  const lines = (all?: string[]) => all?.map(words).filter(Boolean);
+  return SOURCE.map((s) => ({
+    ...s,
+    topics: s.topics
+      .filter((t) => on(t.feature))
+      .map((t) => ({
+        ...t,
+        title: words(t.title),
+        summary: words(t.summary),
+        body: lines(t.body),
+        steps: lines(t.steps),
+        notes: lines(t.notes),
+        terms: t.terms?.filter((x) => on(x.feature)).map((x) => ({ term: x.term, text: words(x.text) })),
+        links: t.links?.filter((l) => linkOn(flags, l.href)),
+      })),
+  })).filter((s) => s.topics.length > 0);
+}
+
+/** Help with every feature on: all that can be linked to or checked. */
+export const HELP_SECTIONS: HelpSection[] = helpFor(Object.fromEntries(FLAGS.map((f) => [f, true])) as Flags);
 
 /** Every topic, in reading order, with the section it sits in. */
 export function allTopics(sections: HelpSection[] = HELP_SECTIONS): Array<{ topic: HelpTopic; section: HelpSection }> {

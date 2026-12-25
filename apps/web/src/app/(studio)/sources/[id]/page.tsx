@@ -9,7 +9,7 @@ export const metadata = { title: "Source settings" };
 
 /** One source's settings (board "Manage source settings"): status, sync, what's private, disconnect. */
 export default async function SourcePage({ params }: { params: Promise<{ id: string }> }) {
-  if (!flagOn("personal_sources_enabled")) notFound();
+  if (!(await flagOn("personal_sources_enabled"))) notFound();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { db } = await requireSession();

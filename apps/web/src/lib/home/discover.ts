@@ -15,8 +15,8 @@ const SAME_DATA_MS = 6 * 60 * 60_000;
  * never waits for it). Runs again only when the creator's Moments or tags changed (or every few hours); what it finds
  * shows on a later visit.
  */
-export function scheduleDiscovery(db: Db, creatorId: string) {
-  if (!flags().semantic_connections_enabled || !serviceConfigured()) return;
+export async function scheduleDiscovery(db: Db, creatorId: string) {
+  if (!(await flags()).semantic_connections_enabled || !serviceConfigured()) return;
   const now = Date.now();
   const prev = last.get(creatorId);
   if (prev && now - prev.at < MIN_GAP_MS) return;

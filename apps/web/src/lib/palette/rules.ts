@@ -492,7 +492,7 @@ function creationItems(ctx: PaletteContext, a: string): PaletteItem[] {
         { id: "create-from", label: "Create from this", hint: "Trailer, carousel, post…", icon: "spark", class: "transform", target: route(`${a}/transform`), score: 100, requires: "edit" },
         bump(it.share, 95),
         bump(it.publish, 90),
-        { id: "license", label: "License", class: "rights", target: route(`${a}?tab=rights`), score: 85, requires: "rights" },
+        { id: "license", label: "License", class: "rights", target: route(`${a}?tab=rights`), score: 85, requires: "rights", feature: "licensing_enabled" },
         { id: "collaborate", label: "Collaborate", icon: "people", class: "collaboration", target: route(`${a}/collaborate`), score: 40, requires: "collaborate" },
         it.versions,
         it.context,
