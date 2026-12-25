@@ -127,6 +127,7 @@ export const EXPORT_KEYS: Record<string, string[]> = {
   creator_kindle_settings: ["creator_id"],
   creator_languages: ["creator_id", "value"],
   creator_open_to: ["creator_id"],
+  creator_past_handles: ["handle"],
   creator_pages: ["creator_id"],
   creator_skills: ["creator_id", "value"],
   creator_visits: ["creator_id"],
