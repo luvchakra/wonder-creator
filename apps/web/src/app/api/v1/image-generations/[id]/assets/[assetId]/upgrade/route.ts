@@ -17,12 +17,12 @@ export const POST = withApi<{ id: string; assetId: string }>(
     if (!/^[0-9a-f-]{36}$/i.test(id) || !/^[0-9a-f-]{36}$/i.test(assetId)) throw new DomainError("not_found", "That isn't available.");
     const b = z.object({ idempotencyKey: z.string().min(8).max(80).optional() }).parse(await readJson(req));
     await checkBudget(`imagegen:${creatorId}:premium`, 5);
-    const out = await requestAssetUpgrade(imageDeps(db, creatorId), id, assetId, b);
+    const out = await requestAssetUpgrade(await imageDeps(db, creatorId), id, assetId, b);
     if (out.kind === "unavailable") return { state: "unavailable" };
     if (out.queued && out.revisionId) {
       const rid = out.revisionId;
       after(async () => {
-        const w = imageWorkerDeps();
+        const w = await imageWorkerDeps();
         try {
           await runImageRevision(w, rid);
           await w.service.from("jobs").update({ status: "succeeded" }).eq("idempotency_key", `imagerev:${rid}`);

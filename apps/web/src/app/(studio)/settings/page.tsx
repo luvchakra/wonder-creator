@@ -1,4 +1,3 @@
-import { providerReadiness } from "@wonder/creator-brain";
 import { getAutonomy, getBoundaries, getBrandProfile, getCollaborationProfile, getIdentity, getVoice } from "@wonder/creator-identity";
 import { selectMediaProvider } from "@wonder/creator-huddle/media";
 import { paymentsConfigFromEnv, paymentsReadiness } from "@wonder/creator-payments";
@@ -6,6 +5,7 @@ import { PageTitle } from "@wonder/ui";
 import { avatarUrls } from "@/lib/avatars";
 import { openReportCount } from "@/lib/moderation/service";
 import { isPlatformAdminEmail, platformAdminEmail } from "@/lib/platform-admin";
+import { platformReadiness } from "@/lib/platform-ai";
 import { openPrivacyRequestCount } from "@/lib/privacy-requests/service";
 import { requireSession } from "@/lib/session";
 import { serviceClient } from "@/lib/supabase/service";
@@ -34,7 +34,7 @@ function pendingEmail(user: { new_email?: string; email_change_sent_at?: string 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ section?: string }> }) {
   const { db, creator } = await requireSession();
   const sp = await searchParams;
-  const [identity, voice, boundaries, autonomy, blocks, avatars, { data: user }, collaboration, brand, kindle, waiting, hasPassword] = await Promise.all([
+  const [identity, voice, boundaries, autonomy, blocks, avatars, { data: user }, collaboration, brand, kindle, waiting, hasPassword, ai] = await Promise.all([
     getIdentity(db, creator.id),
     getVoice(db, creator.id),
     getBoundaries(db, creator.id),
@@ -47,6 +47,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     flagOn("books_enabled") ? getKindleSettings(db, creator.id).catch(() => null) : null,
     adminWaiting(db),
     db.rpc("account_has_password"),
+    platformReadiness(),
   ]);
   return (
     <>
@@ -86,7 +87,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           collaboration={collaboration}
           brand={brand}
           blocked={(blocks.data ?? []).map((b) => ({ id: b.blocked_creator_id, name: (b.creators as { display_name: string } | null)?.display_name ?? "Creator", handle: (b.creators as { handle: string | null } | null)?.handle ?? null }))}
-          readiness={{ ai: providerReadiness(), mediaConfigured: selectMediaProvider().configured, payments: paymentsReadiness(paymentsConfigFromEnv()) }}
+          readiness={{ ai, mediaConfigured: selectMediaProvider().configured, payments: paymentsReadiness(paymentsConfigFromEnv()) }}
           platformAdmin={isPlatformAdminEmail(user.user?.email)}
           waiting={waiting}
           kindle={kindle}

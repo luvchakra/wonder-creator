@@ -26,7 +26,7 @@ const Body = z.object({
 export const POST = withApi(
   async ({ db, creatorId, req }) => {
     const b = Body.parse(await readJson(req));
-    const deps = imageDeps(db, creatorId);
+    const deps = await imageDeps(db, creatorId);
     const available = deps.provider.live;
     if (!b.creationId && !b.materialIds?.length) return { state: "no_context", available };
     // Cost-bearing starts have their own hourly budget per quality tier (§48); lookups don't spend it.
@@ -36,7 +36,7 @@ export const POST = withApi(
       const id = out.jobGenerationId;
       // Generate after the response; the jobs table retries if this is interrupted.
       after(async () => {
-        const w = imageWorkerDeps();
+        const w = await imageWorkerDeps();
         try {
           await runImageGeneration(w, id);
           await w.service.from("jobs").update({ status: "succeeded" }).eq("idempotency_key", `imagegen:${id}`);

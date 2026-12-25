@@ -1,10 +1,11 @@
 import { isDomainError, log } from "@wonder/core";
-import { advanceTrendRenders, indexStaleSubjects, runImageGeneration, runImageRevision, selectProvider, sweepTrendMedia } from "@wonder/creator-brain";
+import { advanceTrendRenders, indexStaleSubjects, runImageGeneration, runImageRevision, sweepTrendMedia } from "@wonder/creator-brain";
 import { processIntake } from "@wonder/creator-send";
 import { runDuePublications } from "@wonder/creator-studio";
 import { NextResponse, type NextRequest } from "next/server";
 import { mirrorSoundtrack } from "@wonder/creator-soundtrack/server";
 import { imageWorkerDeps } from "@/lib/images";
+import { platformProvider } from "@/lib/platform-ai";
 import { runSyncJobs } from "@wonder/creator-sources/server";
 import { connectors } from "@/lib/sources";
 import { purgeAppErrors } from "@/lib/app-errors/service";
@@ -47,13 +48,13 @@ async function run(req: NextRequest) {
       if (job.kind === "intake.process" && job.subject_id) {
         // Worker context has no creator session: pipeline writes use the service client scoped by
         // job.creator_id, and no creator-profile context is ever assembled here.
-        await processIntake({ db: service, service, creatorId: job.creator_id, provider: selectProvider() }, job.subject_id);
+        await processIntake({ db: service, service, creatorId: job.creator_id, provider: await platformProvider() }, job.subject_id);
       }
       if (job.kind === "image.generate" && job.subject_id) {
-        await runImageGeneration(imageWorkerDeps(), job.subject_id);
+        await runImageGeneration(await imageWorkerDeps(), job.subject_id);
       }
       if (job.kind === "image.revise" && job.subject_id) {
-        await runImageRevision(imageWorkerDeps(), job.subject_id);
+        await runImageRevision(await imageWorkerDeps(), job.subject_id);
       }
       await service.from("jobs").update({ status: "succeeded", last_error: null }).eq("id", job.id);
       results.push({ id: job.id, ok: true });
@@ -70,7 +71,7 @@ async function run(req: NextRequest) {
   // Mirror licensed Soundtrack files into storage, a few per run (hash-checked; see @wonder/creator-soundtrack).
   const soundtrack = await mirrorSoundtrack(service, { limit: 10 }).catch(() => ({ mirrored: [], failed: [] }));
   // Backfill semantic-search embeddings (missing or stale after edits) across creators.
-  const indexed = await indexStaleSubjects(service, selectProvider(), { limit: 100 }).catch((e) => {
+  const indexed = await indexStaleSubjects(service, await platformProvider(), { limit: 100 }).catch((e) => {
     log("error", "jobs.index_failed", { error: e instanceof Error ? e.message.slice(0, 200) : "unknown" });
     return 0;
   });

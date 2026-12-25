@@ -1,8 +1,9 @@
 import "server-only";
-import { selectProvider, semanticMatches, type SemanticMatch } from "@wonder/creator-brain";
+import { semanticMatches, type SemanticMatch } from "@wonder/creator-brain";
 import { toTsQuery } from "@wonder/creator-library";
 import { liveCards } from "@wonder/creator-huddle";
 import type { Db, Enums } from "@wonder/db";
+import { platformProvider } from "./platform-ai";
 
 export const SEARCH_TABS = ["all", "material", "creations", "rooms", "collections", "references", "conversations", "creators", "huddles"] as const;
 export type SearchTab = (typeof SEARCH_TABS)[number];
@@ -134,7 +135,7 @@ export async function unifiedSearch(db: Db, creatorId: string, s: SearchInput): 
       ? db.from("creators").select("id, display_name, handle").or(`display_name.ilike.${like},handle.ilike.${like}`).not("handle", "is", null).limit(limit).then((r) => (r.data ?? []) as SearchResults["creators"])
       : [],
     want("huddles") && !materialOnly && hasQ && !since ? liveCards(db, { limit: 50 }) : [],
-    (want("material") || want("creations")) && hasQ && !since && !materialOnly ? semanticMatches(db, selectProvider(), s.q, { limit: 8 }) : [],
+    (want("material") || want("creations")) && hasQ && !since && !materialOnly ? platformProvider().then((p) => semanticMatches(db, p, s.q, { limit: 8 })) : [],
   ]);
 
   // References: shelf items whose material matched, plus items whose note matched.

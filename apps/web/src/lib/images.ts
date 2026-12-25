@@ -1,7 +1,8 @@
 import "server-only";
-import { selectImageProvider, type ImageDeps } from "@wonder/creator-brain";
+import type { ImageDeps } from "@wonder/creator-brain";
 import type { Db } from "@wonder/db";
 import sharp from "sharp";
+import { platformImageProvider } from "./platform-ai";
 import { serviceClient } from "./supabase/service";
 
 /**
@@ -15,11 +16,11 @@ export async function deriveImages(bytes: Uint8Array) {
   return { master: new Uint8Array(master.data), thumbnail: new Uint8Array(thumbnail), width: master.info.width, height: master.info.height };
 }
 
-export function imageDeps(db: Db, creatorId: string): ImageDeps {
-  return { db, service: serviceClient(), creatorId, provider: selectImageProvider(), derive: deriveImages };
+export async function imageDeps(db: Db, creatorId: string): Promise<ImageDeps> {
+  return { db, service: serviceClient(), creatorId, provider: await platformImageProvider(), derive: deriveImages };
 }
 
 /** The job runner's dependencies (no creator session). */
-export function imageWorkerDeps() {
-  return { service: serviceClient(), provider: selectImageProvider(), derive: deriveImages };
+export async function imageWorkerDeps() {
+  return { service: serviceClient(), provider: await platformImageProvider(), derive: deriveImages };
 }

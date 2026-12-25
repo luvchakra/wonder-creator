@@ -1,9 +1,10 @@
 import "server-only";
 import { isDomainError, log } from "@wonder/core";
-import { selectProvider, summarizeConversation, type SummaryPoint } from "@wonder/creator-brain";
+import { summarizeConversation, type SummaryPoint } from "@wonder/creator-brain";
 import type { Db } from "@wonder/db";
 import { after } from "next/server";
 import { flags } from "./features";
+import { platformProvider } from "./platform-ai";
 import { serviceClient, serviceConfigured } from "./supabase/service";
 
 /**
@@ -36,11 +37,12 @@ const inFlight = new Set<string>();
 export function refreshSummaryLater(conversationId: string, replyCount: number, current: ConversationSummaryView | null) {
   if (!flags().conversation_summaries_enabled || !serviceConfigured() || replyCount < SUMMARY_MIN_REPLIES) return;
   if (current && !current.stale) return;
-  const provider = selectProvider();
-  if (!provider.live || inFlight.has(conversationId)) return;
+  if (inFlight.has(conversationId)) return;
   inFlight.add(conversationId);
   after(async () => {
     try {
+      const provider = await platformProvider();
+      if (!provider.live) return;
       const service = serviceClient();
       const { data: c } = await service.from("open_conversations").select("title, body, removed_at").eq("id", conversationId).maybeSingle();
       if (!c || c.removed_at) return;

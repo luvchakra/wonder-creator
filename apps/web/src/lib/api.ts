@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { DomainError, isDomainError, log, publishEvent } from "@wonder/core";
 import { createSharedRateLimiter } from "@wonder/core/server";
 import type { Db } from "@wonder/db";
-import { indexStaleSubjects, selectProvider } from "@wonder/creator-brain";
+import { indexStaleSubjects } from "@wonder/creator-brain";
 import { after, NextResponse, type NextRequest } from "next/server";
 import { ZodError } from "zod";
 import { flagOn, requireFeature } from "./features";
@@ -15,6 +15,7 @@ import { clientIp } from "./request-ip";
 import type { Flag } from "./flags";
 import { createClient } from "./supabase/server";
 import { serviceClient, serviceConfigured } from "./supabase/service";
+import { platformProvider } from "./platform-ai";
 
 export interface ApiContext {
   db: Db;
@@ -166,8 +167,8 @@ export function withApi<P = Record<string, string>>(
       // Something changed, so the short-lived notifications list for this creator is out of date.
       if (creatorId && req.method !== "GET" && req.method !== "HEAD") forgetNotifications(creatorId);
       if (opts.reindex && creatorId && serviceConfigured()) {
-        after(() =>
-          indexStaleSubjects(serviceClient(), selectProvider(), { creatorId, limit: 10 }).catch((e) =>
+        after(async () =>
+          indexStaleSubjects(serviceClient(), await platformProvider(), { creatorId, limit: 10 }).catch((e) =>
             log("warn", "semantic.reindex_failed", { requestId, error: e instanceof Error ? e.message.slice(0, 200) : "unknown" }),
           ),
         );

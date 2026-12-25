@@ -11,11 +11,11 @@ export const POST = withApi<{ id: string }>(
   async ({ db, creatorId }, { id }) => {
     if (!/^[0-9a-f-]{36}$/i.test(id)) throw new DomainError("not_found", "That isn't available.");
     await checkBudget(`imagegen:${creatorId}:regenerate`, 20);
-    const out = await regenerateImageGeneration(imageDeps(db, creatorId), id);
+    const out = await regenerateImageGeneration(await imageDeps(db, creatorId), id);
     if (out.jobGenerationId) {
       const gid = out.jobGenerationId;
       after(async () => {
-        const w = imageWorkerDeps();
+        const w = await imageWorkerDeps();
         try {
           await runImageGeneration(w, gid);
           await w.service.from("jobs").update({ status: "succeeded" }).eq("idempotency_key", `imagegen:${gid}`);
