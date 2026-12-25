@@ -61,8 +61,10 @@ class LiveKitProvider implements RealtimeMediaProvider {
 
   async evictParticipant({ huddleId, creatorId }: { huddleId: string; creatorId: string }) {
     const svc = new RoomServiceClient(this.url.replace(/^wss?:/, "https:"), this.apiKey, this.apiSecret);
+    // LiveKit lets a disconnected person back in with the token they still hold, so tokens issued before now are revoked.
+    const revokeTokenTs = BigInt(Math.floor(Date.now() / 1000));
     // Not connected (or room already gone) is fine: there is nothing to evict.
-    await svc.removeParticipant(roomNameFor(huddleId), creatorId).catch(() => undefined);
+    await svc.removeParticipant(roomNameFor(huddleId), creatorId, { revokeTokenTs }).catch(() => undefined);
   }
 }
 

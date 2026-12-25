@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { AnthropicProvider } from "./anthropic";
+import { TrendKitSchema } from "../trends/scripts";
+import { AnthropicProvider, anthropicSchema } from "./anthropic";
 
 /** Minimal SSE stream the SDK's MessageStream understands. */
 function sse(message: Record<string, unknown>, text: string, stopReason = "end_turn") {
@@ -79,5 +80,46 @@ describe("AnthropicProvider contract", () => {
     const { f } = recorder(() => new Response(JSON.stringify({ type: "error", error: { type: "rate_limit_error", message: "slow down" } }), { status: 429, headers: { "content-type": "application/json" } }));
     const p = new AnthropicProvider({ apiKey: "k", fetch: f, maxRetries: 0 });
     await expect(p.generate({ task: "generate", system: "", messages: [{ role: "user", content: "x" }] })).rejects.toMatchObject({ code: "provider_unavailable" });
+  });
+
+  /** Every keyword in a schema, with its value, wherever it is nested (property names are not keywords). */
+  function keywords(node: unknown, out: Array<[string, unknown]> = []): Array<[string, unknown]> {
+    if (Array.isArray(node)) node.forEach((n) => keywords(n, out));
+    else if (node && typeof node === "object") {
+      for (const [k, v] of Object.entries(node)) {
+        out.push([k, v]);
+        if (k === "properties") Object.values(v as object).forEach((p) => keywords(p, out));
+        else keywords(v, out);
+      }
+    }
+    return out;
+  }
+  const REFUSED = ["maxItems", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "uniqueItems", "oneOf", "$schema"];
+
+  it("sends the Trend Kit schema without the limits the API refuses", async () => {
+    const { calls, f } = recorder(() => sse(baseMessage, "{}"));
+    const p = new AnthropicProvider({ apiKey: "k", fetch: f, maxRetries: 0 });
+    await p.structured({ task: "trend_scripts", system: "", messages: [{ role: "user", content: "x" }], schema: TrendKitSchema, schemaName: "trend_kit" }).catch(() => undefined);
+    const schema = (calls[0].body.output_config as { format: { schema: { properties: { reels: { minItems: number; description: string } } } } }).format.schema;
+    const found = keywords(schema);
+    expect(found.filter(([k]) => REFUSED.includes(k))).toEqual([]);
+    expect(found.filter(([k, v]) => k === "minItems" && (v as number) > 1)).toEqual([]);
+    expect(schema.properties.reels).toMatchObject({ minItems: 1, description: "Exactly three Reels. At least 3 entries." });
+  });
+
+  it("keeps enums, moves limits into words, and closes every object", () => {
+    const schema = z.object({ mood: z.enum(["calm", "bold"]), score: z.number().min(0).max(1), count: z.number().int(), tags: z.array(z.object({ minimum: z.string() })).max(3) });
+    const out = anthropicSchema(z.toJSONSchema(schema, { target: "draft-7" }) as Record<string, unknown>);
+    expect(out).toEqual({
+      type: "object",
+      properties: {
+        mood: { type: "string", enum: ["calm", "bold"] },
+        score: { type: "number", description: "At least 0. At most 1." },
+        count: { type: "integer" },
+        tags: { type: "array", items: { type: "object", properties: { minimum: { type: "string" } }, required: ["minimum"], additionalProperties: false }, description: "At most 3 entries." },
+      },
+      required: ["mood", "score", "count", "tags"],
+      additionalProperties: false,
+    });
   });
 });

@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { isDomainError, log } from "@wonder/core";
 import { after } from "next/server";
-import { contactRecipients, parseEmailList, smtpConfig, smtpTransport } from "../contact-mail";
+import { alertRecipients, alertsByEmail, sendAppMail, whereTo } from "../admin-mail";
 import { platformEnv } from "../platform-connections";
 import { serviceClient, serviceConfigured } from "../supabase/service";
 import { failureOf, failureTitle, pageRoute, type AppFailure } from "./describe";
@@ -12,52 +12,27 @@ import { failureOf, failureTitle, pageRoute, type AppFailure } from "./describe"
  * administrators when it's new (docs/app-errors.md). Nothing here throws, and nothing here logs an `error`: a failure to
  * report is a warning, or it would report itself.
  */
-type Env = Record<string, string | undefined>;
+export { alertRecipients, alertsByEmail };
 
-/** Who is told: the platform administrators, else whoever gets Contact messages. */
-export function alertRecipients(env: Env): string[] {
-  const admins = parseEmailList(env.WONDERCREATOR_PLATFORM_ADMIN_EMAILS);
-  return admins.length ? admins : contactRecipients(env);
-}
-
-/** Whether an alert would be emailed: a mailbox is connected and there is someone to tell. */
-export function alertsByEmail(env: Env): boolean {
-  return !!smtpConfig(env) && alertRecipients(env).length > 0;
-}
-
-export async function mailAlert(f: AppFailure, seen: number, env: Env): Promise<boolean> {
-  const smtp = smtpConfig(env);
-  const to = alertRecipients(env);
-  if (!smtp || !to.length) return false;
-  const origin = env.WONDERCREATOR_APP_ORIGIN || (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
+export async function mailAlert(f: AppFailure, seen: number, env: Record<string, string | undefined>): Promise<boolean> {
   const title = failureTitle(f.event, f.detail);
-  const transport = smtpTransport(smtp);
-  try {
-    await transport.sendMail({
-      from: smtp.from,
-      to,
-      subject: `[Wonder Creator] ${title}${f.route ? `: ${f.route}` : ""}`.slice(0, 200),
-      text: [
-        `${title}.`,
-        "",
-        f.route ? `Where: ${f.route}` : null,
-        f.detail ? `What it said: ${f.detail}` : null,
-        `Times seen: ${seen}`,
-        f.ref ? `Reference for the server log: ${f.ref}` : null,
-        "",
-        `See it and mark it fixed in Settings › App errors${origin ? `: ${origin}/settings/errors` : "."}`,
-        "You get one email when something new breaks, then at most one a day while it goes on.",
-      ]
-        .filter((l) => l !== null)
-        .join("\n"),
-    });
-    return true;
-  } catch (e) {
-    log("warn", "app_errors.mail_failed", { error: e instanceof Error ? e.message.slice(0, 200) : "unknown" });
-    return false;
-  } finally {
-    transport.close();
-  }
+  return sendAppMail(
+    env,
+    alertRecipients(env),
+    `${title}${f.route ? `: ${f.route}` : ""}`,
+    [
+      `${title}.`,
+      "",
+      f.route ? `Where: ${f.route}` : null,
+      f.detail ? `What it said: ${f.detail}` : null,
+      `Times seen: ${seen}`,
+      f.ref ? `Reference for the server log: ${f.ref}` : null,
+      "",
+      whereTo(env, "See it and mark it fixed in Settings › App errors", "/settings/errors"),
+      "You get one email when something new breaks, then at most one a day while it goes on.",
+    ],
+    (error) => log("warn", "app_errors.mail_failed", { error }),
+  );
 }
 
 const HOLD_MS = 10_000;

@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { adminSelect, creatorIdOf, expect, test } from "./fixtures";
+import { adminSelect, creatorIdOf, expect, storedMediaNames, test } from "./fixtures";
 
 // Cards and avatars load a small version of a picture, not the original (docs/performance.md › Small pictures).
 
@@ -42,10 +42,8 @@ test("a card and an avatar load small versions; the picture's own page loads the
   await expect(posted).toHaveAttribute("src", /&w=640$/);
   await expect.poll(() => posted.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(640);
 
+  const smallCopies = async () => (await storedMediaNames(`_small/${creatorId}`)).filter((n) => n.includes("-640")).length;
+  await expect.poll(smallCopies).toBeGreaterThan(0);
   expect((await page.request.delete(`/api/v1/materials/${m!.id}?confirm=true`)).ok()).toBe(true);
-  const store = `${process.env.E2E_SUPABASE_URL}/storage/v1/object/list/creator-media`;
-  const key = process.env.E2E_SUPABASE_SECRET_KEY!;
-  await expect
-    .poll(async () => ((await (await page.request.post(store, { headers: { apikey: key, authorization: `Bearer ${key}` }, data: { prefix: `_small/${creatorId}`, limit: 100 } })).json()) as Array<{ name: string }>).filter((f) => f.name.includes("-640")).length)
-    .toBe(0);
+  await expect.poll(smallCopies).toBe(0);
 });

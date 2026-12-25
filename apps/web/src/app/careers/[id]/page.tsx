@@ -34,7 +34,7 @@ export default async function CareerJobPage({ params }: { params: Promise<{ id: 
         {r.kind === "not_found" ? (
           <CareersNotice title="This position is no longer open" action={{ href: "/careers", label: "See open positions" }} />
         ) : r.kind === "not_configured" ? (
-          <CareersNotice title="Careers isn't set up yet" />
+          <CareersNotice title="This position isn't listed right now" action={{ href: "/careers", label: "Back to Careers" }} />
         ) : (
           <CareersNotice title="Careers is unavailable right now" body="Please try again later." action={{ href: `/careers/${encodeURIComponent(id)}`, label: "Try again" }} />
         )}

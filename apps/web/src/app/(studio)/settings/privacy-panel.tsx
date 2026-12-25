@@ -75,7 +75,7 @@ export function PrivacyPanel() {
                   {REQUEST_STATUS_LABEL[r.status]} · {r.closed_at ? `closed ${day(r.closed_at)}` : `answer by ${day(r.due_at)}`}
                 </span>
               </span>
-              {r.response ? <span className="mt-0.5 block text-[13px] text-ink-muted">{r.response}</span> : null}
+              {r.response ? <span className="mt-0.5 block whitespace-pre-line text-[13px] text-ink-muted [overflow-wrap:anywhere]">{r.response}</span> : null}
             </li>
           ))}
         </ul>

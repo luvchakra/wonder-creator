@@ -2,8 +2,8 @@
 import { AUTONOMY_DOMAINS, AUTONOMY_LEVELS, type AutonomyDomain, type AutonomyLevel } from "@wonder/creator-identity/autonomy";
 import { CONTACT_PREFERENCES, EXCLUSIVITY, RATE_VISIBILITY, WORK_MODES } from "@wonder/creator-identity/collaboration-options";
 import { DISCIPLINES, EXPERIMENTATION, FORMALITY, LANGUAGES, SUGGESTED_AVOID, SUGGESTED_PRESERVE, TONES, VISUAL_STYLES, WRITING_STYLES } from "@wonder/creator-identity/vocabulary";
-import { Avatar, Badge, Button, ChoiceChip, ConfirmDialog, Dialog, DialogContent, Field, Input, Select, Switch, TagInput, Textarea, buttonClasses, cn } from "@wonder/ui";
-import { BadgeCheck, BookOpen, Brain, Briefcase, Download, FolderSync, Handshake, Inbox, KeyRound, Palette, Plug, Shield, SlidersHorizontal, Sparkles, UserRound, TriangleAlert } from "lucide-react";
+import { Avatar, Badge, Button, ChoiceChip, ConfirmDialog, Field, Input, Select, Switch, TagInput, Textarea, buttonClasses, cn } from "@wonder/ui";
+import { BadgeCheck, BookOpen, Brain, Briefcase, Download, FileLock2, Flag, FolderSync, Handshake, Inbox, KeyRound, Palette, Plug, Shield, SlidersHorizontal, Sparkles, UserRound, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -11,6 +11,7 @@ import { TESTIMONIALS_FROM, TESTIMONIALS_FROM_HINT, TESTIMONIALS_FROM_LABEL, typ
 import { api, errorMessage } from "@/lib/client";
 import { OpenToEditor } from "@/components/community/open-to";
 import { PrivacyPanel } from "./privacy-panel";
+import { DeleteAccountDialog } from "./delete-account";
 import { SecurityPanel } from "./security-panel";
 import { KindlePanel } from "./kindle-panel";
 import type { KindleSettings } from "@/lib/books/service";
@@ -37,6 +38,8 @@ const toggle = (list: string[], v: string, max = 12) => (list.includes(v) ? list
 type Props = {
   section: string;
   email: string;
+  /** False for someone who joined with Google and never set one. */
+  hasPassword: boolean;
   avatarUrl: string | null;
   profile: { displayName: string; handle: string; bio: string; location: string; showLocation: boolean; visibility: string; collaborationAvailability: "open" | "selective" | "closed"; languages: string[] };
   identity: { disciplines: string[]; skills: string[]; interests: string[] };
@@ -74,6 +77,8 @@ type Props = {
   readiness: { ai: { provider: string; live: boolean; note: string }; mediaConfigured: boolean; payments: { stripe: boolean; razorpay: boolean; any: boolean } };
   /** Platform administrators also see the settings that run Wonder Creator itself (Careers). */
   platformAdmin?: boolean;
+  /** For administrators: how many reports and privacy requests wait for them. */
+  waiting?: { reports: number; privacy: number } | null;
   /** The creator's Kindle settings; absent while Books is off. */
   kindle?: KindleSettings | null;
 };
@@ -119,6 +124,22 @@ export function SettingsView(props: Props) {
           <Link href="/settings/connections" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
             <span className={NAV_PILL}>
               <Plug className="size-4" aria-hidden /> Platform connections
+            </span>
+          </Link>
+        ) : null}
+        {props.platformAdmin ? (
+          <Link href="/settings/reports" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
+            <span className={NAV_PILL}>
+              <Flag className="size-4" aria-hidden /> Reports
+              {props.waiting?.reports ? <span className="font-medium text-accent-ink">· {props.waiting.reports} waiting</span> : null}
+            </span>
+          </Link>
+        ) : null}
+        {props.platformAdmin ? (
+          <Link href="/settings/privacy-requests" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
+            <span className={NAV_PILL}>
+              <FileLock2 className="size-4" aria-hidden /> Privacy requests
+              {props.waiting?.privacy ? <span className="font-medium text-accent-ink">· {props.waiting.privacy} waiting</span> : null}
             </span>
           </Link>
         ) : null}
@@ -492,7 +513,7 @@ function AutonomySection({ autonomy }: Props) {
   );
 }
 
-function PrivacySection({ profile, blocked, readiness, email }: Props) {
+function PrivacySection({ profile, blocked, readiness, email, hasPassword }: Props) {
   const [visibility, setVisibility] = useState(profile.visibility);
   const { busy, save, status } = useSaver();
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -500,7 +521,7 @@ function PrivacySection({ profile, blocked, readiness, email }: Props) {
     <div className="space-y-4">
       <h2 className="text-base font-semibold text-ink">Privacy & Security</h2>
       <p className="text-[13px] text-ink-muted">You own your materials and Creations. They&apos;re private unless you share them, and CreativeMind works only on what you choose.</p>
-      <SecurityPanel email={email ?? null} />
+      <SecurityPanel email={email ?? null} hasPassword={hasPassword} />
       <fieldset>
         <legend className="text-sm font-medium text-ink">Profile visibility</legend>
         <div className="mt-1.5 divide-y divide-border-soft rounded-xl border border-border-soft">
@@ -622,51 +643,6 @@ function BlockedRow({ b }: { b: { id: string; name: string; handle: string | nul
         }}
       />
     </li>
-  );
-}
-
-function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Delete your account" description="This permanently deletes your profile, materials, Creations, memories and conversations. It can't be undone.">
-        <form
-          className="space-y-4"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setBusy(true);
-            setError(null);
-            try {
-              await api("/api/v1/account/delete", { method: "POST", json: { password, confirm } });
-              // Account is gone: full reload so no signed-in state survives.
-              // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-              window.location.href = "/sign-up";
-            } catch (err) {
-              setError(errorMessage(err));
-              setBusy(false);
-            }
-          }}
-        >
-          <Field label="Your password" htmlFor="del-pw" hint="We ask again to make sure it's you.">
-            <Input id="del-pw" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-          </Field>
-          <Field label='Type "DELETE" to confirm' htmlFor="del-confirm" error={error}>
-            <Input id="del-confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-          </Field>
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="danger" loading={busy} disabled={confirm !== "DELETE" || !password}>
-              Delete permanently
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
   );
 }
 

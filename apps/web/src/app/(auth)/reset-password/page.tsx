@@ -21,6 +21,9 @@ export default function ResetPasswordPage() {
     const problem = passwordProblem(password, { email: data.user.email }) ?? (password !== confirm ? "The two passwords don't match." : null);
     if (problem) return setError(problem);
     setBusy(true);
+    // Two-step verification set up: the password can only be changed after the code, so that comes first.
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") return router.replace("/sign-in/verify?next=/reset-password");
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (error) return setError(error.message);

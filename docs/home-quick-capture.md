@@ -102,7 +102,7 @@ Home shows one calm glance — never a feed (`homeCommunityGlance`, `components/
 * **Text**: focused at once, with Cancel / "Save note →". No title, Project, tags or DejaVu are required.
 * **Voice**: recording starts on open, with a timer and a live level; Stop leads to "Voice note · 0:42", Play and
   Save.
-  * The upload shows its progress. A failed or offline save keeps the recording in the sheet with Try again.
+  * The upload shows its progress. A failed or offline save keeps the recording (below).
   * If the microphone is refused, the sheet says so and offers a quick note.
 * **After saving**: "Note saved" or "Voice note saved · 0:42 ▶".
   * DejaVu suggestions appear only when they're ready, and each can be accepted or dismissed.
@@ -110,10 +110,19 @@ Home shows one calm glance — never a feed (`homeCommunityGlance`, `components/
     capture (start-small.md); Done returns to Home, where a quiet line offers the same next step.
 * **Offline**: a quick note is kept on the device (`localStorage`) and the navbar says "Offline · saved locally". It
   syncs on reconnect.
+* **A recording that didn't save** (24 Dec 2026): `uploadRecording` keeps a copy in IndexedDB (`lib/kept-recordings.ts`)
+  from the moment a save starts until the server confirms a Material, for the Audio page's takes too. Home sends what's
+  waiting when it opens and when the connection returns, and shows one line with Try again and Delete while anything is
+  left. Copies belong to the account that recorded them, survive signing out, and go when the account is deleted.
 
 **Server.** `POST /api/v1/capture` takes a JSON note, or a multipart voice note with `seconds`.
+* **Long recordings**: the host refuses request bodies over ~4.5 MB (about five minutes of sound). Above 3 MB the browser
+  uploads straight to storage (`lib/direct-upload.ts`, addresses from `/api/v1/send/uploads`) and sends JSON
+  `{kind: "voice", clientId, path, seconds, type}`; the bytes are then checked like any other upload.
 * **Exactly once**: the device-made `clientId` claims a row in `capture_receipts` (migration 060: server-written,
   owner-read). A retry returns the same Material and Moment.
+  A voice retry while the first try is still running is refused (409), never answered as saved; a claim whose request
+  died is taken over after 150 seconds.
 * **Intake**: the note or recording goes through the existing intake (`receiveText` / `receiveFile`: inspected,
   scanned, provenance). The Moment comes from the Phase 01 trigger.
 * **After the response**: processing continues via `processIntake`. For voice this includes transcription, which is

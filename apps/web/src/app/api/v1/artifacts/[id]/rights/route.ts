@@ -1,7 +1,7 @@
 import { getRights, saveRights } from "@wonder/creator-studio";
 import { z } from "zod";
 import { readJson, requireUuid, withApi } from "@/lib/api";
-import { requirePassword } from "@/lib/step-up";
+import { requireStepUp } from "@/lib/step-up";
 
 export const GET = withApi<{ id: string }>(async ({ db }, { id }) => ({ rights: await getRights(db, requireUuid(id, "Creation")) }));
 
@@ -15,7 +15,7 @@ export const PUT = withApi<{ id: string }>(async ({ db, userId, creatorId, req }
   const { ownershipKind, password } = z.object({ ownershipKind: z.string().optional(), password: z.string().optional() }).parse(body);
   if (ownershipKind === "transferred") {
     const current = await db.from("rights_records").select("ownership_kind").eq("artifact_id", artifactId).maybeSingle();
-    if (current.data?.ownership_kind !== "transferred") await requirePassword(db, userId, password, "transfer ownership");
+    if (current.data?.ownership_kind !== "transferred") await requireStepUp(db, userId, password, "transfer ownership");
   }
   await saveRights(db, creatorId, artifactId, body);
   return { rights: await getRights(db, artifactId) };

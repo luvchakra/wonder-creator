@@ -29,6 +29,7 @@ export function AuthForm({ mode, google = false }: { mode: "sign-in" | "sign-up"
     e.preventDefault();
     setBusy(true);
     setError(null);
+    setNotice(null);
     const supabase = createClient();
     if (mode === "sign-up") {
       const problem = !agreed ? "Tick the box to agree before creating your account." : passwordProblem(password, { email });
@@ -43,7 +44,7 @@ export function AuthForm({ mode, google = false }: { mode: "sign-in" | "sign-up"
         options: { data: { display_name: name.trim() }, emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding` },
       });
       if (error) setError(error.message);
-      else if (!data.session) setNotice("Check your email to confirm your account, then come back to sign in.");
+      else if (!data.session) setNotice("Check your email and open the link to confirm your account.");
       else {
         await recordSecurityEvent("signed_up");
         // Proof of the notice they agreed to (GDPR Art. 7(1); DPDP §6). If this fails, /consent asks again.
@@ -53,7 +54,11 @@ export function AuthForm({ mode, google = false }: { mode: "sign-in" | "sign-up"
       }
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setError("That email and password don't match. Try again.");
+      if (error?.code === "email_not_confirmed") {
+        // Only said when the password was right, so it gives nothing away about someone else's account.
+        const { error: resendError } = await supabase.auth.resend({ type: "signup", email });
+        setNotice(resendError ? "Your email isn't confirmed yet. Open the link we emailed you, or try again in a minute for a new one." : "Your email isn't confirmed yet. We've emailed you a new link.");
+      } else if (error) setError("That email and password don't match. Try again.");
       else {
         await recordSecurityEvent("signed_in");
         const safeNext = safeNextOf(params.get("next"));

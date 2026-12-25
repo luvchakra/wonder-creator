@@ -20,7 +20,7 @@ import {
   buttonClasses,
   cn,
 } from "@wonder/ui";
-import { Bookmark, Flag, MessageCircle, UserPlus, Mic, MicOff, MoreHorizontal, PhoneOff, Send, Users, Video, VideoOff, X } from "lucide-react";
+import { Bookmark, Flag, MessageCircle, UserPlus, Mic, MicOff, MoreHorizontal, PhoneOff, Send, UserMinus, Users, Video, VideoOff, X } from "lucide-react";
 import type { Room as LkRoom, Track } from "livekit-client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -43,7 +43,11 @@ interface RoomState {
   me: { role: string; status: string } | null;
   myPendingRequestId: string | null;
   participants: Array<{ creator_id: string; role: string; status: string; audio_on: boolean; video_on: boolean; discipline: string | null; creators: CreatorLite | null }>;
-  requests: Array<{ id: string; requester_creator_id: string; message: string | null; created_at: string; discipline: string | null; creators: CreatorLite | null }>;
+  /** The host removed the viewer from this Huddle. */
+  wasRemoved: boolean;
+  /** Removed, asked again, and the host said no. */
+  cannotAskAgain: boolean;
+  requests: Array<{ id: string; wasRemoved: boolean; requester_creator_id: string; message: string | null; created_at: string; discipline: string | null; creators: CreatorLite | null }>;
   messages: Array<{ id: string; creator_id: string; body: string; created_at: string }>;
   invitations: Array<{ creatorId: string; status: string; name: string }>;
   related: { kind: "artifact" | "material"; id: string | null; title: string; canOpen: boolean } | null;
@@ -78,6 +82,8 @@ export function HuddleRoom({
   const now = useNow(true); // shows seconds, so it ticks every second
   const [preserveText, setPreserveText] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
+  const [removeOpen, setRemoveOpen] = useState(false);
+  const [removedNote, setRemovedNote] = useState<string | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [mediaNote, setMediaNote] = useState<string | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -269,7 +275,7 @@ export function HuddleRoom({
   if (status === "dissolved" || status === "dissolving") {
     return (
       <div className="mx-auto max-w-lg rounded-3xl border border-border-soft bg-surface p-8 text-center">
-        <h1 className="font-display text-3xl text-ink">{state.huddle ? "This Huddle has ended" : "This Huddle has ended or isn't available to you"}</h1>
+        <h1 className="font-display text-3xl text-ink">{state.wasRemoved ? "The host removed you from this Huddle" : state.huddle ? "This Huddle has ended" : "This Huddle has ended or isn't available to you"}</h1>
         <p className="mt-2 text-ink-muted">Huddles are temporary. When everyone leaves, the conversation dissolves — anything someone saved lives on as their material.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           {wasInIt ? (
@@ -302,6 +308,12 @@ export function HuddleRoom({
         <p className="mt-1 text-ink-muted">{publicCard?.topic ? `Talking about ${publicCard.topic}` : "An open conversation"}</p>
         {publicCard && now ? <p className="mt-1 text-sm text-ink-subtle">Live for {formatElapsed(publicCard.startedAt, now)}</p> : null}
 
+        {state.wasRemoved && !state.me ? (
+          <p role="status" className="mt-4 rounded-2xl bg-accent-softer p-4 text-ink">
+            {state.cannotAskAgain ? "The host removed you from this Huddle, so you can't ask to join it again." : "The host removed you from this Huddle. Only they can let you back in."}
+          </p>
+        ) : null}
+
         {status === "approved" ? (
           <div className="mt-6 rounded-2xl bg-success-soft p-4">
             <p className="font-medium text-ink">You&apos;ve been let in.</p>
@@ -316,7 +328,7 @@ export function HuddleRoom({
               Cancel request
             </Button>
           </div>
-        ) : publicCard && state.invitations.some((i) => i.creatorId === me.id && i.status === "pending") ? (
+        ) : state.cannotAskAgain ? null : publicCard && state.invitations.some((i) => i.creatorId === me.id && i.status === "pending") ? (
           <div className="mt-6 rounded-2xl bg-accent-softer p-4">
             <p className="font-medium text-ink">You&apos;re invited.</p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -359,6 +371,8 @@ export function HuddleRoom({
   // ---------------------------------------------------------------- inside
   const isHost = state.me?.role === "host";
   const joined = state.participants.filter((p) => p.status === "joined");
+  // Includes people let in who haven't entered yet: the host can change their mind about them too.
+  const others = state.participants.filter((p) => p.creator_id !== me.id).map((p) => ({ id: p.creator_id, name: p.creators?.display_name ?? "Creator" }));
   return (
     <div className="-mx-4 sm:mx-0">
       <div className="overflow-hidden bg-stage text-white sm:rounded-3xl">
@@ -435,14 +449,19 @@ export function HuddleRoom({
                       <Avatar name={r.creators?.display_name ?? "Creator"} src={avatars[r.requester_creator_id]} size={36} />
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium">{r.creators?.display_name ?? "Creator"}</p>
+                        {r.wasRemoved ? <p className="text-xs font-medium text-white">{isHost ? "You removed them earlier" : "Removed earlier. Only the host can let them back in."}</p> : null}
                         <p className="truncate text-xs text-white/75">{[r.discipline, r.message].filter(Boolean).join(" · ") || "Would like to join"}</p>
                       </div>
-                      <Button size="sm" className="bg-mint text-navy hover:bg-mint/90" loading={busy === `a${r.id}`} onClick={() => act(`a${r.id}`, () => api(`/api/v1/huddles/requests/${r.id}`, { method: "POST", json: { approve: true } }))}>
-                        Accept
-                      </Button>
-                      <Button size="sm" variant="ghost" className="text-white hover:bg-white/10" loading={busy === `d${r.id}`} onClick={() => act(`d${r.id}`, () => api(`/api/v1/huddles/requests/${r.id}`, { method: "POST", json: { approve: false } }))}>
-                        Decline
-                      </Button>
+                      {r.wasRemoved && !isHost ? null : (
+                        <>
+                          <Button size="sm" className="bg-mint text-navy hover:bg-mint/90" loading={busy === `a${r.id}`} onClick={() => act(`a${r.id}`, () => api(`/api/v1/huddles/requests/${r.id}`, { method: "POST", json: { approve: true } }))}>
+                            Accept
+                          </Button>
+                          <Button size="sm" variant="ghost" className="text-white hover:bg-white/10" loading={busy === `d${r.id}`} onClick={() => act(`d${r.id}`, () => api(`/api/v1/huddles/requests/${r.id}`, { method: "POST", json: { approve: false } }))}>
+                            Decline
+                          </Button>
+                        </>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -512,6 +531,16 @@ export function HuddleRoom({
               <MenuItem onSelect={() => setReportOpen(true)}>
                 <Flag className="size-4" aria-hidden /> Report a problem
               </MenuItem>
+              {isHost && others.length ? (
+                <MenuItem
+                  onSelect={() => {
+                    setRemovedNote(null);
+                    setRemoveOpen(true);
+                  }}
+                >
+                  <UserMinus className="size-4" aria-hidden /> Remove someone
+                </MenuItem>
+              ) : null}
               {isHost ? (
                 <MenuItem destructive onSelect={() => setConfirmEnd(true)}>
                   <X className="size-4" aria-hidden /> End Huddle for everyone
@@ -533,6 +562,11 @@ export function HuddleRoom({
         This Huddle is temporary. When the last person leaves, the chat disappears. Save anything worth keeping — it becomes your Creative Material.
       </p>
 
+      {removedNote ? (
+        <p role="status" className="mt-2 px-4 text-sm text-ink sm:px-0">
+          {removedNote}
+        </p>
+      ) : null}
       {savedMoment ? (
         <p role="status" className="mt-2 px-4 text-sm text-ink sm:px-0">
           Saved to your Creative Space.{" "}
@@ -556,6 +590,18 @@ export function HuddleRoom({
       </Dialog>
       <PreserveDialog key={preserveText === null ? "closed" : `open:${preserveText}`} huddleId={huddleId} text={preserveText} onClose={() => setPreserveText(null)} />
       <ReportDialog huddleId={huddleId} open={reportOpen} onOpenChange={setReportOpen} participants={joined.filter((p) => p.creator_id !== me.id).map((p) => ({ id: p.creator_id, name: p.creators?.display_name ?? "Creator" }))} />
+      {removeOpen ? (
+        <RemoveDialog
+          huddleId={huddleId}
+          people={others}
+          onClose={() => setRemoveOpen(false)}
+          onRemoved={(name) => {
+            setRemoveOpen(false);
+            setRemovedNote(`${name} was removed. They can only come back if you let them.`);
+            void refresh();
+          }}
+        />
+      ) : null}
       <ConfirmDialog
         open={confirmEnd}
         onOpenChange={setConfirmEnd}
@@ -749,6 +795,56 @@ function PreserveDialog({ huddleId, text, onClose }: { huddleId: string; text: s
             </div>
           </form>
         )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Host only: pick one person and remove them. The Huddle carries on for everyone else. */
+function RemoveDialog({ huddleId, people, onClose, onRemoved }: { huddleId: string; people: Array<{ id: string; name: string }>; onClose: () => void; onRemoved: (name: string) => void }) {
+  // With one other person there is nobody to choose between.
+  const [who, setWho] = useState(people.length === 1 ? people[0].id : "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const person = people.find((p) => p.id === who); // gone from the list if they leave meanwhile
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent title="Remove someone" description="They leave at once and stop seeing the chat. The Huddle carries on for everyone else.">
+        <form
+          className="space-y-4"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!person) return;
+            setBusy(true);
+            setError(null);
+            try {
+              await api(`/api/v1/huddles/${huddleId}/remove`, { method: "POST", json: { creatorId: person.id } });
+              onRemoved(person.name);
+            } catch (err) {
+              setError(errorMessage(err));
+              setBusy(false);
+            }
+          }}
+        >
+          <Field label="Who should leave?" htmlFor="remove-who" error={error}>
+            <Select id="remove-who" value={person ? who : ""} onChange={(e) => setWho(e.target.value)}>
+              <option value="">Choose a person</option>
+              {people.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="danger" loading={busy} disabled={!person}>
+              Remove
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );

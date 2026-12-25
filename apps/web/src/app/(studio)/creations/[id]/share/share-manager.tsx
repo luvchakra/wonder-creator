@@ -1,5 +1,6 @@
 "use client";
 import type { ShareView } from "@wonder/creator-studio";
+import type { LivePublication } from "@wonder/creator-studio/publish";
 import { Badge, Button, ConfirmDialog, Field, Input, Select, Switch } from "@wonder/ui";
 import { Check, Copy, Link2, UserRound } from "lucide-react";
 import Link from "next/link";
@@ -20,7 +21,7 @@ function expiresAt(days: string): string | null {
   return days ? new Date(Date.now() + Number(days) * 86400_000).toISOString() : null;
 }
 
-export function ShareManager({ artifact, versions, initialShares }: { artifact: { id: string; title: string; isPublic: boolean; archived: boolean }; versions: Version[]; initialShares: ShareView[] }) {
+export function ShareManager({ artifact, versions, initialShares }: { artifact: { id: string; title: string; isPublic: boolean; live: LivePublication | null; archived: boolean }; versions: Version[]; initialShares: ShareView[] }) {
   const [shares, setShares] = useState(initialShares);
   const [revoking, setRevoking] = useState<ShareView | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -37,7 +38,7 @@ export function ShareManager({ artifact, versions, initialShares }: { artifact: 
       <BackLink home={`/creations/${artifact.id}`} homeLabel={artifact.title} />
       <h1 className="mt-2 font-display text-[28px] leading-tight text-ink">Share</h1>
       <p className="mt-1 text-[15px] text-ink-muted">
-        {artifact.isPublic ? "This Creation is public on your profile." : "This Creation is private."} Links and shares below show only the Creation itself, never your source material.
+        {artifact.live?.visibility === "public" ? "This Creation is published on a public page." : artifact.live ? "This Creation is published: anyone with its link can open it." : artifact.isPublic ? "This Creation is public on your profile." : "This Creation is private."} Links and shares below show only the Creation itself, never your source material.
       </p>
       <p className="mt-1 text-sm text-ink-muted">
         Sharing lets people open it. Sending it out to a platform is{" "}

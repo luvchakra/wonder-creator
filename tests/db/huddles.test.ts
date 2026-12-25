@@ -1,3 +1,4 @@
+import { wasRemoved } from "@wonder/creator-huddle/lifecycle";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   adminClient,
@@ -420,8 +421,44 @@ describe("host-only controls", () => {
     expectOk(await host.client.rpc("huddle_remove_participant", { p_huddle: h, p_creator: member.creatorId }));
     expect(await participant(h, member.creatorId)).toEqual({ role: "member", status: "left" });
     expectDenied(await member.client.rpc("huddle_enter", { p_huddle: h }), "42501");
+    // The app tells a removal from leaving by this stamp (`wasRemoved`), and the removed person can read their own.
+    const own = expectOk(await member.client.from("huddle_participants").select("status, left_at, last_seen_at").eq("huddle_id", h).eq("creator_id", member.creatorId).single());
+    expect(wasRemoved(own)).toBe(true);
     expect(expectOk(await member.client.from("huddle_messages").select("id").eq("huddle_id", h))).toHaveLength(0);
     expectOk(await host.client.rpc("huddle_end", { p_huddle: h }));
+  });
+
+  it("only the host can answer someone they removed, and their no is final for that huddle", async () => {
+    // Its own people, so the met-in-huddle counts below stay as they are.
+    const [boss, friend, removed] = await Promise.all([createTestCreator("rmHost"), createTestCreator("rmFriend"), createTestCreator("rmOut")]);
+    const h = await start(boss, "Host decides");
+    await admit(boss, friend, h);
+    await admit(boss, removed, h);
+    const ask = () => removed.client.rpc("huddle_request_join", { p_huddle: h });
+    const answer = (by: TestCreator, id: string, yes: boolean) => by.client.rpc("huddle_resolve_request", { p_request: id, p_approve: yes });
+
+    expectOk(await boss.client.rpc("huddle_remove_participant", { p_huddle: h, p_creator: removed.creatorId }));
+    const first = expectOk(await ask());
+    expectDenied(await answer(friend, first, true), "42501");
+    expectDenied(await answer(friend, first, false), "42501");
+    expect(await participant(h, removed.creatorId)).toEqual({ role: "member", status: "left" });
+
+    // The host lets them back: then leaving and returning is ordinary again, and a member may answer.
+    expectOk(await answer(boss, first, true));
+    expectOk(await removed.client.rpc("huddle_enter", { p_huddle: h }));
+    expectOk(await removed.client.rpc("huddle_leave", { p_huddle: h }));
+    const second = expectOk(await ask());
+    expectOk(await answer(friend, second, false)); // an ordinary no doesn't end it
+    const third = expectOk(await ask());
+    expectOk(await answer(friend, third, true));
+    expectOk(await removed.client.rpc("huddle_enter", { p_huddle: h }));
+
+    // Removed again: the earlier no doesn't count, the host's no after it does.
+    expectOk(await boss.client.rpc("huddle_remove_participant", { p_huddle: h, p_creator: removed.creatorId }));
+    const fourth = expectOk(await ask());
+    expectOk(await answer(boss, fourth, false));
+    expectDenied(await ask(), "42501");
+    expectOk(await boss.client.rpc("huddle_end", { p_huddle: h }));
   });
 
   it("the host can end the huddle; members met are recorded", async () => {

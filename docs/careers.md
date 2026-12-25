@@ -9,7 +9,7 @@ data.**
 
 | Address | What it shows |
 |---|---|
-| `/careers` | The open jobs linked to this career site (title, location, work mode, type, pay when given, skills), each linking to its page. No jobs → "No open positions right now". No key → "Careers isn't set up yet" (administrators see why). Unreachable → "unavailable", with Try again. Never sample jobs. |
+| `/careers` | The open jobs linked to this career site (title, location, work mode, type, pay when given, skills), each linking to its page. No jobs → "No open positions right now". No key → visitors see "No positions are listed right now"; administrators see "Careers isn't set up yet" and why. Unreachable → "unavailable", with Try again. Never sample jobs. |
 | `/careers/{id}` | The description (plain text, rendered as text), Share, the Apply form, schema.org `JobPosting` JSON-LD. A closed position → "This position is no longer open" + back to `/careers`. |
 | `/careers/status?t={token}` | The link in the applicant's email: job, company, status, applied and last update; Withdraw (confirmed) when allowed. `noindex`, `Referrer-Policy: no-referrer` (meta and header), disallowed in robots.txt. |
 

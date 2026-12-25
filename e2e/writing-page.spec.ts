@@ -110,6 +110,7 @@ test.describe("Preview", () => {
     // Back on the Writing page, the link is right there.
     await page.getByRole("link", { name: /^Back to / }).click();
     await expect(page).toHaveURL(new RegExp(`/creations/${art.id}/write$`));
-    await expect(page.getByRole("status").filter({ hasText: "Published" })).toContainText(`/p/${creator.handle}/lantern-${tag.toLowerCase()}`);
+    // The Context Line says "Published" too, so find the link's own line by its address.
+    await expect(page.getByRole("status").filter({ hasText: `/p/${creator.handle}/lantern-${tag.toLowerCase()}` })).toContainText("Published");
   });
 });

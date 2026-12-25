@@ -1,5 +1,5 @@
 "use client";
-import { currencyExponent, formatMinor, PAYMENT_STATUS_LABEL, toMinor, type PaymentStatus } from "@wonder/creator-payments/money";
+import { currencyExponent, formatMinor, PAYMENT_STATUS_LABEL, providerFor, toMinor, type PaymentStatus } from "@wonder/creator-payments/money";
 import { Badge, Button, Dialog, DialogContent, Field, Input, Textarea } from "@wonder/ui";
 import { useEffect, useState } from "react";
 import { stepUpErrorMessage, useStepUp } from "@/components/step-up";
@@ -7,21 +7,31 @@ import { api, errorMessage } from "@/lib/client";
 
 type Payment = { id: string; status: PaymentStatus; amount_minor: number; currency: string; refunded_minor: number; paid_at: string | null; provider: "stripe" | "razorpay" | null };
 
+type Connected = { stripe: boolean; razorpay: boolean };
+
 const PROVIDER = { stripe: "Stripe", razorpay: "Razorpay" } as const;
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
 /**
  * A licence fee's payment, in place: the licensee pays on Stripe's or Razorpay's own page; the owner can copy a link
  * for a licensee who isn't on Wonder Creator, and refund (password asked again). Status is what the provider confirmed.
+ * With no provider connected for the fee's currency the fee stays as a term and nothing to press is offered.
  */
 export function LicencePayment({ licenseId, role, fee }: { licenseId: string; role: "owner" | "licensee"; fee: { amount: number; currency: string } }) {
   const [payments, setPayments] = useState<Payment[] | null>(null);
+  const [connected, setConnected] = useState<Connected | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refundOpen, setRefundOpen] = useState(false);
 
-  const load = () => api<{ payments: Payment[] }>(`/api/v1/payments?licenseId=${licenseId}`).then((r) => setPayments(r.payments)).catch(() => setPayments([]));
+  const load = () =>
+    api<{ payments: Payment[]; connected: Connected }>(`/api/v1/payments?licenseId=${licenseId}`)
+      .then((r) => {
+        setConnected(r.connected);
+        setPayments(r.payments);
+      })
+      .catch(() => setPayments([]));
   useEffect(() => {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -29,6 +39,9 @@ export function LicencePayment({ licenseId, role, fee }: { licenseId: string; ro
 
   const settled = payments?.find((p) => p.status === "paid" || p.status === "partially_refunded" || p.status === "refunded");
   const amount = settled ? formatMinor(settled.amount_minor, settled.currency) : formatMinor(toMinor(fee.amount, fee.currency), fee.currency);
+
+  const canPay = !settled && !!connected && providerFor(fee.currency, connected) !== null;
+  const canRefund = !!settled?.provider && !!connected?.[settled.provider];
 
   async function checkout(): Promise<string | null> {
     setBusy(true);
@@ -55,10 +68,10 @@ export function LicencePayment({ licenseId, role, fee }: { licenseId: string; ro
           {settled.paid_at && settled.status === "paid" ? ` · ${day(settled.paid_at)}` : ""}
         </Badge>
       ) : (
-        <span className="text-ink-muted">Not paid yet</span>
+        <span className="text-ink-muted">{connected && !canPay ? "Online payment isn't connected" : "Not paid yet"}</span>
       )}
       {settled?.provider ? <span className="text-ink-subtle">via {PROVIDER[settled.provider]}</span> : null}
-      {!settled && role === "licensee" ? (
+      {canPay && role === "licensee" ? (
         <Button
           size="sm"
           loading={busy}
@@ -70,7 +83,7 @@ export function LicencePayment({ licenseId, role, fee }: { licenseId: string; ro
           Pay {amount}
         </Button>
       ) : null}
-      {!settled && role === "owner" ? (
+      {canPay && role === "owner" ? (
         <Button
           size="sm"
           variant="secondary"
@@ -85,7 +98,7 @@ export function LicencePayment({ licenseId, role, fee }: { licenseId: string; ro
           Copy payment link
         </Button>
       ) : null}
-      {settled && role === "owner" && settled.refunded_minor < settled.amount_minor ? (
+      {settled && canRefund && role === "owner" && settled.refunded_minor < settled.amount_minor ? (
         <Button size="sm" variant="ghost" onClick={() => setRefundOpen(true)}>
           Refund…
         </Button>

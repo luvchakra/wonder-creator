@@ -14,7 +14,7 @@ type Filter = "all" | "in" | "out" | "expected";
  * Records from licenses carry the source's amount; the creator marks them received and adds notes. Their own entries
  * (brand income, costs, payouts) can be added and deleted. Nothing here moves money.
  */
-export function Ledger({ initial }: { initial: Row[] }) {
+export function Ledger({ initial, paymentsConnected }: { initial: Row[]; paymentsConnected: boolean }) {
   const [rows, setRows] = useState(initial);
   const [filter, setFilter] = useState<Filter>("all");
   const [adding, setAdding] = useState(false);
@@ -47,7 +47,10 @@ export function Ledger({ initial }: { initial: Row[] }) {
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="font-display text-[22px] leading-tight text-ink sm:text-[26px]">Business</h1>
-          <p className="text-[13px] text-ink-muted">What your work has earned and cost. Licence fees paid through Stripe or Razorpay settle here by themselves; add anything else yourself.</p>
+          <p className="text-[13px] text-ink-muted">
+            What your work has earned and cost.{" "}
+            {paymentsConnected ? "Licence fees paid online settle here by themselves; add anything else yourself." : "Licence fees appear here when a licence becomes active; mark them received yourself, and add anything else."}
+          </p>
         </div>
         <Button size="sm" className="shrink-0 whitespace-nowrap" onClick={() => setAdding(true)}>
           <Plus className="size-4" aria-hidden /> Add record

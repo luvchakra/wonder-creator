@@ -50,6 +50,23 @@ export const VISIBILITIES = ["private", "unlisted", "public"] as const;
 export type PublicationVisibility = (typeof VISIBILITIES)[number];
 export const VISIBILITY_LABEL: Record<PublicationVisibility, string> = { private: "Private", unlisted: "Anyone with the link", public: "Public on my page" };
 
+/** A Creation's page while others can open it: public, or by link only. Absent when never published, private or taken down. */
+export interface LivePublication {
+  visibility: "public" | "unlisted";
+  path: string;
+}
+
+/**
+ * What to call a Creation wherever its state shows. Publishing doesn't change the Creation's own status or privacy, so the
+ * live page decides first. Without one, "Public" is only true of finished work: a draft set to public still can't be seen.
+ */
+export function creationStanding(a: { status: string; privacy: string }, live: LivePublication | null | undefined, isOwner = true): { published: boolean; audience: "Public" | "Anyone with the link" | "Shared" | "Private" } {
+  const finished = a.status === "final" || a.status === "published";
+  const audience =
+    live?.visibility === "public" || (a.privacy === "public" && finished) ? "Public" : live ? "Anyone with the link" : a.privacy === "shared" || !isOwner ? "Shared" : "Private";
+  return { published: a.status !== "archived" && (!!live || a.status === "published"), audience };
+}
+
 export type PublicationTheme = "light" | "dark" | "paper" | "cinematic";
 
 /** How the work is experienced publicly (§5). Stored with each published revision. */
@@ -209,6 +226,30 @@ export function manifestFor(type: string, s: PublishedSnapshot, settings: Publis
     posterObjectId: s.media?.posterObjectId ?? undefined,
     descriptor: descriptorFor(type, experience, s),
   };
+}
+
+/**
+ * A frozen snapshot without some of its files, for a creator who deletes something and wants it off the page too. The
+ * words stay; a slide keeps its place while it still says something. `empty`: nothing is left worth a page.
+ */
+export function withoutObjects(s: PublishedSnapshot, objectIds: string[]): { snapshot: PublishedSnapshot; empty: boolean } {
+  const gone = new Set(objectIds);
+  const left = (id: string | null | undefined) => (id && !gone.has(id) ? id : null);
+  const out: PublishedSnapshot = { ...s, coverObjectId: left(s.coverObjectId) };
+  // Words set over a cover that's gone are set on paper.
+  if (s.look && s.look !== "paper" && !out.coverObjectId) out.look = "paper";
+  const list = <T>(rows: T[] | undefined) => (rows?.length ? rows : undefined);
+  out.slides = list(s.slides?.map((x) => ({ ...x, objectId: left(x.objectId) })).filter((x, i) => x.objectId || x.text.trim() || !s.slides![i]!.objectId));
+  out.images = list(s.images?.filter((x) => left(x.objectId)));
+  out.pictures = list(s.pictures?.filter((x) => left(x.objectId)));
+  if (s.media) out.media = left(s.media.objectId) ? { ...s.media, posterObjectId: left(s.media.posterObjectId) } : undefined;
+  if (s.voice) out.voice = left(s.voice.objectId) ? s.voice : null;
+  if (s.deck) {
+    const slides = s.deck.slides.map((x) => ({ ...x, objectId: left(x.objectId) })).filter((x) => x.objectId || x.title.trim() || x.body.trim());
+    out.deck = slides.length ? { ...s.deck, slides } : undefined;
+  }
+  out.blocks = list(s.blocks?.filter((b) => b.kind === "text" || left(b.objectId)).map((b) => (b.kind === "video" ? { ...b, posterObjectId: left(b.posterObjectId) } : b)));
+  return { snapshot: out, empty: !out.content.trim() && !out.slides && !out.images && !out.media && !out.voice };
 }
 
 /** A URL-safe slug from a title (Latin letters kept; other scripts fall back to "work"). */

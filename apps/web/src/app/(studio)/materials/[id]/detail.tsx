@@ -1,12 +1,13 @@
 "use client";
 import { RelativeTime } from "@/components/client-time";
-import { Badge, Button, ConfirmDialog, Dialog, DialogContent, ErrorState, Field, Input, Select, TagInput, Textarea, buttonClasses } from "@wonder/ui";
+import { Badge, Button, Dialog, DialogContent, ErrorState, Field, Input, Select, TagInput, Textarea, buttonClasses } from "@wonder/ui";
 import { Archive, Download, ExternalLink, FolderPlus, Lock, RotateCcw, Trash2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
+import { DeleteMaterialDialog, deleteMaterialPath } from "@/components/delete-material-dialog";
 import { autosaveLine, useAutosave } from "@/lib/use-autosave";
 import { VoiceEditor } from "@/components/audio/voice-editor";
 import { parseEdit, type Range } from "@/lib/audio-edit";
@@ -539,11 +540,11 @@ export function MaterialDetail({
         </DialogContent>
       </Dialog>
 
-      <ConfirmDialog
-        open={confirmDelete}
-        onOpenChange={setConfirmDelete}
-        destructive
+      <DeleteMaterialDialog
+        materialId={confirmDelete ? m.id : null}
+        onClose={() => setConfirmDelete(false)}
         busy={busy === "delete"}
+        error={error}
         title="Delete this material permanently?"
         body={
           usedIn.length
@@ -551,9 +552,9 @@ export function MaterialDetail({
             : "The original file and its details will be removed. This can't be undone. Archiving keeps it out of the way instead."
         }
         confirmLabel="Delete permanently"
-        onConfirm={() =>
+        onConfirm={(onPages) =>
           run("delete", async () => {
-            await api(`/api/v1/materials/${m.id}?confirm=true`, { method: "DELETE" });
+            await api(deleteMaterialPath(m.id, onPages), { method: "DELETE" });
             forget(`/materials/${m.id}`);
             router.replace("/materials?tab=ideas");
           })

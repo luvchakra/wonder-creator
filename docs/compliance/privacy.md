@@ -29,7 +29,7 @@ reviewed by counsel before launch, and the controller details below must be comp
 | Children | Art. 8 | §9 | Service is 18+: declaration at sign-up (`age_confirmation`); no tracking or targeted advertising of anyone |
 | Access / portability | Arts. 15, 20 | §11 | `GET /api/v1/account/export` — every table holding the creator's rows (`EXPORT_TABLES`), with a DB test that fails when a new `creator_id` table is neither exported nor excluded with a reason |
 | Correction | Art. 16 | §12 | Direct editing; `privacy_requests` kind `correction` for anything else |
-| Erasure | Art. 17 | §12 | Per-item delete everywhere; account deletion with step-up cascades all creator data and storage objects |
+| Erasure | Art. 17 | §12 | Per-item delete everywhere; account deletion with step-up cascades all creator data and storage objects; spaces shared with others are handed over or deleted, as the owner chooses |
 | Objection / restriction | Arts. 18, 21 | — | `privacy_requests` kind `objection` |
 | Nomination | — | §14 | `privacy_requests` kind `nomination` |
 | Grievance redressal | Art. 77 (complaint to SA) | §§8(10), 13 | `privacy_requests` kind `grievance`; Grievance Officer in the notice; Data Protection Board / supervisory authority named |
@@ -82,11 +82,11 @@ own address). To answer a request about one, find it by email (`select * from co
 export or delete the row, and set `handled_at` when answered. The daily retention run removes them after 12 months.
 
 ## Handling a privacy request (operator runbook)
-1. Requests appear in `privacy_requests` (status `received`, `due_at` set). Query open ones ordered by `due_at`.
+1. Requests appear in Settings › Privacy requests (platform administrators; docs/moderation.md), soonest due first. Each is
+   emailed to them when it comes in, with a daily reminder from a week before it is due.
 2. Verify the requester is the account holder (they filed it signed in; for nominations, verify the nominee's identity
    and authority out of band).
-3. Set `status = 'in_progress'` (service role); act; set `status = 'completed'` or `'rejected'` with a plain `response`.
-   Status changes are audited automatically and `closed_at` is stamped.
+3. Mark it in progress; act; then answer it there (done or declined) with a plain answer, which is final. Status changes are audited automatically and `closed_at` is stamped.
 4. Rejections must give the reason and how to complain (Data Protection Board / supervisory authority).
 
 ## Personal data breach procedure

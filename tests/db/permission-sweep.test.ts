@@ -15,14 +15,14 @@ const PUBLIC_FUNCTIONS = ["open_share_link", "public_creator_page", "public_crea
 
 /** Only the server's own key may call these: they carry secrets, move money or work across creators. */
 const SERVER_FUNCTIONS = [
-  "app_error_record", "app_error_resolve", "app_feedback_set_status", "byok_remove", "byok_secret", "byok_store", "byok_update", "careers_key_clear", "careers_key_secret", "careers_key_store", "carousel_seed",
+  "account_hand_over_spaces", "app_error_record", "app_error_resolve", "app_feedback_set_status", "byok_remove", "byok_secret", "byok_store", "byok_update", "careers_key_clear", "careers_key_secret", "careers_key_store", "carousel_seed",
   "huddle_cleanup_stale", "image_generation_cache_hit", "payment_apply_event", "payment_order_attach", "payment_refund_attach",
-  "platform_connection_clear", "platform_connection_store", "platform_connection_values", "rate_limit_hit", "run_reconciliation", "run_retention",
-  "source_secret_read", "source_secret_store", "stale_search_subjects",
+  "platform_connection_clear", "platform_connection_store", "platform_connection_values", "published_files_released", "rate_limit_hit", "run_reconciliation", "run_retention",
+  "source_secret_read", "source_secret_store", "stale_search_subjects", "step_up_code_drop", "step_up_code_store", "step_up_code_use",
 ];
 
 /** Tables no browser session may read at all, not even about itself. */
-const SERVER_TABLES = ["app_errors", "careers_connection", "contact_messages", "payment_events", "platform_connections", "rate_limit_counters", "reconciliation_exceptions", "reconciliation_runs", "source_connection_secrets"];
+const SERVER_TABLES = ["app_errors", "careers_connection", "contact_messages", "payment_events", "platform_connections", "rate_limit_counters", "reconciliation_exceptions", "reconciliation_runs", "source_connection_secrets", "step_up_codes"];
 
 interface Column { type?: string; format?: string; enum?: string[] }
 interface Spec {

@@ -152,12 +152,16 @@ function useClearOfPrimaryActions(active: boolean, panel: React.RefObject<HTMLDi
     measure();
     window.addEventListener("scroll", measure, { passive: true, capture: true });
     window.addEventListener("resize", measure);
-    // Pages change under a persistent player: look again every few seconds, not while the tab is hidden.
+    // Pages change under a persistent player: look again as soon as content arrives (a slow page replacing its
+    // placeholder), and every few seconds for what moves without it. Not while the tab is hidden.
+    const arrivals = new MutationObserver((changes) => changes.some((c) => !panel.current?.contains(c.target)) && measure());
+    arrivals.observe(document.body, { childList: true, subtree: true });
     const poll = setInterval(() => document.visibilityState === "visible" && measure(), 2500);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", measure, { capture: true });
       window.removeEventListener("resize", measure);
+      arrivals.disconnect();
       clearInterval(poll);
     };
   }, [active, panel, side, centre]);

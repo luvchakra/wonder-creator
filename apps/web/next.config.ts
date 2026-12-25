@@ -130,6 +130,14 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // The links in sign-up and password reset emails carry a one-time token: never sent on, never indexed.
+        source: "/auth/confirm",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      {
         // Embeds of private links the creator made embeddable (the page checks that): framable by https sites,
         // and the link token is never sent on as a referrer.
         source: "/embed/:token",

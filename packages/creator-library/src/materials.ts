@@ -220,11 +220,15 @@ export async function setMaterialTags(db: Db, creatorId: string, materialId: str
   }
 }
 
-/** Permanent delete (a destructive action: the UI confirms and the API requires confirm=true). Returns its file's id. */
-export async function deleteMaterial(db: Db, id: string): Promise<string | null> {
+/**
+ * Permanent delete (a destructive action: the UI confirms and the API requires confirm=true). Returns the id of the file
+ * deleted with it. `keepFile`: a published page still shows the file, so only the Material goes.
+ */
+export async function deleteMaterial(db: Db, id: string, { keepFile = false }: { keepFile?: boolean } = {}): Promise<string | null> {
   const m = must(await db.from("creative_materials").select("id, storage_object_id").eq("id", id).maybeSingle());
   const res = await db.from("creative_materials").delete().eq("id", id);
   if (res.error) throw fromDbError(res.error);
+  if (keepFile) return null;
   if (m.storage_object_id) {
     const obj = await db.from("storage_objects").select("bucket, path").eq("id", m.storage_object_id).maybeSingle();
     if (obj.data) {

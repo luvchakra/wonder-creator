@@ -21,7 +21,8 @@ export function AppNav({ me }: { me: { name: string; handle: string | null; avat
   const strip = useContextStrip();
 
   async function signOut() {
-    // Books kept on this device for fast opening go with the session.
+    // Books kept on this device for fast opening go with the session. Unsaved recordings stay, for this account only
+    // (lib/kept-recordings.ts): this device has the one copy.
     await clearBookCache();
     await fetch("/auth/sign-out", { method: "POST" });
     router.replace("/sign-in");

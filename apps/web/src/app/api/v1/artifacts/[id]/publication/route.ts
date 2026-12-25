@@ -1,6 +1,8 @@
 import { publicationFor, publicationStats, publishCreation, unpublishCreation, updatePublishedWork } from "@wonder/creator-studio";
 import { mediaLink } from "@wonder/core/server";
+import { after } from "next/server";
 import { readJson, requireUuid, withApi } from "@/lib/api";
+import { releaseKeptFiles } from "@/lib/published-files";
 
 /**
  * CreatorPublish for one Creation (docs/creator-publish.md).
@@ -20,11 +22,16 @@ export const GET = withApi<{ id: string }>(async ({ db }, { id }) => {
   };
 });
 
-export const POST = withApi<{ id: string }>(async ({ db, creatorId, req }, { id }) => ({ publication: await publishCreation(db, creatorId, requireUuid(id, "Creation"), await readJson(req)) }), { rateLimit: 20 });
+export const POST = withApi<{ id: string }>(async ({ db, creatorId, req }, { id }) => {
+  const publication = await publishCreation(db, creatorId, requireUuid(id, "Creation"), await readJson(req));
+  after(() => releaseKeptFiles(creatorId));
+  return { publication };
+}, { rateLimit: 20 });
 
 export const PATCH = withApi<{ id: string }>(async ({ db, req }, { id }) => ({ publication: await updatePublishedWork(db, requireUuid(id, "Creation"), await readJson(req)) }), { rateLimit: 60 });
 
-export const DELETE = withApi<{ id: string }>(async ({ db }, { id }) => {
+export const DELETE = withApi<{ id: string }>(async ({ db, creatorId }, { id }) => {
   await unpublishCreation(db, requireUuid(id, "Creation"));
+  after(() => releaseKeptFiles(creatorId));
   return { ok: true };
 });

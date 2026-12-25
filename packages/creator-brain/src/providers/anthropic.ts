@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { DomainError } from "@wonder/core";
+import { DomainError, log } from "@wonder/core";
 import { z } from "zod";
 import type {
   ContentPart,
@@ -80,8 +80,58 @@ function toMessages(messages: ModelMessage[]): BetaMessageParam[] {
   return messages.map((m) => ({ role: m.role, content: toBlocks(m.content) }));
 }
 
+type JsonNode = Record<string, unknown>;
+
+/** Limits Anthropic's structured outputs refuse with a 400, in words the model can follow; zod still enforces them. */
+const LIMIT_WORDS: Record<string, (v: unknown) => string> = {
+  minItems: (v) => `At least ${v} entries.`,
+  maxItems: (v) => `At most ${v} entries.`,
+  minimum: (v) => `At least ${v}.`,
+  maximum: (v) => `At most ${v}.`,
+  exclusiveMinimum: (v) => `More than ${v}.`,
+  exclusiveMaximum: (v) => `Less than ${v}.`,
+  multipleOf: (v) => `A multiple of ${v}.`,
+  uniqueItems: () => "No repeats.",
+};
+
+/**
+ * A JSON Schema the API accepts. It refuses the whole request over a list or number limit (only `minItems` 0 or 1 is
+ * allowed) or `oneOf`, so limits move into the description. The SDK's own `transformJSONSchema` isn't used because it
+ * also turns `enum` and `const`, which the API does enforce, into prose.
+ */
+export function anthropicSchema(node: JsonNode): JsonNode {
+  const out: JsonNode = {};
+  const words: string[] = [];
+  const each = (v: unknown) => Object.fromEntries(Object.entries(v as Record<string, JsonNode>).map(([k, s]) => [k, anthropicSchema(s)]));
+  for (const [k, v] of Object.entries(node)) {
+    if (k === "$schema") continue;
+    if (k === "properties" || k === "$defs" || k === "definitions") out[k] = each(v);
+    else if (k === "items") out[k] = anthropicSchema(v as JsonNode);
+    else if (k === "anyOf" || k === "oneOf") out.anyOf = (v as JsonNode[]).map(anthropicSchema);
+    else if (k === "allOf") out[k] = (v as JsonNode[]).map(anthropicSchema);
+    else if (k in LIMIT_WORDS) {
+      if (k === "minItems" && typeof v === "number") out[k] = Math.min(v, 1);
+      const implied = (k === "minItems" && (v as number) <= 1) || Math.abs(Number(v)) === Number.MAX_SAFE_INTEGER; // zod's .int() adds the latter
+      if (!implied) words.push(LIMIT_WORDS[k]!(v));
+    } else out[k] = v;
+  }
+  if (out.type === "object") out.additionalProperties = false;
+  if (words.length) out.description = [out.description, ...words].filter(Boolean).join(" ");
+  return out;
+}
+
+/** Why a call failed, for operators. A 400's message is logged only when it is about our own schema, never content. */
+function logApiError(e: unknown): void {
+  if (!(e instanceof Anthropic.APIError)) return;
+  const inner = (e.error as { error?: { type?: string; message?: string } } | undefined)?.error;
+  const message = inner?.message ?? "";
+  const safe = e.status !== 400 || message.startsWith("output_config");
+  log("warn", "provider.http_error", { provider: "anthropic", status: e.status ?? null, reason: inner?.type ?? "", ...(safe ? { message: message.slice(0, 240) } : {}) });
+}
+
 function mapError(e: unknown): DomainError {
   if (e instanceof DomainError) return e;
+  logApiError(e);
   if (e instanceof Anthropic.RateLimitError) {
     return new DomainError("provider_unavailable", "CreativeMind is busy right now. Please try again in a moment.", { cause: e });
   }
@@ -134,6 +184,8 @@ export class AnthropicProvider implements CreativeModelProvider {
     if (msg.stop_reason === "refusal") {
       throw new DomainError("provider_failed", "CreativeMind can't help with that particular request. Try rephrasing or choosing different material.");
     }
+    // A reply cut off at the token cap fails to parse; say so for operators (never the content).
+    if (msg.stop_reason && msg.stop_reason !== "end_turn") log("warn", "provider.finish_reason", { provider: "anthropic", finishReason: msg.stop_reason, outputTokens: msg.usage.output_tokens });
     const text = msg.content
       .filter((b): b is Anthropic.Beta.Messages.BetaTextBlock => b.type === "text")
       .map((b) => b.text)
@@ -171,8 +223,7 @@ export class AnthropicProvider implements CreativeModelProvider {
   }
 
   async structured<T>(input: StructuredInput<T>): Promise<StructuredOutput<T>> {
-    const schema = z.toJSONSchema(input.schema, { target: "draft-7" }) as Record<string, unknown>;
-    delete schema.$schema;
+    const schema = anthropicSchema(z.toJSONSchema(input.schema, { target: "draft-7" }) as JsonNode);
     try {
       const params = this.params(input);
       const stream = this.client.beta.messages.stream({
@@ -184,10 +235,14 @@ export class AnthropicProvider implements CreativeModelProvider {
       try {
         parsed = JSON.parse(out.text);
       } catch (e) {
+        log("warn", "provider.structured_invalid", { provider: "anthropic", task: input.task, reason: "not_json", length: out.text.length });
         throw new DomainError("provider_failed", "CreativeMind returned something unexpected. Please try again.", { cause: e });
       }
       const result = input.schema.safeParse(parsed);
       if (!result.success) {
+        // Which fields broke the schema and how (paths and zod codes only, never the content).
+        const issues = result.error.issues.slice(0, 5).map((i) => `${i.path.join(".")}:${i.code}`);
+        log("warn", "provider.structured_invalid", { provider: "anthropic", task: input.task, reason: "schema", issues });
         throw new DomainError("provider_failed", "CreativeMind returned something unexpected. Please try again.", { cause: result.error });
       }
       return { value: result.data, usage: out.usage, model: out.model, provider: out.provider };

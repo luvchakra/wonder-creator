@@ -5,6 +5,7 @@ import { stepUpErrorMessage, useStepUp } from "@/components/step-up";
 import { COMMERCIAL_USE, commercialReadiness, commercialUseLabel, READINESS_NOTE } from "@wonder/creator-studio/commercial";
 import { EXPORT_FORMATS, exportFormatsFor } from "@wonder/creator-studio/exports";
 import { channelLabels } from "@wonder/creator-studio/licensing-options";
+import { creationStanding, type LivePublication } from "@wonder/creator-studio/publish";
 import { ARTIFACT_TYPES, actionsFor } from "@wonder/creator-studio/types";
 import type { OrnamentKey, WritingStyle } from "@wonder/creator-studio/pages";
 import type { PartContext } from "@wonder/creator-projects/parts-options";
@@ -36,7 +37,7 @@ import {
   cn,
   chipBase,
 } from "@wonder/ui";
-import { Check, ChevronRight, CircleAlert, Compass, Download, Eye, GitBranch, History, Layers, MoreHorizontal, PenLine, Radio, RotateCcw, Send, Share2, Shield, Sparkles, Trash2, Users, Wand2 } from "lucide-react";
+import { Check, ChevronRight, CircleAlert, Compass, Download, ExternalLink, Eye, GitBranch, History, Layers, MoreHorizontal, PenLine, Radio, RotateCcw, Send, Share2, Shield, Sparkles, Trash2, Users, Wand2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -99,6 +100,8 @@ export function ArtifactView(props: {
   /** DejaVu chips (docs/moments-dejavu.md §10). */
   dejavu?: React.ReactNode;
   artifact: { id: string; title: string; description: string | null; status: string; privacy: string; artifact_type: string; current_version_id: string | null; created_at: string; updated_at: string; featured_on_profile: boolean };
+  /** Its page, while others can open it. */
+  live: LivePublication | null;
   typeLabel: string;
   isOwner: boolean;
   /** The owner or a collaborator (comment, propose or edit). */
@@ -147,7 +150,8 @@ export function ArtifactView(props: {
     }
   }
 
-  const statusLabel = a.status === "draft" ? "In Progress" : a.status === "in_review" ? "In Review" : a.status === "final" ? "Completed" : a.status === "published" ? "Published" : a.status === "archived" ? "Archived" : a.status;
+  const standing = creationStanding(a, props.live, isOwner);
+  const statusLabel = standing.published ? "Published" : a.status === "draft" ? "In Progress" : a.status === "in_review" ? "In Review" : a.status === "final" ? "Completed" : a.status === "archived" ? "Archived" : a.status;
   const suggestion = props.quality?.suggestions.find((x) => x.title || x.detail);
   const isScript = /Film|Script|Screenplay|Trailer|Dialogue/.test(props.typeLabel);
   // Finished work leads with sharing; work in progress leads with continuing (interaction-minimalism §24).
@@ -158,7 +162,6 @@ export function ArtifactView(props: {
   const words = current?.content?.trim() ?? "";
   const continueLabel = props.workPage === "write" ? "Continue writing" : props.workPage === "audio" ? "Continue recording" : props.workPage === "image" ? "Edit the pictures" : "Continue Creating";
   const showPreview = props.workPage === "write" && !!words;
-  const privacyLabel = a.privacy === "public" ? "Public" : a.privacy === "shared" ? "Shared" : "Private";
   const [partSheet, setPartSheet] = useState<PartOther | null>(null);
   const [downloadOpen, setDownloadOpen] = useState(false);
 
@@ -220,7 +223,17 @@ export function ArtifactView(props: {
         <p className="text-[13px] text-ink-muted">
           {props.workPage === "write" ? "" : `${props.typeLabel} · `}
           {current ? `v${current.version_number} · ` : ""}
-          <span className={cn(finished && "text-success-ink")}>{statusLabel}</span> · {privacyLabel}
+          {/* Published: the word is the way to the page people see. */}
+          {props.live ? (
+            <a href={props.live.path} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-1 font-medium text-success-ink hover:underline">
+              {statusLabel} · {standing.audience} <ExternalLink className="size-3.5" aria-hidden />
+              <span className="sr-only">(open its page)</span>
+            </a>
+          ) : (
+            <>
+              <span className={cn((finished || standing.published) && "text-success-ink")}>{statusLabel}</span> · {standing.audience}
+            </>
+          )}
         </p>
         <Menu>
           <MenuTrigger className={buttonClasses({ variant: "ghost", size: "sm", className: "-my-2 px-2.5" })} aria-label="More actions">
@@ -497,14 +510,14 @@ export function ArtifactView(props: {
 
       {isOwner ? (
         <>
-          <ShareDialog key={shareOpen ? "open" : "closed"} open={shareOpen} onOpenChange={setShareOpen} artifact={a} onSave={patch} />
+          <ShareDialog key={shareOpen ? "open" : "closed"} open={shareOpen} onOpenChange={setShareOpen} artifact={a} live={props.live} onSave={patch} />
           <ConfirmDialog
             open={deleteOpen}
             onOpenChange={setDeleteOpen}
             destructive
             busy={busy}
             title="Delete this Creation permanently?"
-            body="All versions, lineage and rights records for this Creation will be removed. Your source material stays safe. This can't be undone."
+            body="All versions, lineage and rights records for this Creation will be removed, and its published page if it has one. Your source material stays safe. This can't be undone."
             confirmLabel="Delete permanently"
             onConfirm={async () => {
               setBusy(true);
@@ -628,11 +641,13 @@ function ShareDialog({
   open,
   onOpenChange,
   artifact,
+  live,
   onSave,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   artifact: { id: string; privacy: string; status: string; featured_on_profile: boolean };
+  live: LivePublication | null;
   onSave: (b: Record<string, unknown>) => Promise<void>;
 }) {
   const [pub, setPub] = useState(artifact.privacy === "public");
@@ -643,6 +658,14 @@ function ShareDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title="Share" description="Choose who can see this Creation. Private by default.">
         <div className="space-y-4">
+          {live ? (
+            <p className="text-sm text-ink-muted">
+              <span className="font-medium text-success-ink">Published</span>: {live.visibility === "public" ? "anyone can open its page" : "anyone with the link can open its page"}, whatever you choose here.{" "}
+              <Link href={`/creations/${artifact.id}/publish`} className="inline-flex min-h-11 items-center font-medium text-accent-ink hover:underline">
+                Change or unpublish
+              </Link>
+            </p>
+          ) : null}
           <label className="flex items-center justify-between gap-4">
             <span>
               <span className="block font-medium text-ink">Mark as final</span>

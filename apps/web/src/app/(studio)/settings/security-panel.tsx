@@ -2,24 +2,26 @@
 import { passwordProblem } from "@wonder/core";
 import { Button, Field, Input } from "@wonder/ui";
 import { KeyRound, ShieldCheck } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, errorMessage } from "@/lib/client";
+import { stepUpErrorMessage, useStepUp } from "@/components/step-up";
+import { api } from "@/lib/client";
 import { createClient } from "@/lib/supabase/client";
 
 type Factor = { id: string; friendly_name?: string | null; status: string; created_at: string };
 
 /**
- * Sign-in & security: change password (current one required) and two-step verification with an authenticator app
+ * Sign-in & security: change password (current one required; an emailed code for someone who has none) and two-step verification with an authenticator app
  * (TOTP). Turning two-step verification off needs a verified session (aal2), which the auth server enforces.
  */
-export function SecurityPanel({ email }: { email: string | null }) {
+export function SecurityPanel({ email, hasPassword }: { email: string | null; hasPassword: boolean }) {
   return (
     <section aria-labelledby="signin-security" className="space-y-3">
       <h3 id="signin-security" className="text-sm font-medium text-ink">
         Sign-in & security
       </h3>
       <TwoStep />
-      <ChangePassword email={email} />
+      <ChangePassword email={email} hasPassword={hasPassword} />
     </section>
   );
 }
@@ -131,25 +133,32 @@ function TwoStep() {
   );
 }
 
-function ChangePassword({ email }: { email: string | null }) {
+function ChangePassword({ email, hasPassword }: { email: string | null; hasPassword: boolean }) {
+  const router = useRouter();
+  const stepUp = useStepUp();
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const verb = hasPassword ? "Change password" : "Set a password";
   async function save() {
     const problem = passwordProblem(next, { email });
     if (problem) return setMsg({ ok: false, text: problem });
     setBusy(true);
     setMsg(null);
     try {
-      await api("/api/v1/account/password", { method: "POST", json: { current, next } });
-      setMsg({ ok: true, text: "Password changed." });
+      const send = (proof?: string) => api("/api/v1/account/password", { method: "POST", json: { current: proof, next } });
+      // The current password is a field here; only someone without one is asked separately, for the emailed code.
+      await (hasPassword ? send(current) : stepUp.run(send));
+      setMsg({ ok: true, text: hasPassword ? "Password changed." : "Password set. You can sign in with it or with Google." });
       setCurrent("");
       setNext("");
       setOpen(false);
+      if (!hasPassword) router.refresh();
     } catch (e) {
-      setMsg({ ok: false, text: errorMessage(e) });
+      const text = stepUpErrorMessage(e);
+      setMsg(text ? { ok: false, text } : null);
     } finally {
       setBusy(false);
     }
@@ -161,15 +170,17 @@ function ChangePassword({ email }: { email: string | null }) {
       </p>
       {open ? (
         <div className="mt-2 space-y-2">
-          <Field label="Current password" htmlFor="pw-current">
-            <Input id="pw-current" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
-          </Field>
+          {hasPassword ? (
+            <Field label="Current password" htmlFor="pw-current">
+              <Input id="pw-current" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+            </Field>
+          ) : null}
           <Field label="New password" htmlFor="pw-next" hint="At least 10 characters, with letters and numbers.">
             <Input id="pw-next" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
           </Field>
           <div className="flex gap-2">
-            <Button size="sm" loading={busy} onClick={() => void save()} disabled={!current || !next}>
-              Change password
+            <Button size="sm" loading={busy} onClick={() => void save()} disabled={(hasPassword && !current) || !next}>
+              {verb}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>
               Cancel
@@ -178,7 +189,7 @@ function ChangePassword({ email }: { email: string | null }) {
         </div>
       ) : (
         <Button size="sm" variant="secondary" className="mt-2" onClick={() => setOpen(true)}>
-          Change password
+          {verb}
         </Button>
       )}
       {msg ? (
@@ -186,6 +197,7 @@ function ChangePassword({ email }: { email: string | null }) {
           {msg.text}
         </p>
       ) : null}
+      {stepUp.dialog}
     </div>
   );
 }

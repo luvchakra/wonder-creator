@@ -9,6 +9,7 @@ import { imageSetOf } from "./image-options";
 import { audioSetOf, bedCredit } from "./audio-options";
 import { deckOf } from "./deck-options";
 import { outputModeOf } from "./working-set-options";
+import type { LivePublication } from "./publish-options";
 import { DEFAULT_OVERLAY, DEFAULT_TRANSFORM, type ImageTransform, type SlideOverlay } from "./carousel";
 import { TEMPLATE_IDS, mergeTemplateSettings, normalizeSections, resolveTemplateId, settingsFor, validateSettings, type CreatorPageTemplateId, type TemplateSettings } from "./creator-page-templates";
 import {
@@ -19,6 +20,7 @@ import {
   isPoem,
   manifestFor,
   slugify,
+  withoutObjects,
   type PageSection,
   type PublicBlock,
   type PublicRights,
@@ -246,7 +248,8 @@ export const publishSettingsSchema = z.object({
 });
 
 export const publishSchema = z.object({
-  visibility: z.enum(VISIBILITIES).default("public"),
+  /** Left out: a published work stays as visible as it was; a first publish is public. */
+  visibility: z.enum(VISIBILITIES).optional(),
   slug: z
     .string()
     .trim()
@@ -267,6 +270,14 @@ export interface PublicationView {
   revision: { number: number; publishedAt: string; versionNumber: number | null; manifest: PublicationManifest } | null;
   /** Newer versions saved since this revision was published ("Changes since publishing"). */
   newerVersions: number;
+}
+
+/** Which of these Creations have a page others can open right now, by Creation id (creation_publications decides). */
+export async function livePublications(db: Db, artifactIds: string[]): Promise<Record<string, LivePublication>> {
+  if (!artifactIds.length) return {};
+  const { data, error } = await db.rpc("creation_publications", { p_artifacts: artifactIds });
+  if (error) throw fromDbError(error);
+  return Object.fromEntries((data ?? []).map((r) => [r.artifact_id, { visibility: r.visibility as LivePublication["visibility"], path: r.path }]));
 }
 
 /** The creator's publication of a Creation (null when never published), and what could be published now. */
@@ -320,6 +331,7 @@ export async function publishCreation(db: Db, creatorId: string, artifactId: str
   if (a.status === "archived") throw new DomainError("validation", "Bring this Creation back from the archive to publish it.");
   const { data: existing } = await db.from("published_works").select("id, slug, settings, visibility, featured").eq("artifact_id", artifactId).maybeSingle();
   const settings: PublishSettings = { ...((existing?.settings as PublishSettings | null) ?? {}), ...(input.settings ?? {}) };
+  const visibility = input.visibility ?? (existing?.visibility as PublicationVisibility | undefined) ?? "public";
   const slug = await freeSlug(db, creatorId, input.slug ?? existing?.slug ?? slugify(a.title), existing?.id ?? null);
 
   const built = await buildSnapshot(db, artifactId, settings);
@@ -331,7 +343,7 @@ export async function publishCreation(db: Db, creatorId: string, artifactId: str
   if (!workId) {
     const ins = await db
       .from("published_works")
-      .insert({ artifact_id: artifactId, creator_id: creatorId, slug, visibility: input.visibility, featured: input.featured ?? false, settings: settings as never })
+      .insert({ artifact_id: artifactId, creator_id: creatorId, slug, visibility, featured: input.featured ?? false, settings: settings as never })
       .select("id")
       .single();
     if (ins.error) throw ins.error.code === "23505" ? new DomainError("conflict", "That address is taken. Choose another.") : fromDbError(ins.error);
@@ -359,7 +371,7 @@ export async function publishCreation(db: Db, creatorId: string, artifactId: str
   if (rev.error) throw fromDbError(rev.error);
   const up = await db
     .from("published_works")
-    .update({ current_revision_id: rev.data.id, slug, visibility: input.visibility, featured: input.featured ?? existing?.featured ?? false, settings: settings as never, unpublished_at: null })
+    .update({ current_revision_id: rev.data.id, slug, visibility, featured: input.featured ?? existing?.featured ?? false, settings: settings as never, unpublished_at: null })
     .eq("id", workId)
     .select("id");
   if (up.error) throw up.error.code === "23505" ? new DomainError("conflict", "That address is taken. Choose another.") : fromDbError(up.error);
@@ -417,6 +429,74 @@ export async function unpublishCreation(db: Db, artifactId: string): Promise<voi
   const res = await db.from("published_works").update({ unpublished_at: new Date().toISOString(), featured: false }).eq("artifact_id", artifactId).select("id");
   if (res.error) throw fromDbError(res.error);
   if (!res.data?.length) throw new DomainError("not_found", "This Creation isn't published.");
+}
+
+/** Where a Material shows publicly, and what taking it off would do to each page. */
+export interface MaterialPublicUses {
+  objectIds: string[];
+  pages: Array<{ workId: string; artifactId: string; title: string; /** Nothing else is on it, so it would come down. */ comesDown: boolean }>;
+  /** Moments on the Creator Page that show it. They keep their words when it's deleted. */
+  moments: number;
+}
+
+async function usesWithRevisions(db: Db, materialId: string) {
+  const { data, error } = await db.rpc("material_public_uses", { p_material: materialId });
+  if (error) throw fromDbError(error);
+  const found = data as unknown as { objectIds: string[]; workIds: string[]; moments: number };
+  if (!found.workIds.length) return { ...found, works: [] };
+  const res = await db
+    .from("published_works")
+    .select("id, artifact_id, creator_id, settings, artifacts!inner(artifact_type), published_revisions!published_works_current_revision_fk(version_id, manifest, snapshot, rights_snapshot, provenance_snapshot)")
+    .in("id", found.workIds);
+  if (res.error) throw fromDbError(res.error);
+  const works = res.data.flatMap((w) => {
+    const r = w.published_revisions;
+    return r ? [{ work: w, revision: r, ...withoutObjects(r.snapshot as unknown as PublishedSnapshot, found.objectIds) }] : [];
+  });
+  return { ...found, works };
+}
+
+/** The creator's published pages that show this Material (its file, or a slide's copy of it). */
+export async function materialPublicUses(db: Db, materialId: string): Promise<MaterialPublicUses> {
+  const { objectIds, works, moments } = await usesWithRevisions(db, materialId);
+  return { objectIds, moments, pages: works.map((w) => ({ workId: w.work.id, artifactId: w.work.artifact_id, title: w.snapshot.title, comesDown: w.empty })) };
+}
+
+/**
+ * Take a Material off every page that shows it: the same published words and choices, frozen again without it (revisions
+ * are immutable). A page with nothing else on it comes down, and so does one that can't be published again just now (a
+ * Room's song whose credits no longer hold): the creator asked for this to stop being public.
+ */
+export async function takeMaterialOffPages(db: Db, materialId: string): Promise<void> {
+  const { works } = await usesWithRevisions(db, materialId);
+  await Promise.all(
+    works.map(async ({ work, revision, snapshot, empty }) => {
+      if (empty) return unpublishCreation(db, work.artifact_id);
+      const last = await db.from("published_revisions").select("revision_number").eq("work_id", work.id).order("revision_number", { ascending: false }).limit(1).single();
+      if (last.error) throw fromDbError(last.error);
+      const number = last.data.revision_number + 1;
+      const manifest = manifestFor(work.artifacts.artifact_type, snapshot, (work.settings as PublishSettings | null) ?? {}, (revision.manifest as unknown as PublicationManifest).aspectRatio);
+      const rev = await db
+        .from("published_revisions")
+        .insert({
+          work_id: work.id,
+          artifact_id: work.artifact_id,
+          creator_id: work.creator_id,
+          revision_number: number,
+          version_id: revision.version_id,
+          manifest: manifest as never,
+          snapshot: snapshot as never,
+          rights_snapshot: revision.rights_snapshot as never,
+          provenance_snapshot: { ...(revision.provenance_snapshot as Record<string, unknown>), revisionNumber: number } as never,
+        })
+        .select("id")
+        .single();
+      if (rev.error?.code === "42501") return unpublishCreation(db, work.artifact_id);
+      if (rev.error) throw fromDbError(rev.error);
+      const up = await db.from("published_works").update({ current_revision_id: rev.data.id }).eq("id", work.id).select("id");
+      if (up.error) throw fromDbError(up.error);
+    }),
+  );
 }
 
 /** "Open a conversation about this" (§20): the creator's choice, linked from the public page. */

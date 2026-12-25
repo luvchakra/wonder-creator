@@ -8,6 +8,7 @@ import type { PlayAlong, PlayAlongTrack } from "@wonder/creator-projects/parts-o
 import { BackgroundMusicRow } from "./background-music";
 import { PlayAlongBar, PlayAlongWords } from "./play-along";
 import { clock, uploadRecording, useAudioRecorder } from "@/components/audio/use-recorder";
+import { useViewerId } from "@/components/viewer";
 import { api, errorMessage } from "@/lib/client";
 
 /**
@@ -185,6 +186,7 @@ type AudioPanelKept = (v: { id: string; version_number: number; content: string 
 
 function RecordBody({ artifactId, baseVersionId, words, onKept, onClose, track, lyrics }: RecordProps & { onClose: () => void }) {
   const router = useRouter();
+  const viewerId = useViewerId();
   const { state, seconds, levelRef, stop } = useAudioRecorder({ fallback: "write the words instead" });
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -209,8 +211,7 @@ function RecordBody({ artifactId, baseVersionId, words, onKept, onClose, track, 
     setError(null);
     setProgress(0);
     try {
-      const { materialId } = await uploadRecording(recorded, clientId.current, setProgress);
-      if (!materialId) throw new Error("We couldn't save the recording. Try again.");
+      const { materialId } = await uploadRecording(recorded, clientId.current, viewerId, setProgress);
       const r = await api<{ version: { id: string; version_number: number; content: string } }>(`/api/v1/artifacts/${artifactId}/audio`, {
         method: "POST",
         json: { materialId, seconds: recorded.seconds, content: words, baseVersionId },

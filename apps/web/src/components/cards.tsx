@@ -152,12 +152,15 @@ export interface ArtifactCardData {
   status: string;
   updated_at: string;
   coverUrl?: string | null;
+  /** Its page can be opened by others right now, whatever its own status says. */
+  live?: boolean;
 }
 
 const STATUS_LABEL: Record<string, string> = { draft: "In progress", in_review: "In review", final: "Final", published: "Published", archived: "Archived" };
 
 export function ArtifactCard({ a }: { a: ArtifactCardData }) {
   const def = artifactType(a.artifact_type);
+  const status = a.live && a.status !== "archived" ? "published" : a.status;
   return (
     <Link href={`/creations/${a.id}`} className="group block rounded-2xl focus-visible:outline-2">
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border-soft bg-surface shadow-[var(--shadow-card)] transition-shadow group-hover:shadow-[var(--shadow-lift)]">
@@ -171,8 +174,8 @@ export function ArtifactCard({ a }: { a: ArtifactCardData }) {
             <p className="absolute inset-x-3 bottom-3 line-clamp-2 font-display text-lg leading-tight text-navy">{a.title}</p>
           </div>
         )}
-        <Badge tone={a.status === "final" || a.status === "published" ? "success" : "neutral"} className="absolute left-2 top-2 bg-white/90">
-          {STATUS_LABEL[a.status] ?? a.status}
+        <Badge tone={status === "final" || status === "published" ? "success" : "neutral"} className="absolute left-2 top-2 bg-white/90">
+          {STATUS_LABEL[status] ?? status}
         </Badge>
       </div>
       <div className="mt-2 px-0.5">

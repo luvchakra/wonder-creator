@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { DomainError, fromDbError } from "@wonder/core";
 import type { Db } from "@wonder/db";
 import { z } from "zod";
-import { chooseProvider, providerByName, type PaymentsConfig } from "./router";
+import { chooseProvider, paymentsReadiness, providerByName, type PaymentsConfig } from "./router";
 import type { FetchLike, ProviderName } from "./providers/types";
 
 /**
@@ -40,6 +40,8 @@ export interface PaymentDeps {
 
 /** Opens (or reuses) the order for a licence and returns where to pay. Never charges twice: one live order per licence. */
 export async function openCheckout(deps: PaymentDeps, licenseId: string): Promise<{ orderId: string; checkoutUrl: string; provider: ProviderName }> {
+  // Nothing connected: refuse before an order is recorded.
+  if (!paymentsReadiness(deps.config).any) throw new DomainError("provider_unavailable", "Payments aren't connected.");
   const { data, error } = await deps.db.rpc("payment_order_open", { p_license: licenseId });
   if (error) throw dbError(error);
   const order = data as unknown as Order;

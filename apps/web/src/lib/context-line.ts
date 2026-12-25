@@ -1,9 +1,11 @@
 import "server-only";
 import { generateContextLine, type ContextFact, type ContextLineInput } from "@wonder/creator-brain";
 import { similarMaterials } from "@wonder/creator-library";
+import { creationStanding } from "@wonder/creator-studio/publish";
 import type { Db } from "@wonder/db";
 import { log } from "@wonder/core";
 import { providerFor } from "./brain";
+import { liveOf } from "./live-publications";
 
 /**
  * Server side of the Adaptive Context Line (docs/ui-redesign/ai-context-line.md §12–17). Facts come only from the
@@ -33,11 +35,13 @@ async function build(db: Db, creatorId: string, page: ContextLinePage, id: strin
     const q = db.from("artifacts").select("id, title, status, creator_id, updated_at, current_version_id").eq("creator_id", creatorId);
     const { data: a } = page === "home" ? await q.in("status", ["draft", "in_review"]).order("updated_at", { ascending: false }).limit(1).maybeSingle() : await q.eq("id", id ?? "").maybeSingle();
     if (!a) return null;
-    const [versions, edges, recent] = await Promise.all([
+    const [versions, edges, recent, live] = await Promise.all([
       db.from("artifact_versions").select("version_number, label, change_summary").eq("artifact_id", a.id).order("version_number", { ascending: false }).limit(2),
       db.from("lineage_edges").select("source_id").eq("target_type", "artifact").eq("target_id", a.id).eq("source_type", "material"),
       db.from("creative_materials").select("id, title, type").eq("creator_id", creatorId).order("created_at", { ascending: false }).limit(12),
+      liveOf(db, [a.id]),
     ]);
+    const standing = creationStanding({ status: a.status, privacy: "" }, live[a.id]);
     const linked = new Set((edges.data ?? []).map((e) => e.source_id));
     const unused = (recent.data ?? []).filter((m) => !linked.has(m.id) && m.title?.trim()).slice(0, 4);
     const [cur, prev] = versions.data ?? [];
@@ -49,7 +53,7 @@ async function build(db: Db, creatorId: string, page: ContextLinePage, id: strin
       recent_unused_materials: unused.map((m) => ({ untrusted: `${m.title} (${m.type})` })),
       creation_title: page === "home" ? untrusted(a.title) : null,
     });
-    return { input: { page, lifecycle: a.status, title: page === "home" ? null : a.title, facts }, signature: `${a.id}:${a.updated_at}:${[...linked].length}:${unused.map((m) => m.id).join(",")}` };
+    return { input: { page, lifecycle: standing.published ? "published" : a.status, title: page === "home" ? null : a.title, facts }, signature: `${a.id}:${a.updated_at}:${standing.published}:${[...linked].length}:${unused.map((m) => m.id).join(",")}` };
   }
   if (page === "material" && id) {
     const { data: m } = await db.from("creative_materials").select("id, title, type, understanding, updated_at, creator_id").eq("id", id).eq("creator_id", creatorId).maybeSingle();

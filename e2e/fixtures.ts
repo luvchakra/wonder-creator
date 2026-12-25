@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -144,6 +144,14 @@ export async function appErrorRow(row: Record<string, unknown>): Promise<void> {
   if (!res.ok) throw new Error(`appErrorRow: ${res.status} ${await res.text()}`);
 }
 
+/** Names of the files stored under a folder of the creators' media bucket, read as the server would. */
+export async function storedMediaNames(prefix: string): Promise<string[]> {
+  const headers = { apikey: SUPABASE_SECRET, authorization: `Bearer ${SUPABASE_SECRET}`, "content-type": "application/json" };
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/list/creator-media`, { method: "POST", headers, body: JSON.stringify({ prefix, limit: 100 }) });
+  if (!res.ok) throw new Error(`storedMediaNames: ${res.status} ${await res.text()}`);
+  return ((await res.json()) as Array<{ name: string }>).map((f) => f.name);
+}
+
 /** Create a confirmed auth user through the Supabase admin API (no UI). */
 export async function createAuthUser(name: string, fixedEmail?: string): Promise<Omit<Creator, "handle">> {
   if (!SUPABASE_SECRET) throw new Error("No Supabase secret key: set E2E_SUPABASE_SECRET_KEY or apps/web/.env.local SUPABASE_SECRET_KEY");
@@ -157,6 +165,38 @@ export async function createAuthUser(name: string, fixedEmail?: string): Promise
   if (!res.ok) throw new Error(`admin createUser failed: ${res.status} ${await res.text()}`);
   const user = (await res.json()) as { id: string };
   return { id: user.id, email, password: PASSWORD, name, firstName: name.split(" ")[0] };
+}
+
+/**
+ * Someone who joined without a password, as with Google, signed in on `page` and onboarded. (A user made directly by the
+ * admin API is given a random password; an invited one has none.)
+ */
+export async function newCreatorWithoutPassword(page: Page, name: string): Promise<{ id: string; email: string; name: string; handle: string }> {
+  const headers = { apikey: SUPABASE_SECRET, "content-type": "application/json" };
+  const email = `e2e-${uid()}@example.com`;
+  const link = async (type: "invite" | "recovery") => {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/generate_link`, { method: "POST", headers, body: JSON.stringify({ type, email, data: { display_name: name } }) });
+    if (!res.ok) throw new Error(`generate_link ${type}: ${res.status} ${await res.text()}`);
+    return (await res.json()) as { id: string; hashed_token: string };
+  };
+  const { id } = await link("invite");
+  const ok = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${id}`, { method: "PUT", headers, body: JSON.stringify({ email_confirm: true }) });
+  if (!ok.ok) throw new Error(`confirm failed: ${ok.status}`);
+  await page.goto(`/auth/confirm?token_hash=${(await link("recovery")).hashed_token}&type=recovery`);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL("**/reset-password");
+  const handle = uniqueHandle();
+  await acceptNoticeViaApi(page);
+  await onboardViaApi(page, { name, handle });
+  return { id, email, name, handle };
+}
+
+/** Test-only: the code the app would have emailed (docs/security.md, Step-up), put where the server keeps it. */
+export async function plantStepUpCode(userId: string, action: string, code: string): Promise<void> {
+  const hash = createHmac("sha256", SUPABASE_SECRET).update(`step-up:${userId}:${action}:${code}`).digest("hex");
+  const headers = { apikey: SUPABASE_SECRET, authorization: `Bearer ${SUPABASE_SECRET}`, "content-type": "application/json" };
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/step_up_code_store`, { method: "POST", headers, body: JSON.stringify({ p_user: userId, p_action: action, p_hash: hash }) });
+  if (!res.ok || (await res.json()) !== true) throw new Error("plantStepUpCode failed");
 }
 
 /** Sign in through the real sign-in form and wait until the app is loaded. */
@@ -569,4 +609,49 @@ export async function useMaterialInCreation(page: Page) {
   await page.evaluate(() => {
     location.hash = "use";
   });
+}
+
+/** Test-only: an account made by email sign-up that hasn't been confirmed (the local stack confirms new ones by itself). */
+export async function unconfirmedSignUp(email: string): Promise<{ email: string; password: string }> {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/generate_link`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_SECRET, "content-type": "application/json" },
+    body: JSON.stringify({ type: "signup", email, password: PASSWORD }),
+  });
+  if (!res.ok) throw new Error(`unconfirmedSignUp failed: ${res.status} ${await res.text()}`);
+  return { email, password: PASSWORD };
+}
+
+/** The app link in the newest matching message, from the local stack's mail catcher (path only, so it opens on the test's own address). */
+export async function linkFromEmail(to: string, subject: string): Promise<string> {
+  const mail = process.env.E2E_MAIL_URL ?? "http://127.0.0.1:54324";
+  let link = "";
+  await expect
+    .poll(async () => {
+      const found = (await (await fetch(`${mail}/api/v1/search?query=${encodeURIComponent(`to:"${to}" subject:"${subject}"`)}`)).json()) as { messages: Array<{ ID: string }> };
+      if (!found.messages[0]) return false;
+      const { HTML } = (await (await fetch(`${mail}/api/v1/message/${found.messages[0].ID}`)).json()) as { HTML: string };
+      const href = /href="([^"]*\/auth\/confirm[^"]*)"/.exec(HTML)?.[1];
+      if (href) {
+        const u = new URL(href.replaceAll("&amp;", "&"));
+        link = u.pathname + u.search;
+      }
+      return Boolean(link);
+    }, { message: `an email to ${to} with a link` })
+    .toBe(true);
+  return link;
+}
+
+/** Test-only: turn on two-step verification for an account; returns the authenticator secret. */
+export async function enrolTotp(c: { email: string; password: string }, codeFor: (secret: string) => string): Promise<string> {
+  const call = async <T>(path: string, body: unknown, token?: string): Promise<T> => {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, { method: "POST", headers: { apikey: SUPABASE_SECRET, "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error(`enrolTotp ${path}: ${res.status} ${await res.text()}`);
+    return (await res.json()) as T;
+  };
+  const { access_token: token } = await call<{ access_token: string }>("token?grant_type=password", { email: c.email, password: c.password });
+  const factor = await call<{ id: string; totp: { secret: string } }>("factors", { factor_type: "totp", friendly_name: "e2e" }, token);
+  const challenge = await call<{ id: string }>(`factors/${factor.id}/challenge`, {}, token);
+  await call(`factors/${factor.id}/verify`, { challenge_id: challenge.id, code: codeFor(factor.totp.secret) }, token);
+  return factor.totp.secret;
 }

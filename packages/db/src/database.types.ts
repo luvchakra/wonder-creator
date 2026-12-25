@@ -4222,15 +4222,28 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"storage_objects": {
+                },"step_up_codes": {
                   Row: {
-                    "bucket": string,"created_at": string,"creator_id": string,"declared_mime_type": string | null,"id": string,"mime_type": string,"original_filename": string | null,"path": string,"privacy": Database["public"]['Enums']["privacy_class"],"security_status": string,"sha256": string,"size_bytes": number
+                    "action": string,"code_hash": string,"expires_at": string,"sent_at": string,"tries": number,"user_id": string
                   }
                   Insert: {
-                    "bucket": string,"created_at"?: string,"creator_id": string,"declared_mime_type"?: string | null,"id"?: string,"mime_type": string,"original_filename"?: string | null,"path": string,"privacy"?: Database["public"]['Enums']["privacy_class"],"security_status"?: string,"sha256": string,"size_bytes": number
+                    "action": string,"code_hash": string,"expires_at"?: string,"sent_at"?: string,"tries"?: number,"user_id": string
                   }
                   Update: {
-                    "bucket"?: string,"created_at"?: string,"creator_id"?: string,"declared_mime_type"?: string | null,"id"?: string,"mime_type"?: string,"original_filename"?: string | null,"path"?: string,"privacy"?: Database["public"]['Enums']["privacy_class"],"security_status"?: string,"sha256"?: string,"size_bytes"?: number
+                    "action"?: string,"code_hash"?: string,"expires_at"?: string,"sent_at"?: string,"tries"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"storage_objects": {
+                  Row: {
+                    "bucket": string,"created_at": string,"creator_id": string,"declared_mime_type": string | null,"id": string,"kept_for_pages_at": string | null,"mime_type": string,"original_filename": string | null,"path": string,"privacy": Database["public"]['Enums']["privacy_class"],"security_status": string,"sha256": string,"size_bytes": number
+                  }
+                  Insert: {
+                    "bucket": string,"created_at"?: string,"creator_id": string,"declared_mime_type"?: string | null,"id"?: string,"kept_for_pages_at"?: string | null,"mime_type": string,"original_filename"?: string | null,"path": string,"privacy"?: Database["public"]['Enums']["privacy_class"],"security_status"?: string,"sha256": string,"size_bytes": number
+                  }
+                  Update: {
+                    "bucket"?: string,"created_at"?: string,"creator_id"?: string,"declared_mime_type"?: string | null,"id"?: string,"kept_for_pages_at"?: string | null,"mime_type"?: string,"original_filename"?: string | null,"path"?: string,"privacy"?: Database["public"]['Enums']["privacy_class"],"security_status"?: string,"sha256"?: string,"size_bytes"?: number
                   }
                   Relationships: [
                     {
@@ -4533,6 +4546,17 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"account_hand_over_spaces":
+{ Args: { "p_choices": Json,"p_creator": string }; Returns: number
+                           },
+"account_has_password":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"account_shared_spaces":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "community": boolean,"id": string,"people": Json,"people_count": number,"title": string
+            }[]
+                           },
 "act_on_license_request":
 { Args: { "p_action": string,"p_request": string }; Returns: {
               "artifact_id": string,
@@ -4830,6 +4854,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"creation_publications":
+{ Args: { "p_artifacts": (string)[] }; Returns: {
+              "artifact_id": string,"path": string,"visibility": string
+            }[]
+                           },
 "creator_page_preview":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -4993,6 +5022,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"material_public_uses":
+{ Args: { "p_material": string }; Returns: Json
+                           },
 "mix_note_add":
 { Args: { "p_at_ms": number,"p_body": string,"p_part"?: string,"p_project": string }; Returns: string
                            },
@@ -5218,6 +5250,11 @@ isOneToOne: false
               "creator_id": string,"decided_at": string,"decision": string,"name": string,"note": string
             }[]
                            },
+"published_files_released":
+{ Args: { "p_creator": string }; Returns: {
+              "bucket": string,"id": string,"path": string
+            }[]
+                           },
 "rate_limit_hit":
 { Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
                            },
@@ -5332,6 +5369,15 @@ isOneToOne: false
 { Args: { "p_creator"?: string,"p_limit"?: number }; Returns: {
               "creator_id": string,"subject_id": string,"subject_type": string
             }[]
+                           },
+"step_up_code_drop":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
+"step_up_code_store":
+{ Args: { "p_action": string,"p_hash": string,"p_user": string }; Returns: boolean
+                           },
+"step_up_code_use":
+{ Args: { "p_action": string,"p_hash": string,"p_user": string }; Returns: string
                            },
 "testimonial_decide":
 { Args: { "p_action": string,"p_id": string,"p_on_creator_page"?: boolean }; Returns: undefined
