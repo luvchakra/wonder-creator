@@ -198,7 +198,7 @@ export async function replyToConversation(db: Db, creatorId: string, conversatio
       if (c?.closed_at) throw new DomainError("forbidden", "This conversation is closed to new replies.");
       // A topic in a community takes posts from its members only (docs/communities.md).
       const { count } = await db.from("open_conversation_links").select("id", { count: "exact", head: true }).eq("conversation_id", conversationId).eq("kind", "project");
-      throw new DomainError("forbidden", count ? "Join the community to reply." : "You can't reply here.");
+      throw new DomainError("forbidden", count ? "Join the Creative Room to reply." : "You can't reply here.");
     }
     throw fromDbError(error);
   }

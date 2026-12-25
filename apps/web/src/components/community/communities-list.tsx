@@ -15,7 +15,7 @@ export function CommunitiesList({ title, items, pictures }: { title: string; ite
       <ul className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border-soft bg-surface/95 shadow-[var(--shadow-card)]">
         {items.map((c) => (
           <li key={c.id}>
-            <Link href={`/communities/${c.id}`} className="flex min-h-16 items-center gap-3 px-3 py-2.5 hover:bg-black/[0.02]">
+            <Link href={`/rooms/${c.id}`} className="flex min-h-16 items-center gap-3 px-3 py-2.5 hover:bg-black/[0.02]">
               <CommunityAvatar id={c.id} title={c.title} src={c.avatarObjectId ? pictures[c.avatarObjectId] : null} size={48} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-display text-[16.5px] leading-snug text-ink">{c.title}</span>

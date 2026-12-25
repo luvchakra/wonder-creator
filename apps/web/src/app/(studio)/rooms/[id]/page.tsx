@@ -1,5 +1,5 @@
 import { mediaLink } from "@wonder/core/server";
-import type { CommunityPrivacy } from "@wonder/creator-community/shared";
+import { communityHuddles, communityTopics, getCommunity, type CommunityPrivacy } from "@wonder/creator-community";
 import { listApprovals } from "@wonder/creator-brain";
 import { signedUrlsFor } from "@wonder/creator-library";
 import {
@@ -26,10 +26,12 @@ import { notFound } from "next/navigation";
 import { avatarUrls } from "@/lib/avatars";
 import { coverUrls } from "@/lib/covers";
 import { PaletteScope } from "@/components/creative-palette";
+import { communityAvatars } from "@/lib/communities";
 import { flagOn } from "@/lib/features";
 import { liveOf } from "@/lib/live-publications";
 import { requireSession } from "@/lib/session";
 import { ProjectView, type ProjectTab } from "./project-view";
+import { VisitorView } from "./visitor-view";
 
 // The Room's own name: the tab reads it, and Back elsewhere says "Back to <Room>" (back-navigation.md).
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -42,7 +44,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { id } = await params;
   const requested = (await searchParams).tab;
-  const asked: ProjectTab = (["work", "tasks", "chat", "contributions", "rights"] as const).find((t) => t === requested) ?? "overview";
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { db, creator } = await requireSession();
   // The parts need only the Room's id and who's asking, so they start with the Room itself (a Room you can't open has
@@ -50,8 +51,15 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   const partsP = listParts(db, id, creator.id);
   partsP.catch(() => undefined);
   const data = await getProject(db, id).catch(() => null);
-  if (!data) notFound();
+  const openOn = flagOn("communities_enabled");
+  if (!data) {
+    // Not theirs to open: an Unlisted or Public Room, or an invitation, shows its outside; anything else isn't found.
+    const outside = openOn ? await getCommunity(db, id).catch(() => null) : null;
+    if (!outside) notFound();
+    return <VisitorView db={db} room={outside} view={requested === "members" ? "members" : "topics"} />;
+  }
   const { project: p, items } = data;
+  const privacy = p.community_privacy as CommunityPrivacy;
 
   const artifacts = items.filter((i) => i.artifact).map((i) => ({ id: i.itemId, cover_material_id: i.artifact!.cover_material_id }));
   const [previews, covers, approvals, cover, parts] = await Promise.all([
@@ -89,9 +97,17 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       }
     : null;
   const inCrew = !!crew && crew.me?.status === "active";
+  // Topics are how a Room's people talk in the open (docs/communities.md). A Private Room has them once it has a crew. A
+  // Room others can find opens on them; one made of parts, or kept Private, opens on its work.
+  const hasTopics = openOn && p.status !== "archived" && (canEdit || inCrew) && (privacy !== "private" || !!crew);
+  const landing: ProjectTab = hasTopics && privacy !== "private" && !parts.length ? "topics" : "overview";
+  const asked: ProjectTab = (["overview", "topics", "work", "tasks", "chat", "contributions", "rights"] as const).find((t) => t === requested) ?? landing;
   // Work and Chat need a crew; Tasks works for any project.
-  const tab: ProjectTab = asked === "tasks" || asked === "contributions" || asked === "rights" || (inCrew && asked !== "overview") ? asked : "overview";
-  const [shared, chat, taskData, people, role, ledger, rights, nextSteps] = await Promise.all([
+  const tab: ProjectTab = asked === "tasks" || asked === "contributions" || asked === "rights" || (asked === "topics" ? hasTopics : inCrew) ? asked : "overview";
+  const [topics, huddles, pictures, shared, chat, taskData, people, role, ledger, rights, nextSteps] = await Promise.all([
+    tab === "topics" ? communityTopics(db, id) : Promise.resolve([]),
+    tab === "topics" ? communityHuddles(db, id).catch(() => []) : Promise.resolve([]),
+    communityAvatars([p.avatar_object_id]),
     crew ? listSharedItems(db, id) : Promise.resolve([]),
     inCrew && tab === "chat" ? listCrewMessages(db, creator.id, crew!.crew.id) : Promise.resolve(null),
     tab === "tasks" ? listTasks(db, id) : Promise.resolve(null),
@@ -163,7 +179,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           rightsNote: p.rights_note,
           budget: { enabled: p.budget_enabled, amount: p.budget_amount, currency: p.budget_currency, note: p.budget_note },
           updatedAt: p.updated_at,
-          community: flagOn("communities_enabled") ? { privacy: (p.community_privacy as CommunityPrivacy | null) ?? null } : null,
+          pictureUrl: p.avatar_object_id ? (pictures[p.avatar_object_id] ?? null) : null,
+          privacy: openOn ? privacy : null,
         }}
         items={items.map((i) => ({
           id: i.id,
@@ -182,6 +199,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         }))}
         viewerId={creator.id}
         tab={tab}
+        topics={hasTopics ? { topics, huddles, isHost: canEdit || crew?.me?.access === "admin" } : null}
+        membership={canEdit ? "owner" : inCrew ? "member" : "part"}
         shared={shared}
         chat={chat}
         chatContexts={chatContexts}

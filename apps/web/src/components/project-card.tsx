@@ -2,9 +2,11 @@ import { PROJECT_ITEM_LABEL, PROJECT_STATUS_LABEL, type ProjectCard as ProjectCa
 import { Badge, cn } from "@wonder/ui";
 import Link from "next/link";
 import { CommunityArt } from "@/components/community/community-art";
+import { PRIVACY_LABEL } from "@wonder/creator-community/shared";
+import { Globe, Link2 } from "lucide-react";
 import { smallPicture } from "@wonder/core/pictures";
 
-type Card = Pick<ProjectCardData, "id" | "title" | "brief" | "status" | "counts"> & { coverUrl: string | null; owner?: ProjectCardData["owner"] };
+type Card = Pick<ProjectCardData, "id" | "title" | "brief" | "status" | "counts" | "privacy"> & { coverUrl: string | null; owner?: ProjectCardData["owner"] };
 
 const SHOWN: ProjectItemKind[] = ["artifact", "material", "conversation", "huddle"];
 
@@ -21,6 +23,12 @@ export function ProjectCard({ p, className }: { p: Card; className?: string }) {
         ) : (
           <CommunityArt id={p.id} className="size-full" />
         )}
+        {/* Private is the ordinary case and goes unsaid; a Room others can find says so. */}
+        {p.privacy !== "private" ? (
+          <Badge tone="neutral" className="absolute bottom-2 left-2">
+            {p.privacy === "public" ? <Globe className="size-3" aria-hidden /> : <Link2 className="size-3" aria-hidden />} {PRIVACY_LABEL[p.privacy].label}
+          </Badge>
+        ) : null}
         {p.status !== "active" ? (
           <Badge tone={p.status === "archived" ? "neutral" : "accent"} className="absolute left-2 top-2">
             {PROJECT_STATUS_LABEL[p.status]}

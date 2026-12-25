@@ -355,26 +355,15 @@ export function rulesFor(ctx: PaletteContext): Rules {
         ],
       };
 
-    // A Community (docs/communities.md): members start topics and share their work; everyone can see who's in it.
-    case "community": {
-      // Start a topic is the page's own primary action, and Forum/Huddles/Members are its visible views, so the Palette
-      // offers what's next beyond them (interaction-minimalism: don't duplicate the page's controls).
-      const room = `/rooms/${i.projectId}`;
+    // A Creative Room seen from outside (docs/communities.md): joining is the page's own action; once in, it's "room".
+    case "community":
       return {
-        title: "This community",
-        items: f.member
-          ? [
-              { id: "share", label: "Share a Creation here", icon: "add", class: "share", target: route(`${room}?tab=work`), score: 100 },
-              { id: "huddle", label: "Chat & Huddle", icon: "users", class: "collaboration", target: route(`${room}?tab=chat`), score: 90 },
-              { id: "room", label: "Open Creative Room", icon: "room", class: "navigation", target: route(room), score: 80 },
-              { id: "all", label: "All communities", icon: "compass", class: "navigation", target: route("/pulse?filter=communities"), score: 70 },
-            ]
-          : [
-              { id: "all", label: "All communities", icon: "compass", class: "navigation", target: route("/pulse?filter=communities"), score: 80 },
-              { id: "community", label: "Pulse", icon: "people", class: "navigation", target: route("/pulse"), score: 70 },
-            ],
+        title: "This Creative Room",
+        items: [
+          { id: "all", label: "All Creative Rooms", icon: "compass", class: "navigation", target: route("/rooms"), score: 80 },
+          { id: "community", label: "Pulse", icon: "people", class: "navigation", target: route("/pulse"), score: 70 },
+        ],
       };
-    }
 
     case "search":
     case "explore":

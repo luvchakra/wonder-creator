@@ -20,8 +20,8 @@ test.describe("Landing page", () => {
       for (const h of ["Your world is full of inspiration.", "From inspiration to Creation.", "Creativity is better when shared.", "Give your Creations a beautiful home.", "Your next Creation is waiting."]) {
         await expect(visitor.getByRole("heading", { name: h })).toBeVisible();
       }
-      // The real product, by its own names: Pulse and Communities are different things; the real formats.
-      for (const h of ["Pulse", "Communities", "Huddles", "DejaVu", "Moments", "Materials"]) await expect(visitor.getByRole("heading", { name: h, exact: true })).toBeVisible();
+      // The real product, by its own names: Pulse and Creative Rooms are different things; the real formats.
+      for (const h of ["Pulse", "Creative Rooms", "Huddles", "DejaVu", "Moments", "Materials"]) await expect(visitor.getByRole("heading", { name: h, exact: true })).toBeVisible();
       await expect(visitor.getByRole("list", { name: "Creation formats" }).getByRole("listitem")).toHaveText(["Writing", "Carousel", "Images", "Video", "Audio", "Presentation"]);
       // One dominant action, no bottom navigation, nothing invented: no certifications, counts or testimonials.
       await expect(visitor.locator("[data-primary-action]")).toHaveCount(1);

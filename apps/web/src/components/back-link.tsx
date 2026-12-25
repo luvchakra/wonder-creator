@@ -95,7 +95,6 @@ function nameOf(p: string): string | null {
     [/^\/materials/, "Materials"],
     [/^\/huddles/, "Huddles"],
     [/^\/pulse/, "Pulse"],
-    [/^\/communities/, "the Community"],
     [/^\/messages/, "Messages"],
     [/^\/scrapbook/, "Scrapbook"],
     [/^\/books/, "your shelf"],

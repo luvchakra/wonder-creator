@@ -14,11 +14,11 @@ test.describe("Home Canvas", () => {
     await expect(page.locator('main img[src*="/brand/watercolor/floral-corner"]')).toHaveAttribute("aria-hidden", "true");
     await expect(page.getByRole("button", { name: "Open Creative Palette" }).locator('img[src*="/brand/kit/palette-button-master"]')).toHaveAttribute("alt", "");
 
-    const doors = page.getByRole("navigation", { name: "Your captures, Scrapbook, Creations and Communities" });
+    const doors = page.getByRole("navigation", { name: "Your captures, Scrapbook, Creations and Creative Rooms" });
     // Order (owner, 12 Dec 2026): the creator's own work and people first, then Books, Rooms, Trending and Pulse.
-    await expect(doors.getByRole("link")).toHaveText([/My captures/, /My Scrapbook/, /My Creations/, /My Communities/]);
+    await expect(doors.getByRole("link")).toHaveText([/My captures/, /My Scrapbook/, /My Creations/, /Creative Rooms/]);
     await expect(doors.getByRole("link", { name: /My Scrapbook/ })).toHaveAttribute("href", "/scrapbook");
-    await expect(doors.getByRole("link", { name: /My Communities/ })).toHaveAttribute("href", "/pulse?filter=communities");
+    await expect(doors.getByRole("link", { name: /Creative Rooms/ })).toHaveAttribute("href", "/rooms");
 
     const places = page.getByRole("navigation", { name: "Books, Rooms, Videos, Trending and Pulse" });
     await expect(places.getByRole("link")).toHaveText([/Books/, /Creative Rooms/, /Teasers & videos/, /Trending/, /Pulse/, /My Testimonials/]);

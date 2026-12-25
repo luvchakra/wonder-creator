@@ -187,9 +187,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                 more={s.tab === "all" ? href({ type: "rooms" }) : null}
                 items={res.rooms.map((r) => ({
                   key: r.id,
-                  href: r.community ? `/communities/${r.id}` : `/rooms/${r.id}`,
+                  href: `/rooms/${r.id}`,
                   label: r.title,
-                  sub: [r.community ? "Community" : "Creative Room", r.own ? "Yours" : "You’re on the crew", r.brief].filter(Boolean).join(" · "),
+                  sub: ["Creative Room", r.own ? "Yours" : "You’re on the crew", r.brief].filter(Boolean).join(" · "),
                   icon: <UsersRound className="size-4" aria-hidden />,
                 }))}
               />

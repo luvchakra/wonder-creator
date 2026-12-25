@@ -40,7 +40,7 @@ test.describe("Deleting an account", () => {
     await confirm.getByRole("button", { name: "Confirm" }).click();
     await page.waitForURL("**/sign-up");
 
-    await member.goto(`/communities/${id}`);
+    await member.goto(`/rooms/${id}`);
     await expect(member.getByRole("heading", { level: 1, name: title })).toBeVisible();
     const bell = (await (await member.request.get("/api/v1/notifications")).json()) as { notifications: Array<{ title: string }> };
     expect(bell.notifications.map((n) => n.title)).toContain(`“${title}” is yours now`);
@@ -89,7 +89,7 @@ test.describe("Deleting an account", () => {
     expect(gone.status(), await gone.text()).toBe(200);
     expect(await storedMediaNames(creatorId)).toEqual([]);
     expect(await adminSelect("projects", `id=eq.${id}&select=creator_id,avatar_object_id`)).toEqual([{ creator_id: heirId, avatar_object_id: picture }]);
-    await member.goto(`/communities/${id}`);
+    await member.goto(`/rooms/${id}`);
     const shown = member.locator(`img[src*="${picture}"]`).first();
     await expect.poll(() => shown.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
     await other.close();

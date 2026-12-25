@@ -3,17 +3,19 @@ import { Button, Dialog, DialogContent, Field, Input, Textarea, KIT } from "@won
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import type { CommunityPrivacy } from "@wonder/creator-community/shared";
+import { PrivacyChoice } from "@/components/community/community-actions";
 import { api, errorMessage } from "@/lib/client";
 import { PART_TEMPLATES, type PartTemplateKey } from "@wonder/creator-projects/parts-options";
 
-/** Start a project with a name and (optionally) a brief, then open it to add work. */
-export function NewProjectButton({ initialOpen = false }: { initialOpen?: boolean }) {
+/** Start a Creative Room: a name, what it's about, who can find it (Private unless they say so), then open it. */
+export function NewProjectButton({ initialOpen = false, canOpen }: { initialOpen?: boolean; canOpen: boolean }) {
   const router = useRouter();
   // Opened straight from Make a new Creation › Collaborate with others (owner, 4 Oct 2026).
   const [open, setOpen] = useState(initialOpen);
   const [title, setTitle] = useState("");
   const [brief, setBrief] = useState("");
-  const [started, setStarted] = useState(false);
+  const [privacy, setPrivacy] = useState<CommunityPrivacy>("private");
   // A template lays out the parts of the Room (docs/creative-room-parts.md): Lyrics · Tune · Voice for a song.
   const [template, setTemplate] = useState<PartTemplateKey | null>(null);
   const [busy, setBusy] = useState(false);
@@ -24,7 +26,7 @@ export function NewProjectButton({ initialOpen = false }: { initialOpen?: boolea
         onClick={() => {
           setTitle("");
           setBrief("");
-          setStarted(false);
+          setPrivacy("private");
           setTemplate(null);
           setError(null);
           setOpen(true);
@@ -41,7 +43,7 @@ export function NewProjectButton({ initialOpen = false }: { initialOpen?: boolea
               setBusy(true);
               setError(null);
               try {
-                const r = await api<{ project: { id: string } }>("/api/v1/projects", { method: "POST", json: { title, brief, status: started ? "active" : "idea", ...(template ? { template } : {}) } });
+                const r = await api<{ project: { id: string } }>("/api/v1/projects", { method: "POST", json: { title, brief, status: "active", ...(canOpen ? { privacy } : {}), ...(template ? { template } : {}) } });
                 router.push(`/rooms/${r.project.id}`);
               } catch (err) {
                 setError(errorMessage(err));
@@ -69,20 +71,7 @@ export function NewProjectButton({ initialOpen = false }: { initialOpen?: boolea
                 ))}
               </div>
             </fieldset>
-            <fieldset>
-              <legend className="text-sm font-medium text-ink">Where is it?</legend>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {[
-                  { v: false, label: "Just an idea" },
-                  { v: true, label: "Already underway" },
-                ].map((o) => (
-                  <label key={o.label} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-sm has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent-ink">
-                    <input type="radio" name="project-started" checked={started === o.v} onChange={() => setStarted(o.v)} className="accent-[var(--color-accent)]" />
-                    {o.label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            {canOpen ? <PrivacyChoice value={privacy} onChange={setPrivacy} /> : null}
             {error ? (
               <p role="alert" className="text-sm text-danger">
                 {error}

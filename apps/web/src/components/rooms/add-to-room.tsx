@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 
-export type RoomChoice = { id: string; title: string; own: boolean; community: boolean };
+export type RoomChoice = { id: string; title: string; own: boolean };
 
 /**
  * "Add to a Creative Room" (P1-01) for one Material or Creation: the Rooms it's in, as links, and one picker to add it to
@@ -22,7 +22,6 @@ export function AddToRoom({ kind, itemId, rooms, inRooms }: { kind: "material" |
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const href = (r: RoomChoice) => (r.community ? `/communities/${r.id}` : `/rooms/${r.id}`);
 
   async function add() {
     const r = addable.find((x) => x.id === room);
@@ -50,7 +49,7 @@ export function AddToRoom({ kind, itemId, rooms, inRooms }: { kind: "material" |
         <ul className="flex flex-wrap gap-1.5" aria-label="In Creative Rooms">
           {member.map((r) => (
             <li key={r.id}>
-              <Link href={href(r)} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface-muted px-3 text-[13px] text-ink hover:bg-accent-softer">
+              <Link href={`/rooms/${r.id}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface-muted px-3 text-[13px] text-ink hover:bg-accent-softer">
                 <UsersRound className="size-3.5 text-ink-subtle" aria-hidden /> {r.title}
               </Link>
             </li>

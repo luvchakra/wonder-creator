@@ -19,7 +19,6 @@ test.describe("Projects", () => {
     const create = page.getByRole("dialog", { name: "New Creative Room" });
     await create.getByLabel("Name").fill(title);
     await create.getByLabel("Brief").fill("A short film about memory and the passing of time.");
-    await create.getByLabel("Already underway").check();
     await create.getByRole("button", { name: "Create Creative Room" }).click();
     await expect(page).toHaveURL(/\/rooms\/[0-9a-f-]{36}$/);
     const projectId = page.url().split("/").pop()!;

@@ -39,8 +39,8 @@ export function parseSearch(p: { get(k: string): string | null }): SearchInput {
 export interface SearchResults {
   materials: Array<{ id: string; title: string | null; type: string; created_at: string; storage_object_id: string | null; related?: boolean }>;
   artifacts: Array<{ id: string; title: string; artifact_type: string; status: string; creator_id: string; updated_at: string; related?: boolean }>;
-  /** Creative Rooms (and Communities) the caller can read — owned or crewed (`projects` RLS). */
-  rooms: Array<{ id: string; title: string; brief: string | null; status: string; community: boolean; own: boolean }>;
+  /** Creative Rooms the caller can read — owned or crewed (`projects` RLS). */
+  rooms: Array<{ id: string; title: string; brief: string | null; status: string; own: boolean }>;
   collections: Array<{ id: string; name: string; description: string | null; created_at: string }>;
   references: Array<{ id: string; materialId: string; title: string | null; type: string; shelf: string | null; note: string | null }>;
   conversations: Array<{ id: string; conversationId: string; title: string; snippet: string }>;
@@ -158,7 +158,7 @@ export async function unifiedSearch(db: Db, creatorId: string, s: SearchInput): 
   return {
     materials: want("material") ? [...materials, ...related.materials] : [],
     artifacts: want("creations") ? [...artifacts, ...related.artifacts] : [],
-    rooms: rooms.map((r) => ({ id: r.id, title: r.title, brief: r.brief, status: r.status, community: r.visibility === "discoverable", own: r.creator_id === creatorId })),
+    rooms: rooms.map((r) => ({ id: r.id, title: r.title, brief: r.brief, status: r.status, own: r.creator_id === creatorId })),
     collections,
     references: [...refs.values()].slice(0, limit),
     conversations: conversations.map((m) => ({ id: m.id, conversationId: m.conversation_id, title: (m.conversations as { title: string } | null)?.title ?? "Conversation", snippet: m.content.slice(0, 140) })),
