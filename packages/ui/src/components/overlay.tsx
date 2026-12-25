@@ -144,10 +144,11 @@ export function Switch({ checked, onCheckedChange, label, disabled, id }: { chec
 
 export const Menu = M.Root;
 export const MenuTrigger = M.Trigger;
+/** Never taller than the screen: on a short one (a phone on its side) the menu scrolls, so its last item can be reached. */
 export function MenuContent({ children, align = "end", className }: { children: React.ReactNode; align?: "start" | "end"; className?: string }) {
   return (
     <M.Portal>
-      <M.Content align={align} sideOffset={6} className={cn("z-50 min-w-48 rounded-2xl border border-border-soft bg-surface p-1.5 shadow-xl", className)}>
+      <M.Content align={align} sideOffset={6} collisionPadding={8} className={cn("z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-48 overflow-y-auto overscroll-contain rounded-2xl border border-border-soft bg-surface p-1.5 shadow-xl", className)}>
         {children}
       </M.Content>
     </M.Portal>
