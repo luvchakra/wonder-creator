@@ -1,7 +1,7 @@
 "use client";
 import type { TrendOutputView, TrendRunView } from "@wonder/creator-brain";
 import { AppName, Badge, Button, buttonClasses, ConfirmDialog, ErrorState, Skeleton, cn, useBrandText } from "@wonder/ui";
-import { Check, Copy, Download, ExternalLink } from "lucide-react";
+import { Check, ChevronRight, Copy, Download, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -9,8 +9,8 @@ import { BackLink } from "@/components/back-link";
 import { YouTubeIcon } from "@/components/youtube";
 import { api, errorMessage } from "@/lib/client";
 import { restCost, scriptsCost, type StepCost, type TrendWriter } from "@/lib/trend-costs";
+import { IN_PROGRESS, RENDER_LABEL, RUN_LABEL, runError } from "@/lib/trend-labels";
 import { usePoll } from "@/lib/use-poll";
-import { IN_PROGRESS, RENDER_LABEL, RUN_LABEL, runError } from "../labels";
 
 interface Connected {
   youtube: boolean;
@@ -101,7 +101,7 @@ export function TrendRun({ initial, connected, writer }: { initial: TrendRunView
     setDeleting(true);
     try {
       await api(`/api/v1/trend-runs/${run.id}`, { method: "DELETE" });
-      router.push("/trends");
+      router.push("/video-books");
       router.refresh();
     } catch (e) {
       setError(errorMessage(e));
@@ -115,7 +115,7 @@ export function TrendRun({ initial, connected, writer }: { initial: TrendRunView
 
   return (
     <div className="mx-auto max-w-3xl lg:max-w-none space-y-5 pb-10">
-      <BackLink home="/trends" homeLabel="From what's trending" />
+      <BackLink home="/video-books" homeLabel="Teasers & videos" />
       <header>
         <h1 className="font-display text-[26px] leading-tight text-ink sm:text-[34px]">{run.topic}</h1>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12.5px] text-ink-subtle">
@@ -276,7 +276,7 @@ function StatusPanel({ run, connected, writer, asking, onWrite, confirming, onCo
       <div className={box}>
         <p className="font-display text-[17px] text-ink">These video details were removed</p>
         <p className="mt-0.5 text-[13px] text-ink-muted">YouTube lets us keep them for 30 days. Search the topic again to see what&apos;s trending now; it&apos;s free.</p>
-        <Link href="/trends" className={cn(buttonClasses({ size: "sm" }), "mt-3")}>
+        <Link href="/video-books?start=trending" className={cn(buttonClasses({ size: "sm" }), "mt-3")}>
           Search again
         </Link>
       </div>
@@ -458,6 +458,10 @@ function OutputCard({ o, videoConnected, onError }: { o: TrendOutputView; videoC
               ))}
             </ol>
           </details>
+          {/* Opens the story form filled in from this script (docs/video-books.md); nothing is made or paid for here. */}
+          <Link href={`/video-books?script=${o.id}`} className="flex min-h-11 items-center gap-1 text-[13px] font-medium text-accent-ink" aria-label={`Plan it as a reference book: ${s.title}`}>
+            Plan it as a reference book <ChevronRight className="size-4" aria-hidden />
+          </Link>
         </div>
       ) : null}
     </article>

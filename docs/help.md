@@ -34,7 +34,7 @@ works from the keyboard and without scripts):
 | --- | --- |
 | Getting started | Your first five minutes · Signing in and account security · Finding your way around · Putting it on your home screen · Words we use |
 | Capturing and keeping | Quick Capture · Bringing in files, links and text · Finding and organising Materials · DejaVu · Scrapbook · Connecting your own sources · Creative Memory |
-| Making a Creation | Starting a Creation · Making Reels and a video from what's trending · Planning a teaser or video · The Working Table (sources, pins, Use together) · Writing · Carousels · Images · Audio · Video · Presentations · Versions · Changing format |
+| Making a Creation | Starting a Creation · Teasers & videos: starting from what's trending · Teasers & videos: starting from your story · The Working Table (sources, pins, Use together) · Writing · Carousels · Images · Audio · Video · Presentations · Versions · Changing format |
 | CreativeMind and AI | What it does · You decide what it may do (autonomy and approvals) · Using your own AI key |
 | Publishing and sharing | Sharing privately · Publishing as a page · Your Creator Page · Other destinations and webhooks |
 | Together | Pulse · Communities · Huddles · Creative Rooms · Working with people on a Creation · Feedback, reporting, muting and blocking |
