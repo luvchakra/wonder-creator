@@ -23,6 +23,9 @@ vi.mock("@/lib/supabase/service", () => ({
   }),
 }));
 
+const refreshed = vi.fn();
+vi.mock("next/cache", () => ({ revalidatePath: (p: string) => refreshed(p) }));
+
 // Made-up fixtures: repeated characters, so they read (and scan) as fixtures, not secrets.
 const KEY = `wjcs_${"x".repeat(16)}abcd`;
 
@@ -47,6 +50,16 @@ describe("the career-site key setting", () => {
     const m = await import("./wonderjobs");
     expect((await m.saveCareersKey("creator-1", "sk-something-else")).ok).toBe(false);
     expect(state.calls).toEqual([]);
+  });
+
+  it("Careers is linked only while a key is saved, and the prerendered footers follow", async () => {
+    const m = await import("./wonderjobs");
+    await m.clearCareersKey("creator-1");
+    expect(await m.careersOffered()).toBe(false);
+    refreshed.mockClear();
+    await m.saveCareersKey("creator-1", KEY);
+    expect(await m.careersOffered()).toBe(true);
+    expect(refreshed.mock.calls.flat()).toEqual(["/welcome", "/about"]);
   });
 
   it("clears the key; the environment key is only a fallback", async () => {

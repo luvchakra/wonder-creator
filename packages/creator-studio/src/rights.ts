@@ -1,7 +1,7 @@
 import { DomainError, fromDbError, must } from "@wonder/core";
 import type { Db, Json, Tables } from "@wonder/db";
 import { z } from "zod";
-import { describeTerms, isConsequential, LICENSE_MODES, licenseTermsFields, licenseTermsSchema, termsFromRecord, termsToRecord, usageChannelsSchema, withTermsChecks, type LicenseTerms } from "./licensing";
+import { describeTerms, isConsequential, LICENSE_MODES, licenseState, licenseTermsFields, licenseTermsSchema, pastEnd, termsFromRecord, termsToRecord, usageChannelsSchema, withTermsChecks, type LicenseTerms } from "./licensing";
 
 export const LICENSE_TYPES = [
   { value: "personal", label: "Personal Use", note: "For personal viewing" },
@@ -55,7 +55,7 @@ export async function getRights(db: Db, artifactId: string) {
   if (!rights.data) return null;
   // Owners only (RLS); others see the current record, not its history.
   const events = await db.from("rights_events").select("id, event, details, created_at").eq("rights_id", rights.data.id).order("created_at", { ascending: false }).limit(200);
-  return { ...rights.data, events: (events.data ?? []).map((e) => ({ id: e.id, event: e.event, created_at: e.created_at, ...describeRightsEvent(e.event, (e.details ?? {}) as Record<string, unknown>) })) };
+  return { ...rights.data, licenses: rights.data.licenses.map((l) => ({ ...l, state: licenseState(l) })), events: (events.data ?? []).map((e) => ({ id: e.id, event: e.event, created_at: e.created_at, ...describeRightsEvent(e.event, (e.details ?? {}) as Record<string, unknown>) })) };
 }
 
 export async function saveRights(db: Db, creatorId: string, artifactId: string, raw: unknown) {
@@ -212,6 +212,8 @@ export interface LicenseRequestView {
   counterConsequential: boolean;
   responseNote: string | null;
   licenseId: string | null;
+  /** The license it became has passed its end date. */
+  ended: boolean;
   requester: { id: string; name: string; handle: string | null };
   createdAt: string;
   respondedAt: string | null;
@@ -234,6 +236,7 @@ function toView(r: Tables<"license_requests"> & { creators?: unknown }): License
     counterConsequential: counter ? isConsequential(counter) : false,
     responseNote: r.response_note,
     licenseId: r.license_id,
+    ended: r.status === "approved" && pastEnd((counter ?? terms).endsOn),
     requester: { id: r.requester_creator_id, name: who?.display_name ?? "A creator", handle: who?.handle ?? null },
     createdAt: r.created_at,
     respondedAt: r.responded_at,

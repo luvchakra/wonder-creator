@@ -121,13 +121,18 @@ export async function buildSnapshot(db: Db, artifactId: string, settings: Publis
     snapshot.look = lookOf(a.presentation, !!coverObjectId);
     snapshot.ornament = ornamentOf(a.presentation);
   }
-  if (slides?.length)
-    snapshot.slides = slides.map((s) => ({
-      objectId: obj(assetObject.get(s.asset_id ?? "")),
-      text: (s.display_text || s.source_text || "").slice(0, 2000),
-      overlay: { ...DEFAULT_OVERLAY, ...((s.overlay as Partial<SlideOverlay>) ?? {}) },
-      transform: { ...DEFAULT_TRANSFORM, ...((s.image_transform as Partial<ImageTransform>) ?? {}) },
-    }));
+  if (slides?.length) {
+    const shown = slides
+      .map((s) => ({
+        objectId: obj(assetObject.get(s.asset_id ?? "")),
+        text: (s.display_text || s.source_text || "").slice(0, 2000),
+        overlay: { ...DEFAULT_OVERLAY, ...((s.overlay as Partial<SlideOverlay>) ?? {}) },
+        transform: { ...DEFAULT_TRANSFORM, ...((s.image_transform as Partial<ImageTransform>) ?? {}) },
+      }))
+      // A slide with neither a picture nor words (its picture was deleted, say) waits in the Creation, not on the page.
+      .filter((s) => s.objectId || s.text.trim());
+    if (shown.length) snapshot.slides = shown;
+  }
   if (pictures.length) snapshot.images = pictures.slice(0, 24).map((p) => ({ objectId: p.storage_object_id!, alt: p.title?.trim() || "" }));
   // The Images page (creation-pages.md, step 2): the pictures in the creator's order, as shaped — only clean, linked ones.
   const shaped = imageSetOf(v?.structured_content).items.map((i) => ({ item: i, m: byId.get(i.materialId) })).filter((x) => x.m && obj(x.m.storage_object_id));
@@ -434,7 +439,7 @@ export async function unpublishCreation(db: Db, artifactId: string): Promise<voi
 /** Where a Material shows publicly, and what taking it off would do to each page. */
 export interface MaterialPublicUses {
   objectIds: string[];
-  pages: Array<{ workId: string; artifactId: string; title: string; /** Nothing else is on it, so it would come down. */ comesDown: boolean }>;
+  pages: Array<{ workId: string; artifactId: string; title: string; /** Nothing else is on it, so it would come down. */ comesDown: boolean; /** It's on a Carousel's slides there. */ onSlides: boolean }>;
   /** Moments on the Creator Page that show it. They keep their words when it's deleted. */
   moments: number;
 }
@@ -451,7 +456,10 @@ async function usesWithRevisions(db: Db, materialId: string) {
   if (res.error) throw fromDbError(res.error);
   const works = res.data.flatMap((w) => {
     const r = w.published_revisions;
-    return r ? [{ work: w, revision: r, ...withoutObjects(r.snapshot as unknown as PublishedSnapshot, found.objectIds) }] : [];
+    if (!r) return [];
+    const published = r.snapshot as unknown as PublishedSnapshot;
+    const onSlides = !!published.slides?.some((s) => s.objectId && found.objectIds.includes(s.objectId));
+    return [{ work: w, revision: r, onSlides, ...withoutObjects(published, found.objectIds) }];
   });
   return { ...found, works };
 }
@@ -459,7 +467,7 @@ async function usesWithRevisions(db: Db, materialId: string) {
 /** The creator's published pages that show this Material (its file, or a slide's copy of it). */
 export async function materialPublicUses(db: Db, materialId: string): Promise<MaterialPublicUses> {
   const { objectIds, works, moments } = await usesWithRevisions(db, materialId);
-  return { objectIds, moments, pages: works.map((w) => ({ workId: w.work.id, artifactId: w.work.artifact_id, title: w.snapshot.title, comesDown: w.empty })) };
+  return { objectIds, moments, pages: works.map((w) => ({ workId: w.work.id, artifactId: w.work.artifact_id, title: w.snapshot.title, comesDown: w.empty, onSlides: w.onSlides })) };
 }
 
 /**
@@ -497,6 +505,33 @@ export async function takeMaterialOffPages(db: Db, materialId: string): Promise<
       if (up.error) throw fromDbError(up.error);
     }),
   );
+}
+
+/**
+ * A Carousel keeps its own copy of a photo placed on it. Take this Material's copies out of these Carousels, so updating
+ * their pages can't bring it back: the slides stay, without the picture. The copies are marked for `releaseKeptFiles`,
+ * which deletes each once no page or other Material uses it. Slides' pictures are server-written, so this takes the
+ * service client; the ids come from the creator's own pages.
+ */
+export async function takeMaterialOffCarousels(service: Db, creatorId: string, materialId: string, artifactIds: string[]): Promise<void> {
+  if (!artifactIds.length) return;
+  const { data: copies, error } = await service
+    .from("image_generation_assets")
+    .select("id, storage_object_id, thumbnail_object_id, image_generations!inner(artifact_id)")
+    .eq("source_material_id", materialId)
+    .eq("creator_id", creatorId)
+    .in("image_generations.artifact_id", artifactIds)
+    .limit(1000);
+  if (error) throw fromDbError(error);
+  if (!copies.length) return;
+  const ids = copies.map((c) => c.id);
+  const files = copies.flatMap((c) => [c.storage_object_id, c.thumbnail_object_id]).filter((x): x is string => !!x);
+  const done = await Promise.all([
+    service.from("carousel_slides").update({ asset_id: null }).in("artifact_id", artifactIds).in("asset_id", ids),
+    service.from("carousel_slides").update({ pending_asset_id: null }).in("artifact_id", artifactIds).in("pending_asset_id", ids),
+    service.from("storage_objects").update({ kept_for_pages_at: new Date().toISOString() }).in("id", files).eq("creator_id", creatorId),
+  ]);
+  for (const r of done) if (r.error) throw fromDbError(r.error);
 }
 
 /** "Open a conversation about this" (§20): the creator's choice, linked from the public page. */

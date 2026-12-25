@@ -10,6 +10,7 @@ import {
   duePublications,
   listPublications,
   preparePublications,
+  runDuePublications,
   signWebhook,
   updatePublication,
 } from "@wonder/creator-studio";
@@ -111,6 +112,44 @@ describe("webhooks", () => {
     await expect(attemptPublication(deps(), p.id)).rejects.toThrow(/scheduled for later/);
     expect((await duePublications(service)).map((d) => d.id)).not.toContain(p.id);
     await cancelPublication(db(a), p.id);
+  });
+
+  it("the daily run sends everything due and rescues what an interrupted attempt left behind", async () => {
+    const past = new Date(Date.now() - 3600_000).toISOString();
+    const dest = await addWebhookDestination(db(a), a.creatorId, { name: "Runner", url: "https://runner.example.com/hook" });
+    const make = async (kind: "profile" | "webhook") => {
+      const [p] = await preparePublications(db(a), a.creatorId, piece, { destinations: [kind === "profile" ? { kind } : { kind, id: dest.id }], title: "Run" });
+      await approvePublication(db(a), p.id);
+      return p.id;
+    };
+    const set = async (id: string, patch: Record<string, unknown>) => expectOk(await loose(adminClient()).from("publications").update(patch).eq("id", id).select("id"));
+    const due = await Promise.all(Array.from({ length: 23 }, () => make("webhook")));
+    for (const id of due) await set(id, { status: "scheduled", scheduled_for: past });
+    const [stuckHook, stuckProfile, unstarted] = [await make("webhook"), await make("profile"), await make("webhook")];
+    for (const id of [stuckHook, stuckProfile]) await set(id, { status: "publishing" });
+    answer = () => new Response(null, { status: 204 });
+    calls = [];
+
+    // Nothing was touched long enough ago to count as interrupted: only the due ones go, and all of them.
+    const first = await runDuePublications(deps());
+    expect(first.left).toBe(0);
+    expect(due.every((id) => first.results.some((r) => r.id === id && r.status === "published"))).toBe(true);
+    const status = async (id: string) => expectOk(await a.client.from("publications").select("status, failure_reason").eq("id", id).single());
+    expect((await status(stuckHook)).status).toBe("publishing");
+
+    // Out of time: nothing is attempted, and it says how many are left.
+    const waiting = await make("webhook");
+    await set(waiting, { status: "scheduled", scheduled_for: past });
+    expect((await runDuePublications(deps(), { deadlineMs: 0 })).left).toBeGreaterThanOrEqual(1);
+    expect((await status(waiting)).status).toBe("scheduled");
+
+    // Interrupted: the profile is done again, the webhook (which may have received it) waits for the creator, and an
+    // approval whose attempt never started is attempted.
+    await runDuePublications(deps(), { interruptedAfterMs: -60_000 });
+    expect((await status(stuckProfile)).status).toBe("published");
+    expect(await status(stuckHook)).toMatchObject({ status: "failed", failure_reason: expect.stringMatching(/didn't finish/) });
+    expect((await status(unstarted)).status).toBe("published");
+    expect((await status(waiting)).status).toBe("published");
   });
 
   it("unapproved drafts are never attempted", async () => {

@@ -7,7 +7,7 @@ import { serviceClient } from "./supabase/service";
 
 /**
  * Personal Sources in the app (docs/personal-sources.md). Which providers can be connected here, the deps the pipeline
- * runs with, and the views the screens read. Providers without a working connector are listed honestly as not set up.
+ * runs with, and the views the screens read. Providers without a working connector are left out.
  */
 
 /** The order sources are listed in (board "Personal Sources", 2 Oct 2026). */
@@ -56,6 +56,12 @@ export function connectors(): ConnectorRegistry {
   const off = disabledProviders();
   return Object.fromEntries(Object.entries(all).filter(([p]) => !off.has(p))) as ConnectorRegistry;
 }
+
+/**
+ * Mail and calendar can be offered here at all. Until the Google client is set, their rows are left out rather than
+ * shown as dead ends (docs/personal-sources.md › Owner setup).
+ */
+export const googleSourcesOffered = () => googleClient() !== null;
 
 /** Sources the creator can connect right now without a provider consent screen. */
 export const DIRECT_CONNECT: Provider[] = ["native_notes"];
@@ -108,7 +114,7 @@ export async function sourceRows(db: Db): Promise<SourceRow[]> {
   ]);
   const reg = connectors();
   const off = disabledProviders();
-  return SOURCE_ORDER.map((provider) => {
+  const rows = SOURCE_ORDER.map((provider): SourceRow => {
     const c = (conns ?? []).find((x) => x.provider === provider);
     const j = c ? (jobs ?? []).find((x) => x.connection_id === c.id) : undefined;
     return {
@@ -126,6 +132,7 @@ export async function sourceRows(db: Db): Promise<SourceRow[]> {
       activeJob: j ? { id: j.id, status: j.status as JobStatus, phase: j.phase, scanned: j.scanned_count } : null,
     };
   });
+  return rows.filter((r) => r.connectionId || !r.oauth || googleSourcesOffered());
 }
 
 export interface CandidateCard {

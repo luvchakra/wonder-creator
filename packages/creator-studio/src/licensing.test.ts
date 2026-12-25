@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeTerms, isConsequential, licenseTermsSchema, termsFromRecord, termsToRecord } from "./licensing";
+import { describeTerms, isConsequential, licenseState, licenseTermsSchema, termsFromRecord, termsToRecord } from "./licensing";
 
 describe("license terms", () => {
   it("requires a fee for paid licenses and a size for limited editions", () => {
@@ -20,5 +20,19 @@ describe("license terms", () => {
     expect(describeTerms(t)).toEqual(["Editorial use · Limited edition · USD 100 · edition of 50", "India, now – 2027-01-01", "Allows derivative works", "Credit required"]);
     expect(termsFromRecord(termsToRecord(t))).toEqual(t);
     expect(termsToRecord({ ...t, mode: "exclusive" }).exclusive).toBe(true);
+  });
+});
+
+describe("licenseState", () => {
+  const on = (status: string, ends_on: string | null) => licenseState({ status, ends_on }, "2026-12-25");
+  it("runs through the end date, then has ended", () => {
+    expect(on("active", null)).toBe("active");
+    expect(on("active", "2026-12-25")).toBe("active");
+    expect(on("active", "2026-12-24")).toBe("ended");
+    expect(on("expired", null)).toBe("ended");
+  });
+  it("leaves drafts and revoked licenses as they are", () => {
+    expect(on("draft", "2026-12-24")).toBe("draft");
+    expect(on("revoked", "2026-12-24")).toBe("revoked");
   });
 });

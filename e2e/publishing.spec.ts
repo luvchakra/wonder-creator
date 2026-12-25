@@ -55,5 +55,27 @@ test.describe("publishing", () => {
     const history = page.getByRole("region", { name: "Publication history" });
     await expect(history.getByRole("listitem").filter({ hasText: "Your Wonder Creator profile" })).toContainText("Published");
     await expect(history.getByRole("listitem").filter({ hasText: "My site" })).toContainText("1 attempt");
+
+    // The bell says which one didn't go out.
+    await page.goto("/");
+    await page.getByRole("button", { name: /notification/i }).first().click();
+    await expect(page.getByText(`“${title}” didn't go out to My site`)).toBeVisible();
+  });
+
+  test("a later time says when it will really go out, and Publishing counts only what is scheduled", async ({ page, creator }) => {
+    void creator;
+    const id = await pieceWithText(page, `Slow tide ${uid()}`, "The tide keeps its own hours.");
+    await page.goto(`/creations/${id}/publish`);
+    await page.getByLabel(/Your Wonder Creator profile/).check();
+    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("radio", { name: "Later" }).check();
+    const day = new Date(Date.now() + 3 * 24 * 3600_000).toISOString().slice(0, 10);
+    await page.getByLabel("Publish at").fill(`${day}T09:00`);
+    await expect(page.getByText(/Scheduled posts go out once a day.*Goes out around/)).toBeVisible();
+    await page.getByRole("button", { name: "Approve and schedule" }).click();
+    await expect(page.getByRole("region", { name: "Publish", exact: true }).getByRole("listitem").filter({ hasText: "Scheduled for" })).toContainText("Goes out around");
+    await page.goto("/publishing");
+    await expect(page.getByRole("region", { name: "Queue" }).getByRole("listitem")).toContainText("Goes out around");
   });
 });

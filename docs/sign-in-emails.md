@@ -9,6 +9,7 @@ Supabase Auth sends these, not the app. They need live settings that are not in 
 | Site URL | `https://creator.wonderapps.biz` | All lowercase. The email links start with it |
 | Redirect URLs | `https://creator.wonderapps.biz/auth/callback**` | All lowercase: the match is case-sensitive. Google sign-in and older links return here |
 | Confirm signup and Reset password templates | `supabase/templates/confirmation.html`, `recovery.html` | They link to `/auth/confirm` |
+| Require current password when updating | On | A second layer: the database already refuses a password the server hasn't checked (`docs/security.md`) |
 | Emails per hour | 30 | Set under Rate limits |
 
 `/auth/confirm` takes the link's one-time token. It works in any browser (the older `/auth/callback?code=…` links only work

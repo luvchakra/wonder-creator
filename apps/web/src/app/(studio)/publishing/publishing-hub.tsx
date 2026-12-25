@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { LocalTime, RelativeTime } from "@/components/client-time";
 import { ConnectWebhookDialog } from "@/components/connect-webhook-dialog";
+import { GoesOut } from "@/components/publish/goes-out";
 import { api, errorMessage } from "@/lib/client";
 
 interface Item {
@@ -201,6 +202,11 @@ export function PublishingHub({
                         </>
                       ) : null}
                     </p>
+                    {p.status === "scheduled" && p.scheduledFor ? (
+                      <p className="text-sm text-ink-muted">
+                        <GoesOut iso={p.scheduledFor} />
+                      </p>
+                    ) : null}
                   </div>
                   <Badge tone={STATUS[p.status]?.tone ?? "neutral"}>{STATUS[p.status]?.label ?? p.status}</Badge>
                 </div>

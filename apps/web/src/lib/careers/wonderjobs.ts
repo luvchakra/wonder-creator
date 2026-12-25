@@ -1,5 +1,6 @@
 import "server-only";
 import { log } from "@wonder/core";
+import { revalidatePath } from "next/cache";
 import { serviceClient, serviceConfigured } from "@/lib/supabase/service";
 import { createWonderJobsClient, KEY_PATTERN, maskKey, wonderJobsBase, type CareerJob, type CareerSite, type Result } from "./client";
 
@@ -38,6 +39,10 @@ function forgetCaches() {
   keyCache = null;
   jobsCache = null;
 }
+/** The prerendered public pages whose footer links to Careers, rebuilt when the key comes or goes. */
+function refreshFooters() {
+  for (const path of ["/welcome", "/about"]) revalidatePath(path);
+}
 
 const logCall = (event: string, fields: Record<string, string | number>) => log(event === "careers.call" && Number(fields.status) < 400 ? "info" : "warn", event, fields);
 
@@ -71,6 +76,11 @@ export async function careersKeyView(): Promise<{ configured: boolean; source: "
   return { configured: !!k.key, source: k.source, masked: k.hint ? maskKey(k.hint) : null, updatedAt: k.updatedAt };
 }
 
+/** Whether to link to Careers at all: only once a key is saved. A key we can't read counts as none. */
+export async function careersOffered(): Promise<boolean> {
+  return !!(await readKey().catch(() => null))?.key;
+}
+
 export async function saveCareersKey(creatorId: string, key: string) {
   const trimmed = key.trim();
   if (!KEY_PATTERN.test(trimmed)) return { ok: false as const, message: "That isn't a career-site key. It starts with wjcs_." };
@@ -80,6 +90,7 @@ export async function saveCareersKey(creatorId: string, key: string) {
     log("error", "careers.key_save_failed", { code: res.error.code ?? "unknown" });
     return { ok: false as const, message: "The key couldn't be saved. Please try again." };
   }
+  refreshFooters();
   return { ok: true as const };
 }
 
@@ -90,6 +101,7 @@ export async function clearCareersKey(creatorId: string) {
     log("error", "careers.key_clear_failed", { code: res.error.code ?? "unknown" });
     return { ok: false as const };
   }
+  refreshFooters();
   return { ok: true as const };
 }
 
