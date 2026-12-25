@@ -228,6 +228,7 @@ function AddReferenceDialog({ open, onOpenChange, shelves, defaultShelf }: { ope
           </Field>
           <Field label="Files" htmlFor="ref-files">
             <input id="ref-files" type="file" multiple accept="image/*,audio/*,video/*,application/pdf,.txt,.md" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className="block text-sm file:mr-3 file:h-10 file:rounded-full file:border-0 file:bg-accent-soft file:px-4 file:text-accent-ink" />
+            <p className="mt-1 text-[12.5px] text-ink-muted">Videos and recordings up to 50 MB, photos up to 20 MB.</p>
           </Field>
           <Field label="Note" htmlFor="ref-add-note">
             <Textarea id="ref-add-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Why this inspires you (or a written reference)" />

@@ -57,7 +57,7 @@ book` (`/video-books`) makes a **new** book from it.
 
 * `video_books`, `video_book_items`: the creator reads and writes their own; column grants keep the writing state and
   ownership to the server. `video_book_media`: read-only to the creator, because the server checks every file first
-  (`inspectUpload`: type from the bytes, 100 MB).
+  (`inspectUpload`: type from the bytes, 50 MB: live storage takes no more, `packages/core/src/upload-limits.ts`).
 * Files go straight to storage with a signed URL, then are registered. Deleting a card, book or file goes through the API
   so stored objects go too.
 * Limits, enforced in the database: 50 books, 250 cards a book, 12 files a card, 20 cuts.

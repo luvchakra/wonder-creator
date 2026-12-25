@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from "fflate";
-import { expect, pngBytes, saveNote, sendItem, test, uid, uploadViaInbox, wavBytes, type Page, openMaterialDetails, useMaterialInCreation } from "./fixtures";
+import { expect, pngBytes, saveNote, seedNotes, sendItem, test, uid, uploadViaInbox, wavBytes, type Page, openMaterialDetails, useMaterialInCreation } from "./fixtures";
 
 const HTML_MEDIA_HAVE_METADATA = 1;
 
@@ -116,6 +116,42 @@ test.describe("CreatorSend & material", () => {
     // Nothing was stored.
     await page.reload();
     await expect(page.getByText("Nothing sent yet. Everything you bring in will show its progress here.")).toBeVisible();
+  });
+
+  test("Load more reaches the oldest material, and Back returns to the same long list", async ({ page, creator }) => {
+    await seedNotes(creator.id, Array.from({ length: 130 }, (_, i) => ({ title: `Note ${String(i).padStart(3, "0")}`, text: `Line ${String(i).padStart(3, "0")}`, daysAgo: i })));
+    for (const path of ["/materials?tab=ideas", "/materials"]) {
+      await page.goto(path);
+      const oldest = page.locator("main").getByRole("link", { name: /Line 129/ });
+      await expect(page.locator("main").getByRole("link", { name: /Line 000/ })).toBeVisible();
+      await expect(oldest).toHaveCount(0);
+      const more = page.getByRole("button", { name: "Load more" });
+      await more.click();
+      await expect(page.locator("main").getByRole("link", { name: /Line 119/ })).toBeVisible();
+      await more.click();
+      await expect(oldest).toBeVisible();
+      await expect(more).toHaveCount(0);
+      for (const n of ["059", "060", "061", "120"]) await expect(page.locator("main").getByRole("link", { name: new RegExp(`Line ${n}`) })).toHaveCount(1);
+      await oldest.click();
+      await expect(page).toHaveURL(/\/materials\/[0-9a-f-]{36}$/);
+      await page.goBack();
+      await expect(oldest).toBeVisible();
+    }
+  });
+
+  test("a video too big to keep is refused by name at once, and the limit is said before choosing", async ({ page }) => {
+    await page.goto("/send");
+    await expect(page.getByText(/Videos and recordings up to 50 MB/)).toBeVisible();
+    let uploads = 0;
+    page.on("request", (r) => void (r.method() !== "GET" && /send|storage/.test(r.url()) && uploads++));
+    await page.locator('input[type="file"][multiple]').evaluate((el: HTMLInputElement) => {
+      const dt = new DataTransfer();
+      dt.items.add(new File([new Uint8Array(51 * 1024 * 1024)], "holiday.mp4", { type: "video/mp4" }));
+      el.files = dt.files;
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await expect(page.getByRole("alert").filter({ hasText: "holiday.mp4" })).toContainText("Videos can be up to 50 MB. This one is 51 MB.");
+    expect(uploads).toBe(0);
   });
 
   test("deleting material asks for confirmation first", async ({ page }) => {

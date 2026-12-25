@@ -110,15 +110,28 @@ export interface MaterialListItem extends Material {
   tags: string[];
 }
 
+/** Where a list stopped: the last row shown. The id settles rows with the same time. */
+export interface ListPlace {
+  at: string;
+  id: string;
+}
+
+/** A PostgREST `or` filter for the rows after `place` in a newest-first list. */
+export function olderThan(column: "created_at" | "updated_at", { at, id }: ListPlace): string {
+  return `${column}.lt."${at}",and(${column}.eq."${at}",id.lt.${id})`;
+}
+
 export async function listMaterials(
   db: Db,
-  opts: { filter?: MaterialFilter; q?: string; limit?: number; ids?: string[] } = {},
+  opts: { filter?: MaterialFilter; q?: string; limit?: number; ids?: string[]; after?: ListPlace | null } = {},
 ): Promise<MaterialListItem[]> {
   let q = db
     .from("creative_materials")
     .select(`${MATERIAL_COLUMNS}, creative_material_tags(tag)` as const)
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .limit(Math.min(opts.limit ?? 60, 200));
+  if (opts.after) q = q.or(olderThan("created_at", opts.after));
   const filter = opts.filter ?? "all";
   if (filter === "archived") q = q.eq("status", "archived");
   else q = q.eq("status", "active");
@@ -138,16 +151,16 @@ export async function listMaterials(
 }
 
 export async function materialCounts(db: Db): Promise<Record<MaterialFilter, number>> {
-  const { data, error } = await db.from("creative_materials").select("type, status");
+  const { data, error } = await db.rpc("material_counts");
   if (error) throw fromDbError(error);
   const counts = Object.fromEntries(MATERIAL_FILTERS.map((f) => [f, 0])) as Record<MaterialFilter, number>;
-  for (const row of data ?? []) {
-    if (row.status === "archived") {
-      counts.archived++;
+  for (const { type, status, n } of data ?? []) {
+    if (status === "archived") {
+      counts.archived += n;
       continue;
     }
-    counts.all++;
-    for (const [f, types] of Object.entries(FILTER_TYPES)) if (types.includes(row.type)) counts[f as MaterialFilter]++;
+    counts.all += n;
+    for (const [f, types] of Object.entries(FILTER_TYPES)) if (types.includes(type)) counts[f as MaterialFilter] += n;
   }
   return counts;
 }

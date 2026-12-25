@@ -1,4 +1,5 @@
 "use client";
+import { tooBig } from "@wonder/core/upload-limits";
 import { api } from "./client";
 import { splitForUpload } from "./direct-upload";
 
@@ -11,7 +12,15 @@ export interface SendResult {
 /** Bring things in through CreatorSend. Returns the created material ids (originals are safe even if processing fails). */
 export async function sendToCreator(input: { files?: File[]; urls?: string[]; text?: string; kind?: "camera" | "voice" }): Promise<SendResult> {
   const fd = new FormData();
-  const { small, big } = splitForUpload(input.files ?? []);
+  // Said at once, by name, instead of after a long upload that storage refuses at the end. The rest still go.
+  const refused: SendResult["rejected"] = [];
+  const files = (input.files ?? []).filter((f) => {
+    const why = tooBig(f);
+    if (why) refused.push({ name: f.name, message: why });
+    return !why;
+  });
+  if (refused.length && !files.length && !input.urls?.length && !input.text) return { batchId: "", accepted: [], rejected: refused };
+  const { small, big } = splitForUpload(files);
   if (big.length) {
     const { uploads } = await api<{ uploads: Array<{ name: string; path: string; token: string }> }>("/api/v1/send/uploads", {
       method: "POST",
@@ -32,7 +41,8 @@ export async function sendToCreator(input: { files?: File[]; urls?: string[]; te
   if (input.urls?.length) fd.append("urls", input.urls.join("\n"));
   if (input.text) fd.append("text", input.text);
   if (input.kind) fd.append("kind", input.kind);
-  return api<SendResult>("/api/v1/send", { method: "POST", body: fd });
+  const sent = await api<SendResult>("/api/v1/send", { method: "POST", body: fd });
+  return { ...sent, rejected: [...refused, ...sent.rejected] };
 }
 
 export const PENDING_TURN_KEY = "wc.pendingTurn";

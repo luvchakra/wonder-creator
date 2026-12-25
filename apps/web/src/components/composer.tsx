@@ -1,4 +1,5 @@
 "use client";
+import { tooBig } from "@wonder/core/upload-limits";
 import { Button, IconButton, cn } from "@wonder/ui";
 import { ArrowRight, Camera, FileText, Link2, Mic, MicOff, Paperclip, PenLine, Square, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
@@ -122,6 +123,15 @@ export function Composer({
     } catch {
       setNotice("We couldn't access your microphone. Check your browser permissions.");
     }
+  }
+
+  /** Keep what was chosen; a file that is too big is named now, not after it was sent. */
+  function choose(input: HTMLInputElement, add: typeof setFiles) {
+    const chosen = Array.from(input.files ?? []);
+    input.value = "";
+    const refused = chosen.flatMap((f) => (tooBig(f) ? [`${f.name}: ${tooBig(f)}`] : []));
+    add((f) => [...f, ...chosen.filter((x) => !tooBig(x))].slice(0, 12));
+    setNotice(refused.length ? refused.join(" ") : null);
   }
 
   function addLink() {
@@ -268,9 +278,9 @@ export function Composer({
         multiple
         hidden
         accept="image/*,audio/*,video/*,application/pdf,.txt,.md,.docx"
-        onChange={(e) => setFiles((f) => [...f, ...Array.from(e.target.files ?? [])].slice(0, 12))}
+        onChange={(e) => choose(e.currentTarget, setFiles)}
       />
-      <input id={ids.camera} type="file" hidden accept="image/*" onChange={(e) => setPhotos((f) => [...f, ...Array.from(e.target.files ?? [])].slice(0, 12))} />
+      <input id={ids.camera} type="file" hidden accept="image/*" onChange={(e) => choose(e.currentTarget, setPhotos)} />
     </div>
   );
 }
