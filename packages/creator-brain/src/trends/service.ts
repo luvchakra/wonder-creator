@@ -5,17 +5,17 @@ import type { CreativeModelProvider } from "../providers/types";
 import type { ImageProvider } from "../images/types";
 import { discoverTrends, type TrendSources } from "./discovery";
 import { clipPrompt, clipSeconds, TREND_PROMPT_VERSION, THUMBNAIL_SYSTEM, thumbnailPrompt, writeTrendKit, type ReelScript, type TrendStyle, type VideoScript } from "./scripts";
-import type { RenderStatus, TrendItem, TrendPlatform, TrendRunStatus, TrendSourceState } from "./types";
+import { CAN_WRITE_AGAIN, canWriteScripts, type RenderStatus, type TrendItem, type TrendPlatform, type TrendRunStatus, type TrendSourceState } from "./types";
 import type { VideoProvider } from "./video";
 
 /**
  * Trend Kit runs (docs/trend-kit.md). A run is pipeline state: the server writes it with the service client, always
  * scoped by a server-resolved creator id; creators read their own through RLS. The flow:
  *
- *   discovering → writing (trends found, scripts written) → first_reel (Reel 1 is made at once)
+ *   discovering → found (the free search ends here) → writing (the creator asked for scripts) → first_reel (Reel 1)
  *   → awaiting_confirmation → rendering (the other two Reels, the video and two thumbnails) → ready
  *
- * Nothing costly runs before the creator confirms, except the first Reel. Rendered videos are kept only until they
+ * Nothing that costs money runs until the creator asks for it: once for the scripts and Reel 1, once for the rest. Rendered videos are kept only until they
  * are downloaded (a day's grace) or for 7 days; scripts, captions, tags and thumbnails stay with the run.
  */
 
@@ -64,7 +64,7 @@ export function cleanTopic(raw: string): string {
   return topic;
 }
 
-/** Start a run for a topic. Everything after this happens in the background. */
+/** Start a run for a topic: its free search happens in the background. */
 export async function createTrendRun(service: Db, creatorId: string, rawTopic: string): Promise<{ id: string }> {
   const topic = cleanTopic(rawTopic);
   const { data, error } = await service.from("trend_runs").insert({ creator_id: creatorId, topic }).select("id").single();
@@ -81,33 +81,71 @@ function missingSourcesCode(status: Record<TrendPlatform, TrendSourceState>): st
 }
 
 /**
- * Find the trends, learn their style, write the four scripts and queue the first Reel. Idempotent: only one worker
- * claims a run (a claim left behind by a crash is taken over after ten minutes).
+ * The free part: search the platforms and stop. No model is called here, so it costs nobody anything. Safe to repeat:
+ * only a run still `discovering` takes the result.
  */
-export async function prepareTrendRun(deps: TrendDeps, runId: string): Promise<void> {
+export async function findRunTrends(deps: Pick<TrendDeps, "service" | "sources">, runId: string): Promise<void> {
   const { service } = deps;
-  const stale = iso(nowOf(deps) - STALE_WRITING_MS);
+  const { data: run } = await service.from("trend_runs").select("topic").eq("id", runId).eq("status", "discovering").maybeSingle();
+  if (!run) return;
+  const found = await discoverTrends(deps.sources, run.topic);
+  await service
+    .from("trend_runs")
+    .update({
+      ...(found.items.length ? { status: "found" } : { status: "failed", error_code: missingSourcesCode(found.status) }),
+      source_status: found.status,
+      trends: found.items as unknown as JsonValue,
+    })
+    .eq("id", runId)
+    .eq("status", "discovering");
+}
+
+/**
+ * The creator asked for the scripts (the first paid step). True for the one request that moves the run to `writing`:
+ * only that one may start the work, so a double tap never pays twice.
+ */
+export async function requestTrendScripts(service: Db, creatorId: string, runId: string): Promise<boolean> {
   const { data: claimed } = await service
     .from("trend_runs")
-    .update({ status: "writing" })
+    .update({ status: "writing", error_code: null })
     .eq("id", runId)
-    .or(`status.eq.discovering,and(status.eq.writing,updated_at.lt."${stale}")`)
-    .select("id, creator_id, topic")
+    .eq("creator_id", creatorId)
+    .or(`status.eq.found,and(status.eq.failed,error_code.in.(${CAN_WRITE_AGAIN.join(",")}))`)
+    .select("id")
     .maybeSingle();
-  if (!claimed) return;
-  const fail = (code: string, extra: Record<string, unknown> = {}) => service.from("trend_runs").update({ status: "failed", error_code: code, ...extra }).eq("id", runId);
+  if (claimed) return true;
+  const { data: run } = await service.from("trend_runs").select("status").eq("id", runId).eq("creator_id", creatorId).maybeSingle();
+  if (!run) throw new DomainError("not_found", "We couldn't find that topic.");
+  if (run.status === "discovering") throw new DomainError("conflict", "The trends are still being found.");
+  if (run.status === "failed") throw new DomainError("conflict", "No trends were found for this topic, so there is nothing to write from.");
+  return false; // already being written, or written
+}
 
-  const found = await discoverTrends(deps.sources, claimed.topic);
-  const trends = found.items as unknown as JsonValue;
-  if (!found.items.length) {
-    await fail(missingSourcesCode(found.status), { source_status: found.status, trends });
-    return;
-  }
-  await service.from("trend_runs").update({ source_status: found.status, trends }).eq("id", runId);
+/**
+ * Learn the trends' style, write the four scripts and queue the first Reel. Call it once after `requestTrendScripts`
+ * says true; `resume` takes over a run left in `writing` by a crash, after ten minutes.
+ */
+export async function writeRunScripts(deps: TrendDeps, runId: string, opts: { resume?: boolean } = {}): Promise<void> {
+  const { service } = deps;
+  const columns = "id, creator_id, topic, trends";
+  const { data: claimed } = opts.resume
+    ? await service
+        .from("trend_runs")
+        .update({ status: "writing" })
+        .eq("id", runId)
+        .eq("status", "writing")
+        .lt("updated_at", iso(nowOf(deps) - STALE_WRITING_MS))
+        .select(columns)
+        .maybeSingle()
+    : await service.from("trend_runs").select(columns).eq("id", runId).eq("status", "writing").maybeSingle();
+  if (!claimed) return;
+  const fail = (code: string) => service.from("trend_runs").update({ status: "failed", error_code: code }).eq("id", runId);
+  const items = (Array.isArray(claimed.trends) ? claimed.trends : []) as unknown as TrendItem[];
+  if (!items.length) return void (await fail("no_trends"));
 
   let written: Awaited<ReturnType<typeof writeTrendKit>>;
   try {
-    written = await writeTrendKit(deps.model, claimed.topic, found.items);
+    written = await writeTrendKit(deps.model, claimed.topic, items);
   } catch (e) {
     log("warn", "trends.scripts_failed", { runId, code: errorCode(e) });
     await fail(errorCode(e) === "provider_unavailable" ? "ai_not_connected" : "scripts_failed");
@@ -417,6 +455,8 @@ export interface TrendRunView {
   id: string;
   topic: string;
   status: TrendRunStatus;
+  /** The scripts can be asked for now: the trends are in, or an earlier try failed. */
+  canWriteScripts: boolean;
   errorCode: string | null;
   sourceStatus: Partial<Record<TrendPlatform, TrendSourceState>>;
   trends: TrendItem[];
@@ -469,6 +509,7 @@ export async function trendRunView(db: Db, service: Db, runId: string): Promise<
     id: run.id,
     topic: run.topic,
     status: run.status as TrendRunStatus,
+    canWriteScripts: canWriteScripts({ status: run.status, errorCode: run.error_code }),
     errorCode: run.error_code,
     sourceStatus: (run.source_status ?? {}) as TrendRunView["sourceStatus"],
     trends: (Array.isArray(run.trends) ? run.trends : []) as unknown as TrendItem[],

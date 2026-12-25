@@ -302,7 +302,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Deleting an account: hand over shared spaces, and confirm without a password | Done | 24 Dec 2026, migration 110. The owner chooses, for each Creative Room or Community other people are in, who takes it over or that it is deleted. Someone who joined with Google confirms with an emailed code wherever a password was demanded (deletion, licences, ownership, refunds, setting a password). `docs/security.md`. Tests: `tests/db/account-deletion.test.ts`, `apps/web/src/lib/step-up.test.ts`, `e2e/account-deletion.spec.ts` |
 | Books: Send to Kindle | Partial | Built 6 Dec 2026. 25 Dec 2026: Send to Kindle for everyone with no setup (phone share menu → Kindle app; computer: download + Amazon's Send to Kindle page). Not yet tried on a real phone or computer with a Kindle. Emailing stays optional in Settings |
 | Next.js security upgrade | Done | 6 Dec 2026 |
-| Trend Kit: scripts and videos from what's trending | Partial | Built 6 Dec 2026. All three live runs failed to write scripts; the cause was fixed on 24 Dec 2026, and a live run has still to confirm it |
+| Trend Kit: scripts and videos from what's trending | Partial | Built 6 Dec 2026. Scripts were written live on 25 Dec 2026, after the fix of 24 Dec. Finding trends is free and stops there; writing scripts, videos and thumbnails are separate steps marked paid, with the cost (25 Dec 2026, migration 120). Still open: no live video has been made, because no video model is set, and Instagram isn't connected. Tests: `tests/db/trend-runs.test.ts`, `e2e/trends.spec.ts` |
 | Home: a menu of plain rows | Done | 12 Dec 2026. Replaces the 21 Oct 2026 doors |
 | Teasers & videos | Done (provider-gated) | 23 Dec 2026. Not yet tried with live AI |
 | Give feedback, and its inbox | Done | 23 Dec 2026 |
@@ -564,3 +564,9 @@ Everything that runs the app for everyone moved from Settings to its own page, `
 Reports, Privacy requests, Feedback inbox, App errors, Platform connections, Careers and what's connected. Settings holds
 only the creator's own. AI Providers is now Your AI keys and no longer shows the app's own key or model beside theirs.
 Every admin page and handler checks for itself, with a test that fails when one doesn't. docs/platform-admin.md. No migration.
+
+## Trend Kit: free search, paid scripts (Kunal, 25 Dec 2026)
+Finding trends calls no AI and now stops once the list is in. "Write scripts (paid)" is a separate button that says what it
+uses, roughly what it costs and who is billed: the creator's own key, or Wonder Creator's. "Make the rest" is marked the same
+way. A failed write keeps its trends and can be asked for again. With no video creation, captions can be copied straight away.
+Migration 120. docs/trend-kit.md › What costs money.

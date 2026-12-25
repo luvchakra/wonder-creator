@@ -572,6 +572,16 @@ export async function adminInsert(table: string, rows: unknown): Promise<void> {
   if (!res.ok) throw new Error(`adminInsert ${table}: ${res.status} ${await res.text()}`);
 }
 
+/** Test setup only: call a server-only database function (e.g. storing a made-up AI key). */
+export async function adminRpc(fn: string, args: Record<string, unknown>): Promise<void> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_SECRET, authorization: `Bearer ${SUPABASE_SECRET}`, "content-type": "application/json" },
+    body: JSON.stringify(args),
+  });
+  if (!res.ok) throw new Error(`adminRpc ${fn}: ${res.status} ${await res.text()}`);
+}
+
 /** Test setup only: notes as the creator wrote them some days ago, optionally with a place (Personal Sources). */
 export async function seedNotes(userId: string, notes: Array<{ title: string; text: string; place?: string; daysAgo?: number }>): Promise<void> {
   const creatorId = await creatorIdOf(userId);

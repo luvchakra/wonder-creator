@@ -1,8 +1,9 @@
 # Trend Kit — "Make from what's trending"
 
-A creator gives a topic. Wonder Creator finds the videos trending on that topic on YouTube and Instagram, learns how
-they are made, writes three Reels and one YouTube video in that style, makes the first Reel at once, and makes the
-rest only after the creator confirms. Everything is kept as a **run** for the topic. The creator downloads the files
+A creator gives a topic. Wonder Creator finds the videos trending on that topic on YouTube and Instagram: **that is free
+and stops there** (owner, 25 Dec 2026). If the creator then asks for it, a separate step clearly marked as paid learns how
+they are made, writes three Reels and one YouTube video in that style and makes the first Reel. The rest is made only
+after the creator confirms. Everything is kept as a **run** for the topic. The creator downloads the files
 and uploads them by hand; nothing is posted for them.
 
 Code: `packages/creator-brain/src/trends/` (discovery, scripts, video, service) · `apps/web/src/lib/trends.ts` ·
@@ -12,14 +13,39 @@ Code: `packages/creator-brain/src/trends/` (discovery, scripts, video, service) 
 
 | Run status | What happens | Costs money |
 | --- | --- | --- |
-| `discovering` → `writing` | Search YouTube + Instagram; one structured CreativeMind call returns the style and four scripts | search quota, one text call |
-| `first_reel` | Reel 1 is rendered (4 clips) | yes |
+| `discovering` → `found` | Search YouTube + Instagram, then wait. No model is called | no (search quota only) |
+| `writing` | After `POST …/scripts`: one structured CreativeMind call returns the style and four scripts | yes: one text call (two if the first reply is unusable) |
+| `first_reel` | Reel 1 is rendered (4 clips), only when video creation is connected | yes |
 | `awaiting_confirmation` | Waits. Nothing else is made until `POST …/confirm` | — |
 | `rendering` | Reels 2–3, the YouTube video (9 clips), two thumbnails | yes |
 | `ready` / `failed` | Done. `error_code` says why a run failed | — |
 
-Confirming is the cost gate: it is idempotent and only moves a run out of `awaiting_confirmation`. Budgets: 5 runs and
-5 confirmations per creator per day (`checkBudget`).
+There are two cost gates, `…/scripts` and `…/confirm`. Both are idempotent: only the request that moves the run on starts the
+work, so a double tap never pays twice. A run whose writing failed keeps its trends and can be asked for again
+(`canWriteScripts`). Budgets per creator per day (`checkBudget`): 10 searches, 5 script requests, 5 confirmations.
+
+## What costs money, and what the page says
+
+Every paid step has a "Paid step" badge, says what it uses, roughly what it costs and who is billed, and has "(paid)" in its
+button. The words and estimates live in `apps/web/src/lib/trend-costs.ts` (provider price lists read 25 Dec 2026; update
+them there when prices or default models change). The app itself charges nobody.
+
+| Step | Uses | Rough cost | Who is billed |
+| --- | --- | --- | --- |
+| Find trends | YouTube and Instagram search | nothing | nobody |
+| Write scripts | The creator's own key when CreativeMind uses it, else the app's | Anthropic US$0.10–0.50; Gemini under US$0.10 | the key's owner |
+| Reel 1 (with the scripts) | The app's video key | about US$1.50–12, by video model | Wonder Creator |
+| The rest | The app's video key | about US$6–50, by video model | Wonder Creator |
+| Two thumbnails | The app's pictures key | about US$0.15 | Wonder Creator |
+
+With no video creation, the last button is "Make two thumbnails (paid)", and captions can be copied without pressing it.
+
+The script figures assume about 5,000 tokens in and 5,000 to 10,000 out. The video figures come from third-party reports
+of US$0.05–0.40 a second, not Google's own page: check them when a video model is named.
+
+**Search limits.** YouTube allows 100 `search.list` calls a day for the whole app and a topic uses two, so about 50 topics
+a day across all creators. Past that, YouTube refuses and the page says it didn't answer. A higher limit is free but Google
+has to approve it.
 
 ## Discovery
 

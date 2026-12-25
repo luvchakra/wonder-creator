@@ -124,7 +124,7 @@ function Body({ onDone, from, words }: { onDone: () => void; from: CreationSourc
           </span>
         </Link>
       )}
-      {/* Trend Kit (docs/trend-kit.md): a topic in, three Reels and a YouTube video out. */}
+      {/* Trend Kit (docs/trend-kit.md): a free search, then paid scripts and videos. */}
       {from ? null : (
         <Link
           href="/trends"
@@ -134,7 +134,7 @@ function Body({ onDone, from, words }: { onDone: () => void; from: CreationSourc
           <KitArt art={KIT.iconChip.video} sizes="2.25rem" className="size-9 shrink-0" />
           <span>
             <span className="block text-[13.5px] font-medium text-ink">Make from what’s trending</span>
-            <span className="block text-[11.5px] text-ink-subtle">Give a topic; get three Reels and a YouTube video in the trending style</span>
+            <span className="block text-[11.5px] text-ink-subtle">See what’s trending on a topic for free, then have scripts written in that style</span>
           </span>
         </Link>
       )}

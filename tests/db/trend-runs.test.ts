@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { advanceTrendRenders, confirmTrendRun, createTrendRun, deleteTrendRun, listTrendRuns, OfflineProvider, prepareTrendRun, sweepTrendMedia, trendDownloadLink, trendRunView, UnavailableImageProvider, type TrendDeps, type TrendItem, type VideoProvider } from "@wonder/creator-brain";
+import { advanceTrendRenders, confirmTrendRun, createTrendRun, deleteTrendRun, findRunTrends, listTrendRuns, OfflineProvider, requestTrendScripts, sweepTrendMedia, trendDownloadLink, trendRunView, UnavailableImageProvider, writeRunScripts, type TrendDeps, type TrendItem, type VideoProvider } from "@wonder/creator-brain";
 import type { Db as AppDb } from "@wonder/db";
 import { adminClient, cleanupTestCreators, createTestCreator, expectNoRowsAffected, expectOk, type TestCreator } from "./helpers";
 
@@ -51,14 +51,35 @@ beforeAll(async () => {
 afterAll(cleanupTestCreators);
 
 describe("Trend Kit runs", () => {
-  it("makes the first Reel at once, waits for the go-ahead, then makes the rest", async () => {
+  it("searches for free and stops, writes only when asked, waits for the go-ahead, then makes the rest", async () => {
     const video = fakeVideo();
     const d = deps(video);
     const { id } = await createTrendRun(admin, maya.creatorId, "  morning   tea ");
-    await prepareTrendRun(d, id);
-    await prepareTrendRun(d, id); // a second worker claims nothing
-
+    let asked = 0;
+    const model = new OfflineProvider();
+    d.model = { name: "offline", live: false, modelFor: () => "x", generate: model.generate.bind(model), stream: model.stream.bind(model), structured: (input) => (asked++, model.structured(input)) };
+    await expect(requestTrendScripts(admin, maya.creatorId, id)).rejects.toThrow(/still being found/);
+    await findRunTrends(d, id);
     let view = (await trendRunView(db(maya), admin, id))!;
+    expect(view).toMatchObject({ status: "found", canWriteScripts: true, outputs: [], style: null });
+    expect(view.trends).toHaveLength(1);
+    await writeRunScripts(d, id); // nobody asked: nothing is written
+    await writeRunScripts(d, id, { resume: true });
+    expect(asked).toBe(0);
+    expect(video.starts).toHaveLength(0);
+
+    // Someone else can't spend on it, and of three taps at once only one starts the work.
+    await expect(requestTrendScripts(admin, other.creatorId, id)).rejects.toThrow(/couldn't find/);
+    const taps = await Promise.all([1, 2, 3].map(() => requestTrendScripts(admin, maya.creatorId, id)));
+    expect(taps.filter(Boolean)).toHaveLength(1);
+    await writeRunScripts(d, id, { resume: true }); // a worker that is still busy isn't taken over
+    expect(asked).toBe(0);
+    await writeRunScripts(d, id);
+    expect(asked).toBe(1);
+    expect(await requestTrendScripts(admin, maya.creatorId, id)).toBe(false);
+    await findRunTrends(d, id); // a late search changes nothing
+
+    view = (await trendRunView(db(maya), admin, id))!;
     expect(view.topic).toBe("morning tea");
     expect(view.status).toBe("first_reel");
     expect(view.sourceStatus).toEqual({ youtube: "ok", instagram: "not_connected" });
@@ -127,11 +148,25 @@ describe("Trend Kit runs", () => {
     expect(await sweepTrendMedia(admin, Date.now() + 8 * 24 * 3_600_000)).toBe(3);
   });
 
+  it("keeps the trends when the writing fails, so it can be asked for again", async () => {
+    const d = deps(fakeVideo());
+    const { id } = await createTrendRun(admin, maya.creatorId, "coffee");
+    await findRunTrends(d, id);
+    expect(await requestTrendScripts(admin, maya.creatorId, id)).toBe(true);
+    const broken = { ...d, model: { ...d.model, structured: async () => Promise.reject(new Error("down")) } as unknown as TrendDeps["model"] };
+    await writeRunScripts(broken, id);
+    expect(await trendRunView(db(maya), admin, id)).toMatchObject({ status: "failed", errorCode: "scripts_failed", canWriteScripts: true, trends: [{ id: trend.id }] });
+    expect(await requestTrendScripts(admin, maya.creatorId, id)).toBe(true);
+    await writeRunScripts(d, id);
+    expect(await trendRunView(db(maya), admin, id)).toMatchObject({ status: "first_reel", errorCode: null });
+  });
+
   it("says so when nothing is connected, and deletes a run with its files", async () => {
     const none = { ...deps(fakeVideo()), sources: {} };
     const { id } = await createTrendRun(admin, maya.creatorId, "tea");
-    await prepareTrendRun(none, id);
-    expect(await trendRunView(db(maya), admin, id)).toMatchObject({ status: "failed", errorCode: "sources_not_connected", outputs: [] });
+    await findRunTrends(none, id);
+    await expect(requestTrendScripts(admin, maya.creatorId, id)).rejects.toThrow(/nothing to write from/);
+    expect(await trendRunView(db(maya), admin, id)).toMatchObject({ status: "failed", errorCode: "sources_not_connected", canWriteScripts: false, outputs: [] });
 
     await expect(deleteTrendRun(db(other), admin, other.creatorId, id)).rejects.toThrow(/couldn't find/);
     for (const r of await listTrendRuns(db(maya))) await deleteTrendRun(db(maya), admin, maya.creatorId, r.id);
