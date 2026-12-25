@@ -110,7 +110,7 @@ function Body({ onDone, from, words }: { onDone: () => void; from: CreationSourc
           </span>
         </Link>
       )}
-      {/* Teasers & videos (docs/video-books.md): a story and its characters in, a reference book out. */}
+      {/* Teasers & videos (docs/video-books.md): from a story of their own, or from what's trending on a topic. */}
       {from ? null : (
         <Link
           href="/video-books"
@@ -120,21 +120,7 @@ function Body({ onDone, from, words }: { onDone: () => void; from: CreationSourc
           <KitArt art={KIT.iconChip.camera} sizes="2.25rem" className="size-9 shrink-0" />
           <span>
             <span className="block text-[13.5px] font-medium text-ink">Plan a teaser or video</span>
-            <span className="block text-[11.5px] text-ink-subtle">From your story and characters to a reference book you can make it from</span>
-          </span>
-        </Link>
-      )}
-      {/* Trend Kit (docs/trend-kit.md): a free search, then paid scripts and videos. */}
-      {from ? null : (
-        <Link
-          href="/trends"
-          onClick={onDone}
-          className="flex min-h-12 w-full items-center gap-2.5 rounded-2xl border border-border-soft bg-surface p-2.5 text-left hover:border-accent/50 hover:bg-accent-softer"
-        >
-          <KitArt art={KIT.iconChip.video} sizes="2.25rem" className="size-9 shrink-0" />
-          <span>
-            <span className="block text-[13.5px] font-medium text-ink">Make from what’s trending</span>
-            <span className="block text-[11.5px] text-ink-subtle">See what’s trending on a topic for free, then have scripts written in that style</span>
+            <span className="block text-[11.5px] text-ink-subtle">From your own story, or from what’s trending on a topic</span>
           </span>
         </Link>
       )}

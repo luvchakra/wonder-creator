@@ -75,10 +75,13 @@ const nextConfig: NextConfig = {
       // What runs the app itself left the creator's own Settings (owner, 25 Dec 2026).
       ...["connections", "careers", "reports", "privacy-requests", "feedback", "errors"].map((p): [string, string] => [`/settings/${p}`, `/admin/${p}`]),
     ];
-    return moved.flatMap(([from, to]) => [
+    // Trending became part of Teasers & videos (owner, 25 Dec 2026). A topic's own page keeps its address. Not permanent:
+    // browsers would remember it, and the merge should be easy to undo.
+    const trending = { source: "/trends", destination: "/video-books?start=trending", permanent: false };
+    return [trending, ...moved.flatMap(([from, to]) => [
       { source: from, destination: to, permanent: true },
       { source: `${from}/:path*`, destination: `${to}/:path*`, permanent: true },
-    ]);
+    ])];
   },
   async headers() {
     const common = [

@@ -91,7 +91,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         keywords: ["navigation", "menu", "palette", "where is", "back", "top bar", "search", "home", "account menu", "move", "drag", "corner", "shortcut"],
         body: [
           "There are no rows of tabs. The top bar holds the logo (it takes you Home), search, messages, notifications and your account menu.",
-          "Home is a short menu under the greeting. The first card holds My captures, My Scrapbook, My Creations and My Communities; the second holds Books, Creative Rooms, Teasers & videos, Trending, Pulse and My Testimonials. Each opens its own page.",
+          "Home is a short menu under the greeting. The first card holds My captures, My Scrapbook, My Creations and My Communities; the second holds Books, Creative Rooms, Teasers & videos, Pulse and My Testimonials. Each opens its own page.",
           "The Palette is the painted button in the corner. Open it to see what you can do next on the page you’re on, then More… for the rest or Go to… for other places. Away from Home, the places include Home, Create, Materials, Explore and Me.",
           "Drag the Palette to either side and it stays where you leave it on this device. From the keyboard, hold Shift and use the arrow keys to move it.",
           "Back arrows return you to the page you came from, even after a few steps, rather than to a fixed parent page.",
@@ -336,15 +336,16 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         slug: "make-from-trending",
-        title: "Making Reels and a video from what’s trending",
+        title: "Teasers & videos: starting from what’s trending",
         summary: "See what’s trending on a topic for free. Then, as a paid step you choose, have three Reels and a YouTube video written the same way, with titles, captions and tags.",
         keywords: ["trending", "trend", "reel", "reels", "youtube", "instagram", "shorts", "topic", "script", "caption", "hashtags", "tags", "thumbnail", "download", "viral", "free", "paid", "cost", "price"],
         steps: [
-          "On Home, choose Trending (or open Create from the Palette and choose “Make from what’s trending”).",
+          "On Home, choose Teasers & videos (or open Create from the Palette and choose “Plan a teaser or video”), then From what’s trending.",
           "Type a topic and choose Find trends. Wonder Creator lists what is trending on that topic on YouTube and Instagram. This is free, and it stops there.",
           "To go further, choose Write scripts (paid). What it uses and roughly what it costs is written above the button. CreativeMind studies how those videos are made (the hook, the pacing, the look, the voice and the music) and writes three new Reels and one YouTube video in that style. If video creation is connected, the first Reel is made too, and the button says so.",
           "Look at what you have. If you’re happy, choose Make the rest (paid) for the other two Reels, the YouTube video and two thumbnails for it. Without video creation the button is Make two thumbnails (paid) instead. Nothing more is made until you say so.",
           "Choose Download on each video, then upload it yourself on Instagram or YouTube. Under each one is what to paste when you upload: one caption with its hashtags for a Reel; a title, a description and tags for the YouTube video. Each has a Copy button.",
+          "To plan one of the scripts shot by shot, choose “Plan it as a reference book” under it. The story form opens with the script filled in, for you to change before you start.",
         ],
         notes: [
           "Who pays: if CreativeMind runs on your own AI key, your key’s provider bills you for writing the scripts. Otherwise Wonder Creator’s own AI is used and you aren’t charged. Videos and thumbnails always use Wonder Creator’s own. The amounts shown are estimates.",
@@ -355,15 +356,15 @@ export const HELP_SECTIONS: HelpSection[] = [
           "If YouTube or Instagram shows “isn’t connected”, that platform isn’t searched. If video creation isn’t connected, you can still have the scripts, captions and tags, but no videos.",
           "You can search up to 10 topics a day, and have scripts written for up to 5.",
         ],
-        links: [{ label: "Make from what’s trending", href: "/trends" }],
+        links: [{ label: "Start from what’s trending", href: "/video-books?start=trending" }],
       },
       {
         slug: "teasers-and-videos",
-        title: "Planning a teaser or video",
+        title: "Teasers & videos: starting from your story",
         summary: "Put in your story and characters and get a reference book: every character, place, prop, shot, voice and sound, each with a prompt to copy.",
         keywords: ["teaser", "trailer", "video", "film", "short film", "music video", "ad", "reel", "character", "characters", "scene", "scenes", "location", "prop", "shot", "storyboard", "reference book", "prompt", "voice", "sound", "pdf", "print", "cut", "import", "export", "backup", "copy", "zip"],
         steps: [
-          "On Home, choose Teasers & videos (or open Create from the Palette and choose “Plan a teaser or video”).",
+          "On Home, choose Teasers & videos (or open Create from the Palette and choose “Plan a teaser or video”), then From your story. The first time, it’s already open.",
           "Pick what you’re making: a teaser, trailer, short film, music video, Reel or Short, ad, explainer or any other video. Give it a title, tell the story or paste your script, and list your characters, one on each line.",
           "Choose Make my reference book. CreativeMind writes the cards from your story: characters, locations, props, shots, voices, and sound and music. It takes a minute or two and carries on if you leave.",
           "Open a card to add your own pictures or recordings, choose Make a picture, pick a direction for a voice or sound, add notes, or change any of the words. With more than one picture, the star marks the master: the one to follow.",
@@ -374,6 +375,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         ],
         notes: [
           "A reference book is private to you.",
+          "Your reference books and your trending topics are listed together on Teasers & videos, newest first.",
           "Your own words are never replaced. “Fill from the story” only adds cards to sections that are still empty and completes blank lines.",
           "Wonder Creator doesn’t make the finished video here. The reference book is what you make it from, in the tools you like.",
           "“Save a copy”, in the menu on the book, downloads the whole book as one file: cards, pictures, clips and cuts. “Bring in a saved book”, on Teasers & videos, makes a new book from that file. Keep the page open until it’s done.",

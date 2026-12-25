@@ -101,6 +101,7 @@ function nameOf(p: string): string | null {
     [/^\/books/, "your shelf"],
     [/^\/video-books\/[^/]+$/, "the reference book"],
     [/^\/video-books$/, "Teasers & videos"],
+    [/^\/trends\/[^/]+$/, "the trending topic"],
     [/^\/explore/, "Explore"],
     [/^\/settings/, "Settings"],
     [/^\/admin/, "Platform admin"],

@@ -6,6 +6,23 @@ frames, voices, sounds, cuts) into a feature anyone can use, for a teaser or any
 A creator picks what they are making, tells the story and names the characters. They get a **reference book**: numbered
 cards holding references, notes and a ready prompt, to make the video from in whatever tools they like.
 
+## Two ways to start (owner, 25 Dec 2026)
+
+Trending used to be a feature of its own at `/trends`. It is now the second way to start here, so there is one row on Home,
+one in Create and one list.
+
+| Way | Gives | Contract |
+|---|---|---|
+| From your story | a reference book, `/video-books/[id]` | this file |
+| From what's trending (`?start=trending`) | a topic: the free search, then paid scripts and videos, `/trends/[id]` | `docs/trend-kit.md` |
+
+* The list holds books and topics together, newest first. Neither form is open until one is chosen, except on a first visit.
+* **From a trending script**: "Plan it as a reference book" under a script opens the story form with `?script=<output id>`,
+  filled in from it (`packages/creator-brain/src/trends/to-book.ts`, read through the creator's own RLS). Nothing is made
+  until the creator presses the button.
+* Only pages and links changed. The tables, API addresses and old links are as they were; `/trends` redirects here with a
+  temporary redirect, so the merge can be undone.
+
 ## What a book holds
 
 | Section | Numbers | Media | Extra |
@@ -65,7 +82,7 @@ book` (`/video-books`) makes a **new** book from it.
 
 ## Screens
 
-`/video-books` (books and the start form), `/video-books/[id]` (one section at a time; a card opens in a sheet),
+`/video-books` (both ways to start, and the list), `/video-books/[id]` (one section at a time; a card opens in a sheet),
 `/video-books/[id]/print` (the finished book; print or save as PDF). Entry points: Home, and Create.
 `Start a Video Creation` turns the shots into a storyboard on the Video page.
 

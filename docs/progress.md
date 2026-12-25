@@ -305,6 +305,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Trend Kit: scripts and videos from what's trending | Partial | Built 6 Dec 2026. Scripts were written live on 25 Dec 2026, after the fix of 24 Dec. Finding trends is free and stops there; writing scripts, videos and thumbnails are separate steps marked paid, with the cost (25 Dec 2026, migration 120). A topic uses one or two YouTube searches, none if searched in the last day (25 Dec 2026, migration 121). YouTube's video details are removed after 30 days. Still open: no live video has been made, because no video model is set, and Instagram isn't connected. Tests: `tests/db/trend-runs.test.ts`, `e2e/trends.spec.ts` |
 | Home: a menu of plain rows | Done | 12 Dec 2026. Replaces the 21 Oct 2026 doors |
 | Teasers & videos | Done (provider-gated) | 23 Dec 2026. Not yet tried with live AI |
+| Teasers & videos and Trending as one feature | Done | 25 Dec 2026. One row on Home and in Create, two ways to start, one list; a trending script can be planned as a reference book. Old links still work. No migration. Tests: `to-book.test.ts`, `e2e/trends.spec.ts`, `e2e/video-books.spec.ts` |
 | Give feedback, and its inbox | Done | 23 Dec 2026 |
 | Emails about messages, invitations and licence requests | Done | 25 Dec 2026, migration 116. Two switches in Settings, and a link in each email. Not yet seen to arrive on live. `docs/people-emails.md` |
 | Hostile tests across the whole app | Done | 23 Dec 2026 |
@@ -580,3 +581,9 @@ length is missing), and a topic anyone searched in the last 24 hours uses none. 
 YouTube's video details are deleted from a topic after 30 calendar days (first on 11 January 2027); scripts, captions,
 thumbnails and everything a creator made stay. Results show YouTube's icon and are ordered by its own view count. A saved
 YouTube video plays in the app only when YouTube says it isn't made for children; otherwise it opens on YouTube. Migration 121.
+
+## Teasers & videos and Trending, one feature (Kunal, 25 Dec 2026)
+"Merge these two features into one." Trending is now the second way to start in Teasers & videos: "From your story" or "From
+what's trending", with books and topics in one list. A script written from a topic can be opened as the story of a reference
+book. Home and Create each lose a row, and the Palette a leaf. Finding trends stays free and writing scripts stays marked
+paid. Nothing stored changed, and `/trends` leads to the new place. docs/video-books.md › Two ways to start.
