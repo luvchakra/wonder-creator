@@ -11,7 +11,7 @@ import { api, errorMessage } from "@/lib/client";
  * or — for its owner and moderators — take a topic out. Nothing here is a feed or a counter.
  */
 
-export const PRIVACY_ICON = { public: Globe, unlisted: Link2, private: Lock } as const;
+const PRIVACY_ICON = { public: Globe, unlisted: Link2, private: Lock } as const;
 
 /** Public · Unlisted · Private, as three compact rows (one choice, each with its one-line meaning). */
 export function PrivacyChoice({ value, onChange }: { value: CommunityPrivacy; onChange: (p: CommunityPrivacy) => void }) {

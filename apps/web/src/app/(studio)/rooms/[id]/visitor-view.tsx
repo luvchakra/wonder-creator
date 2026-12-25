@@ -1,10 +1,11 @@
 import { communityHuddles, communityMembers, communityTopics, PRIVACY_LABEL, type Community, type CommunityMember } from "@wonder/creator-community";
 import type { Db } from "@wonder/db";
 import { Avatar, buttonClasses, cn } from "@wonder/ui";
+import { Globe, Link2, Lock } from "lucide-react";
 import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import { CommunityArt, CommunityAvatar } from "@/components/community/community-art";
-import { JoinCommunityButton, PRIVACY_ICON } from "@/components/community/community-actions";
+import { JoinCommunityButton } from "@/components/community/community-actions";
 import { PaletteScope } from "@/components/creative-palette";
 import { RoomTopics } from "@/components/rooms/room-topics";
 import { avatarUrls } from "@/lib/avatars";
@@ -27,7 +28,7 @@ export async function VisitorView({ db, viewerId, room, view }: { db: Db; viewer
     communityAvatars([room.avatarObjectId]),
   ]);
   const avatars = await avatarUrls(db, members.slice(0, 200).map((m) => m.id)).catch(() => ({}) as Record<string, string>);
-  const Icon = PRIVACY_ICON[room.privacy];
+  const Icon = { public: Globe, unlisted: Link2, private: Lock }[room.privacy];
   const shown = room.invited ? "members" : view;
   return (
     <>

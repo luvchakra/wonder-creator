@@ -135,6 +135,8 @@ export function ProjectView({
   const items = allItems.filter((i) => i.linkedBy === viewerId && (canEdit || i.available));
   const fromCrew = shared.filter((x) => !x.mine);
   const showOverview = tab === "overview";
+  // A Room others can find opens on its topics, so that view carries its art and what it's about.
+  const showTopics = tab === "topics" && !!topics && project.privacy !== "private";
   // Without a crew, a project's work sits on its overview.
   const showWork = crew ? tab === "work" : tab === "overview";
   const [sharing, setSharing] = useState(false);
@@ -203,7 +205,7 @@ export function ProjectView({
       </div>
 
       <section aria-labelledby="project-title" className="overflow-hidden rounded-3xl border border-border-soft bg-surface shadow-[var(--shadow-card)]">
-        {showOverview ? (
+        {showOverview || showTopics ? (
           <div className="relative h-24 sm:h-40">
             {project.coverUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -275,6 +277,7 @@ export function ProjectView({
               <Badge tone={status === "active" ? "success" : "accent"}>{PROJECT_STATUS_LABEL[status]}</Badge>
             )}
           </div>
+          {showTopics && project.brief ? <p className="whitespace-pre-line font-display text-[16.5px] italic leading-snug text-ink-muted">{project.brief}</p> : null}
           {showOverview ? (
             <>
           {project.brief ? <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink-muted">{project.brief}</p> : null}

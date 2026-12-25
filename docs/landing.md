@@ -18,7 +18,7 @@ dominant action, **Start Creating** (`/sign-up`), plus a quiet "Explore Wonder C
 3. **The journey** — Capture → Discover → Explore → Create → Refine → Share, then CreativeStudio with CreativeMind
    (Sources, one insight, *Use together*) and the real formats: Writing · Carousel · Images · Video · Audio ·
    Presentation.
-4. **Together** — Pulse (the open square: Open Conversations), Communities (lasting, interest-based, a Forum), Huddles
+4. **Together** — Pulse (the open square: Open Conversations), Creative Rooms (make something together, or meet around an interest), Huddles
    (live, ephemeral). No likes, trending or ranking.
 5. **CreatorPublish** — a public Creator Page and published Creations in their own forms (poem, video, audio,
    carousel).

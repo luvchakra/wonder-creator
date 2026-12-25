@@ -172,7 +172,7 @@ describe("Creative Rooms — Private, Unlisted or Public", () => {
     const legacy = await room(stranger, "Old Client Room", "discoverable");
     expect(expectOk(await stranger.client.from("projects").select("community_privacy").eq("id", legacy).single()).community_privacy).toBe("public");
     // A room always has a privacy.
-    expectDenied(await stranger.client.from("projects").update({ community_privacy: null }).eq("id", later), "42501");
+    expectDenied(await loose(stranger.client).from("projects").update({ community_privacy: null }).eq("id", later), "42501");
     const audit = expectOk(await admin.from("audit_logs").select("action").eq("object_id", later).eq("action", "community.privacy_changed"));
     expect(audit).toHaveLength(1);
   });

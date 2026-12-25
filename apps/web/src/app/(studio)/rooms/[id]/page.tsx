@@ -1,5 +1,5 @@
 import { mediaLink } from "@wonder/core/server";
-import { communityHuddles, communityTopics, getCommunity, type CommunityPrivacy } from "@wonder/creator-community";
+import { communityHuddles, communityTopics, getCommunity, PRIVACY_LABEL, type CommunityPrivacy } from "@wonder/creator-community";
 import { listApprovals } from "@wonder/creator-brain";
 import { signedUrlsFor } from "@wonder/creator-library";
 import {
@@ -164,7 +164,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           permissions: canEdit ? ["edit", "invite"] : [],
           ids: { projectId: id, crewId: crew?.crew.id },
           facts: { activeCreationId, hasCrew: !!crew, hasParts: parts.length > 0, myPartHref: myPart?.artifact ? creationPath(myPart.artifact.id, myPart.artifact.type) : null },
-          strip: { label: parts.length ? (agreement ? (agreement.status === "agreed" && agreement.holds ? "Credits agreed" : `Credits · waiting on ${agreement.lines.filter((l) => l.decision !== "approve").length || "a new proposal"}`) : `${parts.filter((x) => x.status === "final").length} of ${parts.length} parts final`) : activeCreationTitle ? `${activeCreationTitle} · Active` : "No active Creation" },
+          strip: { label: parts.length ? (agreement ? (agreement.status === "agreed" && agreement.holds ? "Credits agreed" : `Credits · waiting on ${agreement.lines.filter((l) => l.decision !== "approve").length || "a new proposal"}`) : `${parts.filter((x) => x.status === "final").length} of ${parts.length} parts final`) : activeCreationTitle ? `${activeCreationTitle} · Active` : privacy !== "private" ? `${PRIVACY_LABEL[privacy].label} Creative Room` : "No active Creation" },
         }}
       />
       <ProjectView

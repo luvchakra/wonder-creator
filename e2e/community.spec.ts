@@ -12,7 +12,7 @@ test.describe("Community", () => {
     await page.goto("/explore");
     await page.getByRole("navigation", { name: "Explore" }).getByRole("link", { name: "Pulse" }).click();
     await expect(page).toHaveURL(/\/pulse$/);
-    await expect(page.getByRole("navigation", { name: "Pulse" }).getByRole("link")).toHaveText(["For you", "Communities", "Conversations", "Help"]);
+    await expect(page.getByRole("navigation", { name: "Pulse" }).getByRole("link")).toHaveText(["For you", "Creative Rooms", "Conversations", "Help"]);
     await page.getByRole("button", { name: "Start a conversation" }).first().click();
     const sheet = page.getByRole("dialog", { name: "Start a conversation" });
     await sheet.getByRole("radio", { name: "Critique" }).click();
