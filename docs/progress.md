@@ -336,6 +336,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | My captures as a list or a grid | Done | 25 Dec 2026. One button at the end of the filters; remembered on the device. `docs/home-quick-capture.md`. Test: `e2e/home-capture.spec.ts` |
 | Quick note: full screen on larger screens | Done | 25 Dec 2026. A Full screen button beside Close makes the note fill the window, and back (Escape too); phones already open it full screen. Test: `e2e/home-capture.spec.ts` |
 | One page width on desktop | Done | 25 Dec 2026. Every signed-in page, and Help, is as wide as Huddles on a desktop; long text keeps a readable column inside it. Phones are unchanged. Rule: `docs/ui-redesign/compact-density.md` §19.1. Test: `apps/web/src/lib/page-width.test.ts` |
+| Branding in Platform admin | Done | 25 Dec 2026. Name, short name, tagline, description, colours, logo and icon, followed by every page, email, shared link and install. The three sign-in emails Supabase sends are updated by hand after a rename. `docs/branding.md` |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)
 Done: `robots.txt` (AI crawlers refused), noindex/noai on signed-in pages and `/api/*`, source maps explicitly off,

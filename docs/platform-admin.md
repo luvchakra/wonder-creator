@@ -13,7 +13,7 @@ Two places, two permissions (Kunal, 25 Dec 2026: "two different pages, different
 - Settings: Account & Profile, Creative Identity, Creative Preferences, Collaboration, Brand work, AI & CreativeMind,
   Privacy & Security (with Security & activity), Books & Kindle, Creative Memory, Your AI keys (`/settings/ai`), Personal
   sources, Connected apps.
-- Platform admin: Reports, Privacy requests, Feedback inbox, App errors, Platform connections (the app's own Gemini,
+- Platform admin: Branding (name, logo, icon, words and colours, `docs/branding.md`), Reports, Privacy requests, Feedback inbox, App errors, Platform connections (the app's own Gemini,
   YouTube, Instagram, video and email details), Careers, Legal details (the Grievance Officer named on the privacy
   notice and Contact page), and what's connected (AI, email, Huddle voice and video, licence payments).
 
