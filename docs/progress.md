@@ -339,6 +339,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Quick note: full screen on larger screens | Done | 25 Dec 2026. A Full screen button beside Close makes the note fill the window, and back (Escape too); phones already open it full screen. Test: `e2e/home-capture.spec.ts` |
 | One page width on desktop | Done | 25 Dec 2026. Every signed-in page, and Help, is as wide as Huddles on a desktop; long text keeps a readable column inside it. Phones are unchanged. Rule: `docs/ui-redesign/compact-density.md` §19.1. Test: `apps/web/src/lib/page-width.test.ts` |
 | Branding in Platform admin | Done | 25 Dec 2026. Name, short name, tagline, description, colours, logo and icon, followed by every page, email, shared link and install. The three sign-in emails Supabase sends are updated by hand after a rename. `docs/branding.md` |
+| Free until 31 March 2027 | Done | 25 Dec 2026. Said on the landing page, sign-up, Home and in Help; goes by itself after the day. The trending search now says its (paid) steps aren't a charge by Wonder Creator. `docs/feedback.md`. Test: `e2e/feedback.spec.ts` |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)
 Done: `robots.txt` (AI crawlers refused), noindex/noai on signed-in pages and `/api/*`, source maps explicitly off,
