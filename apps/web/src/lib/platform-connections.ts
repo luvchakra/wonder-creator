@@ -26,6 +26,8 @@ export const PLATFORM_CONNECTIONS = [
   { name: "smtp_user", env: "SMTP_USER", secret: false, group: "mail" },
   { name: "smtp_pass", env: "SMTP_PASS", secret: true, group: "mail" },
   { name: "kindle_from_email", env: "KINDLE_FROM_EMAIL", secret: false, group: "mail" },
+  // Platform admin › Legal details (migration …119): shown on the privacy notice and Contact page through lib/legal.ts.
+  { name: "grievance_officer", env: "WONDERCREATOR_GRIEVANCE_OFFICER", secret: false, group: "legal" },
 ] as const;
 
 export type PlatformConnectionName = (typeof PLATFORM_CONNECTIONS)[number]["name"];
@@ -46,6 +48,8 @@ const SHAPES: Record<PlatformConnectionName, RegExp> = {
   smtp_user: /^[^\s@<>]{1,64}@[^\s@<>]+\.[^\s@<>]+$|^[A-Za-z0-9._+-]{1,128}$/,
   smtp_pass: /^\S{1,500}$/,
   kindle_from_email: /^[^\s@<>]{1,64}@[^\s@<>]+\.[^\s@<>]+$/,
+  // One line, at least two letters; `display` holds up to 120 characters.
+  grievance_officer: /^(?=.*\p{L}.*\p{L})[^\p{C}\p{Zl}\p{Zp}\t<>]{2,120}$/u,
 };
 const SHAPE_HELP: Record<PlatformConnectionName, string> = {
   gemini_api_key: "That doesn't look like a Gemini API key.",
@@ -60,6 +64,7 @@ const SHAPE_HELP: Record<PlatformConnectionName, string> = {
   smtp_user: "Use the mailbox's sign-in, usually its full email address.",
   smtp_pass: "A password here can't contain spaces. For a Gmail app password, leave the spaces out.",
   kindle_from_email: "That doesn't look like an email address.",
+  grievance_officer: "Use one line of up to 120 characters: a name and, if you like, how to reach them.",
 };
 
 /** A secret is shown as its last four characters only; anything else is shown whole. */

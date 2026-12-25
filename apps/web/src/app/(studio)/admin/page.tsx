@@ -1,7 +1,7 @@
 import { selectMediaProvider } from "@wonder/creator-huddle/media";
 import { paymentsConfigFromEnv, paymentsReadiness } from "@wonder/creator-payments";
 import { Badge, PageTitle } from "@wonder/ui";
-import { Briefcase, ChevronRight, FileLock2, Flag, Inbox, Plug, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Briefcase, ChevronRight, FileLock2, Flag, Inbox, Plug, Scale, TriangleAlert, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import { PaletteScope } from "@/components/creative-palette";
@@ -50,6 +50,9 @@ export default async function PlatformAdminPage() {
           <Group title="Keys and connections">
             <Row href="/admin/connections" icon={Plug} name="Platform connections" hint="The app’s own Gemini, YouTube, Instagram, video and email details" />
             <Row href="/admin/careers" icon={Briefcase} name="Careers" hint="The WonderJobs key behind the public Careers page" />
+          </Group>
+          <Group title="Public pages">
+            <Row href="/admin/legal" icon={Scale} name="Legal details" hint="The Grievance Officer named on the privacy notice and Contact page" />
           </Group>
           <Group title="What’s connected">
             {services.map((s) => (

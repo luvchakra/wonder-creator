@@ -3,10 +3,11 @@ import { Button, ConfirmDialog, Input } from "@wonder/ui";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 
-type Name = "gemini_api_key" | "gemini_image_api_key" | "youtube_api_key" | "instagram_access_token" | "instagram_user_id" | "video_model" | "video_api_key" | "smtp_host" | "smtp_port" | "smtp_user" | "smtp_pass" | "kindle_from_email";
+type Name = "gemini_api_key" | "gemini_image_api_key" | "youtube_api_key" | "instagram_access_token" | "instagram_user_id" | "video_model" | "video_api_key" | "smtp_host" | "smtp_port" | "smtp_user" | "smtp_pass" | "kindle_from_email" | "grievance_officer";
 type View = { name: Name; secret: boolean; source: "settings" | "environment" | "none"; display: string | null; updatedAt: string | null };
 
-const GROUPS: { title: string; hint: string; items: { name: Name; label: string; placeholder: string; help: string }[] }[] = [
+type Page = "connections" | "legal";
+const GROUPS: { page?: Page; title: string; hint: string; items: { name: Name; label: string; placeholder: string; help: string }[] }[] = [
   {
     title: "Gemini",
     hint: "Runs CreativeMind for everyone. Use a key whose Google project has billing on: without it, Google may use what creators send to improve its products, and people may read it.",
@@ -47,12 +48,18 @@ const GROUPS: { title: string; hint: string; items: { name: Name; label: string;
       { name: "kindle_from_email", label: "Send books from (optional)", placeholder: "Same as the mailbox", help: "Only if the mailbox may send as another address. Add the sending address to Amazon's Approved Personal Document E-mail List." },
     ],
   },
+  {
+    page: "legal",
+    title: "Grievance Officer",
+    hint: "The person who answers complaints about personal data. Shown to everyone on the privacy notice and the Contact page. Until it's set, those pages name nobody.",
+    items: [{ name: "grievance_officer", label: "Name and contact", placeholder: "Full name, email address", help: "One line, shown as you type it. Creators aren't asked to agree to the terms again." }],
+  },
 ];
 
 const SOURCE: Record<View["source"], string> = { settings: "saved here", environment: "from the server's environment", none: "" };
 
 /** One row per value: what's set now (a mask for secrets), a field to replace it, and Clear for values saved here. */
-export function ConnectionsForm({ initial, adminEmail }: { initial: View[]; adminEmail: string }) {
+export function ConnectionsForm({ initial, adminEmail, page = "connections" }: { initial: View[]; adminEmail: string; page?: Page }) {
   const [views, setViews] = useState(initial);
   const [drafts, setDrafts] = useState<Partial<Record<Name, string>>>({});
   const [busy, setBusy] = useState<Name | null>(null);
@@ -70,7 +77,7 @@ export function ConnectionsForm({ initial, adminEmail }: { initial: View[]; admi
       const r = await api<{ connections: View[]; note?: string }>("/api/v1/admin/platform-connections", { method: "POST", json: { name, value: drafts[name] ?? "" } });
       setViews(r.connections);
       setDrafts((d) => ({ ...d, [name]: "" }));
-      setLine(r.note ?? "Saved. It's used from the next request (within half a minute everywhere).");
+      setLine(r.note ?? page === "legal" ? "Saved. The pages show it now." : "Saved. It's used from the next request (within half a minute everywhere).");
       return true;
     } catch (err) {
       setErrors((e) => ({ ...e, [name]: errorMessage(err) }));
@@ -95,7 +102,7 @@ export function ConnectionsForm({ initial, adminEmail }: { initial: View[]; admi
 
   return (
     <div className="mt-4 space-y-3">
-      {GROUPS.map((g) => (
+      {GROUPS.filter((g) => (g.page ?? "connections") === page).map((g) => (
         <section key={g.title} aria-labelledby={`pc-${g.title}`} className="rounded-2xl border border-border-soft bg-surface/90 p-3 sm:p-4">
           <h2 id={`pc-${g.title}`} className="text-[15px] font-semibold text-ink">
             {g.title}
@@ -137,7 +144,7 @@ export function ConnectionsForm({ initial, adminEmail }: { initial: View[]; admi
                       spellCheck={false}
                       value={drafts[it.name] ?? ""}
                       onChange={(e) => setDrafts((d) => ({ ...d, [it.name]: e.target.value }))}
-                      placeholder={v?.source === "settings" ? "Paste to replace" : it.placeholder}
+                      placeholder={v?.source === "settings" ? (page === "legal" ? "Type to replace" : "Paste to replace") : it.placeholder}
                       aria-describedby={`${id}-help`}
                       aria-invalid={err ? true : undefined}
                       className="min-w-0 flex-1"

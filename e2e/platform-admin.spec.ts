@@ -53,3 +53,35 @@ test("an administrator has both, apart, and old addresses still lead there", asy
   await page.goto("/settings/errors?show=fixed");
   await expect(page).toHaveURL(/\/admin\/errors\?show=fixed$/);
 });
+
+test("an administrator names the Grievance Officer, and clearing it names nobody again", async ({ page, browser }) => {
+  const visitor = await (await browser.newContext()).newPage();
+  const shown = async (path: string) => {
+    await visitor.goto(path);
+    return visitor.locator("main").innerText();
+  };
+  const officer = "Example Person, grievances@example.com";
+  const before = await shown("/legal/privacy");
+  expect(before).toContain("Raise a grievance with us");
+  expect(before).not.toContain("Our Grievance Officer");
+
+  await newCreator(page, { name: "Platform Admin", email: PLATFORM_ADMIN_EMAIL });
+  await page.goto("/admin");
+  await page.getByRole("link", { name: "Legal details" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Legal details" })).toBeVisible();
+  await page.getByLabel("Name and contact").fill(officer);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Saved. The pages show it now.")).toBeVisible();
+  try {
+    expect(await shown("/legal/privacy")).toContain(`Our Grievance Officer: ${officer}.`);
+    expect(await shown("/contact")).toContain(`Grievance Officer: ${officer}.`);
+    // A contact detail, not a change of terms: nobody is sent back to agree again.
+    await page.goto("/admin/legal");
+    await expect(page).toHaveURL(/\/admin\/legal$/);
+  } finally {
+    await page.getByRole("button", { name: "Clear", exact: true }).click();
+    await page.getByRole("dialog").or(page.getByRole("alertdialog")).getByRole("button", { name: "Clear" }).click();
+    await expect(page.getByText("Cleared.")).toBeVisible();
+  }
+  expect(await shown("/legal/privacy")).not.toContain("Our Grievance Officer");
+});
