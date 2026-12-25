@@ -18,7 +18,11 @@ import {
   StudioScene,
 } from "@/components/landing/scenes";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
+import { FREE_AFTER, FREE_TITLE, freePeriodOn } from "@/lib/free-period";
 import { googleSourcesOffered } from "@/lib/sources";
+
+/** Rebuilt at most hourly, so the free-period notice goes when the period ends rather than at the next deployment. */
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: { absolute: "Wonder Creator — Everything begins with a little wonder" },
@@ -80,6 +84,11 @@ export default function WelcomePage() {
                 Explore Wonder Creator <ArrowDown className="size-4" aria-hidden />
               </a>
             </div>
+            {freePeriodOn() ? (
+              <p className="mt-5 max-w-[30rem] text-[15px] leading-relaxed text-ink-muted">
+                <strong className="font-semibold text-ink">{FREE_TITLE}.</strong> {FREE_AFTER} Until then, enjoy it and tell us what you think.
+              </p>
+            ) : null}
           </div>
           <HeroScene />
         </section>

@@ -9,7 +9,7 @@ Easy to find (owner, 25 Dec 2026: "make the feedback option prominent so users c
 each width, all in `components/feedback/feedback-entry.tsx`, all carrying the page they were on:
 
 - **From 768px:** a labelled **Feedback** button in the top bar, on every signed-in page.
-- **On a phone,** where the bar is full: a tinted **Give feedback** row on Home, between its two cards, and the first item
+- **On a phone,** where the bar is full: a tinted **Give feedback** row on Home, between its two cards (under the free-period notice while that shows, below), and the first item
   in the account menu, reachable from every page.
 
 Not in the Palette and not on content pages (nothing appears twice).
@@ -25,6 +25,12 @@ found and the API refuses. Nothing sent is lost: the inbox below stays.
 
 If sending fails, the words stay in the form. One id per piece of feedback (`client_id`) makes a double tap or a retry land
 once; changing the words makes it a new piece.
+
+**Free until 31 March 2027** (Kunal, 25 Dec 2026). The landing page, sign-up and Home say the app is free to use until then,
+that any payment plans will be published after that, and (landing and Home) ask people to enjoy it and tell us what they
+think. The words and the date are in `apps/web/src/lib/free-period.ts`; the notice goes by itself when the day is over.
+With feedback switched off, Home no longer asks for it. Help: "What Wonder Creator costs". "(paid)" in Trending means the AI
+behind a step costs money, never a charge by Wonder Creator, and the page says so.
 
 ## For administrators: Platform admin › Feedback inbox (`/admin/feedback`)
 

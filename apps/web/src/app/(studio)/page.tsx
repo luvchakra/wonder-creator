@@ -14,6 +14,7 @@ import { buildHomePayload, type HomePayload } from "@/lib/home/payload";
 import { sweepStalePresence } from "@/lib/presence";
 import { requireSession } from "@/lib/session";
 import { flagOn } from "@/lib/features";
+import { freePeriodOn } from "@/lib/free-period";
 import { track } from "@/lib/telemetry";
 
 export const metadata = { title: "Home" };
@@ -56,7 +57,7 @@ export default async function HomePage() {
           first four"): two cards of plain rows, each one opening its own page. No previews, sub-lists or cards of what's
           new; those live behind the rows and in notifications. */}
       <HomeDoors />
-      <HomeFeedback />
+      <HomeFeedback free={freePeriodOn()} />
       <HomeMenu testimonials={flagOn("testimonials_enabled") ? `${creator.handle ? `/creators/${creator.handle}` : "/me"}?tab=community#testimonials` : null} />
     </div>
   );

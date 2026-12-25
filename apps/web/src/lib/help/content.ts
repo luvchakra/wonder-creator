@@ -20,7 +20,7 @@ export const HELP_SECTIONS: HelpSection[] = [
   /* ------------------------------------------------------------------------------------------------ Getting started */
   {
     id: "getting-started",
-    updated: "2026-12-23",
+    updated: "2026-12-25",
     title: "Getting started",
     blurb: "Your first five minutes, and how to find your way around.",
     topics: [
@@ -39,6 +39,19 @@ export const HELP_SECTIONS: HelpSection[] = [
           { label: "Start Creating", href: "/sign-up" },
           { label: "Sign in", href: "/sign-in" },
         ],
+      },
+      {
+        slug: "free-to-use",
+        title: "What Wonder Creator costs",
+        summary: "Wonder Creator is free to use until 31 March 2027. Any payment plans will be published after that.",
+        keywords: ["free", "cost", "price", "pricing", "plan", "plans", "pay", "payment", "charge", "subscription", "paid", "how much"],
+        body: [
+          "Until 31 March 2027, Wonder Creator doesn’t charge you to use it. Enjoy it, and tell us what works and what doesn’t.",
+          "Any payment plans will be published after that date.",
+          "In Trending, some buttons say (paid). That means the AI behind that step costs money, not that Wonder Creator charges you. If you use your own AI key, its provider bills you; otherwise Wonder Creator pays.",
+        ],
+        notes: ["Licence fees are separate: they’re what one creator pays another to use their work, on the terms the owner sets."],
+        links: [{ label: "Contact", href: "/contact" }],
       },
       {
         slug: "first-five-minutes",
