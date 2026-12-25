@@ -32,6 +32,7 @@ import { api, errorMessage } from "@/lib/client";
 import { usePoll } from "@/lib/use-poll";
 import { createClient } from "@/lib/supabase/client";
 import { forget } from "@/components/nav-memory";
+import { BackLink } from "@/components/back-link";
 
 interface CreatorLite {
   id: string;
@@ -274,18 +275,21 @@ export function HuddleRoom({
   // ---------------------------------------------------------------- not inside
   if (status === "dissolved" || status === "dissolving") {
     return (
-      <div className="mx-auto max-w-lg rounded-3xl border border-border-soft bg-surface p-8 text-center">
-        <h1 className="font-display text-3xl text-ink">{state.wasRemoved ? "The host removed you from this Huddle" : state.huddle ? "This Huddle has ended" : "This Huddle has ended or isn't available to you"}</h1>
-        <p className="mt-2 text-ink-muted">Huddles are temporary. When everyone leaves, the conversation dissolves — anything someone saved lives on as their material.</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          {wasInIt ? (
-            <Link href={`/huddles/${huddleId}/summary`} className={buttonClasses({})}>
-              Your Huddle summary
+      <div className="mx-auto max-w-lg">
+        <BackLink home="/huddles" homeLabel="Huddles" />
+        <div className="mt-1 rounded-3xl border border-border-soft bg-surface p-8 text-center">
+          <h1 className="font-display text-3xl text-ink">{state.wasRemoved ? "The host removed you from this Huddle" : state.huddle ? "This Huddle has ended" : "This Huddle has ended or isn't available to you"}</h1>
+          <p className="mt-2 text-ink-muted">Huddles are temporary. When everyone leaves, the conversation dissolves — anything someone saved lives on as their material.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            {wasInIt ? (
+              <Link href={`/huddles/${huddleId}/summary`} className={buttonClasses({})}>
+                Your Huddle summary
+              </Link>
+            ) : null}
+            <Link href="/huddles" className={buttonClasses({ variant: wasInIt ? "secondary" : "primary" })}>
+              See who&apos;s live
             </Link>
-          ) : null}
-          <Link href="/huddles" className={buttonClasses({ variant: wasInIt ? "secondary" : "primary" })}>
-            See who&apos;s live
-          </Link>
+          </div>
         </div>
       </div>
     );
@@ -294,76 +298,79 @@ export function HuddleRoom({
   if (status !== "joined" && status !== "leaving") {
     const names = publicCard?.participantNames ?? [];
     return (
-      <div className="mx-auto max-w-xl rounded-3xl border border-border-soft bg-surface p-6 sm:p-8">
-        <div className="flex items-center justify-between">
-          <LiveBadge />
-          <span className="inline-flex items-center gap-1 text-sm text-ink-subtle">
-            <Users className="size-4" aria-hidden /> {publicCard?.participantCount ?? 0} creators
-          </span>
-        </div>
-        <div className="mt-4">
-          <AvatarStack people={names.map((n) => ({ name: n }))} size={40} />
-        </div>
-        <h1 className="mt-3 font-display text-3xl text-ink">{participantLine(names, publicCard?.participantCount ?? 0) || "A live Huddle"}</h1>
-        <p className="mt-1 text-ink-muted">{publicCard?.topic ? `Talking about ${publicCard.topic}` : "An open conversation"}</p>
-        {publicCard && now ? <p className="mt-1 text-sm text-ink-subtle">Live for {formatElapsed(publicCard.startedAt, now)}</p> : null}
-
-        {state.wasRemoved && !state.me ? (
-          <p role="status" className="mt-4 rounded-2xl bg-accent-softer p-4 text-ink">
-            {state.cannotAskAgain ? "The host removed you from this Huddle, so you can't ask to join it again." : "The host removed you from this Huddle. Only they can let you back in."}
-          </p>
-        ) : null}
-
-        {status === "approved" ? (
-          <div className="mt-6 rounded-2xl bg-success-soft p-4">
-            <p className="font-medium text-ink">You&apos;ve been let in.</p>
-            <Button className="mt-3" loading={busy === "enter"} onClick={() => act("enter", () => api(`/api/v1/huddles/${huddleId}/enter`, { method: "POST" }))}>
-              Enter Huddle
-            </Button>
+      <div className="mx-auto max-w-xl">
+        <BackLink home="/huddles" homeLabel="Huddles" />
+        <div className="mt-1 rounded-3xl border border-border-soft bg-surface p-6 sm:p-8">
+          <div className="flex items-center justify-between">
+            <LiveBadge />
+            <span className="inline-flex items-center gap-1 text-sm text-ink-subtle">
+              <Users className="size-4" aria-hidden /> {publicCard?.participantCount ?? 0} creators
+            </span>
           </div>
-        ) : status === "join_request_pending" ? (
-          <div className="mt-6 rounded-2xl bg-accent-softer p-4" role="status">
-            <p className="font-medium text-ink">Request sent — waiting for someone inside to accept.</p>
-            <Button variant="ghost" size="sm" className="mt-2" loading={busy === "cancel"} onClick={() => act("cancel", () => api(`/api/v1/huddles/${huddleId}/join`, { method: "DELETE", json: { requestId: state.myPendingRequestId } }))}>
-              Cancel request
-            </Button>
+          <div className="mt-4">
+            <AvatarStack people={names.map((n) => ({ name: n }))} size={40} />
           </div>
-        ) : state.cannotAskAgain ? null : publicCard && state.invitations.some((i) => i.creatorId === me.id && i.status === "pending") ? (
-          <div className="mt-6 rounded-2xl bg-accent-softer p-4">
-            <p className="font-medium text-ink">You&apos;re invited.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button loading={busy === "request"} onClick={() => act("request", () => api(`/api/v1/huddles/${huddleId}/join`, { method: "POST", json: {} }))}>
-                Ask to join
-              </Button>
-              <Button variant="ghost" loading={busy === "decline"} onClick={() => act("decline", () => api(`/api/v1/huddles/${huddleId}/decline`, { method: "POST" }))}>
-                Decline
+          <h1 className="mt-3 font-display text-3xl text-ink">{participantLine(names, publicCard?.participantCount ?? 0) || "A live Huddle"}</h1>
+          <p className="mt-1 text-ink-muted">{publicCard?.topic ? `Talking about ${publicCard.topic}` : "An open conversation"}</p>
+          {publicCard && now ? <p className="mt-1 text-sm text-ink-subtle">Live for {formatElapsed(publicCard.startedAt, now)}</p> : null}
+
+          {state.wasRemoved && !state.me ? (
+            <p role="status" className="mt-4 rounded-2xl bg-accent-softer p-4 text-ink">
+              {state.cannotAskAgain ? "The host removed you from this Huddle, so you can't ask to join it again." : "The host removed you from this Huddle. Only they can let you back in."}
+            </p>
+          ) : null}
+
+          {status === "approved" ? (
+            <div className="mt-6 rounded-2xl bg-success-soft p-4">
+              <p className="font-medium text-ink">You&apos;ve been let in.</p>
+              <Button className="mt-3" loading={busy === "enter"} onClick={() => act("enter", () => api(`/api/v1/huddles/${huddleId}/enter`, { method: "POST" }))}>
+                Enter Huddle
               </Button>
             </div>
-          </div>
-        ) : publicCard ? (
-          <form
-            className="mt-6 space-y-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void act("request", () => api(`/api/v1/huddles/${huddleId}/join`, { method: "POST", json: { message: requestMsg || undefined } }));
-            }}
-          >
-            <Field label="Say hello (optional)" htmlFor="req-msg">
-              <Textarea id="req-msg" value={requestMsg} onChange={(e) => setRequestMsg(e.target.value.slice(0, 280))} placeholder="I'm working on a documentary and would love to listen in." />
-            </Field>
-            <Button type="submit" loading={busy === "request"}>
-              Request to Join
-            </Button>
-            <p className="text-xs text-ink-subtle">Someone already in the Huddle approves each request. Only public details are shown until you&apos;re in.</p>
-          </form>
-        ) : (
-          <p className="mt-6 text-ink-muted">This Huddle isn&apos;t available to you.</p>
-        )}
-        {error ? (
-          <p role="alert" className="mt-3 text-sm text-danger">
-            {error}
-          </p>
-        ) : null}
+          ) : status === "join_request_pending" ? (
+            <div className="mt-6 rounded-2xl bg-accent-softer p-4" role="status">
+              <p className="font-medium text-ink">Request sent — waiting for someone inside to accept.</p>
+              <Button variant="ghost" size="sm" className="mt-2" loading={busy === "cancel"} onClick={() => act("cancel", () => api(`/api/v1/huddles/${huddleId}/join`, { method: "DELETE", json: { requestId: state.myPendingRequestId } }))}>
+                Cancel request
+              </Button>
+            </div>
+          ) : state.cannotAskAgain ? null : publicCard && state.invitations.some((i) => i.creatorId === me.id && i.status === "pending") ? (
+            <div className="mt-6 rounded-2xl bg-accent-softer p-4">
+              <p className="font-medium text-ink">You&apos;re invited.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button loading={busy === "request"} onClick={() => act("request", () => api(`/api/v1/huddles/${huddleId}/join`, { method: "POST", json: {} }))}>
+                  Ask to join
+                </Button>
+                <Button variant="ghost" loading={busy === "decline"} onClick={() => act("decline", () => api(`/api/v1/huddles/${huddleId}/decline`, { method: "POST" }))}>
+                  Decline
+                </Button>
+              </div>
+            </div>
+          ) : publicCard ? (
+            <form
+              className="mt-6 space-y-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void act("request", () => api(`/api/v1/huddles/${huddleId}/join`, { method: "POST", json: { message: requestMsg || undefined } }));
+              }}
+            >
+              <Field label="Say hello (optional)" htmlFor="req-msg">
+                <Textarea id="req-msg" value={requestMsg} onChange={(e) => setRequestMsg(e.target.value.slice(0, 280))} placeholder="I'm working on a documentary and would love to listen in." />
+              </Field>
+              <Button type="submit" loading={busy === "request"}>
+                Request to Join
+              </Button>
+              <p className="text-xs text-ink-subtle">Someone already in the Huddle approves each request. Only public details are shown until you&apos;re in.</p>
+            </form>
+          ) : (
+            <p className="mt-6 text-ink-muted">This Huddle isn&apos;t available to you.</p>
+          )}
+          {error ? (
+            <p role="alert" className="mt-3 text-sm text-danger">
+              {error}
+            </p>
+          ) : null}
+        </div>
       </div>
     );
   }

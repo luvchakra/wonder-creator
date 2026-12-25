@@ -12,6 +12,7 @@ import { droppedFiles } from "@/lib/books/drop";
 import { uploadBook } from "@/lib/books/upload";
 import { usePoll } from "@/lib/use-poll";
 import { BookCover } from "./cover";
+import { BackLink } from "@/components/back-link";
 
 // The search sheet and its reader load only when Find a book is opened (docs/performance.md).
 const FindBooks = dynamic(() => import("./find-books").then((m) => m.FindBooks), { ssr: false });
@@ -161,6 +162,7 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
 
   return (
     <div className="relative space-y-4">
+      <BackLink home="/" homeLabel="Home" className="-mb-3" />
       <header className="relative">
         <KitArt art={KIT.painted.lavenderSprig} sizes="7rem" className="pointer-events-none absolute -top-3 right-0 h-24 w-auto opacity-80 sm:h-28" />
         <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">Books</p>

@@ -12,6 +12,7 @@ import { Composer, type ComposerPayload } from "@/components/composer";
 import { api, errorMessage } from "@/lib/client";
 import { PENDING_TURN_KEY, sendToCreator, type PendingTurn } from "@/lib/send";
 import { IntentCard, type IntentPayload } from "./intent-card";
+import { BackLink } from "@/components/back-link";
 
 export interface TalkMessage {
   id: string;
@@ -266,6 +267,7 @@ export function Talk({
       </aside>
 
       <section className="flex min-h-[70dvh] min-w-0 flex-col" aria-label="meTalk">
+        <BackLink home="/" homeLabel="Home" className="self-start" />
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h1 className="font-display text-2xl text-ink sm:text-3xl">{conversation?.title ?? (empty ? "meTalk" : "New conversation")}</h1>
           <div className="flex gap-2 lg:hidden">

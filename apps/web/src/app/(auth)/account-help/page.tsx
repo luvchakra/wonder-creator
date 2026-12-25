@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicHelpTopics } from "@/lib/help/public";
+import { BackLink } from "@/components/back-link";
 
 export const metadata: Metadata = {
   title: "Account help",
@@ -16,6 +17,7 @@ export default function AccountHelpPage() {
   const topics = publicHelpTopics();
   return (
     <div className="space-y-4">
+      <BackLink plain home="/sign-in" homeLabel="Sign in" className="-mb-2" />
       <div>
         <h1 className="font-display text-3xl text-ink">Account help</h1>
         <p className="mt-1.5 text-ink-muted">Creating an account, signing in, and getting back in.</p>

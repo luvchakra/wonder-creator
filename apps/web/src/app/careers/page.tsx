@@ -5,6 +5,7 @@ import { jobFacts } from "@/lib/careers/format";
 import { careersJobs, careersOffered } from "@/lib/careers/wonderjobs";
 import { viewerIsPlatformAdmin } from "./admin-reason";
 import { CareersNotice } from "./notice";
+import { BackLink } from "@/components/back-link";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,6 +25,7 @@ export default async function CareersPage() {
   const listed = r.ok && r.data.jobs.length > 0;
   return (
     <>
+      <BackLink home="/" homeLabel="Home" className="-mt-5 mb-2" />
       <header className="mb-7">
         <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-accent-ink">Careers</p>
         <h1 className="mt-3 font-display text-[36px] leading-[1.05] tracking-[-0.01em] [text-wrap:balance] sm:text-[48px]">Make things with us</h1>
