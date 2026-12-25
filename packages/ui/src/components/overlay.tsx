@@ -1,5 +1,5 @@
 "use client";
-import { X } from "lucide-react";
+import { Maximize2, Minimize2, X } from "lucide-react";
 import { Dialog as D, DropdownMenu as M, Popover as P, Switch as S, Tabs as T } from "radix-ui";
 import * as React from "react";
 import { cn } from "../cn";
@@ -14,20 +14,28 @@ export const DialogClose = D.Close;
 /** Accessible dialog; on small screens it becomes a bottom sheet. */
 /**
  * A dialog — a bottom sheet on phones, centred from `sm`. Creative sheets may carry one small Vector Kit painting beside
- * the title (`art`); functional and warning dialogs stay plain.
+ * the title (`art`); functional and warning dialogs stay plain. A `full` one may be `expandable`: from `sm`, where it is a
+ * card, a control beside Close makes it fill the window and back (on a phone it already does). Escape leaves that first.
  */
-export function DialogContent({ title, description, children, className, wide, art, full }: { title: string; description?: string; children: React.ReactNode; className?: string; wide?: boolean; art?: KitAsset; full?: boolean }) {
+export function DialogContent({ title, description, children, className, wide, art, full, expandable }: { title: string; description?: string; children: React.ReactNode; className?: string; wide?: boolean; art?: KitAsset; full?: boolean; expandable?: boolean }) {
+  const [expanded, setExpanded] = React.useState(false);
+  const filled = Boolean(full && expandable && expanded);
   return (
     <D.Portal>
       <D.Overlay className="fixed inset-0 z-50 bg-navy/30 backdrop-blur-[2px] motion-safe:data-[state=open]:animate-[fade-in_150ms_ease-out]" />
       <D.Content
+        onEscapeKeyDown={(e) => {
+          if (!filled || !window.matchMedia("(min-width: 40rem)").matches) return;
+          e.preventDefault();
+          setExpanded(false);
+        }}
         className={cn(
           "fixed z-50 flex flex-col overflow-hidden bg-surface shadow-2xl focus:outline-none",
           // `full`: on a phone the whole screen, no edges (a writing surface); from `sm` up the usual centred card.
-          full ? "inset-0 h-dvh sm:max-h-[88dvh]" : "max-h-[88dvh] inset-x-0 bottom-0 rounded-t-3xl",
-          "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl",
-          full && "sm:h-auto",
-          wide ? "sm:max-w-2xl" : "sm:max-w-lg",
+          full ? cn("inset-0 h-dvh", !filled && "sm:max-h-[88dvh]") : "max-h-[88dvh] inset-x-0 bottom-0 rounded-t-3xl",
+          !filled && "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl",
+          full && !filled && "sm:h-auto",
+          !filled && (wide ? "sm:max-w-2xl" : "sm:max-w-lg"),
           className,
         )}
       >
@@ -37,11 +45,23 @@ export function DialogContent({ title, description, children, className, wide, a
             <D.Title className="text-lg font-semibold text-ink">{title}</D.Title>
             {description ? <D.Description className="mt-0.5 text-sm text-ink-muted">{description}</D.Description> : <D.Description className="sr-only">{title}</D.Description>}
           </div>
+          {full && expandable ? (
+            <button
+              type="button"
+              aria-label={filled ? "Exit full screen" : "Full screen"}
+              // Focus stays where it was, so the next key typed still lands in the note.
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => setExpanded(!filled)}
+              className="-mr-4 -mt-1 hidden size-11 items-center justify-center rounded-full text-ink-muted hover:bg-black/5 sm:inline-flex"
+            >
+              {filled ? <Minimize2 className="size-[18px]" aria-hidden /> : <Maximize2 className="size-[18px]" aria-hidden />}
+            </button>
+          ) : null}
           <D.Close aria-label="Close" className="-mr-2 -mt-1 inline-flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-black/5">
             <X className="size-5" aria-hidden />
           </D.Close>
         </div>
-        <div className={cn("overflow-y-auto px-5 pb-[max(1rem,env(safe-area-inset-bottom))]", full ? "flex min-h-0 flex-1 flex-col pt-1" : "pt-4")}>{children}</div>
+        <div className={cn("overflow-y-auto px-5 pb-[max(1rem,env(safe-area-inset-bottom))]", full ? "flex min-h-0 flex-1 flex-col pt-1" : "pt-4", filled && "sm:mx-auto sm:w-full sm:max-w-3xl sm:pt-6")}>{children}</div>
       </D.Content>
     </D.Portal>
   );
