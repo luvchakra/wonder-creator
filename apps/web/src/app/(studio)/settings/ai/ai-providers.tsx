@@ -1,5 +1,5 @@
 "use client";
-import { Badge, Button, ConfirmDialog, Field, Input, Select, Switch } from "@wonder/ui";
+import { AppName, Badge, Button, ConfirmDialog, Field, Input, Select, Switch, useBrandText } from "@wonder/ui";
 import { KeyRound, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -29,6 +29,7 @@ export function AiProviders(props: {
   lastFailure: { code: string; at: string | null } | null;
   byokAvailable: boolean;
 }) {
+  const rename = useBrandText();
   const router = useRouter();
   const [keys, setKeys] = useState(props.initialKeys);
   const byProvider = new Map(keys.map((k) => [k.provider, k]));
@@ -36,8 +37,8 @@ export function AiProviders(props: {
   const inUse = own
     ? { name: `Your ${props.providers.find((p) => p.id === props.inUse.provider)?.name ?? ""} key`, note: "It runs on your own account with them." }
     : props.includedLive
-      ? { name: "The AI included with Wonder Creator", note: "There’s nothing to set up." }
-      : { name: "Not connected", note: "The AI included with Wonder Creator isn’t on right now. You can connect your own key below." };
+      ? { name: rename("The AI included with Wonder Creator"), note: "There’s nothing to set up." }
+      : { name: "Not connected", note: rename("The AI included with Wonder Creator isn’t on right now. You can connect your own key below.") };
 
   function upsert(k: Key) {
     setKeys((ks) => [...ks.filter((x) => x.provider !== k.provider).map((x) => (k.useForBrain ? { ...x, useForBrain: false } : x)), k]);
@@ -63,7 +64,7 @@ export function AiProviders(props: {
       <p className="flex items-start gap-2 rounded-2xl bg-surface-muted p-4 text-sm text-ink-muted">
         <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
         Keys are stored encrypted and are never shown again after you save them — only their last four characters. They&apos;re used only to run CreativeMind for you, never
-        logged, and you can rotate or remove them any time. Search always uses the AI included with Wonder Creator.
+        logged, and you can rotate or remove them any time. Search always uses the AI included with <AppName />.
       </p>
 
       {!props.byokAvailable ? <p className="rounded-xl bg-warning-soft px-4 py-3 text-[15px] text-warning-ink">Connecting your own key isn&apos;t set up on this server yet.</p> : null}
@@ -76,6 +77,7 @@ export function AiProviders(props: {
 }
 
 function ProviderCard({ p, k, disabled, onSaved, onRemoved }: { p: Provider; k: Key | null; disabled: boolean; onSaved: (k: Key) => void; onRemoved: () => void }) {
+  const rename = useBrandText();
   const [secret, setSecret] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -140,7 +142,7 @@ function ProviderCard({ p, k, disabled, onSaved, onRemoved }: { p: Provider; k: 
             />
           </div>
           {k.models.length ? (
-            <Field label="Model" htmlFor={`model-${p.id}`} hint="Models your key can use. “Recommended” lets Wonder Creator pick.">
+            <Field label="Model" htmlFor={`model-${p.id}`} hint={rename("Models your key can use. “Recommended” lets Wonder Creator pick.")}>
               <Select
                 id={`model-${p.id}`}
                 value={k.defaultModel ?? ""}
@@ -223,7 +225,7 @@ function ProviderCard({ p, k, disabled, onSaved, onRemoved }: { p: Provider; k: 
         onOpenChange={setRemoveOpen}
         destructive
         title={`Remove your ${p.name} key?`}
-        body="The key is deleted from Wonder Creator. CreativeMind goes back to the AI included with Wonder Creator."
+        body={rename("The key is deleted from Wonder Creator. CreativeMind goes back to the AI included with Wonder Creator.")}
         confirmLabel="Remove key"
         busy={busy === "remove"}
         onConfirm={() =>

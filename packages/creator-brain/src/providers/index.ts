@@ -10,6 +10,7 @@ export { GeminiProvider } from "./gemini";
 export { OfflineProvider, OFFLINE_MODEL } from "./offline";
 export * from "./catalog";
 export * from "./validate";
+export { underName } from "./name";
 
 /** A provider on a creator's own key (BYOK). */
 export function providerWithKey(provider: "gemini" | "anthropic", apiKey: string, model?: string | null): CreativeModelProvider {

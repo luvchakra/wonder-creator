@@ -1,6 +1,6 @@
 "use client";
 import { passwordProblem } from "@wonder/core";
-import { Button, Field, Input } from "@wonder/ui";
+import { Button, Field, Input, useBrandText } from "@wonder/ui";
 import { KeyRound, Mail, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -28,6 +28,7 @@ export function SecurityPanel({ email, pendingEmail, hasPassword }: { email: str
 }
 
 function TwoStep() {
+  const rename = useBrandText();
   const [factors, setFactors] = useState<Factor[] | null>(null);
   const [enrolling, setEnrolling] = useState<{ id: string; qr: string; secret: string } | null>(null);
   const [code, setCode] = useState("");
@@ -93,7 +94,7 @@ function TwoStep() {
           <p className="text-[13px] text-ink">Scan this with your authenticator app, then enter the 6-digit code it shows.</p>
           {/* The QR is an SVG data URL from the auth server. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={enrolling.qr} alt="QR code to add Wonder Creator to your authenticator app" className="size-40 rounded-lg border border-border-soft bg-white p-2" />
+          <img src={enrolling.qr} alt={rename("QR code to add Wonder Creator to your authenticator app")} className="size-40 rounded-lg border border-border-soft bg-white p-2" />
           <p className="text-[12px] text-ink-subtle">
             Can&rsquo;t scan? Enter this key: <code className="select-all break-all rounded bg-surface-muted px-1">{enrolling.secret}</code>
           </p>

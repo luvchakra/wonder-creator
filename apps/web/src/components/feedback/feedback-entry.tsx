@@ -1,10 +1,11 @@
 "use client";
-import { cn } from "@wonder/ui";
+import { AppName, cn } from "@wonder/ui";
 import { MessageSquareHeart } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useFeature } from "@/components/features";
 import { ROW_CLASS, RowContent } from "@/components/home/home-row";
+import { FREE_AFTER, FREE_TITLE } from "@/lib/free-period";
 
 /**
  * The ways into Give feedback (docs/feedback.md), one in view at each width: a labelled button in the top bar, and on a
@@ -33,13 +34,28 @@ export function FeedbackButton() {
   );
 }
 
-/** On Home, below 768px only: one tinted row between the creator's own work and the other places. */
-export function HomeFeedback() {
+/**
+ * On Home, one tinted card between the creator's own work and the other places: while the app is free, that it is and
+ * until when (`lib/free-period.ts`), then the way into Give feedback, below 768px only (wider, it's in the top bar).
+ */
+export function HomeFeedback({ free }: { free: boolean }) {
   const href = useFeedbackHref();
-  if (!href) return null;
+  if (!href && !free) return null;
   return (
-    <Link href={href} className={cn(ROW_CLASS, "rounded-2xl border border-accent/25 bg-accent-softer shadow-[var(--shadow-card)] hover:bg-accent-soft focus-visible:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent md:hidden")}>
-      <RowContent icon={<MessageSquareHeart className="size-5 text-accent" aria-hidden />} title="Give feedback" hint="Tell us what works and what doesn’t" />
-    </Link>
+    <div className={cn("divide-y divide-accent/15 overflow-hidden rounded-2xl border border-accent/25 bg-accent-softer shadow-[var(--shadow-card)]", !free && "md:hidden")}>
+      {free ? (
+        <div className="px-3 py-2.5">
+          <p className="font-display text-[16px] leading-snug text-ink">{FREE_TITLE}</p>
+          <p className="mt-0.5 text-[13px] leading-snug text-ink-muted">
+            {FREE_AFTER} Until then, enjoy <AppName />{href ? " and tell us what you think" : ""}.
+          </p>
+        </div>
+      ) : null}
+      {href ? (
+        <Link href={href} className={cn(ROW_CLASS, "hover:bg-accent-soft focus-visible:bg-accent-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent md:hidden")}>
+          <RowContent icon={<MessageSquareHeart className="size-5 text-accent" aria-hidden />} title="Give feedback" hint="Tell us what works and what doesn’t" />
+        </Link>
+      ) : null}
+    </div>
   );
 }

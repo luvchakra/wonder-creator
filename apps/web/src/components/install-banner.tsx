@@ -1,5 +1,5 @@
 "use client";
-import { Button, IconButton, KIT, KitArt } from "@wonder/ui";
+import { AppName, Button, IconButton, KIT, KitArt, useBrandText } from "@wonder/ui";
 import { Share, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
@@ -131,6 +131,7 @@ const getSnapshot = () => (snap ??= compute());
 const getServerSnapshot = () => null;
 
 export function InstallBanner() {
+  const rename = useBrandText();
   const pathname = usePathname() ?? "/";
   const s = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [related, setRelated] = useState<"unknown" | "none" | "installed">("unknown");
@@ -190,7 +191,7 @@ export function InstallBanner() {
   };
 
   return (
-    <div role="region" aria-label="Install Wonder Creator" data-install-banner={variant} className="grid grid-rows-[1fr] print:hidden motion-safe:animate-[install-in_260ms_ease-out]">
+    <div role="region" aria-label={rename("Install Wonder Creator")} data-install-banner={variant} className="grid grid-rows-[1fr] print:hidden motion-safe:animate-[install-in_260ms_ease-out]">
       <div className="min-h-0 overflow-hidden">
         <div className="relative isolate overflow-hidden border-b border-border-soft bg-[image:var(--gradient-card)] pt-[env(safe-area-inset-top)] shadow-[0_6px_18px_-14px_rgb(107_91_149/0.35)]">
           <KitArt art={KIT.painted.leafSprigSage} sizes="5rem" className="pointer-events-none absolute -bottom-6 -left-5 -z-10 h-16 w-auto opacity-30" />
@@ -198,7 +199,7 @@ export function InstallBanner() {
             {/* eslint-disable-next-line @next/next/no-img-element -- the manifest's own app icon, a fixed small PNG */}
             <img src={KIT.appIconPng.s192.src} alt="" width={40} height={40} className="size-10 shrink-0 rounded-[11px] shadow-[0_2px_8px_-2px_rgb(107_91_149/0.35)]" />
             <div className="min-w-0 flex-1">
-              <p className="truncate font-display text-[15px] leading-tight text-ink">Wonder Creator</p>
+              <p className="truncate font-display text-[15px] leading-tight text-ink"><AppName /></p>
               <p className="line-clamp-2 text-[12.5px] leading-snug text-ink-subtle">Full screen, one tap from your home screen.</p>
             </div>
             {variant === "prompt" ? (

@@ -1,5 +1,5 @@
 "use client";
-import { Button, Field, Input, Textarea } from "@wonder/ui";
+import { Button, Field, Input, Textarea, useAppBrand } from "@wonder/ui";
 import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -15,6 +15,7 @@ type Key = "name" | "email" | "phone" | "location" | "linkedinUrl" | "resumeUrl"
  */
 export function ApplyForm({ jobId, retentionMonths }: { jobId: string; retentionMonths: number | null }) {
   const [values, setValues] = useState<Record<Key, string>>({ name: "", email: "", phone: "", location: "", linkedinUrl: "", resumeUrl: "", coverNote: "" });
+  const { name: app } = useAppBrand();
   const [consent, setConsent] = useState(false);
   const website = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -117,7 +118,7 @@ export function ApplyForm({ jobId, retentionMonths }: { jobId: string; retention
             aria-describedby={errors.consent ? "apply-consent-error" : undefined}
             className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]"
           />
-          <span>{consentText(retentionMonths)}</span>
+          <span>{consentText(retentionMonths, app)}</span>
         </label>
         {errors.consent ? (
           <p id="apply-consent-error" role="alert" className="mt-1 pl-8 text-sm text-danger">

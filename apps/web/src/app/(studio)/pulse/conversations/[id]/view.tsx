@@ -2,7 +2,7 @@
 import type { ConversationDetail } from "@wonder/creator-community";
 import { CONVERSATION_VISIBILITIES, INTENT_LABEL, VISIBILITY_LABEL, catchUpLine, type ConversationVisibility } from "@wonder/creator-community/shared";
 import type { DejaVu } from "@wonder/creator-moments/shared";
-import { Avatar, Button, Dialog, DialogContent, KIT, Menu, MenuContent, MenuItem, MenuTrigger, Textarea } from "@wonder/ui";
+import { Avatar, Button, Dialog, DialogContent, KIT, Menu, MenuContent, MenuItem, MenuTrigger, Textarea, useBrandText } from "@wonder/ui";
 import { ArrowLeft, AudioLines, Ban, Bookmark, Flag, Lock, MoreHorizontal, Paperclip, Pencil, PenTool, Sparkles, Trash2, Unlock, Users, VolumeX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -539,13 +539,14 @@ function ReportSheet({
   target: { type: "open_conversation" | "open_conversation_reply"; id: string; creatorId: string } | null;
   onDone: () => void;
 }) {
+  const rename = useBrandText();
   const [reason, setReason] = useState<(typeof REASONS)[number][0]>("spam");
   const [details, setDetails] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Report" description="Reports go to the people who run Wonder Creator. The person isn't told who reported." art={KIT.iconChip.message}>
+      <DialogContent title="Report" description={rename("Reports go to the people who run Wonder Creator. The person isn't told who reported.")} art={KIT.iconChip.message}>
         <form
           className="space-y-3"
           onSubmit={async (e) => {

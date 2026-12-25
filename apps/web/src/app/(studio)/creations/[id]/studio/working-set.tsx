@@ -20,7 +20,7 @@ import {
   usageOptionsFor,
   type UsageOption,
 } from "@wonder/creator-studio/working-set";
-import { Button, Dialog, DialogContent, Input, KIT, KitArt, Menu, MenuContent, MenuItem, MenuTrigger, cn } from "@wonder/ui";
+import { AppName, Button, Dialog, DialogContent, Input, KIT, KitArt, Menu, MenuContent, MenuItem, MenuTrigger, cn, useBrandText } from "@wonder/ui";
 import { ArrowLeft, ArrowRight, Check, MoreHorizontal, Pin, Plus, Scissors, Search, Sparkles, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -225,6 +225,7 @@ function WorkingSetBody({
 }
 
 function SourceRow({ s, picked, onPick, onChange, onFragments }: { s: WorkingSource; picked: boolean; onPick: () => void; onChange: Change; onFragments: () => void }) {
+  const rename = useBrandText();
   const router = useRouter();
   const on = s.state !== "available";
   const canFragment = s.available && !s.fragment && s.sourceType !== "collection";
@@ -268,7 +269,7 @@ function SourceRow({ s, picked, onPick, onChange, onFragments }: { s: WorkingSou
         <span className="min-w-0">
           <span className={cn("block truncate text-sm", s.available ? "text-ink" : "italic text-ink-subtle")}>{s.title}</span>
           <span className="block truncate text-[12px] text-ink-subtle">
-            {s.available ? [s.rights !== "reuse_permitted" ? RIGHTS_LABEL[s.rights] : null, s.kind, s.attribution].filter(Boolean).join(" · ") : "Kept on the table; nothing of it is shown."}
+            {s.available ? [s.rights !== "reuse_permitted" ? RIGHTS_LABEL[s.rights] : null, s.kind, s.attribution && rename(s.attribution)].filter(Boolean).join(" · ") : "Kept on the table; nothing of it is shown."}
           </span>
           {s.available && s.roles.length ? (
             <span className="mt-0.5 flex flex-wrap gap-1">
@@ -519,7 +520,7 @@ function UseTogether({ set, chosen, onClose, onDone }: { set: WorkingSetView; ch
         {switching ? (
           <div className="space-y-3">
             <p className="text-sm text-ink">
-              <span className="font-medium">{switching.title}</span> is a different kind of Creation. Wonder Creator can make it from the same ingredients — this one stays as it is, and the new one
+              <span className="font-medium">{switching.title}</span> is a different kind of Creation. <AppName /> can make it from the same ingredients — this one stays as it is, and the new one
               keeps a link back.
             </p>
             {error ? (

@@ -4,6 +4,9 @@
 never altered. Decorative art may be authored in code when nothing supplied fits and it lifts the result; it is
 recorded here with its provenance (see the Creator Page background library below).
 
+An administrator can show another logo or icon through Platform admin › Branding (`docs/branding.md`). The files here stay as
+they are: they are the original, and what "Use the original" returns to.
+
 Source of truth: the supplied brand board (`assets/brand-board-reference.png`) and the supplied
 background image set (`assets/backgrounds/background-set-source.png`). Nothing here is redrawn,
 regenerated or reinterpreted. Every file in `apps/web/public/brand/` (outside `watercolor/`) is a **pixel crop** of one

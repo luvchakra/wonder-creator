@@ -1,5 +1,5 @@
 "use client";
-import { Button, Input } from "@wonder/ui";
+import { AppName, Button, Input } from "@wonder/ui";
 import { History, Loader2, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ItemPicker } from "@/components/sources/item-picker";
@@ -109,7 +109,7 @@ export function SearchWorld({ initialQuery }: { initialQuery: string }) {
           {shown.length ? <ItemPicker key={shown.map((i) => i.id).join()} items={shown} importUrl="/api/v1/personal-sources/records/import" preselect={false} /> : null}
         </>
       ) : (
-        <p className="mt-3 text-[13.5px] text-ink-muted">Search what Wonder Creator has found in the sources you connected. Nothing new is read until you ask it to look further back.</p>
+        <p className="mt-3 text-[13.5px] text-ink-muted">Search what <AppName /> has found in the sources you connected. Nothing new is read until you ask it to look further back.</p>
       )}
     </div>
   );

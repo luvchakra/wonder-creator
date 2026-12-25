@@ -1,6 +1,7 @@
 import "server-only";
 import { log } from "@wonder/core";
-import { appOrigin, contactRecipients, parseEmailList, smtpConfig, smtpTransport } from "./contact-mail";
+import { appOrigin, contactRecipients, fromNamed, parseEmailList, smtpConfig, smtpTransport } from "./contact-mail";
+import { mailBrand } from "./mail-brand";
 import { mailLayout, type MailBody } from "./mail-layout";
 
 export { appOrigin };
@@ -26,9 +27,10 @@ export const FOR_ADMINS = { text: "You’re getting this because you look after 
 export async function sendAppMail(env: Env, to: string[], subject: string, body: MailBody, onFailure: (error: string) => void, headers?: Record<string, string>): Promise<boolean> {
   const smtp = smtpConfig(env);
   if (!smtp || !to.length) return false;
+  const brand = await mailBrand();
   const transport = smtpTransport(smtp);
   try {
-    await transport.sendMail({ from: smtp.from, to, subject: `[Wonder Creator] ${subject.replace(/[\r\n]+/g, " ")}`.slice(0, 200), ...mailLayout(body, appOrigin(env)), headers });
+    await transport.sendMail({ from: fromNamed(smtp, brand.name), to, subject: `[${brand.name}] ${subject.replace(/[\r\n]+/g, " ")}`.slice(0, 200), ...mailLayout(body, appOrigin(env), brand), headers });
     return true;
   } catch (e) {
     onFailure(e instanceof Error ? e.message.slice(0, 200) : "unknown");

@@ -1,6 +1,6 @@
 "use client";
 import { BUSINESS_KINDS, STATUS_LABEL, formatMoney, kindLabel, summarize, type BusinessRecord } from "@wonder/creator-studio/business";
-import { Badge, Button, Dialog, DialogContent, EmptyState, Field, Input, Menu, MenuContent, MenuItem, MenuTrigger, Select, Switch, Textarea, chipBase, cn } from "@wonder/ui";
+import { Badge, Button, Dialog, DialogContent, EmptyState, Field, Input, Menu, MenuContent, MenuItem, MenuTrigger, Select, Switch, Textarea, chipBase, cn, useBrandText } from "@wonder/ui";
 import { Check, MoreHorizontal, Plus, RotateCcw, StickyNote, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -16,6 +16,7 @@ type Filter = "all" | "in" | "out" | "expected";
  * (brand income, costs, payouts) can be added and deleted. Nothing here moves money.
  */
 export function Ledger({ initial, paymentsConnected }: { initial: Row[]; paymentsConnected: boolean }) {
+  const rename = useBrandText();
   const [rows, setRows] = useState(initial);
   const [filter, setFilter] = useState<Filter>("all");
   const [adding, setAdding] = useState(false);
@@ -119,7 +120,7 @@ export function Ledger({ initial, paymentsConnected }: { initial: Row[]; payment
                         </Link>
                       </>
                     ) : null}
-                    {r.source_type === "license" ? (r.payment_order_id ? " · paid through Wonder Creator" : " · from a license") : ""}
+                    {r.source_type === "license" ? (r.payment_order_id ? rename(" · paid through Wonder Creator") : " · from a license") : ""}
                     {r.note ? ` · ${r.note}` : ""}
                   </span>
                 </span>

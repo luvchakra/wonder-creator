@@ -1,8 +1,9 @@
-import { cn, Logo } from "@wonder/ui";
+import { AppName, cn, DEFAULT_APP_NAME, Logo } from "@wonder/ui";
 import Link from "next/link";
 import { Suspense } from "react";
 import { NavMemory } from "@/components/nav-memory";
 import { careersOffered } from "@/lib/careers/wonderjobs";
+import { brandText } from "@/lib/branding";
 
 /**
  * The public site's header and footer (landing, About, Contact, legal pages, and Help for signed-in creators). Signed-out
@@ -10,16 +11,17 @@ import { careersOffered } from "@/lib/careers/wonderjobs";
  * help, not Help, which is behind sign-in (docs/help.md). Help passes `signedIn`, so the header offers a way back into the
  * studio and the footer links to Help itself.
  */
-export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
+export async function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
+  const rename = await brandText();
   return (
     <header className="relative z-20">
       <div className={cn("mx-auto flex items-center justify-between gap-3 px-4 pt-[max(env(safe-area-inset-top),1rem)] sm:px-6", signedIn ? "max-w-7xl" : "max-w-6xl")}>
-        <Link href="/" aria-label="Wonder Creator home" className="inline-flex min-h-11 items-center">
+        <Link href="/" aria-label={rename("Wonder Creator home")} className="inline-flex min-h-11 items-center">
           <Logo height={34} />
         </Link>
         {signedIn ? (
           <Link href="/" className="inline-flex min-h-11 items-center rounded-full px-3 text-[14px] font-medium text-ink hover:bg-white/60">
-            Open Wonder Creator
+            Open <AppName />
           </Link>
         ) : (
           <Link href="/sign-in" className="inline-flex min-h-11 items-center rounded-full px-3 text-[14px] font-medium text-ink hover:bg-white/60">
@@ -34,8 +36,8 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
 
 const COLUMNS: Array<{ label: string; title: string; links: Array<[string, string]> }> = [
   {
-    label: "Wonder Creator",
-    title: "Wonder Creator",
+    label: DEFAULT_APP_NAME,
+    title: DEFAULT_APP_NAME,
     links: [
       ["/sign-up", "Start Creating"],
       ["/sign-in", "Sign in"],
@@ -72,7 +74,8 @@ async function CareersLink() {
   return (await careersOffered()) ? <FooterLink href="/careers" label="Careers" /> : null;
 }
 
-export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
+export async function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
+  const rename = await brandText();
   return (
     <footer className="relative z-10 border-t border-border-soft/80 bg-cream">
       <div className={cn("mx-auto grid gap-6 px-4 py-8 sm:grid-cols-[1.4fr_1fr_1fr] sm:px-6", signedIn ? "max-w-7xl" : "max-w-6xl")}>
@@ -81,8 +84,8 @@ export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
           <p className="mt-2 max-w-xs text-[13px] leading-snug text-ink-muted">A personal creative universe, where ordinary days become Creations.</p>
         </div>
         {COLUMNS.map((c) => (
-          <nav key={c.label} aria-label={c.label} className="text-[13px]">
-            <p className="font-medium text-ink">{c.title}</p>
+          <nav key={c.label} aria-label={rename(c.label)} className="text-[13px]">
+            <p className="font-medium text-ink">{rename(c.title)}</p>
             <ul className="mt-1">
               {c.links.map(([h, l]) => (signedIn && h === "/account-help" ? ["/help", "Help"] : [h, l])).map(([href, label]) =>
                 href === "/careers" ? (
@@ -97,7 +100,7 @@ export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
           </nav>
         ))}
       </div>
-      <p className={cn("mx-auto px-4 pb-[max(env(safe-area-inset-bottom),1.5rem)] text-[12px] text-ink-subtle sm:px-6", signedIn ? "max-w-7xl" : "max-w-6xl")}>© {new Date().getFullYear()} Wonder Creator</p>
+      <p className={cn("mx-auto px-4 pb-[max(env(safe-area-inset-bottom),1.5rem)] text-[12px] text-ink-subtle sm:px-6", signedIn ? "max-w-7xl" : "max-w-6xl")}>© {new Date().getFullYear()} <AppName /></p>
     </footer>
   );
 }

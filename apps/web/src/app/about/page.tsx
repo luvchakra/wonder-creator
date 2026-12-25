@@ -1,14 +1,18 @@
-import { BACKGROUNDS, KIT, KitArt, buttonClasses, cn } from "@wonder/ui";
+import { AppName, BACKGROUNDS, KIT, KitArt, buttonClasses, cn } from "@wonder/ui";
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
 import { BackLink } from "@/components/back-link";
+import { brandText } from "@/lib/branding";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: "Wonder Creator is a personal creative universe: a calm place to keep the pieces of your world and turn them into Creations worth sharing.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const rename = await brandText();
+  return {
+    title: "About",
+    description: rename("Wonder Creator is a personal creative universe: a calm place to keep the pieces of your world and turn them into Creations worth sharing."),
+  };
+}
 
 /**
  * About (owner, 3 Oct 2026). What Wonder Creator is and what it holds to — every line describes how the product works
@@ -47,12 +51,12 @@ export default function AboutPage() {
           <KitArt art={KIT.wash.washLavender} priority className="pointer-events-none absolute -right-24 -top-10 w-[30rem] max-w-none opacity-60" />
           <KitArt art={KIT.painted.flowerBranch} sizes="12rem" className="pointer-events-none absolute right-2 top-6 hidden w-40 opacity-90 sm:block" />
           <BackLink home="/" homeLabel="Home" className="relative -mt-6 mb-3 sm:-mt-10" />
-          <p className="relative text-[12px] font-semibold uppercase tracking-[0.18em] text-accent-ink">About Wonder Creator</p>
+          <p className="relative text-[12px] font-semibold uppercase tracking-[0.18em] text-accent-ink">About <AppName /></p>
           <h1 id="about-title" className="relative mt-4 max-w-3xl font-display text-[42px] leading-[1.02] tracking-[-0.02em] [text-wrap:balance] sm:text-[64px]">
             A quiet place where the pieces of your world become <em className="text-brand-gradient pr-1 italic">something</em>.
           </h1>
           <p className="relative mt-5 max-w-[36rem] text-[17px] leading-relaxed text-ink-muted sm:text-[19px]">
-            Wonder Creator is a personal creative universe. You keep your thoughts, photographs, voice notes and memories in one place, see how they connect, and shape them into Creations — writing, carousels, images, video, audio and presentations — to keep or to share.
+            <AppName /> is a personal creative universe. You keep your thoughts, photographs, voice notes and memories in one place, see how they connect, and shape them into Creations — writing, carousels, images, video, audio and presentations — to keep or to share.
           </p>
         </section>
 

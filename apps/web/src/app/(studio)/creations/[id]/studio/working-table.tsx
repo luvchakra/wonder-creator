@@ -1,6 +1,6 @@
 "use client";
 import { RIGHTS_HINT, RIGHTS_LABEL, USAGE_LABEL, canInsert, materialActionsFor, type MaterialAction, type RightsState, type WorkingSetView, type WorkingSource } from "@wonder/creator-studio/working-set";
-import { Dialog, DialogContent, KIT, cn } from "@wonder/ui";
+import { AppName, Dialog, DialogContent, KIT, cn, useBrandText } from "@wonder/ui";
 import { ChevronDown, ChevronRight, Columns2, Compass, Eye, Image as ImageIcon, ImagePlus, Loader2, MessagesSquare, PenLine, Pin, Plus, RefreshCw, Scissors, Search, Settings2, Sparkles, Type } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -384,6 +384,7 @@ function Cards({
 
 /** What the open card holds. Loaded when opened; the card never waits for it. */
 function SourceBody({ row, sessionId, artifactId, onUsePart }: { row: WorkingSource; sessionId: string; artifactId: string; onUsePart: () => void }) {
+  const rename = useBrandText();
   const sound = useSoundtrack();
   const [detail, setDetail] = useState<{ text: string | null; audioUrl: string | null; durationSeconds: number | null } | null>(null);
   useEffect(() => {
@@ -411,7 +412,7 @@ function SourceBody({ row, sessionId, artifactId, onUsePart }: { row: WorkingSou
       {!row.thumbnailUrl && !text && !detail?.audioUrl ? <p className="text-[12.5px] text-ink-subtle">{detail ? "Nothing to show here yet." : "Loading…"}</p> : null}
       {row.attribution || row.author || row.rights !== "reuse_permitted" ? (
         <p className="text-[12px] leading-snug text-ink-subtle">
-          {row.attribution ?? (row.author && row.author !== "You" ? `By ${row.author}` : null)}
+          {(row.attribution && rename(row.attribution)) ?? (row.author && row.author !== "You" ? `By ${row.author}` : null)}
           {row.attribution || (row.author && row.author !== "You") ? " · " : ""}
           {RIGHTS_HINT[row.rights]}
         </p>
@@ -588,7 +589,7 @@ function External({ sessionId, creationTitle, carousel, slideId, onAdded }: { se
           ))}
         </ul>
       ) : null}
-      <p className="text-[11.5px] text-ink-subtle">Royalty-free pictures from outside Wonder Creator. The licence and creator are kept with the picture.</p>
+      <p className="text-[11.5px] text-ink-subtle">Royalty-free pictures from outside <AppName />. The licence and creator are kept with the picture.</p>
     </div>
   );
 }

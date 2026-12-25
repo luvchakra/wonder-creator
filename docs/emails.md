@@ -20,6 +20,8 @@ sent to a Kindle is the exception: only Amazon reads that one.
 
 ## The sign-in emails
 
+These don't follow Platform admin › Branding: update them by hand after a rename.
+
 Supabase sends these from `supabase/templates/*.html`, which come from the same layout. Change the words in
 `mail-layout.test.ts`, then run `npx vitest run apps/web/src/lib/mail-layout.test.ts -u`; without `-u` the test fails when a
 file and the layout differ. The live project has its own copy: after merging, send the three files to the project's
@@ -27,6 +29,9 @@ Authentication settings (`docs/sign-in-emails.md`). They go out as HTML only, an
 email, so the name in words takes the logo's place.
 
 ## The logo
+
+The name, logo and colours follow Platform admin › Branding (`docs/branding.md`), except in the sign-in emails. What follows is
+the original logo, used until another is uploaded.
 
 `node scripts/prepare-email-logo.mjs` writes the supplied logo as a PNG into `packages/ui/src/brand/email-logo.ts`, on white so it
 survives dark mode. Emails sent on 25 Dec 2026 load `brand/kit/email-logo.*.png` from the site: don't delete that file.

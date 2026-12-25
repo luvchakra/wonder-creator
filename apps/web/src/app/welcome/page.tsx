@@ -1,4 +1,4 @@
-import { BACKGROUNDS, KIT, KitArt, buttonClasses, cn } from "@wonder/ui";
+import { AppName, BACKGROUNDS, KIT, KitArt, buttonClasses, cn } from "@wonder/ui";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -19,12 +19,17 @@ import {
 } from "@/components/landing/scenes";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
 import { flags } from "@/lib/features";
+import { FREE_AFTER, FREE_TITLE, freePeriodOn } from "@/lib/free-period";
 import { googleSourcesOffered } from "@/lib/sources";
+import { brandText } from "@/lib/branding";
 
-export const metadata: Metadata = {
-  title: { absolute: "Wonder Creator — Everything begins with a little wonder" },
-  description: "A personal creative universe. Bring your thoughts, photographs, voice notes and memories together, and turn them into Creations worth sharing.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const rename = await brandText();
+  return {
+    title: { absolute: rename("Wonder Creator — Everything begins with a little wonder") },
+    description: "A personal creative universe. Bring your thoughts, photographs, voice notes and memories together, and turn them into Creations worth sharing.",
+  };
+}
 
 /**
  * Public landing page (owner brief, 2 Oct 2026; docs/landing.md) — what signed-out visitors see at `/`. An expressive
@@ -55,10 +60,11 @@ const eyebrow = "text-[12px] font-semibold uppercase tracking-[0.18em] text-acce
 const h2 = "font-display text-[34px] leading-[1.05] tracking-[-0.01em] text-ink [text-wrap:balance] sm:text-[48px] lg:text-[56px]";
 const lede = "mt-3 max-w-[34rem] text-[16px] leading-relaxed text-ink-muted sm:text-[18px]";
 
-/** Rebuilt in the background at most every five minutes, so it follows Platform admin › Feature flags. */
+/** Rebuilt in the background at most every five minutes, so it follows Platform admin › Feature flags and the end of the free period. */
 export const revalidate = 300;
 
 export default async function WelcomePage() {
+  const rename = await brandText();
   // Only what a creator will find inside (docs/feature-flags.md).
   const on = await flags();
   const world = WORLD.filter((w) => (w.key !== "dejavu" || on.dejavu_enabled) && (w.key !== "sources" || on.personal_sources_enabled));
@@ -86,9 +92,14 @@ export default async function WelcomePage() {
                 Start Creating <ArrowRight className="size-4" aria-hidden />
               </Link>
               <a href="#world" className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-ink-muted hover:text-ink">
-                Explore Wonder Creator <ArrowDown className="size-4" aria-hidden />
+                Explore <AppName /> <ArrowDown className="size-4" aria-hidden />
               </a>
             </div>
+            {freePeriodOn() ? (
+              <p className="mt-5 max-w-[30rem] text-[15px] leading-relaxed text-ink-muted">
+                <strong className="font-semibold text-ink">{FREE_TITLE}.</strong> {FREE_AFTER} Until then, enjoy it{on.feedback_enabled ? " and tell us what you think" : ""}.
+              </p>
+            ) : null}
           </div>
           <HeroScene dejavu={on.dejavu_enabled} />
         </section>
@@ -102,7 +113,7 @@ export default async function WelcomePage() {
               <h2 id="world-title" className={cn(h2, "mt-3")}>
                 Your world is full of <em className="italic">inspiration</em>.
               </h2>
-              <p className={lede}>Ordinary days hold more than they seem. Wonder Creator keeps the pieces, and helps you see them together.</p>
+              <p className={lede}>Ordinary days hold more than they seem. <AppName /> keeps the pieces, and helps you see them together.</p>
             </div>
             <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {world.map(({ key, title, line, Scene }, i) => (
@@ -183,7 +194,7 @@ export default async function WelcomePage() {
             </div>
             <div className="mt-10 grid gap-5 md:grid-cols-3">
               {[
-                { title: "Pulse", kicker: "The open square", line: "Open Conversations across Wonder Creator: ask, offer a thought, discover someone's work.", Scene: PulseScene },
+                { title: "Pulse", kicker: "The open square", line: rename("Open Conversations across Wonder Creator: ask, offer a thought, discover someone's work."), Scene: PulseScene },
                 { title: "Creative Rooms", kicker: "Places you belong", line: "Make something with a few people, or open a Room to everyone who shares an interest, with topics to talk in.", Scene: CommunityScene },
                 { title: "Huddles", kicker: "Talk it through, live", line: "Small live sessions that start from a topic and end when everyone leaves.", Scene: HuddleScene },
               ].map(({ title, kicker, line, Scene }) => (

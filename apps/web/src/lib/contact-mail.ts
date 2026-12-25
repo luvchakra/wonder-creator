@@ -1,6 +1,8 @@
 import "server-only";
 import { log } from "@wonder/core";
 import nodemailer from "nodemailer";
+import { DEFAULT_APP_NAME } from "@wonder/ui/app-name";
+import { mailBrand } from "./mail-brand";
 import { mailLayout } from "./mail-layout";
 
 /**
@@ -45,7 +47,7 @@ export interface SmtpConfig {
   port: number;
   user: string;
   pass: string;
-  /** The From header: the mailbox itself, named Wonder Creator, unless `CONTACT_FROM_EMAIL` says otherwise. */
+  /** The From header: the mailbox itself under the app's default name, unless `CONTACT_FROM_EMAIL` says otherwise. `fromNamed` puts the current name on it. */
   from: string;
 }
 
@@ -58,7 +60,12 @@ export function smtpConfig(env: Env = process.env): SmtpConfig | null {
   const port = Number(env.SMTP_PORT?.trim() || 465);
   if (!Number.isInteger(port) || port <= 0 || port > 65535) return null;
   // Mailbox providers such as GoDaddy only send as the signed-in mailbox, so that is the default sender.
-  return { host, port, user, pass, from: env.CONTACT_FROM_EMAIL?.trim() || `Wonder Creator <${user}>` };
+  return { host, port, user, pass, from: env.CONTACT_FROM_EMAIL?.trim() || `${DEFAULT_APP_NAME} <${user}>` };
+}
+
+/** The From header under the app's current name (Platform admin › Branding). Until it is renamed, exactly what was configured. */
+export function fromNamed(smtp: SmtpConfig, name: string): string | { name: string; address: string } {
+  return name === DEFAULT_APP_NAME ? smtp.from : { name, address: /<([^<>]+)>\s*$/.exec(smtp.from)?.[1] ?? smtp.from };
 }
 
 /** The app's own address for a link in an email, or "" when it isn't known. */
@@ -108,14 +115,15 @@ export async function mailContactMessage(m: ContactMessage, env: Env = process.e
     return { attempted: true, sent: false, recipients, reason: "no mailbox connected" };
   }
 
+  const brand = await mailBrand();
   const transport = smtpTransport(smtp);
   try {
     await transport.sendMail({
-      from: smtp.from,
+      from: fromNamed(smtp, brand.name),
       to: recipients,
       replyTo: m.email,
       // One line each: a name or address can't add headers.
-      subject: `[Wonder Creator contact] ${oneLine(m.topic)} — ${oneLine(m.name)}`.slice(0, 200),
+      subject: `[${brand.name} contact] ${oneLine(m.topic)} — ${oneLine(m.name)}`.slice(0, 200),
       ...mailLayout(
         {
           title: "A message from the Contact page",
@@ -124,6 +132,7 @@ export async function mailContactMessage(m: ContactMessage, env: Env = process.e
           note: `Reply to this email to answer ${m.email}.`,
         },
         appOrigin(env),
+        brand,
       ),
     });
     return { attempted: true, sent: true, recipients };

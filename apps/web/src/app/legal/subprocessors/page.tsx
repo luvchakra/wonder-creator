@@ -1,3 +1,4 @@
+import { AppName } from "@wonder/ui";
 import { SUBPROCESSORS } from "./data";
 
 export const metadata = { title: "Subprocessors" };
@@ -7,7 +8,7 @@ export default function SubprocessorsPage() {
     <article>
       <h1>Subprocessors</h1>
       <p>
-        These service providers process personal data for us, only to provide Wonder Creator and only under written terms that require them to protect it. Providers marked &ldquo;when connected&rdquo; receive nothing
+        These service providers process personal data for us, only to provide <AppName /> and only under written terms that require them to protect it. Providers marked &ldquo;when connected&rdquo; receive nothing
         unless that feature is switched on for the service, and AI providers receive only what you choose to work on — never to train their models.
       </p>
       <div className="overflow-x-auto">

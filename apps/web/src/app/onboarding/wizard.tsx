@@ -1,5 +1,5 @@
 "use client";
-import { BACKGROUNDS, BrandBackground, Button, Field, Input, Logo } from "@wonder/ui";
+import { AppName, BACKGROUNDS, BrandBackground, Button, Field, Input, Logo } from "@wonder/ui";
 import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -69,7 +69,7 @@ export function OnboardingWizard({ initial }: { initial: { displayName: string; 
               <h1 id="welcome-title" ref={headingRef} tabIndex={-1} className="font-display text-4xl leading-tight text-ink sm:text-5xl focus:outline-none">
                 Welcome to
                 <br />
-                Wonder Creator
+                <AppName />
               </h1>
               <p className="mt-3 text-lg text-ink-muted">A place to think, create and bring your ideas to life. Two things, and you&rsquo;re in.</p>
             </div>

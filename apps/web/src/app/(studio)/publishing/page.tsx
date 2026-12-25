@@ -5,12 +5,14 @@ import { requireSession } from "@/lib/session";
 import { serviceConfigured } from "@/lib/supabase/service";
 import { PublishingHub } from "./publishing-hub";
 import { PaletteScope } from "@/components/creative-palette";
+import { brandText } from "@/lib/branding";
 
 export const metadata = { title: "Publishing" };
 
 export default async function PublishingPage() {
   if (!(await flagOn("destinations_enabled"))) notFound();
   const { db, creator } = await requireSession();
+  const rename = await brandText();
   const [o, preferences] = await Promise.all([publishingOverview(db), getPublishingPreferences(db, creator.id)]);
   // Platform-reported outcomes for published work (P1-20): only what the destinations themselves sent.
   const outcomes = new Map((await publicationOutcomes(db, { publicationIds: o.history.filter((p) => p.status === "published").map((p) => p.id) })).map((x) => [x.publicationId, x]));
@@ -18,7 +20,7 @@ export default async function PublishingPage() {
   const slim = (p: (typeof o.queue)[number]) => ({
     id: p.id,
     artifact: p.artifacts ? { id: p.artifacts.id, title: p.artifacts.title } : null,
-    destinationName: p.destination_name,
+    destinationName: p.destination_kind === "profile" ? rename(p.destination_name) : p.destination_name,
     destinationKind: p.destination_kind,
     title: p.title,
     caption: p.caption,

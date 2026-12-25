@@ -11,12 +11,14 @@ import { appErrors } from "@/lib/app-errors/service";
 import { platformEnv } from "@/lib/platform-connections";
 import { requireAdminSession } from "@/lib/session";
 import { serviceClient } from "@/lib/supabase/service";
+import { brandText } from "@/lib/branding";
 
 export const metadata = { title: "App errors", robots: { index: false, follow: false } };
 
 /** Platform admin › App errors (platform administrators only; docs/app-errors.md). Anyone else gets "not found". */
 export default async function AppErrorsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireAdminSession();
+  const rename = await brandText();
   const fixed = (await searchParams).show === "fixed";
   const [items, env] = await Promise.all([appErrors(serviceClient(), fixed), platformEnv()]);
   const tabs = [
@@ -28,7 +30,7 @@ export default async function AppErrorsPage({ searchParams }: { searchParams: Pr
       <PaletteScope context={{ page: "settings", strip: { label: "App errors" } }} />
       <div className="mx-auto max-w-3xl lg:max-w-none">
         <BackLink home="/admin" homeLabel="Platform admin" />
-        <PageTitle title="App errors" subtitle="What broke for people using Wonder Creator. Never who, or what they wrote." className="mb-2 sm:mb-3" />
+        <PageTitle title="App errors" subtitle={rename("What broke for people using Wonder Creator. Never who, or what they wrote.")} className="mb-2 sm:mb-3" />
         <p className="text-[13px] text-ink-muted">
           {alertsByEmail(env) ? (
             <>

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { WorkCard } from "@/components/publish/work-page";
 import { followHandleChange, loadPublicDejaVu, siteOrigin } from "@/lib/public-pages";
 import { smallPicture } from "@wonder/core/pictures";
+import { brandText } from "@/lib/branding";
 
 type Params = { params: Promise<{ handle: string; id: string }> };
 
@@ -13,11 +14,12 @@ type Params = { params: Promise<{ handle: string; id: string }> };
  * public published works and the Moments they chose for their page. Private Moments in the same DejaVu never appear.
  */
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const rename = await brandText();
   const { handle, id } = await params;
   const d = await loadPublicDejaVu(handle, id);
   if (!d) return { title: "Not found", robots: { index: false } };
   const description = d.dejavu.description || `A thread through ${d.creator.name}'s work · ${d.items.length} ${d.items.length === 1 ? "piece" : "pieces"}`;
-  return { title: { absolute: `${d.dejavu.name} · ${d.creator.name}` }, description, metadataBase: new URL(await siteOrigin()), openGraph: { title: d.dejavu.name, description, siteName: "Wonder Creator" } };
+  return { title: { absolute: `${d.dejavu.name} · ${d.creator.name}` }, description, metadataBase: new URL(await siteOrigin()), openGraph: { title: d.dejavu.name, description, siteName: rename("Wonder Creator") } };
 }
 
 export default async function PublicDejaVu({ params }: Params) {
