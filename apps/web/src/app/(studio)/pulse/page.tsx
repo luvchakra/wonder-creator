@@ -1,4 +1,4 @@
-import { COMMUNITY_FILTERS, COMMUNITY_FILTER_LABEL, communityFeed, listCommunities, type CommunityFilter } from "@wonder/creator-community";
+import { COMMUNITY_FILTERS, COMMUNITY_FILTER_LABEL, communityFeed, communityTopics, listCommunities, myCommunities, type CommunityFilter } from "@wonder/creator-community";
 import { Search } from "lucide-react";
 import { StartCommunityButton } from "@/components/community/community-actions";
 import { communityAvatars } from "@/lib/communities";
@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CommunityCardItem } from "@/components/community/cards";
 import { CommunitiesList } from "@/components/community/communities-list";
+import { TopicRow } from "@/components/community/topic-row";
 import { NewConversationButton } from "@/components/community/new-conversation";
 import { PaletteScope } from "@/components/creative-palette";
 import { ExploreNav } from "@/components/explore-nav";
@@ -110,14 +111,26 @@ function FilterChips({ current, communities }: { current: PulseFilter | "communi
   ));
 }
 
-/** Communities: the ones you're in, then ones to discover — latest activity first, searchable by name or interest. */
+/** How many topics "Latest" shows; the rest are in their communities. */
+const LATEST = 5;
+
+/**
+ * Communities, from a member's side: the latest talk in the ones you're in (new to you or not, by activity), every
+ * community you belong to (Unlisted and Private included), then public ones to discover. Searchable by name or interest.
+ */
 async function CommunitiesView({ query }: { query?: string }) {
-  const { db } = await requireSession();
+  const { db, creator } = await requireSession();
   const q = query?.trim().slice(0, 80) || undefined;
-  const list = await listCommunities(db, { query: q, limit: 40 }).catch(() => []);
-  const mine = list.filter((c) => c.isMember);
+  const [list, belong, topics] = await Promise.all([
+    listCommunities(db, { query: q, limit: 40 }).catch(() => []),
+    myCommunities(db, 50).catch(() => []),
+    q ? Promise.resolve([]) : communityTopics(db, null, 60).catch(() => []),
+  ]);
+  const words = q?.toLowerCase();
+  const mine = words ? belong.filter((c) => c.title.toLowerCase().includes(words) || c.brief.toLowerCase().includes(words)) : belong;
   const others = list.filter((c) => !c.isMember);
-  const pictures = await communityAvatars(list.map((c) => c.avatarObjectId));
+  const withNew = new Set(topics.filter((t) => t.isNew).map((t) => t.community.id));
+  const pictures = await communityAvatars([...mine, ...others].map((c) => c.avatarObjectId));
   return (
     <>
       <PaletteScope context={{ page: "explore" }} />
@@ -146,9 +159,23 @@ async function CommunitiesView({ query }: { query?: string }) {
             className="h-11 w-full rounded-full border border-border-soft bg-surface pl-10 pr-4 text-[14px] text-ink placeholder:text-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           />
         </form>
-        {list.length ? (
+        {mine.length || others.length ? (
           <>
-            {mine.length ? <CommunitiesList title="Your communities" items={mine} pictures={pictures} /> : null}
+            {topics.length ? (
+              <section aria-labelledby="communities-latest" className="space-y-1.5">
+                <h2 id="communities-latest" className="text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-subtle">
+                  Latest in your communities
+                </h2>
+                <ul className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border-soft bg-surface/95 shadow-[var(--shadow-card)]">
+                  {topics.slice(0, LATEST).map((t) => (
+                    <li key={t.id} className="flex">
+                      <TopicRow topic={t} viewerId={creator.id} showCommunity />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            {mine.length ? <CommunitiesList title="Your communities" items={mine} pictures={pictures} withNew={withNew} /> : null}
             {others.length ? <CommunitiesList title={q ? "Communities" : "Discover communities"} items={others} pictures={pictures} /> : null}
           </>
         ) : (

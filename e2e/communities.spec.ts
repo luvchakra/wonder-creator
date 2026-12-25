@@ -74,6 +74,19 @@ test.describe("Communities", () => {
     // No likes, followers or ranking anywhere.
     await expect(page.getByText(/likes?|followers|trending|karma/i)).toHaveCount(0);
 
+    // Back among their communities, the member sees what was said and that it's new; reading it clears the mark.
+    await b.goto("/pulse?filter=communities");
+    const latest = b.getByRole("region", { name: "Latest in your communities" });
+    await expect(latest.getByRole("link", { name: /Reading aloud changes the line breaks/ })).toContainText("I trust the page, then the breath.");
+    await expect(latest.getByText("New", { exact: true })).toBeVisible();
+    await expect(b.getByRole("region", { name: "Your communities", exact: true }).getByRole("link", { name })).toContainText("New posts");
+    const read = b.waitForResponse((r) => r.url().endsWith("/read") && r.ok());
+    await latest.getByRole("link", { name: /Reading aloud changes the line breaks/ }).click();
+    await read;
+    await b.goto("/pulse?filter=communities");
+    await expect(latest).toBeVisible();
+    await expect(latest.getByText("New", { exact: true })).toHaveCount(0);
+
     // Members are listed with the owner first.
     await b.goto(`${communityUrl}?view=members`);
     await expect(b.getByRole("region", { name: "Owner & moderators" })).toContainText("Owner");
@@ -109,6 +122,9 @@ test.describe("Communities", () => {
     await privacy.getByRole("radio", { name: /Unlisted/ }).check();
     await privacy.getByRole("button", { name: "Save" }).click();
     await expect(page.getByText("Unlisted community")).toBeVisible();
+    // Its members still find it among their communities.
+    await b.goto("/pulse?filter=communities");
+    await expect(b.getByRole("region", { name: "Your communities", exact: true }).getByRole("link", { name })).toContainText("Unlisted");
     const { page: c } = await openContext("C");
     await newCreator(c);
     expect(((await (await c.request.get(`/api/v1/communities?q=${tag}`)).json()) as { communities: unknown[] }).communities).toHaveLength(0);

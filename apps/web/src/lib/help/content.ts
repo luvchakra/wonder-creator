@@ -703,9 +703,10 @@ export const HELP_SECTIONS: HelpSection[] = [
         summary: "Lasting, interest-based places with topics and posts — Public, Unlisted or Private.",
         keywords: ["community", "communities", "join", "forum", "topic", "post", "moderator", "private", "unlisted", "public", "start a community"],
         steps: [
-          "Open Pulse and choose Communities. Your communities come first, then others you can discover.",
+          "Open Pulse and choose Communities. The latest topics in your communities come first, then every community you belong to, then others you can discover.",
           "Join with one tap. A Private community takes only people its hosts invited.",
           "Once you’ve joined, start a topic or reply. Only members can add anything.",
+          "“New” marks a topic someone else has posted in since you last read it. Only you see it.",
           "To start one, choose Start a community, or open a Creative Room’s menu and choose Open as a community.",
         ],
         notes: [
