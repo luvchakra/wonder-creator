@@ -40,8 +40,13 @@ export interface TrendSource {
   search(topic: string): Promise<TrendItem[]>;
 }
 
-export const RUN_STATUSES = ["discovering", "writing", "first_reel", "awaiting_confirmation", "rendering", "ready", "failed"] as const;
+export const RUN_STATUSES = ["discovering", "found", "writing", "first_reel", "awaiting_confirmation", "rendering", "ready", "failed"] as const;
 export type TrendRunStatus = (typeof RUN_STATUSES)[number];
 
 export const RENDER_STATUSES = ["waiting", "queued", "rendering", "ready", "failed", "not_connected", "removed"] as const;
 export type RenderStatus = (typeof RENDER_STATUSES)[number];
+
+/** A run whose writing failed keeps its trends, so the scripts can be asked for again without a new search. */
+export const CAN_WRITE_AGAIN = ["scripts_failed", "ai_not_connected"];
+
+export const canWriteScripts = (run: { status: string; errorCode: string | null }) => run.status === "found" || (run.status === "failed" && CAN_WRITE_AGAIN.includes(run.errorCode ?? ""));

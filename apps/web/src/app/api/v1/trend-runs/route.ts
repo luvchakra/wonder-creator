@@ -17,15 +17,15 @@ export const GET = withApi(async ({ db, req }) => {
 });
 
 /**
- * POST /api/v1/trend-runs — start a run for a topic. Answers at once; finding trends, writing the scripts and making
- * the first Reel happen after the response. Each run spends real provider money, so runs have a daily budget.
+ * POST /api/v1/trend-runs — start a run for a topic. Answers at once and searches after the response. The search is
+ * free (no AI); the daily budget shares out the platforms' own search limits. Scripts are a separate step (…/scripts).
  */
 export const POST = withApi(
   async ({ db, creatorId, req }) => {
     const { topic } = Body.parse(await readJson(req, 4_000));
-    await checkBudget(`trendrun:${creatorId}`, 5, 24 * 60 * 60_000);
+    await checkBudget(`trendrun:${creatorId}`, 10, 24 * 60 * 60_000);
     const run = await createTrendRun(serviceClient(), creatorId, topic);
-    trendPassAfter({ runId: run.id, creatorId, prepare: true });
+    trendPassAfter({ runId: run.id, creatorId, find: true });
     after(() => audit(db, { action: "trend_run.started", objectType: "trend_run", objectId: run.id }).catch(() => log("warn", "trends.audit_failed", {})));
     return { run };
   },

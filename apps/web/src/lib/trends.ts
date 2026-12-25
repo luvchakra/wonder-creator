@@ -2,13 +2,14 @@ import "server-only";
 import { log } from "@wonder/core";
 import {
   advanceTrendRenders,
-  prepareTrendRun,
+  findRunTrends,
   resolveImageModel,
   runTrendThumbnails,
   selectTrendSources,
   selectVideoProvider,
   type CreativeModelProvider,
   type TrendDeps,
+  writeRunScripts,
 } from "@wonder/creator-brain";
 import { after } from "next/server";
 import sharp from "sharp";
@@ -17,6 +18,7 @@ import { ownOrigin } from "./own-origin";
 import { platformImageProvider, platformProvider } from "./platform-ai";
 import { platformEnv } from "./platform-connections";
 import { serviceClient } from "./supabase/service";
+import type { TrendWriter } from "./trend-costs";
 
 /**
  * App wiring for Trend Kit (docs/trend-kit.md). Work happens after the response: each pass runs for up to ~4.5 minutes
@@ -55,6 +57,13 @@ export async function trendReadiness() {
   return { youtube: !!sources.youtube, instagram: !!sources.instagram, video: selectVideoProvider(env).live, thumbnails: (await platformImageProvider()).live };
 }
 
+/** Who would write this creator's scripts, so the page can say what it costs before they ask. */
+export async function trendWriter(creatorId: string): Promise<TrendWriter> {
+  const { provider, source, chosenModel } = await providerFor(creatorId);
+  if (!provider.live) return { source: provider.name === "offline" ? "offline" : "none", provider: null, chosenModel: false };
+  return { source, provider: provider.name === "anthropic" || provider.name === "gemini" ? provider.name : null, chosenModel };
+}
+
 async function chain(runId?: string) {
   const secret = process.env.CRON_SECRET;
   // The address is the app's own, from configuration — never a request's Host header, which the caller chooses.
@@ -72,13 +81,14 @@ async function chain(runId?: string) {
   }
 }
 
-/** One background pass for a run: prepare it (if new), make thumbnails (if queued), then advance its clips. */
-export async function trendPass(opts: { runId?: string; creatorId?: string; prepare?: boolean; thumbnails?: boolean }) {
+/** One background pass for a run: find its trends (free), write its scripts, make thumbnails, then advance its clips. */
+export async function trendPass(opts: { runId?: string; creatorId?: string; find?: boolean; write?: "now" | "resume"; thumbnails?: boolean }) {
   const deadlineAt = Date.now() + PASS_MS;
-  const model = opts.prepare && opts.creatorId ? (await providerFor(opts.creatorId)).provider : undefined;
+  const model = opts.write && opts.creatorId ? (await providerFor(opts.creatorId)).provider : undefined;
   const deps = await trendDeps(model);
   try {
-    if (opts.prepare && opts.runId) await prepareTrendRun(deps, opts.runId);
+    if (opts.find && opts.runId) return await findRunTrends(deps, opts.runId); // nothing else is due until the creator asks
+    if (opts.write && opts.runId) await writeRunScripts(deps, opts.runId, { resume: opts.write === "resume" });
     if (opts.thumbnails && opts.runId) await runTrendThumbnails(deps, opts.runId);
     const { pending } = await advanceTrendRenders(deps, { deadlineAt, runId: opts.runId });
     if (pending) await chain(opts.runId);

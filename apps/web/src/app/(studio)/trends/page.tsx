@@ -6,13 +6,13 @@ import { TrendsHome } from "./trends-home";
 
 export const metadata = { title: "From what's trending" };
 
-/** Trend Kit (docs/trend-kit.md): a topic in, three Reels and a YouTube video out, made the way the trending ones are. */
+/** Trend Kit (docs/trend-kit.md): a free search for what is trending on a topic; scripts and videos are paid steps after it. */
 export default async function TrendsPage() {
   const { db } = await requireSession();
   const [runs, connected] = await Promise.all([listTrendRuns(db, { limit: 20 }), trendReadiness()]);
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle art={KIT.painted.coralLeaves} title="Make from what's trending" subtitle="Give a topic and get three Reels and a YouTube video, made the way the trending ones are." />
+      <PageTitle art={KIT.painted.coralLeaves} title="Make from what's trending" subtitle="See what’s trending on your topic for free. Then, if you like, have Reels and a YouTube video written the same way." />
       <TrendsHome runs={runs} connected={connected} />
     </div>
   );

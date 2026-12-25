@@ -3,8 +3,9 @@ import type { RenderStatus, TrendRunStatus } from "@wonder/creator-brain";
 /** Words for Trend Kit states (docs/trend-kit.md). Colour is never the only signal: every state has a label. */
 
 export const RUN_LABEL: Record<TrendRunStatus, string> = {
-  discovering: "Starting",
-  writing: "Finding trends",
+  discovering: "Finding trends",
+  found: "Trends found",
+  writing: "Writing scripts",
   first_reel: "Making Reel 1",
   awaiting_confirmation: "Waiting for you",
   rendering: "Making the rest",
@@ -19,7 +20,7 @@ export const RUN_ERROR: Record<string, string> = {
   sources_failed: "YouTube or Instagram didn't answer. Please try again in a while.",
   no_trends: "Nothing recent was trending on this topic. Try a broader topic.",
   ai_not_connected: "CreativeMind isn't connected, so the scripts couldn't be written.",
-  scripts_failed: "The scripts couldn't be written this time. Please try again.",
+  scripts_failed: "The scripts couldn't be written this time. The trends are kept, so you can ask again.",
 };
 
 export const RENDER_LABEL: Record<RenderStatus, string> = {

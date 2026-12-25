@@ -44,7 +44,7 @@ export function TrendsHome({ runs, connected }: { runs: TrendRunSummary[]; conne
 
   const notes = [
     !canSearch ? "YouTube and Instagram aren't connected yet, so trends can't be found." : !connected.youtube ? "YouTube isn't connected: only Instagram is searched." : !connected.instagram ? "Instagram isn't connected: only YouTube is searched." : null,
-    canSearch && !connected.video ? "Video creation isn't connected: you'll get scripts, captions and tags, but no videos." : null,
+    canSearch && !connected.video ? "Video creation isn't connected: you can have scripts, captions and tags written, but no videos." : null,
   ].filter(Boolean) as string[];
 
   return (
@@ -58,12 +58,12 @@ export function TrendsHome({ runs, connected }: { runs: TrendRunSummary[]; conne
             What’s your topic?
           </label>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-            <Input id="trend-topic" value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={120} placeholder="e.g. 5-minute breakfasts, street photography, Goa on a budget" autoComplete="off" className="flex-1" aria-describedby={notes.length ? "trend-notes" : undefined} />
+            <Input id="trend-topic" value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={120} placeholder="e.g. 5-minute breakfasts, street photography, Goa on a budget" autoComplete="off" className="shrink-0 sm:flex-1" aria-describedby={notes.length ? "trend-notes" : undefined} />
             <Button type="submit" loading={busy} disabled={!canSearch} className="self-start sm:self-auto">
               Find trends
             </Button>
           </div>
-          <p className="mt-2 text-[12.5px] text-ink-subtle">The first Reel is made right away. The rest waits for your go-ahead.</p>
+          <p className="mt-2 text-[12.5px] text-ink-subtle">Finding trends is free. Writing scripts from them is a paid step: you see the cost first, and nothing starts until you choose it.</p>
           {notes.length ? (
             <ul id="trend-notes" className="mt-2 space-y-1 text-[13px] text-ink-muted">
               {notes.map((n) => (
@@ -92,14 +92,14 @@ export function TrendsHome({ runs, connected }: { runs: TrendRunSummary[]; conne
                     <span className="block truncate font-display text-[15px] text-ink">{r.topic}</span>
                     <span className="block text-[12px] text-ink-subtle">{dateFmt.format(new Date(r.createdAt))}</span>
                   </span>
-                  <Badge tone={r.status === "ready" ? "success" : r.status === "failed" ? "danger" : r.status === "awaiting_confirmation" ? "accent" : IN_PROGRESS.has(r.status) ? "warning" : "neutral"}>{RUN_LABEL[r.status]}</Badge>
+                  <Badge tone={r.status === "ready" ? "success" : r.status === "failed" ? "danger" : r.status === "awaiting_confirmation" || r.status === "found" ? "accent" : IN_PROGRESS.has(r.status) ? "warning" : "neutral"}>{RUN_LABEL[r.status]}</Badge>
                   <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <EmptyState title="No topics yet" body="Each topic you try is kept here with its scripts, captions and thumbnails." />
+          <EmptyState title="No topics yet" body="Each topic you search is kept here with what was trending, and any scripts you have written." />
         )}
       </section>
     </div>

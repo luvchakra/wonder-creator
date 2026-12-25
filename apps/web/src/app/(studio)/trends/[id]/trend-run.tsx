@@ -1,11 +1,13 @@
 "use client";
 import type { TrendOutputView, TrendRunView } from "@wonder/creator-brain";
+import { canWriteScripts } from "@wonder/creator-brain/trends/types";
 import { Badge, Button, ConfirmDialog, ErrorState, Skeleton, cn } from "@wonder/ui";
 import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { BackLink } from "@/components/back-link";
 import { api, errorMessage } from "@/lib/client";
+import { restCost, scriptsCost, type StepCost, type TrendWriter } from "@/lib/trend-costs";
 import { usePoll } from "@/lib/use-poll";
 import { IN_PROGRESS, RENDER_LABEL, RUN_LABEL, runError } from "../labels";
 
@@ -27,14 +29,15 @@ function busyNow(run: TrendRunView): boolean {
 const outputName = (o: TrendOutputView) => (o.kind === "video" ? "YouTube video" : `Reel ${o.sequence + 1}`);
 
 /**
- * One Trend Kit run (docs/trend-kit.md). The dominant action follows the run: nothing while it works, "Make the rest"
- * once the first Reel is ready, then a Download on each finished video. Everything needed to upload by hand — title,
+ * One Trend Kit run (docs/trend-kit.md). The dominant action follows the run: "Write scripts" once the free search is
+ * done, nothing while it works, "Make the rest" once the first Reel is ready (both say they are paid, and the cost), then a Download on each finished video. Everything needed to upload by hand — title,
  * caption or description, hashtags, tags — sits beside each video with a Copy button. Polls only while work is going on.
  */
-export function TrendRun({ initial, connected }: { initial: TrendRunView; connected: Connected }) {
+export function TrendRun({ initial, connected, writer }: { initial: TrendRunView; connected: Connected; writer: TrendWriter }) {
   const router = useRouter();
   const [run, setRun] = useState(initial);
   const [error, setError] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -55,6 +58,19 @@ export function TrendRun({ initial, connected }: { initial: TrendRunView; connec
     active,
     { backoff: true, maxMs: 20_000 },
   );
+
+  async function writeScripts() {
+    setAsking(true);
+    setError(null);
+    try {
+      await api(`/api/v1/trend-runs/${run.id}/scripts`, { method: "POST" });
+      setRun((r) => ({ ...r, status: "writing", errorCode: null }));
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setAsking(false);
+    }
+  }
 
   async function confirm() {
     setConfirming(true);
@@ -107,7 +123,7 @@ export function TrendRun({ initial, connected }: { initial: TrendRunView; connec
         </p>
       </header>
 
-      <StatusPanel run={run} connected={connected} confirming={confirming} onConfirm={confirm} readyCount={readyCount} total={reelsLeft.length} />
+      <StatusPanel run={run} connected={connected} writer={writer} asking={asking} onWrite={writeScripts} confirming={confirming} onConfirm={confirm} readyCount={readyCount} total={reelsLeft.length} />
       {stalled ? (
         <p className="text-[13px] text-ink-muted">
           Nothing has moved for a few minutes.{" "}
@@ -121,15 +137,15 @@ export function TrendRun({ initial, connected }: { initial: TrendRunView; connec
       {run.outputs.length ? (
         <div className="space-y-4">
           {run.outputs.map((o) => (
-            <OutputCard key={o.id} o={o} onError={setError} />
+            <OutputCard key={o.id} o={o} videoConnected={connected.video} onError={setError} />
           ))}
         </div>
       ) : null}
 
       {run.style || run.trends.length ? (
-        <details className="group overflow-hidden rounded-2xl border border-border-soft bg-surface">
+        <details open={run.status === "found"} className="group overflow-hidden rounded-2xl border border-border-soft bg-surface">
           <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 px-3 text-[15px] font-semibold text-ink">
-            {run.trends.length ? `Based on ${run.trends.length} trending ${run.trends.length === 1 ? "video" : "videos"}` : "How the trending videos are made"}
+            {run.trends.length ? `${run.outputs.length ? "Based on " : ""}${run.trends.length} trending ${run.trends.length === 1 ? "video" : "videos"}` : "How the trending videos are made"}
             <span className="text-[12px] font-normal text-ink-subtle group-open:hidden">Show</span>
           </summary>
           {run.style ? (
@@ -201,17 +217,55 @@ export function TrendRun({ initial, connected }: { initial: TrendRunView; connec
   );
 }
 
-function StatusPanel({ run, connected, confirming, onConfirm, readyCount, total }: { run: TrendRunView; connected: Connected; confirming: boolean; onConfirm: () => void; readyCount: number; total: number }) {
+/** What a paid step uses and roughly costs, right beside the button that starts it. */
+function CostNote({ id, cost }: { id: string; cost: StepCost }) {
+  if (!cost.lines.length) return null;
+  return (
+    <div id={id} className="mt-2 text-[13px] text-ink-muted">
+      <Badge tone={cost.paid ? "warning" : "success"}>{cost.paid ? "Paid step" : "Free"}</Badge>
+      {cost.lines.map((l) => (
+        <p key={l} className="mt-1">
+          {l}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function StatusPanel({ run, connected, writer, asking, onWrite, confirming, onConfirm, readyCount, total }: { run: TrendRunView; connected: Connected; writer: TrendWriter; asking: boolean; onWrite: () => void; confirming: boolean; onConfirm: () => void; readyCount: number; total: number }) {
   const first = run.outputs.find((o) => o.sequence === 0);
   const box = "rounded-2xl border border-border-soft bg-[image:var(--gradient-card)] p-3 shadow-[var(--shadow-card)] sm:p-4";
   if (run.status === "discovering" || run.status === "writing") {
     return (
       <div className={box} aria-live="polite">
-        <p className="text-[14px] text-ink">{run.trends.length ? "Learning how they're made and writing your scripts…" : "Finding what's trending on YouTube and Instagram…"}</p>
+        <p className="text-[14px] text-ink">{run.status === "writing" ? "Learning how they're made and writing your scripts…" : "Finding what's trending on YouTube and Instagram…"}</p>
         <div className="mt-3 space-y-2" aria-hidden>
           <Skeleton className="h-4 w-3/4" />
           <Skeleton className="h-4 w-1/2" />
         </div>
+      </div>
+    );
+  }
+  if (canWriteScripts(run)) {
+    const cost = scriptsCost(writer, connected.video);
+    const again = run.status === "failed";
+    return (
+      <div className={box}>
+        <p className="font-display text-[17px] text-ink">{again ? "The scripts weren't written" : "Want scripts made the same way?"}</p>
+        <p className="mt-0.5 text-[13px] text-ink-muted">
+          {again ? `${runError(run.errorCode)} ${cost.paid ? "Asking again costs the same again." : ""}` : "CreativeMind studies how these videos are made, then writes three Reels and one YouTube video, with captions and tags."}
+        </p>
+        {writer.source === "none" ? (
+          <p className="mt-2 text-[13px] text-ink-muted">CreativeMind isn&apos;t connected, so scripts can&apos;t be written yet. The trends below are yours to use.</p>
+        ) : (
+          <>
+            <CostNote id="scripts-cost" cost={cost} />
+            <Button onClick={onWrite} loading={asking} aria-describedby="scripts-cost" className="mt-3">
+              {connected.video ? "Write scripts and make Reel 1" : "Write scripts"}
+              {cost.paid ? " (paid)" : ""}
+            </Button>
+          </>
+        )}
       </div>
     );
   }
@@ -225,16 +279,26 @@ function StatusPanel({ run, connected, confirming, onConfirm, readyCount, total 
     );
   }
   if (run.status === "awaiting_confirmation") {
-    return (
-      <div className={cn(box, "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between")}>
-        <div>
-          <p className="font-display text-[17px] text-ink">{first?.renderStatus === "ready" ? "Reel 1 is ready. Make the rest?" : "Your scripts are ready. Make the rest?"}</p>
-          <p className="mt-0.5 text-[13px] text-ink-muted">
-            {connected.video ? "The other two Reels, the YouTube video and two thumbnails for it. This takes a while." : "Video creation isn't connected, so only the two thumbnails are made. The scripts are below."}
-          </p>
+    const cost = restCost(connected);
+    if (!cost.paid) {
+      return (
+        <div className={box}>
+          <p className="font-display text-[17px] text-ink">Your scripts are ready</p>
+          <p className="mt-0.5 text-[13px] text-ink-muted">Video and image creation aren&apos;t connected, so there is nothing more to make here. The scripts, captions and tags are below.</p>
         </div>
-        <Button onClick={onConfirm} loading={confirming} className="shrink-0 self-start sm:self-auto">
-          Make the rest
+      );
+    }
+    return (
+      <div className={box}>
+        <div>
+          <p className="font-display text-[17px] text-ink">{first?.renderStatus === "ready" ? "Reel 1 is ready. Make the rest?" : connected.video ? "Your scripts are ready. Make the rest?" : "Your scripts are ready. Add two thumbnails?"}</p>
+          <p className="mt-0.5 text-[13px] text-ink-muted">
+            {connected.video ? `The other two Reels and the YouTube video${connected.thumbnails ? ", with two thumbnails for it" : ""}. This takes a while.` : "Two thumbnails for the YouTube video. Video creation isn't connected, so no videos are made. The scripts are below, already yours."}
+          </p>
+          <CostNote id="rest-cost" cost={cost} />
+        </div>
+        <Button onClick={onConfirm} loading={confirming} aria-describedby="rest-cost" className="mt-3">
+          {connected.video ? "Make the rest (paid)" : "Make two thumbnails (paid)"}
         </Button>
       </div>
     );
@@ -251,7 +315,7 @@ function StatusPanel({ run, connected, confirming, onConfirm, readyCount, total 
   }
   return (
     <div className={box}>
-      <p className="text-[14px] text-ink">Everything is made. Download each video and upload it on YouTube or Instagram with its title, caption and tags.</p>
+      <p className="text-[14px] text-ink">{run.outputs.some((o) => o.renderStatus === "ready" || o.renderStatus === "removed") ? "Everything is made. Download each video and upload it on YouTube or Instagram with its title, caption and tags." : "That's everything for this topic: your scripts, captions, tags and thumbnails are below."}</p>
       <p className="mt-1 text-[12.5px] text-ink-subtle">Videos are removed from Wonder Creator about a day after you first download them (or after 7 days). The scripts, captions, tags and thumbnails stay here.</p>
     </div>
   );
@@ -283,7 +347,7 @@ function CopyRow({ label, value, multiline }: { label: string; value: string; mu
   );
 }
 
-function OutputCard({ o, onError }: { o: TrendOutputView; onError: (e: string) => void }) {
+function OutputCard({ o, videoConnected, onError }: { o: TrendOutputView; videoConnected: boolean; onError: (e: string) => void }) {
   const [busy, setBusy] = useState(false);
   const s = o.script;
   const hashtags = s ? s.hashtags.map((h) => `#${h}`).join(" ") : "";
@@ -314,7 +378,7 @@ function OutputCard({ o, onError }: { o: TrendOutputView; onError: (e: string) =
             {s?.title ?? outputName(o)}
           </h2>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-[12.5px] text-ink-muted">
-            <Badge tone={tone}>{RENDER_LABEL[o.renderStatus]}</Badge>
+            <Badge tone={tone}>{RENDER_LABEL[o.renderStatus === "waiting" && !videoConnected ? "not_connected" : o.renderStatus]}</Badge>
             {rendering && o.renderStatus === "rendering" ? <span>Clip {Math.min(o.step + 1, o.steps)} of {o.steps}</span> : null}
             {o.downloadedAt && o.hasMedia ? <span>Downloaded · removed from here within a day</span> : null}
           </p>
@@ -354,8 +418,9 @@ function OutputCard({ o, onError }: { o: TrendOutputView; onError: (e: string) =
       {s ? (
         <div className="divide-y divide-border-soft border-t border-border-soft bg-surface/70 px-3 sm:px-4">
           {/* What you paste when you upload, one row per box on the platform: a Reel has one caption box (hashtags go in
-              it); YouTube has a title, a description (hashtags go in it) and tags. Shown once the piece is being made. */}
-          {o.renderStatus === "waiting" ? null : isVideo ? (
+              it); YouTube has a title, a description (hashtags go in it) and tags. Shown once the piece is being made, or
+              at once when no video can be made: nobody should have to pay for thumbnails to copy a caption. */}
+          {o.renderStatus === "waiting" && videoConnected ? null : isVideo ? (
             <>
               <CopyRow label="Title" value={s.title} />
               <CopyRow label="Description" value={[s.description ?? "", hashtags].filter(Boolean).join("\n\n")} multiline />

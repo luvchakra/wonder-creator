@@ -12,20 +12,20 @@ const VISION_TYPES = new Set(["image/jpeg", "image/png", "image/gif", "image/web
  * CreatorBrain (BYOK), otherwise the platform's. The secret is read server-side from Vault for this request
  * only; it's never logged, cached or sent to the browser.
  */
-export async function providerFor(creatorId: string): Promise<{ provider: CreativeModelProvider; source: "own_key" | "platform"; keyProvider: string | null }> {
+export async function providerFor(creatorId: string): Promise<{ provider: CreativeModelProvider; source: "own_key" | "platform"; keyProvider: string | null; chosenModel: boolean }> {
   if (serviceConfigured()) {
     try {
       const service = serviceClient();
       const { data: key } = await service.from("creator_ai_keys").select("provider, default_model, status").eq("creator_id", creatorId).eq("use_for_brain", true).neq("status", "invalid").maybeSingle();
       if (key) {
         const { data: secret } = await service.rpc("byok_secret", { p_creator: creatorId, p_provider: key.provider });
-        if (secret) return { provider: providerWithKey(key.provider as "gemini" | "anthropic", secret, key.default_model), source: "own_key", keyProvider: key.provider };
+        if (secret) return { provider: providerWithKey(key.provider as "gemini" | "anthropic", secret, key.default_model), source: "own_key", keyProvider: key.provider, chosenModel: !!key.default_model };
       }
     } catch {
       log("warn", "byok.resolve_failed", { creatorId });
     }
   }
-  return { provider: await platformProvider(), source: "platform", keyProvider: null };
+  return { provider: await platformProvider(), source: "platform", keyProvider: null, chosenModel: false };
 }
 
 /** CreatorBrain dependencies for one request, bound to the caller's RLS-scoped client. */
