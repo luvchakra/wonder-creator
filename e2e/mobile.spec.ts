@@ -110,7 +110,7 @@ test.describe("mobile layout @mobile", () => {
       ["/huddles", (p) => expect(p.getByRole("button", { name: "Start a Huddle" })).toBeVisible()],
       ["/scrapbook", (p) => expect(p.getByRole("form", { name: "Share to your Scrapbook" })).toBeVisible()],
       ["/rooms", (p) => expect(p.getByRole("button", { name: "New Creative Room" }).first()).toBeVisible()],
-      [project, (p) => expect(p.getByRole("link", { name: "Create in this Creative Room" })).toBeVisible()],
+      [project, (p) => expect(p.getByRole("link", { name: "Create in this Room" })).toBeVisible()],
       [crew, (p) => expect(p.getByRole("region", { name: "People" })).toBeVisible()],
       [`${project}?tab=work`, (p) => expect(p.getByRole("region", { name: "Shared by the crew" })).toBeVisible()],
       [`${project}?tab=chat`, (p) => expect(p.getByLabel("Message the crew")).toBeVisible()],

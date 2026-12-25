@@ -1,14 +1,15 @@
 import { INTENT_LABEL, OPEN_TO_LABEL, helpHeadline, HELP_INTENTS } from "@wonder/creator-community/shared";
 import { artifactType } from "@wonder/creator-studio/types";
 import { Avatar, cn } from "@wonder/ui";
-import { AudioLines, MessageCircle, Sparkles } from "lucide-react";
+import { AudioLines, ChevronRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { RelativeTime } from "@/components/client-time";
 import type { CommunityCardView } from "@/lib/community";
 import { smallPicture } from "@wonder/core/pictures";
 
 /**
- * Community cards (Phase 03 §7, §20): compact, one primary action at most, no engagement counts shown as a prize. Reply
+ * Community cards (Phase 03 §7, §20): compact; the whole card is one link (a request already says what's
+ * wanted, so it needs no Answer button), no engagement counts shown as a prize. Reply
  * and participant counts appear only as quiet facts on conversations ("12 replies · 5 people"), never as ranking.
  */
 export function CommunityCardItem({ card }: { card: CommunityCardView }) {
@@ -21,7 +22,7 @@ export function CommunityCardItem({ card }: { card: CommunityCardView }) {
         <Card>
           {/* A request leads with the person ("Priya is looking for"); anything else with who and what kind. */}
           <Meta name={card.author.name} label={asks ? null : INTENT_LABEL[c.intent]} headline={asks ? helpHeadline(c.intent, card.author.name) : null} at={c.createdAt} />
-          <Link href={href} className="mt-1 block font-display text-[16.5px] leading-snug text-ink hover:underline">
+          <Link href={href} className={cn("mt-1 block font-display text-[16.5px] leading-snug text-ink hover:underline", WHOLE_CARD)}>
             {c.title}
           </Link>
           {c.body ? <p className="mt-0.5 line-clamp-2 text-[13.5px] text-ink-muted">{c.body}</p> : null}
@@ -31,16 +32,16 @@ export function CommunityCardItem({ card }: { card: CommunityCardView }) {
               {c.participantCount > 1 ? ` · ${c.participantCount} people` : ""}
             </span>
             {c.closedAt ? <span>· Closed</span> : null}
-            {card.reason ? (
+            {card.reason && !card.mayHelp ? (
               <span className="inline-flex items-center gap-1 text-accent-ink">
                 <Sparkles className="size-3.5" aria-hidden /> {card.reason}
               </span>
             ) : null}
           </p>
           {card.mayHelp ? (
-            <Primary href={`/explore?type=material&q=${encodeURIComponent(card.mayHelp.query)}`}>See them</Primary>
-          ) : asks && !c.closedAt ? (
-            <Primary href={`${href}#reply`}>{c.intent === "critique" ? "Give feedback" : c.intent === "looking_for" ? "Help find it" : "Answer"}</Primary>
+            <Link href={`/explore?type=material&q=${encodeURIComponent(card.mayHelp.query)}`} className="relative z-10 -mb-2 inline-flex min-h-11 items-center gap-1 text-[12.5px] font-medium text-accent-ink hover:underline">
+              <Sparkles className="size-3.5" aria-hidden /> {card.reason ?? "You have Materials that may help"} <ChevronRight className="size-3.5" aria-hidden />
+            </Link>
           ) : null}
         </Card>
       );
@@ -56,11 +57,6 @@ export function CommunityCardItem({ card }: { card: CommunityCardView }) {
               <img loading="lazy" decoding="async" src={smallPicture(card.imageUrl, 640)} alt="" className="mt-2 max-h-48 w-full rounded-xl object-cover" />
             ) : null}
           </Link>
-          <p className="mt-1">
-            <Link href={`/scrapbook/${card.id}#reply`} className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-accent-ink hover:underline">
-              <MessageCircle className="size-4" aria-hidden /> Reply
-            </Link>
-          </p>
         </Card>
       );
     case "huddle":
@@ -121,8 +117,11 @@ export function CommunityCardItem({ card }: { card: CommunityCardView }) {
   }
 }
 
+/** Stretches a card's one link over the whole card. */
+const WHOLE_CARD = "after:absolute after:inset-0 after:rounded-2xl after:content-['']";
+
 function Card({ children }: { children: React.ReactNode }) {
-  return <li className="rounded-2xl border border-border-soft bg-surface/90 px-3 py-2.5 shadow-[var(--shadow-card)]">{children}</li>;
+  return <li className="relative rounded-2xl border border-border-soft bg-surface/90 px-3 py-2.5 shadow-[var(--shadow-card)]">{children}</li>;
 }
 
 function Meta({ name, label, headline, at }: { name: string; label?: string | null; headline?: string | null; at: string }) {

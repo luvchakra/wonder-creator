@@ -28,7 +28,7 @@ export function ScrapbookFeed({ tab, initial, attachable }: { tab: "everyone" | 
           router.refresh();
         }}
       />
-      <nav aria-label="Scrapbook feeds" className="mt-8 flex gap-1">
+      <nav aria-label="Scrapbook feeds" className="mt-4 flex gap-1">
         {(["everyone", "following"] as const).map((t) => (
           <Link
             key={t}
@@ -77,6 +77,8 @@ export function ScrapbookFeed({ tab, initial, attachable }: { tab: "everyone" | 
 }
 
 function Composer({ attachable, onPosted }: { attachable: { materials: Option[]; pieces: Option[] }; onPosted: () => Promise<void> }) {
+  // The page opens as something to read: the box is one line until you go to write in it.
+  const [writing, setWriting] = useState(false);
   const [kind, setKind] = useState("thought");
   const [body, setBody] = useState("");
   const [visibility, setVisibility] = useState<"public" | "private">("public");
@@ -109,7 +111,7 @@ function Composer({ attachable, onPosted }: { attachable: { materials: Option[];
         }
       }}
     >
-      <fieldset>
+      <fieldset hidden={!writing}>
         <legend className="sr-only">Kind</legend>
         <div className="flex flex-wrap gap-2">
           {SCRAPBOOK_KINDS.map((k) => (
@@ -119,11 +121,11 @@ function Composer({ attachable, onPosted }: { attachable: { materials: Option[];
           ))}
         </div>
       </fieldset>
-      <Field label="What's on your mind?" htmlFor="sb-body" className="mt-3" error={error}>
-        <Textarea id="sb-body" value={body} onChange={(e) => setBody(e.target.value)} maxLength={5000} rows={4} placeholder="A line, a question, a half-formed idea…" />
+      <Field label="What's on your mind?" htmlFor="sb-body" className={writing ? "mt-3" : undefined} error={error}>
+        <Textarea id="sb-body" value={body} onChange={(e) => setBody(e.target.value)} onFocus={() => setWriting(true)} maxLength={5000} rows={writing ? 4 : 1} className={writing ? undefined : "min-h-11"} placeholder="A line, a question, a half-formed idea…" />
       </Field>
       {attachedTitles.length ? <p className="mt-2 text-sm text-ink-muted">Attached: {attachedTitles.join(", ")}</p> : null}
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <div hidden={!writing} className={cn("mt-3 grid gap-3 sm:grid-cols-2", !writing && "hidden")}>
         <Field label="Who can see it" htmlFor="sb-visibility">
           <Select id="sb-visibility" value={visibility} onChange={(e) => setVisibility(e.target.value as "public")}>
             <option value="public">People who can see your profile</option>
@@ -140,7 +142,7 @@ function Composer({ attachable, onPosted }: { attachable: { materials: Option[];
           </Select>
         </Field>
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+      <div hidden={!writing} className={cn("mt-4 flex flex-wrap items-center justify-between gap-2", !writing && "hidden")}>
         <Button variant="ghost" onClick={() => setAttachOpen(true)}>
           <Paperclip className="size-4" aria-hidden /> Attach
         </Button>

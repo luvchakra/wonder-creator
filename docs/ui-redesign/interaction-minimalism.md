@@ -1316,6 +1316,24 @@ rule for all other pages." The rule (CLAUDE.md › Interaction and density) supe
 Home, first pass: "All scraps", "All my creations" and "All testimonials" rows became their section titles; From Pulse's
 "Explore ›" became its title; "From your world · Connect sources" shows only when a source has found something.
 
+Main screens, second pass (25 Dec 2026): the screens one tap from Home or the Palette, and the Room and Community pages.
+
+- **Explore**: search field first; what to search in appears with a search, and kind, date and tag sit behind Filters,
+  which names what's in force. Materials is no longer a door beside the chip of the same name.
+- **People**: creators you can see show before you search (Pulse's People view, moved here); Filters start closed; a name
+  opens the profile; the shortlist shows once someone is on it.
+- **Pulse, Communities**: a card is one link (no Answer or Reply button to the same page). A community's privacy is said
+  once, over its art, and its owner changes it there.
+- **Huddles**: live ones, then yours, on one page instead of two tabs.
+- **Creative Rooms**: two to a row, each with its own painted wash; status chips only for statuses in use.
+- **Creative Room**: status is part of the line under the title; one Add work, whose sheet asks the kind, replaces an Add
+  per kind; Edit lives under More; Rights shows on the overview only when there's a note.
+- **Me, Messages, Scrapbook**: titles are the links; no second Edit; the Scrapbook box is one line until you write in it.
+- An empty state doesn't repeat the action already in the page's header.
+
+Not yet done (after launch): Settings, Publishing, Business, Campaigns, Approvals, Shared, Sources, a Room's Tasks,
+Contributions and Rights, the crew page, a Huddle's own pages, and the Creation's secondary pages.
+
 ## Review sequence (every screen)
 
 1. Identify the one most frequent or important action.

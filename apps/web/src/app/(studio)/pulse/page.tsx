@@ -13,30 +13,34 @@ import { ExploreNav } from "@/components/explore-nav";
 import { communityView } from "@/lib/community";
 import { requireSession } from "@/lib/session";
 import { flagOn } from "@/lib/features";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { pictureLinks } from "@/lib/picture-links";
 
 export const metadata = { title: "Pulse" };
 
-const EMPTY: Record<CommunityFilter, { title: string; body: string }> = {
+/** Pulse's own views. The people of Pulse are met on Explore › People. */
+type PulseFilter = Exclude<CommunityFilter, "people">;
+const PULSE_FILTERS = COMMUNITY_FILTERS.filter((f): f is PulseFilter => f !== "people");
+
+const EMPTY: Record<PulseFilter, { title: string; body: string }> = {
   for_you: { title: "It's quiet here for now", body: "Start a conversation — ask something, share how you work, or say what you're looking for." },
   conversations: { title: "No conversations yet", body: "Start one about an idea you're turning over." },
   help: { title: "Nobody's asking right now", body: "When someone asks, wants feedback or is looking for something, it shows here." },
-  people: { title: "No one to show yet", body: "Creators you can see appear here, people you've worked with first." },
 };
 
 /**
  * Pulse (docs/community.md; "Community" in code): a creative exchange layer inside Explore — what creators are making, thinking about,
- * asking for and offering. Four small views; a short, curated list each; no follower counts, likes, karma, trending or
+ * asking for and offering. Small views; a short, curated list each; no follower counts, likes, karma, trending or
  * endless scroll. Muted and blocked creators never appear.
  */
 export default async function CommunityPage({ searchParams }: { searchParams: Promise<{ filter?: string; before?: string; q?: string }> }) {
   if (!flagOn("community_enabled")) notFound();
   const sp = await searchParams;
   const communitiesOn = flagOn("communities_enabled");
-  // Communities (docs/communities.md) sit beside the four views: lasting places people join around an interest.
+  // Communities (docs/communities.md) sit beside those views: lasting places people join around an interest.
   if (communitiesOn && sp.filter === "communities") return <CommunitiesView query={sp.q} />;
-  const filter: CommunityFilter = sp.filter && (COMMUNITY_FILTERS as readonly string[]).includes(sp.filter) ? (sp.filter as CommunityFilter) : "for_you";
+  if (sp.filter === "people") redirect("/people");
+  const filter: PulseFilter = sp.filter && (PULSE_FILTERS as readonly string[]).includes(sp.filter) ? (sp.filter as PulseFilter) : "for_you";
   const { db, creator } = await requireSession();
   // Streaming (docs/performance.md): the tabs, title and filters show at once; the feed follows behind a quiet placeholder.
   const before = sp.before && !Number.isNaN(Date.parse(sp.before)) ? sp.before : null;
@@ -62,7 +66,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   );
 }
 
-async function PulseFeed({ feed: feedP, filter }: { feed: Promise<Awaited<ReturnType<typeof communityView>>>; filter: CommunityFilter }) {
+async function PulseFeed({ feed: feedP, filter }: { feed: Promise<Awaited<ReturnType<typeof communityView>>>; filter: PulseFilter }) {
   const feed = await feedP;
   return (
     <>
@@ -73,7 +77,7 @@ async function PulseFeed({ feed: feedP, filter }: { feed: Promise<Awaited<Return
           ))}
         </ul>
       ) : (
-        <EmptyState title={EMPTY[filter].title} body={EMPTY[filter].body} action={filter === "people" ? undefined : <NewConversationButton />} />
+        <EmptyState title={EMPTY[filter].title} body={EMPTY[filter].body} />
       )}
       {feed.nextBefore ? (
         <Link href={`/pulse?filter=${filter}&before=${encodeURIComponent(feed.nextBefore)}`} className="inline-flex min-h-11 items-center text-[13.5px] font-medium text-accent-ink hover:underline">
@@ -95,13 +99,13 @@ function FeedFallback() {
   );
 }
 
-function FilterChips({ current, communities }: { current: CommunityFilter | "communities"; communities: boolean }) {
-  const views: Array<{ key: CommunityFilter | "communities"; href: string; label: string }> = COMMUNITY_FILTERS.map((f) => ({ key: f, href: f === "for_you" ? "/pulse" : `/pulse?filter=${f}`, label: COMMUNITY_FILTER_LABEL[f] }));
+function FilterChips({ current, communities }: { current: PulseFilter | "communities"; communities: boolean }) {
+  const views: Array<{ key: PulseFilter | "communities"; href: string; label: string }> = PULSE_FILTERS.map((f) => ({ key: f, href: f === "for_you" ? "/pulse" : `/pulse?filter=${f}`, label: COMMUNITY_FILTER_LABEL[f] }));
   // Communities sit right after For you, so the chip is in view at phone width.
   const all = communities ? [views[0]!, { key: "communities" as const, href: "/pulse?filter=communities", label: "Communities" }, ...views.slice(1)] : views;
   return all.map((f) => (
     <Link key={f.key} href={f.href} aria-current={current === f.key ? "page" : undefined} className="inline-flex min-h-11 shrink-0 items-center">
-      <span className={cn("inline-flex h-8 items-center rounded-full px-3.5 text-[13px] font-medium", current === f.key ? "bg-accent-soft text-accent-ink ring-1 ring-accent/30" : "bg-surface-muted text-ink-muted hover:text-ink")}>{f.label}</span>
+      <span className={cn("inline-flex h-8 items-center rounded-full px-3 text-[13px] font-medium", current === f.key ? "bg-accent-soft text-accent-ink ring-1 ring-accent/30" : "bg-surface-muted text-ink-muted hover:text-ink")}>{f.label}</span>
     </Link>
   ));
 }
@@ -152,7 +156,6 @@ async function CommunitiesView({ query }: { query?: string }) {
             art={KIT.painted.lavenderSprig}
             title={q ? "No community matches that" : "No communities yet"}
             body={q ? "Try another word, or start the community you were looking for." : "Start one around something you love making — anyone can find it and join."}
-            action={<StartCommunityButton />}
           />
         )}
       </div>

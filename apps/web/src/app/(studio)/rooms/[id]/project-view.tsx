@@ -1,8 +1,8 @@
 "use client";
 import type { CommunityPrivacy } from "@wonder/creator-community/shared";
 import { CREW_STATUS_LABEL, MAX_GOALS, PROJECT_ITEM_LABEL, type CrewStatus, PROJECT_STATUSES, PROJECT_STATUS_LABEL, type ProjectItemKind, type ProjectStatus } from "@wonder/creator-projects/options";
-import { AvatarStack, BACKGROUNDS, Badge, CreativeMindInsight, KitArt, KIT, Button, ConfirmDialog, Dialog, DialogContent, Field, Input, Menu, MenuContent, MenuItem, MenuTrigger, SectionHeader, Select, Switch, Textarea, buttonClasses, cn, chipBase } from "@wonder/ui";
-import { MessageCircle, MoreHorizontal, PenLine, Plus, Search, Sparkles, Users } from "lucide-react";
+import { AvatarStack, Badge, CreativeMindInsight, KitArt, KIT, Button, ConfirmDialog, Dialog, DialogContent, Field, Input, Menu, MenuContent, MenuItem, MenuTrigger, SectionHeader, Select, Switch, Textarea, buttonClasses, cn, chipBase } from "@wonder/ui";
+import { ChevronRight, MessageCircle, MoreHorizontal, Plus, Search, Sparkles, Users } from "lucide-react";
 import { smallPicture } from "@wonder/core/pictures";
 import { CrewChat, type ChatMessage } from "./crew-chat";
 import { ContributionsPanel } from "./contributions-panel";
@@ -17,6 +17,7 @@ import { RelativeTime } from "@/components/client-time";
 import { api, errorMessage } from "@/lib/client";
 import { autosaveLine, useAutosave } from "@/lib/use-autosave";
 import { CommunityPrivacyDialog } from "@/components/community/community-actions";
+import { CommunityArt } from "@/components/community/community-art";
 import { BackLink } from "@/components/back-link";
 
 interface Project {
@@ -196,20 +197,46 @@ export function ProjectView({
       <section aria-labelledby="project-title" className="overflow-hidden rounded-3xl border border-border-soft bg-surface shadow-[var(--shadow-card)]">
         {showOverview ? (
           <div className="relative h-24 sm:h-40">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={smallPicture(project.coverUrl, 1280) ?? BACKGROUNDS.botanicalLeaves} alt="" className={cn("size-full object-cover", !project.coverUrl && "opacity-60")} />
+            {project.coverUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={smallPicture(project.coverUrl, 1280)} alt="" className="size-full object-cover" />
+            ) : (
+              <CommunityArt id={project.id} className="size-full" />
+            )}
           </div>
         ) : null}
         <div className="space-y-3 p-4 sm:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h1 id="project-title" className="break-words font-display text-2xl leading-tight text-ink sm:text-3xl">
                 {project.title}
               </h1>
-              <p className="mt-1 text-sm text-ink-subtle">
-                {canEdit ? null : <>{ownerName}&rsquo;s Creative Room · You&rsquo;re in the crew · </>}
-                Updated <RelativeTime iso={project.updatedAt} />
-              </p>
+              {/* Where the work stands is one quiet line; its owner changes it right there. */}
+              <div className="flex flex-wrap items-center gap-x-2 text-sm text-ink-subtle">
+                {canEdit ? (
+                  <>
+                    <label htmlFor="project-status" className="sr-only">
+                      Status
+                    </label>
+                    {crew && closed ? (
+                      <Badge tone="accent">{PROJECT_STATUS_LABEL[status]}</Badge>
+                    ) : (
+                      <Select id="project-status" value={status} onChange={(e) => changeStatus(e.target.value as ProjectStatus)} className="h-11 w-auto rounded-full border-transparent pl-0 text-sm font-medium text-accent-ink shadow-none [field-sizing:content]">
+                        {/* With a crew, completing or archiving goes through the checklist. */}
+                        {PROJECT_STATUSES.filter((s) => !crew || (s !== "completed" && s !== "archived")).map((s) => (
+                          <option key={s} value={s}>
+                            {PROJECT_STATUS_LABEL[s]}
+                          </option>
+                        ))}
+                      </Select>
+                    )}
+                  </>
+                ) : null}
+                <p className={canEdit ? undefined : "mt-1"}>
+                  {canEdit ? null : <>{ownerName}&rsquo;s Creative Room · You&rsquo;re in the crew · </>}
+                  Updated <RelativeTime iso={project.updatedAt} />
+                </p>
+              </div>
               {project.community?.privacy ? (
                 <Link href={`/communities/${project.id}`} className="mt-0.5 inline-flex min-h-11 items-center gap-1.5 text-[13.5px] font-medium text-accent-ink hover:underline">
                   <Users className="size-4" aria-hidden /> This room is a community · View community
@@ -217,24 +244,9 @@ export function ProjectView({
               ) : null}
             </div>
             {canEdit ? (
-            <div className="flex items-center gap-2">
-              <label htmlFor="project-status" className="sr-only">
-                Status
-              </label>
-              {crew && closed ? (
-                <Badge tone="accent">{PROJECT_STATUS_LABEL[status]}</Badge>
-              ) : (
-                <Select id="project-status" value={status} onChange={(e) => changeStatus(e.target.value as ProjectStatus)} className="w-40">
-                  {/* With a crew, completing or archiving goes through the checklist. */}
-                  {PROJECT_STATUSES.filter((s) => !crew || (s !== "completed" && s !== "archived")).map((s) => (
-                    <option key={s} value={s}>
-                      {PROJECT_STATUS_LABEL[s]}
-                    </option>
-                  ))}
-                </Select>
-              )}
+            <div className="-mr-2 -mt-1 shrink-0">
               <Menu>
-                <MenuTrigger className="inline-flex size-11 items-center justify-center rounded-full border border-border bg-surface hover:bg-black/[0.03]" aria-label="More Creative Room actions">
+                <MenuTrigger className="inline-flex size-11 items-center justify-center rounded-full hover:bg-black/[0.04]" aria-label="More Creative Room actions">
                   <MoreHorizontal className="size-5" aria-hidden />
                 </MenuTrigger>
                 <MenuContent>
@@ -276,14 +288,11 @@ export function ProjectView({
           ) : null}
           {canEdit && !parts ? (
           <div className="flex flex-wrap gap-2">
-            <Link href={`/create?project=${project.id}`} className={buttonClasses()}>
-              <Sparkles className="size-4" aria-hidden /> Create in this Creative Room
+            <Link href={`/create?project=${project.id}`} className={buttonClasses({ size: "sm" })}>
+              <Sparkles className="size-4" aria-hidden /> Create in this Room
             </Link>
-            <Button variant="secondary" onClick={() => setAdding("artifact")}>
+            <Button variant="secondary" size="sm" onClick={() => setAdding("artifact")}>
               <Plus className="size-4" aria-hidden /> Add work
-            </Button>
-            <Button variant="ghost" onClick={() => setEditing(true)}>
-              <PenLine className="size-4" aria-hidden /> Edit
             </Button>
           </div>
           ) : null}
@@ -317,13 +326,6 @@ export function ProjectView({
                 </Link>
               </li>
             ))}
-            {crew ? (
-            <li>
-              <Link href={`/crews/${crew.id}`} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-border bg-surface px-4 text-sm text-ink-muted hover:border-accent">
-                People
-              </Link>
-            </li>
-            ) : null}
           </ul>
         </nav>
       ) : null}
@@ -341,7 +343,7 @@ export function ProjectView({
       ) : null}
 
       {showOverview && !parts ? (
-        <RoomNow projectId={project.id} canEdit={canEdit} items={items} nextSteps={nextSteps} onCreate={() => router.push(`/create?project=${project.id}`)} />
+        <RoomNow projectId={project.id} items={items} nextSteps={nextSteps} />
       ) : null}
 
       {/* One CreativeMind moment (§23): what's waiting on you in this room. */}
@@ -399,20 +401,13 @@ export function ProjectView({
         </section>
       ) : null}
 
-      {showWork && canEdit && SECTIONS.some((s) => !items.some((i) => s.kind.includes(i.kind))) ? (
-        // Empty kinds are one compact row each, together on one surface, instead of a card per empty section.
-        <div className="divide-y divide-border-soft rounded-2xl border border-border-soft bg-surface">
-          {SECTIONS.filter((s) => !items.some((i) => s.kind.includes(i.kind))).map((s) => (
-            <section key={s.title} aria-label={s.title} className="flex min-h-12 items-center gap-3 py-1 pl-3.5 pr-1">
-              <span className="min-w-0 flex-1">
-                <h2 className="text-[15px] font-medium text-ink">{s.title}</h2>
-                <p className="line-clamp-2 text-[13px] text-ink-muted">{s.empty}</p>
-              </span>
-              <Button variant="ghost" size="sm" className="shrink-0" onClick={() => setAdding(s.add)}>
-                <Plus className="size-4" aria-hidden /> Add
-              </Button>
-            </section>
-          ))}
+      {/* One way to add, whatever the kind: the sheet asks. A Room without parts or a crew has it beside Create, above. */}
+      {showWork && canEdit && (crew || parts) ? (
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-border bg-surface/70 py-1.5 pl-3.5 pr-1.5">
+          <p className="min-w-0 flex-1 text-[13px] text-ink-muted">Creations, Materials, conversations, Huddles and Collections that belong with this work.</p>
+          <Button variant="secondary" size="sm" className="shrink-0" onClick={() => setAdding("artifact")}>
+            <Plus className="size-4" aria-hidden /> Add work
+          </Button>
         </div>
       ) : null}
 
@@ -423,13 +418,6 @@ export function ProjectView({
           <section key={s.title} aria-label={s.title}>
             <SectionHeader
               title={`${s.title}${list.length ? ` (${list.length})` : ""}`}
-              action={
-                canEdit ? (
-                  <Button variant="ghost" onClick={() => setAdding(s.add)}>
-                    <Plus className="size-4" aria-hidden /> Add
-                  </Button>
-                ) : undefined
-              }
             />
             {s.kind[0] === "artifact" || s.kind[0] === "material" ? (
               <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
@@ -484,23 +472,12 @@ export function ProjectView({
 
       {crew && tab === "chat" && chat ? <CrewChat crewId={crew.id} projectId={project.id} viewerId={viewerId} canModerate={canEdit} initial={chat} shared={shared} contexts={chatContexts} /> : null}
 
-      {showOverview ? (
-      <section aria-label="Rights">
-        <SectionHeader
-          title="Rights"
-          action={
-            canEdit ? (
-              <Button variant="ghost" onClick={() => setEditing(true)}>
-                Edit
-              </Button>
-            ) : undefined
-          }
-        />
-        <p className="rounded-2xl border border-border-soft bg-surface px-3.5 py-3 text-sm text-ink-muted">
-          {project.rightsNote || "Each Creation keeps its own rights and licences. Note anything that applies to the whole Creative Room here — for example, who owns what, or what a collaborator agreed to."}
-        </p>
-      </section>
-
+      {/* The Room's own note, when there is one. The Rights section holds the rest; Edit details changes this. */}
+      {showOverview && project.rightsNote ? (
+        <section aria-label="Rights">
+          <SectionHeader title="Rights" />
+          <p className="rounded-2xl border border-border-soft bg-surface px-3.5 py-3 text-sm text-ink-muted">{project.rightsNote}</p>
+        </section>
       ) : null}
 
       {showOverview && project.budget.enabled ? (
@@ -825,7 +802,7 @@ function CrewStrip({ projectId, crew, canEdit, projectTitle }: { projectId: stri
   if (!crew && !canEdit) return null;
   return (
     <section aria-label="Crew">
-      <SectionHeader title="Crew" action={crew ? <Link href={`/crews/${crew.id}`} className="inline-flex min-h-11 items-center text-sm font-medium text-accent-ink hover:underline">Open crew</Link> : undefined} />
+      <SectionHeader title="Crew" />
       {crew ? (
         <Link href={`/crews/${crew.id}`} className="flex items-center gap-3 rounded-2xl border border-border-soft bg-surface px-3.5 py-2.5 hover:bg-black/[0.02]">
           <AvatarStack people={crew.members.map((m) => ({ name: m.name, src: m.avatarUrl }))} size={36} max={5} />
@@ -898,7 +875,7 @@ const TASK_STATUS: Record<string, string> = { todo: "To do", in_progress: "In pr
  * "Everything around this creative work" at a glance (UI redesign §23): the Creation you're on, the next few steps and
  * the latest Materials — not a dashboard. The full lists stay below; tasks, rights and the rest are in the Palette.
  */
-function RoomNow({ projectId, canEdit, items, nextSteps, onCreate }: { projectId: string; canEdit: boolean; items: Item[]; nextSteps: Array<{ id: string; title: string; status: string; dueOn: string | null }>; onCreate: () => void }) {
+function RoomNow({ projectId, items, nextSteps }: { projectId: string; items: Item[]; nextSteps: Array<{ id: string; title: string; status: string; dueOn: string | null }>}) {
   const current = items
     .filter((i) => i.artifact && i.available)
     .sort((a, b) => b.artifact!.updated_at.localeCompare(a.artifact!.updated_at))[0]?.artifact;
@@ -924,24 +901,15 @@ function RoomNow({ projectId, canEdit, items, nextSteps, onCreate }: { projectId
             <p className="font-display text-xl leading-tight sm:text-2xl">{current.title}</p>
           </div>
         </Link>
-      ) : canEdit ? (
-        <button type="button" onClick={onCreate} className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-dashed border-border bg-[image:var(--gradient-card)] px-3.5 py-2.5 text-left hover:border-accent">
-          <KitArt art={KIT.painted.blossomSprig} sizes="2.5rem" className="h-10 w-auto shrink-0" />
-          <span>
-            <span className="block text-[15px] font-medium text-ink">Nothing in progress here yet</span>
-            <span className="block text-[13px] text-ink-muted">Start a Creation in this room — it keeps the brief and goals in mind.</span>
-          </span>
-        </button>
       ) : null}
 
       <div className="divide-y divide-border-soft rounded-2xl border border-border-soft bg-surface sm:grid sm:grid-cols-2 sm:divide-x sm:divide-y-0">
         <div className="px-3.5 pb-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold text-ink">Next steps</h2>
-            <Link href={`/rooms/${projectId}?tab=tasks`} className="inline-flex min-h-11 items-center text-sm font-medium text-accent-ink hover:underline">
-              All tasks
+          <h2 className="text-[15px] font-semibold text-ink">
+            <Link href={`/rooms/${projectId}?tab=tasks`} className="flex min-h-11 items-center gap-0.5 hover:underline">
+              Next steps <ChevronRight className="size-4 text-ink-subtle" aria-hidden />
             </Link>
-          </div>
+          </h2>
           {nextSteps.length ? (
             <ul className="space-y-1.5">
               {nextSteps.map((t) => (

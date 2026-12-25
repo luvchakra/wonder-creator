@@ -276,7 +276,6 @@ export function rulesFor(ctx: PaletteContext): Rules {
       return {
         title: "Huddles",
         items: [
-          { id: "mine", label: "My Huddles", icon: "users", class: "context", target: route("/huddles?view=mine"), score: 90 },
           { id: "people", label: "Explore People", icon: "people", class: "collaboration", target: route("/people"), score: 70 },
         ],
       };

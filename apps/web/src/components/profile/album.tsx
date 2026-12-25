@@ -40,19 +40,16 @@ export function AlbumPreview({ photos, href, isMe }: { photos: AlbumItem[]; href
   const [hero, ...rest] = photos.slice(0, 5);
   return (
     <section aria-labelledby="album-preview-title" className={cn(surface, "overflow-hidden p-2")}>
-      <div className="flex min-h-9 items-center gap-2 px-1.5 pb-1.5">
-        <h2 id="album-preview-title" className="flex-1 text-[15px] font-semibold text-ink">
-          Album
-        </h2>
-        <Link href={href} className="relative inline-flex items-center gap-0.5 text-[12.5px] font-medium text-accent-ink before:absolute before:-inset-3 before:content-[''] hover:underline">
-          {isMe ? "Open album" : "See all"} <ChevronRight className="size-3.5" aria-hidden />
-        </Link>
-      </div>
-      <Link href={href} aria-label="Open the album" className={cn("grid gap-1.5", rest.length ? "grid-cols-3 grid-rows-2" : "grid-cols-1")}>
+      <Link href={href} className="block">
+      <h2 id="album-preview-title" className="flex min-h-9 items-center gap-0.5 px-1.5 pb-1.5 text-[15px] font-semibold text-ink">
+        Album <ChevronRight className="size-4 text-ink-subtle" aria-hidden />
+      </h2>
+      <div className={cn("grid gap-1.5", rest.length ? "grid-cols-3 grid-rows-2" : "grid-cols-1")}>
         <Tile p={hero!} className={cn(rest.length ? "col-span-2 row-span-2 aspect-square" : "aspect-[4/3]")} sizes="(min-width: 768px) 32rem, 66vw" priority />
         {rest.slice(0, 2).map((p) => (
           <Tile key={p.id} p={p} className="aspect-square" sizes="(min-width: 768px) 16rem, 33vw" />
         ))}
+      </div>
       </Link>
     </section>
   );

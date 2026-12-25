@@ -1,7 +1,7 @@
 "use client";
 import { COMMUNITY_PRIVACY, CONVERSATION_INTENTS, INTENT_HINT, INTENT_LABEL, PRIVACY_LABEL, type CommunityPrivacy, type ConversationIntent } from "@wonder/creator-community/shared";
 import { Button, ConfirmDialog, Dialog, DialogContent, Input, KIT, Menu, MenuContent, MenuItem, MenuTrigger, Textarea, cn } from "@wonder/ui";
-import { Camera, Globe, Link2, Lock, MoreHorizontal, Plus } from "lucide-react";
+import { Camera, ChevronDown, Globe, Link2, Lock, MoreHorizontal, Plus } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
@@ -201,8 +201,8 @@ export function CommunityPrivacyButton({ id, privacy }: { id: string; privacy: C
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`Who can find this community: ${PRIVACY_LABEL[privacy].label}. Change`} className="inline-flex min-h-11 items-center">
-        <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border-soft bg-surface px-3 text-[13px] text-ink-muted hover:bg-surface-muted hover:text-ink">
-          <Icon className="size-3.5" aria-hidden /> {PRIVACY_LABEL[privacy].label}
+        <span className="inline-flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.14em] text-white/85 hover:text-white">
+          <Icon className="size-3.5" aria-hidden /> {PRIVACY_LABEL[privacy].label} community <ChevronDown className="size-3.5" aria-hidden />
         </span>
       </button>
       {open ? <CommunityPrivacyDialog id={id} privacy={privacy} open={open} onOpenChange={setOpen} /> : null}

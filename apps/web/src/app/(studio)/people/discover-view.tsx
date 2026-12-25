@@ -1,6 +1,6 @@
 "use client";
-import { Avatar, Badge, Button, Field, Input, PageTitle, Textarea, buttonClasses, cn, EmptyNote, KIT } from "@wonder/ui";
-import { Sparkles } from "lucide-react";
+import { Avatar, Badge, Button, Field, Input, PageTitle, Textarea, cn, EmptyNote, KIT } from "@wonder/ui";
+import { SlidersHorizontal, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -39,6 +39,7 @@ export function DiscoverView({
   shortlist,
   project,
   crew,
+  suggested,
 }: {
   filters: { terms: string; interest: string; location: string; availability: Availability[]; network: boolean };
   searched: boolean;
@@ -46,6 +47,8 @@ export function DiscoverView({
   shortlist: Shortlisted[];
   project: { id: string; title: string } | null;
   crew: { id: string } | null;
+  /** Creators you can see, before you search. */
+  suggested?: React.ReactNode;
 }) {
   const router = useRouter();
   const [ask, setAsk] = useState("");
@@ -54,6 +57,8 @@ export function DiscoverView({
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const listed = new Map(shortlist.map((s) => [s.candidate.id, s.id]));
+  // What the last search asked for, said on the closed Filters row.
+  const applied = searched ? [filters.terms, filters.interest, filters.location, filters.network ? "People I know" : null].filter(Boolean).join(" · ") : null;
   const shown = brain ? brain.people : initial;
 
   async function act(fn: () => Promise<unknown>, done: string) {
@@ -68,19 +73,20 @@ export function DiscoverView({
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-4">
       {project ? (
         <BackLink home={`/rooms/${project.id}`} homeLabel={project.title} />
       ) : null}
       <PageTitle
         art={KIT.botanical.botanicalSprig2}
         title="Find collaborators"
-        subtitle={`${project ? `For ${project.title}. ` : ""}Search by what people do and how you know them. Results explain why they're here; nobody is ranked by popularity.`}
+        subtitle={project ? `For ${project.title}` : undefined}
+        className="mt-3"
       />
 
-      <section aria-label="Ask CreativeMind" className="rounded-2xl border border-border-soft bg-surface px-4 py-4 sm:px-5">
+      <section aria-label="Ask CreativeMind" className="rounded-2xl border border-border-soft bg-surface px-3.5 py-3 sm:px-5">
         <form
-          className="space-y-3"
+          className="space-y-2"
           onSubmit={async (e) => {
             e.preventDefault();
             setAsking(true);
@@ -100,17 +106,20 @@ export function DiscoverView({
             }
           }}
         >
-          <Field label="Who are you looking for?" htmlFor="discover-ask" hint="For example: “Find three cinematographers in my network who fit this Creative Room.”">
-            <Textarea id="discover-ask" value={ask} onChange={(e) => setAsk(e.target.value)} maxLength={500} className="min-h-16" />
+          <Field label="Who are you looking for?" htmlFor="discover-ask" >
+            <Textarea id="discover-ask" value={ask} onChange={(e) => setAsk(e.target.value)} maxLength={500} rows={2} placeholder="Three cinematographers in my network who shoot by the sea" className="min-h-16" />
           </Field>
-          <Button type="submit" loading={asking} disabled={!ask.trim()}>
+          <Button type="submit" size="sm" loading={asking} disabled={!ask.trim()}>
             <Sparkles className="size-4" aria-hidden /> Suggest people
           </Button>
         </form>
       </section>
 
-      <details open={!brain} className="rounded-2xl border border-border-soft bg-surface">
-        <summary className="min-h-11 cursor-pointer px-4 py-3 text-[15px] font-medium text-ink sm:px-5">Filters</summary>
+      <details className="rounded-2xl border border-border-soft bg-surface">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3.5 text-[14px] font-medium text-ink sm:px-5 [&::-webkit-details-marker]:hidden">
+          <SlidersHorizontal className="size-4 shrink-0 text-ink-subtle" aria-hidden /> Filters
+          {applied ? <span className="min-w-0 truncate font-normal text-accent-ink">{applied}</span> : null}
+        </summary>
         <form action="/people" className="grid gap-4 border-t border-border-soft px-4 py-4 sm:grid-cols-2 sm:px-5">
           {project ? <input type="hidden" name="project" value={project.id} /> : null}
           <Field label="Disciplines or skills" htmlFor="f-terms" hint="Comma-separated, e.g. cinematographer, sound design">
@@ -170,7 +179,13 @@ export function DiscoverView({
                 <div className="flex items-start gap-3">
                   <Avatar name={p.name} src={p.avatarUrl} size={44} />
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-ink">{p.name}</p>
+                    {p.handle ? (
+                      <Link href={`/creators/${p.handle}`} className="-my-2 inline-flex min-h-11 items-center font-medium text-ink hover:underline">
+                        {p.name}
+                      </Link>
+                    ) : (
+                      <p className="font-medium text-ink">{p.name}</p>
+                    )}
                     <p className="text-sm text-ink-muted">
                       {p.handle ? `@${p.handle}` : null}
                       {p.location ? ` · ${p.location}` : null}
@@ -192,11 +207,6 @@ export function DiscoverView({
                   </ul>
                 </div>
                 <div className="mt-auto flex flex-wrap gap-2">
-                  {p.handle ? (
-                    <Link href={`/creators/${p.handle}`} className={buttonClasses({ variant: "secondary" })} aria-label={`View ${p.name}'s profile`}>
-                      View profile
-                    </Link>
-                  ) : null}
                   {listed.has(p.id) ? (
                     <Button variant="ghost" onClick={() => act(() => api(`/api/v1/collaborators/shortlist/${listed.get(p.id)}`, { method: "DELETE" }), `${p.name} removed from your shortlist.`)} aria-label={`Remove ${p.name} from shortlist`}>
                       On shortlist ✓
@@ -220,14 +230,14 @@ export function DiscoverView({
             No one matches yet. Try broader words (“photo” finds photographers and photography), or include selective availability.
           </EmptyNote>
         ) : (
-          <EmptyNote art={KIT.painted.coralLeaves}>Search by discipline, skill, interest or location — or ask CreativeMind.</EmptyNote>
+          (suggested ?? <EmptyNote art={KIT.painted.coralLeaves}>Say who you&rsquo;re looking for, or open Filters to search by discipline, skill, interest or location.</EmptyNote>)
         )}
       </section>
 
+      {shortlist.length ? (
       <section aria-label="Shortlist">
         <h2 className="mb-2 text-lg font-semibold text-ink">{project ? "Shortlist for this Creative Room" : "Your shortlist"}</h2>
         <p className="mb-3 text-sm text-ink-muted">Private to you — the people on it aren&rsquo;t told.</p>
-        {shortlist.length ? (
           <ul className="space-y-2">
             {shortlist.map((s) => (
               <li key={s.id} className={cn("flex items-center gap-3 rounded-2xl border border-border-soft bg-surface px-4 py-2")}>
@@ -248,10 +258,8 @@ export function DiscoverView({
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="text-sm text-ink-muted">Nobody yet.</p>
-        )}
       </section>
+      ) : null}
     </div>
   );
 }

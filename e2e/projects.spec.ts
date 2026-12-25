@@ -28,7 +28,8 @@ test.describe("Projects", () => {
 
     // Goals and a budget, which only shows once it's switched on.
     await expect(page.getByRole("region", { name: "Budget" })).toHaveCount(0);
-    await page.getByRole("button", { name: "Edit", exact: true }).first().click();
+    await page.getByRole("button", { name: "More Creative Room actions" }).click();
+    await page.getByRole("menuitem", { name: "Edit details" }).click();
     const edit = page.getByRole("dialog", { name: "Edit Creative Room" });
     await edit.getByLabel("Goals").fill("Finish the script\nShoot in Goa");
     await edit.getByRole("switch", { name: "Track a budget for this Creative Room" }).click();
@@ -40,8 +41,10 @@ test.describe("Projects", () => {
 
     // Add the note from the material picker (nothing is copied).
     const materialSection = page.getByRole("region", { name: "Material & references" });
-    await materialSection.getByRole("button", { name: "Add" }).click();
+    // One way to add, whatever the kind: the sheet asks which.
+    await page.getByRole("button", { name: "Add work" }).click();
     const add = page.getByRole("dialog", { name: "Add to Creative Room" });
+    await add.getByRole("radio", { name: "Material" }).click();
     await expect(add.getByRole("radio", { name: "Material" })).toHaveAttribute("aria-checked", "true");
     await add.getByLabel(note).check();
     await add.getByRole("button", { name: "Add 1" }).click();
@@ -49,7 +52,7 @@ test.describe("Projects", () => {
     await expect(materialSection.getByRole("link", { name: new RegExp(note) })).toBeVisible();
 
     // Creating in the project: the conversation, and the piece made there, join it.
-    await page.getByRole("link", { name: "Create in this Creative Room" }).click();
+    await page.getByRole("link", { name: "Create in this Room" }).click();
     await expect(page.getByText(`In Creative Room: ${title}`)).toBeVisible();
     const turn = await page.request.post("/api/v1/conversations/turn", { data: { message: "Write a poem about the monsoon on the balcony.", projectId } });
     expect(turn.ok()).toBeTruthy();

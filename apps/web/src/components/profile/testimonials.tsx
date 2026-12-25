@@ -1,13 +1,13 @@
 "use client";
 import type { Testimonial } from "@wonder/creator-identity";
 import { Avatar, Button, ConfirmDialog, Dialog, DialogContent, KIT, KitArt, Switch, Textarea, cn } from "@wonder/ui";
-import { ChevronRight, HeartHandshake, PenLine } from "lucide-react";
+import { HeartHandshake, PenLine } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { RelativeTime } from "@/components/client-time";
 import { api, errorMessage } from "@/lib/client";
-import { surface } from "./shared";
+import { surface, TitleLink } from "./shared";
 
 /**
  * Testimonials on the Profile (docs/testimonials.md): what others wrote about this creator, newest first, once the
@@ -70,12 +70,7 @@ export function TestimonialsSection({
         <span className="grid size-7 place-items-center rounded-lg bg-[#fde8e4] text-[#b4533f]">
           <HeartHandshake className="size-4" aria-hidden />
         </span>
-        <h2 className="flex-1 text-[15px] font-semibold text-ink">Testimonials</h2>
-        {limit && shown.length > limit ? (
-          <Link href={`${base}?tab=community#testimonials`} className="relative inline-flex items-center gap-0.5 text-[12.5px] font-medium text-accent-ink before:absolute before:-inset-3 before:content-[''] hover:underline">
-            See all <ChevronRight className="size-3.5" aria-hidden />
-          </Link>
-        ) : null}
+        <h2 className="flex-1 text-[15px] font-semibold text-ink">{limit && shown.length > limit ? <TitleLink href={`${base}?tab=community#testimonials`}>Testimonials</TitleLink> : "Testimonials"}</h2>
         {canWrite && !mineWritten ? <WriteTestimonialButton creator={creator} shared={shared} compact /> : null}
       </div>
 

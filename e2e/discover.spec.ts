@@ -16,6 +16,7 @@ test.describe("Find collaborators", () => {
     await a.getByRole("menuitem", { name: "Find collaborators" }).click();
     await expect(a.getByRole("heading", { name: "Find collaborators", level: 1 })).toBeVisible();
 
+    await a.getByText("Filters", { exact: true }).click();
     await a.getByLabel("Disciplines or skills").fill(word);
     await a.getByRole("button", { name: "Search", exact: true }).click();
     const people = a.getByRole("region", { name: "People" });

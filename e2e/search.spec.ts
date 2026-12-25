@@ -33,6 +33,8 @@ test.describe("Unified search", () => {
     await expect(page).toHaveURL(/type=material/);
 
     // A tag narrows to tagged material; the filter survives a new query and a reload.
+    // Filters stay folded away until asked for, and open while one is in force.
+    await page.getByText("Filters", { exact: true }).click();
     await page.getByRole("navigation", { name: "Tags" }).getByRole("link", { name: `#${tag}` }).click();
     await expect(page).toHaveURL(/tag=/);
     await expect(material.getByRole("link").filter({ hasText: "tide pools" })).toBeVisible();
@@ -43,6 +45,7 @@ test.describe("Unified search", () => {
     await expect(page).not.toHaveURL(/tag=/);
 
     // Date filter: everything here is from today.
+    await page.getByText("Filters", { exact: true }).click();
     await page.getByRole("navigation", { name: "When" }).getByRole("link", { name: "Past day" }).click();
     await expect(page).toHaveURL(/when=day/);
     await expect(material.getByRole("link").filter({ hasText: "market lanterns" })).toBeVisible();
