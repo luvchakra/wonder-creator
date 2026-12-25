@@ -5,6 +5,8 @@ const supabaseWs = supabaseUrl.replace(/^http/, "ws");
 const livekit = process.env.NEXT_PUBLIC_LIVEKIT_URL ?? process.env.LIVEKIT_URL ?? "";
 // LiveKit Cloud clients fetch region settings and may reconnect to regional hosts (*.livekit.cloud).
 const livekitCloud = /^wss?:\/\/[^/]+\.livekit\.cloud(\/|$)/.test(livekit) ? "wss://*.livekit.cloud https://*.livekit.cloud" : "";
+// The lasting test site (docs/test-site.md) is never indexed. Set only there.
+const testSite = process.env.WONDERCREATOR_TEST_SITE?.trim().toLowerCase() === "on";
 const isDev = process.env.NODE_ENV !== "production";
 
 const csp = [
@@ -87,6 +89,7 @@ const nextConfig: NextConfig = {
       { key: "Origin-Agent-Cluster", value: "?1" },
     ];
     return [
+      ...(testSite ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }] : []),
       {
         // Supplied watercolor artwork: content-hashed file names, so safe to cache forever (UI redesign §46).
         source: "/brand/watercolor/:file",

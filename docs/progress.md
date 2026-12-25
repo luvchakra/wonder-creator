@@ -324,6 +324,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | The app's Gemini keys in the admin pages | Done | 25 Dec 2026, migration 118. Platform admin › Platform connections › Gemini. The owner enters the key; no live save has been tried yet |
 | Every email in one branded look | Done | 25 Dec 2026 (CREATOR-08). Logo, title, one button, and plain text beside it; the sign-in emails too. `docs/emails.md`. Tests: `apps/web/src/lib/mail-layout.test.ts` |
 | Platform admin apart from Settings | Done | 25 Dec 2026. `/admin` for administrators only, `/settings` for the creator's own; old links redirect |
+| A lasting test site | Done | 25 Dec 2026 (CREATOR-01). https://wonder-creator-test.vercel.app with its own database of made-up people, free offline AI and no email; updated by `npm run test-site` (`docs/test-site.md`). Changes still go straight to live until Kunal starts testing first |
 | Grievance Officer set in the admin pages | Done | 25 Dec 2026 (CREATOR-34), migration 119. Platform admin › Legal details. The privacy notice and Contact page name nobody until the owner enters one; creators aren't asked to agree again |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)
