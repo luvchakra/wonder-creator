@@ -335,6 +335,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Scrapbook for writers | Done | 25 Dec 2026. Words first on a page that grows, a draft kept on the device, a Mine tab, and Keep writing into a private Writing. The tabs now change the posts (before, People you follow kept showing everyone’s until a reload). `e2e/scrapbook.spec.ts` |
 | My captures as a list or a grid | Done | 25 Dec 2026. One button at the end of the filters; remembered on the device. `docs/home-quick-capture.md`. Test: `e2e/home-capture.spec.ts` |
 | Quick note: full screen on larger screens | Done | 25 Dec 2026. A Full screen button beside Close makes the note fill the window, and back (Escape too); phones already open it full screen. Test: `e2e/home-capture.spec.ts` |
+| One page width on desktop | Done | 25 Dec 2026. Every signed-in page, and Help, is as wide as Huddles on a desktop; long text keeps a readable column inside it. Phones are unchanged. Rule: `docs/ui-redesign/compact-density.md` §19.1. Test: `apps/web/src/lib/page-width.test.ts` |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)
 Done: `robots.txt` (AI crawlers refused), noindex/noai on signed-in pages and `/api/*`, source maps explicitly off,

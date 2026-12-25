@@ -45,7 +45,7 @@ export function PostDetail({ initial }: { initial: Data }) {
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl lg:max-w-none">
       <BackLink home="/scrapbook" homeLabel="Scrapbook" />
       <div className="mt-2">
         <ScrapbookPostCard post={post} linkToDetail={false} />
@@ -123,7 +123,7 @@ export function PostDetail({ initial }: { initial: Data }) {
                       )}{" "}
                       · <RelativeTime iso={r.createdAt} />
                     </p>
-                    <p className="mt-1 whitespace-pre-wrap text-[15px] text-ink">{r.body}</p>
+                    <p className="mt-1 max-w-3xl whitespace-pre-wrap text-[15px] text-ink">{r.body}</p>
                   </div>
                   <Menu>
                     <MenuTrigger className={buttonClasses({ variant: "ghost", size: "sm", className: "px-2" })} aria-label={`More actions for the reply by ${r.author.name}`}>

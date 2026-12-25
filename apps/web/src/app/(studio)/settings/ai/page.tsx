@@ -27,7 +27,7 @@ export default async function AiProvidersPage() {
   return (
     <>
       <PaletteScope context={{ page: "settings", strip: { label: "Your AI keys" } }} />
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-3xl lg:max-w-none">
         <BackLink home="/settings" homeLabel="Settings" />
         <PageTitle title="Your AI keys" subtitle="Optional. Connect a key of your own and CreativeMind runs on your account instead of ours. Only you use it." />
         <AiProviders

@@ -14,7 +14,7 @@ export function ReviewCandidate({
 }) {
   const router = useRouter();
   return (
-    <div className="mx-auto max-w-2xl pb-4">
+    <div className="mx-auto max-w-2xl lg:max-w-none pb-4">
       <BackLink home="/sources" homeLabel="From your world" />
       <header className="relative isolate overflow-hidden rounded-2xl border border-border-soft bg-[image:var(--gradient-card)] px-4 py-4 shadow-[var(--shadow-card)]">
         <KitArt

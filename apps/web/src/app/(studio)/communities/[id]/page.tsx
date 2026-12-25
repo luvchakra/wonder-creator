@@ -58,7 +58,7 @@ export default async function CommunityPage({ params, searchParams }: { params: 
   return (
     <>
       <PaletteScope context={{ page: "community", ids: { projectId: id }, facts: { member: community.isMember, host: community.isHost }, strip: { label: `${community.title} · Community` } }} />
-      <div className="mx-auto max-w-2xl space-y-4">
+      <div className="mx-auto max-w-2xl lg:max-w-none space-y-4">
         <BackLink home="/pulse?filter=communities" homeLabel="Communities" className="-mb-2" />
 
         <header className="relative overflow-hidden rounded-3xl shadow-[var(--shadow-lift)]">
@@ -84,7 +84,7 @@ export default async function CommunityPage({ params, searchParams }: { params: 
         </header>
 
         <section aria-label="About this community" className="space-y-3">
-          {community.brief ? <p className="whitespace-pre-line font-display text-[16.5px] italic leading-snug text-ink-muted">{community.brief}</p> : null}
+          {community.brief ? <p className="max-w-3xl whitespace-pre-line font-display text-[16.5px] italic leading-snug text-ink-muted">{community.brief}</p> : null}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <AvatarStack people={members.slice(0, 5).map((m) => ({ name: m.name, src: avatars[m.id] ?? null }))} size={28} max={5} />
             <p className="min-w-0 flex-1 text-[13px] leading-snug text-ink-subtle">

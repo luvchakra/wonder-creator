@@ -12,7 +12,7 @@ export default async function SharedWithMePage() {
   const { db } = await requireSession();
   const items = await sharedWithMe(db);
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl lg:max-w-none">
       <BackLink home="/" homeLabel="Home" className="mb-1" />
       <PageTitle art={KIT.painted.leafSprigSage} title="Shared with you" subtitle="Creations other creators shared with you directly. You can read them; they stay theirs." />
       {items.length ? (

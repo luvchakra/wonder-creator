@@ -17,7 +17,7 @@ export default async function CareersSettingsPage() {
   return (
     <>
       <PaletteScope context={{ page: "settings", strip: { label: "Careers" } }} />
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-3xl lg:max-w-none">
         <BackLink home="/admin" homeLabel="Platform admin" />
         <PageTitle title="Careers" subtitle="The WonderJobs connection behind the public Careers page." />
         <CareersKeyForm initial={view} />

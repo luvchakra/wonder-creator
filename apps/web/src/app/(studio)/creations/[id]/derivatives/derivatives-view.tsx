@@ -34,7 +34,7 @@ export function DerivativesView({
   const [offline, setOffline] = useState(false);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-4xl lg:max-w-none space-y-6">
       <BackLink home={`/creations/${source.id}`} homeLabel={source.title} />
       <PageTitle art={KIT.painted.coralLeaves} title="Derivatives" subtitle="Platform adaptations are Creations in their own right: each keeps a link to the version it came from, inherits its rights, and is published only after you approve it." />
 

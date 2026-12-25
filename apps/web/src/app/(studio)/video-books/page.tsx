@@ -15,7 +15,7 @@ export default async function VideoBooksPage() {
   const { db, creator } = await requireSession();
   const [books, connected] = await Promise.all([listVideoBooks(db), videoBookReadiness(creator.id)]);
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-5xl lg:max-w-none">
       <PaletteScope context={{ page: "video-books" }} />
       <BackLink home="/" homeLabel="Home" className="mb-1" />
       <PageTitle art={KIT.painted.coralLeaves} title="Teasers & videos" subtitle="Tell the story and name your characters. You get a reference book to make it from: every character, place, prop, shot, voice and sound." />

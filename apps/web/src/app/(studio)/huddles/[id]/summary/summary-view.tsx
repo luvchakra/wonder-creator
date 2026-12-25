@@ -24,7 +24,7 @@ export function SummaryView({ summary: s }: { summary: HuddleSummary }) {
   const savedIds = s.saved.map((x) => x.materialId).filter((x): x is string => !!x);
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl lg:max-w-none">
       <BackLink home="/huddles" homeLabel="Huddles" />
       <h1 className="mt-2 font-display text-[28px] leading-tight text-ink">{s.topic ? `Talking about ${s.topic}` : "Your Huddle"}</h1>
       <p className="mt-1 text-[15px] text-ink-muted">
