@@ -139,6 +139,36 @@ test.describe("Quick Capture", () => {
     expect(found.items).toHaveLength(1);
   });
 
+  test("on a larger screen a quick note can fill the window and go back, without losing a word", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Quick note" }).click();
+    const sheet = capture(page);
+    const note = sheet.getByLabel("Quick note");
+    await expect(note).toBeFocused();
+    await page.keyboard.type("Room to");
+    await sheet.getByRole("button", { name: "Full screen", exact: true }).click();
+    await expect.poll(() => sheet.boundingBox()).toEqual({ x: 0, y: 0, width: 1280, height: 800 });
+    // Still writing: the control never takes the caret.
+    await page.keyboard.type(" think");
+    await expect(note).toHaveText("Room to think");
+    await sheet.getByRole("button", { name: "Exit full screen" }).click();
+    await expect.poll(async () => (await sheet.boundingBox())!.width).toBeLessThan(600);
+    // Escape leaves full screen first, and closes the note only after that.
+    await sheet.getByRole("button", { name: "Full screen", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(sheet.getByRole("button", { name: "Full screen", exact: true })).toBeVisible();
+    await expect(note).toHaveText("Room to think");
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0);
+
+    // A phone already gives it the whole screen, so there is nothing to press.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: "Quick note" }).click();
+    await expect.poll(() => capture(page).boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+    await expect(capture(page).getByRole("button", { name: "Full screen", exact: true })).toBeHidden();
+  });
+
   test("where the browser can't dictate, the mic says so and typing still works", async ({ page }) => {
     await page.addInitScript(() => {
       delete (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;

@@ -329,6 +329,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Email library update (nodemailer 10.6.11) | Done | 25 Dec 2026. Closes three moderate address-parsing advisories (fixed from 10.1.4). Every kind of email, and a 6 MB book to a Kindle in each format, went to a local mail server from the old and new versions: identical |
 | Sign out always in reach, and tested | Done | 25 Dec 2026. On short screens (a phone on its side, a small phone) the account menu ran past the bottom edge and Sign out couldn't be reached; every menu now scrolls and Sign out stays in view. Signing out offline says you're still signed in. Tests: `e2e/sign-out.spec.ts`, `e2e/account-security.spec.ts` |
 | Communities, more useful for members | Done | 25 Dec 2026, migration 123. The Communities page opens on the latest topics in your communities, with the last post and a New mark; every community you belong to is listed, where Unlisted and Private ones used to be missing; the forum shows the same marks. Tests: `tests/db/communities.test.ts`, `e2e/communities.spec.ts` |
+| Quick note: full screen on larger screens | Done | 25 Dec 2026. A Full screen button beside Close makes the note fill the window, and back (Escape too); phones already open it full screen. Test: `e2e/home-capture.spec.ts` |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)
 Done: `robots.txt` (AI crawlers refused), noindex/noai on signed-in pages and `/api/*`, source maps explicitly off,
