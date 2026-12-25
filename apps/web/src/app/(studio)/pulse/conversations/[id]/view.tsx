@@ -75,7 +75,7 @@ export function ConversationView({ detail, viewerId, attachments, dejavus, summa
   const links = detail.links.filter((l) => !(l.kind === "project" && communities.some((x) => x.id === l.id)));
 
   return (
-    <article className="mx-auto max-w-2xl space-y-3">
+    <article className="mx-auto max-w-2xl lg:max-w-none space-y-3">
       {home ? (
         <Link href={`/communities/${home.id}`} className="inline-flex min-h-11 max-w-full items-center gap-1.5 text-[13.5px] text-ink-muted hover:text-ink">
           <ArrowLeft className="size-4 shrink-0" aria-hidden />
@@ -211,12 +211,12 @@ export function ConversationView({ detail, viewerId, attachments, dejavus, summa
         </p>
       ) : null}
       <StudioNoteLine note={studio} />
-      {c.body ? <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink">{c.body}</p> : null}
+      {c.body ? <p className="max-w-3xl whitespace-pre-line text-[15px] leading-relaxed text-ink">{c.body}</p> : null}
       {/* Ask Community (Phase 04 §13): the one part of the work being asked about — never the rest of it. */}
       {c.sourceFragment ? (
         <figure aria-label="What this is about" className="rounded-2xl border border-border-soft bg-surface/90 px-3 py-2">
           <figcaption className="text-[12px] font-medium text-ink-subtle">{c.sourceFragment.label}</figcaption>
-          <blockquote className="mt-0.5 whitespace-pre-line font-display text-[16px] leading-snug text-ink">{c.sourceFragment.text}</blockquote>
+          <blockquote className="mt-0.5 max-w-3xl whitespace-pre-line font-display text-[16px] leading-snug text-ink">{c.sourceFragment.text}</blockquote>
         </figure>
       ) : null}
       {c.sourceEntityId ? (
@@ -298,7 +298,7 @@ export function ConversationView({ detail, viewerId, attachments, dejavus, summa
                 {r.deleted || r.removed ? (
                   <p className="text-[13.5px] italic text-ink-subtle">{r.removed ? "Removed." : "You deleted this reply."}</p>
                 ) : (
-                  <p className="whitespace-pre-line text-[14.5px] leading-relaxed text-ink">{r.body}</p>
+                  <p className="max-w-3xl whitespace-pre-line text-[14.5px] leading-relaxed text-ink">{r.body}</p>
                 )}
                 {r.attachmentEntityId && !r.deleted && !r.removed ? (
                   attachments[r.attachmentEntityId] ? (

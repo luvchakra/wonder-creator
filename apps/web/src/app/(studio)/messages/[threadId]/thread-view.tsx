@@ -53,7 +53,7 @@ export function ThreadView({ thread, about }: { thread: Thread; about: ComposerO
   }, [messages.length]);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-3xl lg:max-w-none space-y-4">
       <BackLink home="/messages" homeLabel="Messages" />
       <header>
         <h1 className="font-display text-3xl text-ink">
@@ -84,7 +84,7 @@ export function ThreadView({ thread, about }: { thread: Thread; about: ComposerO
           <ol aria-label="Messages" className="space-y-3">
             {messages.map((m) => (
               <li key={m.id} className={cn("flex gap-2", m.mine && "justify-end")}>
-                <div className={cn("max-w-[85%] rounded-2xl px-4 py-2 text-[15px]", m.mine ? "bg-accent-soft text-ink" : "border border-border-soft bg-surface text-ink")}>
+                <div className={cn("max-w-[min(85%,42rem)] rounded-2xl px-4 py-2 text-[15px]", m.mine ? "bg-accent-soft text-ink" : "border border-border-soft bg-surface text-ink")}>
                   <p className="text-sm text-ink-subtle">
                     {m.author} · <RelativeTime iso={m.at} />
                   </p>

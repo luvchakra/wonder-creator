@@ -16,7 +16,7 @@ export default async function BooksPage() {
   return (
     <>
       <PaletteScope context={{ page: "books" }} />
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-5xl lg:max-w-none">
         <Shelf initial={shelf.books} next={shelf.next} reading={reading} kindle={kindle} />
       </div>
     </>

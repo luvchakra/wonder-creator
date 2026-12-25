@@ -26,7 +26,7 @@ export default async function ApprovalsPage() {
   return (
     <>
       <PaletteScope context={{ page: "approvals", strip: pending.length ? { pendingApprovalCount: pending.length } : undefined }} />
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-3xl lg:max-w-none">
         <PageTitle art={KIT.painted.leafSprigSage} title="Approvals" subtitle="What CreativeMind wants to do, waiting on your OK. Nothing here happens until you approve it." />
 
         <section aria-labelledby="pending-h" className="space-y-6">

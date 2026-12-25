@@ -156,7 +156,7 @@ export default async function CreatorProfilePage({ params, searchParams }: { par
   return (
     <>
       <PaletteScope context={{ page: isMe ? "me" : "creator", ids: { creatorHandle: c.handle ?? handle }, facts: { canWrite: canWrite && !testimonials.some((t) => t.from.id === me.id) } }} />
-      <div className="mx-auto max-w-3xl space-y-3">
+      <div className="mx-auto max-w-3xl lg:max-w-none space-y-3">
         <BrandBackground src={BACKGROUNDS.mistyMountains} overlay="none" position="center 40%" className="-mx-4 h-36 sm:-mx-6 sm:h-44 lg:mx-0 lg:rounded-3xl" />
         <section aria-label="Profile" className={cn(surface, "relative -mt-16 rounded-3xl bg-surface/95 px-3.5 pb-3.5 pt-3.5 backdrop-blur-sm")}>
           <div className="flex items-center gap-3">

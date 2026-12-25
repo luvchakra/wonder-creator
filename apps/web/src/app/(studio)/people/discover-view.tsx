@@ -73,7 +73,7 @@ export function DiscoverView({
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
+    <div className="mx-auto max-w-4xl lg:max-w-none space-y-4">
       {project ? (
         <BackLink home={`/rooms/${project.id}`} homeLabel={project.title} />
       ) : null}

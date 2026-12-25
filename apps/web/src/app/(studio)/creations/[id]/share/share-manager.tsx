@@ -34,7 +34,7 @@ export function ShareManager({ artifact, versions, initialShares }: { artifact: 
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl lg:max-w-none">
       <BackLink home={`/creations/${artifact.id}`} homeLabel={artifact.title} />
       <h1 className="mt-2 font-display text-[28px] leading-tight text-ink">Share</h1>
       <p className="mt-1 text-[15px] text-ink-muted">

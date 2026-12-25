@@ -105,7 +105,8 @@ export function VideoCanvas({ artifactId, initial, frames: initialFrames, baseVe
     <div className="p-3 sm:p-4">
       {shot ? (
         <>
-          <Frame shot={shot} index={i} url={shot.frame ? (frames[shot.frame] ?? null) : null} className="rounded-2xl shadow-[var(--shadow-card)]" />
+          {/* Wide screens: as large as the height allows, so the strip below stays in view. */}
+          <Frame shot={shot} index={i} url={shot.frame ? (frames[shot.frame] ?? null) : null} className="rounded-2xl lg:mx-auto lg:max-w-[max(32rem,calc((100dvh-29rem)*16/9))] shadow-[var(--shadow-card)]" />
           <div className="mt-2 px-1">
             {shot.line ? <p className="whitespace-pre-line font-display text-[16px] leading-relaxed text-ink">{shot.line}</p> : null}
             <p className="mt-1 flex items-center justify-between text-[12px] text-ink-subtle" aria-live="polite">
@@ -117,7 +118,7 @@ export function VideoCanvas({ artifactId, initial, frames: initialFrames, baseVe
           </div>
         </>
       ) : (
-        <div className="relative isolate flex aspect-video flex-col items-center justify-center overflow-hidden rounded-2xl bg-[radial-gradient(120%_90%_at_20%_10%,#2a2119_0%,#0d0b09_60%)] text-center">
+        <div className="relative isolate flex aspect-video lg:mx-auto lg:max-w-[max(32rem,calc((100dvh-29rem)*16/9))] flex-col items-center justify-center overflow-hidden rounded-2xl bg-[radial-gradient(120%_90%_at_20%_10%,#2a2119_0%,#0d0b09_60%)] text-center">
           <p className="font-display text-[22px] italic text-[#f3ebe0]">No shots yet.</p>
           <p className="mt-1 text-[13.5px] text-[#cbbfae]">Add the first — a line of what&rsquo;s seen or said is enough.</p>
         </div>

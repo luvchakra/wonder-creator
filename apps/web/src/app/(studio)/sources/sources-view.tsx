@@ -134,7 +134,7 @@ export function SourcesView({ sources: initial, candidates, returned }: { source
     });
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl lg:max-w-none">
       <BackLink home="/" homeLabel="Home" />
       <header className="relative isolate pr-24">
         <KitArt art={KIT.painted.lavenderSprig} sizes="7rem" priority className="pointer-events-none absolute -top-8 right-0 -z-10 h-auto w-24 opacity-90 sm:w-28" />

@@ -15,7 +15,7 @@ export default async function DejaVusPage() {
   const { db } = await requireSession();
   const all = await listDejaVus(db);
   return (
-    <div className="mx-auto max-w-2xl space-y-3">
+    <div className="mx-auto max-w-2xl lg:max-w-none space-y-3">
       <h1 className="font-display text-[22px] leading-tight text-ink">DejaVus</h1>
       {all.length ? (
         <ul className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border-soft bg-surface" aria-label="Your DejaVus">

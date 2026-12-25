@@ -11,7 +11,7 @@ export default async function TrendsPage() {
   const { db } = await requireSession();
   const [runs, connected] = await Promise.all([listTrendRuns(db, { limit: 20 }), trendReadiness()]);
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl lg:max-w-none">
       <PageTitle art={KIT.painted.coralLeaves} title="Make from what's trending" subtitle="See what’s trending on your topic for free. Then, if you like, have Reels and a YouTube video written the same way." />
       <TrendsHome runs={runs} connected={connected} />
     </div>

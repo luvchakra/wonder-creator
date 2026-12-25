@@ -48,7 +48,7 @@ export function ApprovalDetail({ approval: a, setting }: { approval: ApprovalVie
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl lg:max-w-none">
       <nav aria-label="Back" className="flex flex-wrap gap-x-5">
         {a.conversationId ? (
           <BackLink home={`/create?c=${a.conversationId}`} homeLabel="the conversation" />

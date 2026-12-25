@@ -1,4 +1,4 @@
-import { Logo } from "@wonder/ui";
+import { cn, Logo } from "@wonder/ui";
 import Link from "next/link";
 import { Suspense } from "react";
 import { careersOffered } from "@/lib/careers/wonderjobs";
@@ -12,7 +12,7 @@ import { careersOffered } from "@/lib/careers/wonderjobs";
 export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <header className="relative z-20">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-[max(env(safe-area-inset-top),1rem)] sm:px-6">
+      <div className={cn("mx-auto flex items-center justify-between gap-3 px-4 pt-[max(env(safe-area-inset-top),1rem)] sm:px-6", signedIn ? "max-w-7xl" : "max-w-6xl")}>
         <Link href="/" aria-label="Wonder Creator home" className="inline-flex min-h-11 items-center">
           <Logo height={34} />
         </Link>
@@ -73,7 +73,7 @@ async function CareersLink() {
 export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <footer className="relative z-10 border-t border-border-soft/80 bg-cream">
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-[1.4fr_1fr_1fr] sm:px-6">
+      <div className={cn("mx-auto grid gap-6 px-4 py-8 sm:grid-cols-[1.4fr_1fr_1fr] sm:px-6", signedIn ? "max-w-7xl" : "max-w-6xl")}>
         <div>
           <Logo height={28} />
           <p className="mt-2 max-w-xs text-[13px] leading-snug text-ink-muted">A personal creative universe, where ordinary days become Creations.</p>
@@ -95,7 +95,7 @@ export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
           </nav>
         ))}
       </div>
-      <p className="mx-auto max-w-6xl px-4 pb-[max(env(safe-area-inset-bottom),1.5rem)] text-[12px] text-ink-subtle sm:px-6">© {new Date().getFullYear()} Wonder Creator</p>
+      <p className={cn("mx-auto px-4 pb-[max(env(safe-area-inset-bottom),1.5rem)] text-[12px] text-ink-subtle sm:px-6", signedIn ? "max-w-7xl" : "max-w-6xl")}>© {new Date().getFullYear()} Wonder Creator</p>
     </footer>
   );
 }

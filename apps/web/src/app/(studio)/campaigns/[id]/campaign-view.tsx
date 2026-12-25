@@ -49,7 +49,7 @@ export function CampaignView({ me, data, creations, projects }: { me: string; da
   const post = (url: string, json?: unknown) => api(url, { method: "POST", json });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-3xl lg:max-w-none space-y-4">
       <BackLink home="/campaigns" homeLabel="Campaigns" />
       <header className="rounded-2xl border border-border-soft bg-surface p-4">
         <p className="text-xs uppercase tracking-wide text-ink-subtle">{c.brand_name}</p>
@@ -57,7 +57,7 @@ export function CampaignView({ me, data, creations, projects }: { me: string; da
         <p className="mt-1 text-[13px] text-ink-muted">
           {[c.channels.join(", "), c.due_on ? `due ${c.due_on}` : null, c.projects ? `workspace: ${c.projects.title}` : null].filter(Boolean).join(" · ")}
         </p>
-        <p className="mt-3 whitespace-pre-wrap text-sm text-ink">{c.brief}</p>
+        <p className="mt-3 max-w-3xl whitespace-pre-wrap text-sm text-ink">{c.brief}</p>
         <div className="mt-3 rounded-xl bg-surface-muted px-3 py-2 text-[13px]">
           <span className="font-medium text-ink">Usage rights needed: </span>
           <span className="text-ink-muted">{c.usage_rights}</span>

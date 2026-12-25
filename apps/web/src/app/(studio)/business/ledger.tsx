@@ -43,7 +43,7 @@ export function Ledger({ initial, paymentsConnected }: { initial: Row[]; payment
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-3">
+    <div className="mx-auto max-w-3xl lg:max-w-none space-y-3">
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="font-display text-[22px] leading-tight text-ink sm:text-[26px]">Business</h1>

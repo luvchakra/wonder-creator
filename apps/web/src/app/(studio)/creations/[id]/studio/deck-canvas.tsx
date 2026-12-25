@@ -131,7 +131,8 @@ export function DeckCanvas({ artifactId, title, initial, pictures: initialPictur
     <div className="p-3 sm:p-4">
       {slide ? (
         <>
-          <SlideView slide={slide} index={Math.min(at, deck.slides.length - 1)} theme={deck.theme} deckTitle={title} imageUrl={urlOf(slide)} className="rounded-2xl shadow-[var(--shadow-card)]" />
+          {/* Wide screens: as large as the height allows, so the strip below stays in view. */}
+          <SlideView slide={slide} index={Math.min(at, deck.slides.length - 1)} theme={deck.theme} deckTitle={title} imageUrl={urlOf(slide)} className="rounded-2xl lg:mx-auto lg:max-w-[max(32rem,calc((100dvh-29rem)*16/9))] shadow-[var(--shadow-card)]" />
           <p className="mt-1.5 flex items-center justify-between text-[12px] text-ink-subtle" aria-live="polite">
             <span>
               Slide {Math.min(at, deck.slides.length - 1) + 1} of {deck.slides.length} · {DECK_THEME_LABEL[deck.theme]}
@@ -140,7 +141,7 @@ export function DeckCanvas({ artifactId, title, initial, pictures: initialPictur
           </p>
         </>
       ) : (
-        <div className="flex aspect-video flex-col items-center justify-center rounded-2xl bg-[#f6efe3] text-center">
+        <div className="flex aspect-video lg:mx-auto lg:max-w-[max(32rem,calc((100dvh-29rem)*16/9))] flex-col items-center justify-center rounded-2xl bg-[#f6efe3] text-center">
           <p className="font-display text-[22px] italic text-[#2b241c]">No slides yet.</p>
           <p className="mt-1 text-[13.5px] text-[#7a6d5e]">Add the first one — a title is enough to begin.</p>
         </div>

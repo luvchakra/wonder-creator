@@ -259,7 +259,7 @@ export function MaterialDetail({
   });
 
   return (
-    <div className="mx-auto max-w-2xl space-y-3">
+    <div className="mx-auto max-w-2xl lg:max-w-none space-y-3">
       <BackLink home="/materials?tab=ideas" homeLabel="Materials" />
       {preview ? <div className="overflow-hidden rounded-3xl bg-[#f3efe9] shadow-[var(--shadow-card)]">{preview}</div> : null}
 

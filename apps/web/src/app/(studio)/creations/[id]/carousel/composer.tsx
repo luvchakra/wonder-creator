@@ -82,7 +82,7 @@ export function CarouselComposer({
 
   if (!view.settings || (!view.slides.length && !view.generating && !view.failed)) {
     return (
-      <div className="mx-auto max-w-xl space-y-4">
+      <div className="mx-auto max-w-xl lg:max-w-none space-y-4">
         {header}
         {view.isOwner ? (
           <Setup artifactId={artifactId} sourceText={view.sourceText} existing={view.existing} onStarted={refresh} />
@@ -96,7 +96,7 @@ export function CarouselComposer({
 
   if (view.generating || view.failed) {
     return (
-      <div className="mx-auto max-w-xl space-y-4">
+      <div className="mx-auto max-w-xl lg:max-w-none space-y-4">
         {header}
         {view.failed ? <FailedStart artifactId={artifactId} settings={view.settings} onRetry={refresh} /> : <Generating g={view.generating!} aspect={view.settings.aspectRatio} />}
         <DetailsLink artifactId={artifactId} />
@@ -105,7 +105,7 @@ export function CarouselComposer({
   }
 
   return (
-    <div className="mx-auto max-w-xl space-y-3">
+    <div className="mx-auto max-w-xl lg:max-w-none space-y-3">
       {header}
       {arranging ? (
         <Arrange
@@ -170,7 +170,7 @@ export function CarouselComposer({
             ) : null}
           </div>
           {view.canEdit ? (
-            <Link href={`/creations/${artifactId}/slides/${view.slides[0]!.id}`} className={buttonClasses({ className: "w-full" })}>
+            <Link href={`/creations/${artifactId}/slides/${view.slides[0]!.id}`} className={buttonClasses({ className: "w-full lg:w-auto lg:min-w-72" })}>
               <PenLine className="size-4" aria-hidden /> Continue Creating
             </Link>
           ) : null}
@@ -309,7 +309,7 @@ function Setup({ artifactId, sourceText, existing, onStarted }: { artifactId: st
         </p>
       ) : null}
       <Button
-        className="w-full"
+        className="w-full lg:w-auto lg:min-w-72"
         loading={busy}
         onClick={async () => {
           setBusy(true);

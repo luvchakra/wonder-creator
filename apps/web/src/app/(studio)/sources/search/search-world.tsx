@@ -74,7 +74,7 @@ export function SearchWorld({ initialQuery }: { initialQuery: string }) {
 
   const shown = terms.length >= 2 ? items : null;
   return (
-    <div className="mx-auto max-w-2xl pb-4">
+    <div className="mx-auto max-w-2xl lg:max-w-none pb-4">
       <BackLink home="/sources" homeLabel="Personal Sources" />
       <h1 className="font-display text-[26px] leading-tight text-ink">Search your world</h1>
       <div className="relative mt-3">

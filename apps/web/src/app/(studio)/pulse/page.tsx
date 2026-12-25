@@ -49,7 +49,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PaletteScope context={{ page: "explore" }} />
-      <div className="mx-auto max-w-2xl space-y-3">
+      <div className="mx-auto max-w-2xl lg:max-w-none space-y-3">
         <ExploreNav current="community" />
         <div className="flex items-center justify-between gap-2">
           <h1 className="font-display text-[24px] leading-tight text-ink">Pulse</h1>
@@ -121,7 +121,7 @@ async function CommunitiesView({ query }: { query?: string }) {
   return (
     <>
       <PaletteScope context={{ page: "explore" }} />
-      <div className="mx-auto max-w-2xl space-y-3">
+      <div className="mx-auto max-w-2xl lg:max-w-none space-y-3">
         <ExploreNav current="community" />
         <div className="flex items-center justify-between gap-2">
           <h1 className="font-display text-[24px] leading-tight text-ink">Communities</h1>

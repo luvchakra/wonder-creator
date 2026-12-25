@@ -150,7 +150,7 @@ export function PublishingHub({
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
+    <div className="mx-auto max-w-4xl lg:max-w-none space-y-8">
       <PageTitle art={KIT.painted.coralLeaves} title="Publishing" subtitle="What's waiting, what went out, and where it can go. Nothing is published without your approval, and nothing is marked published until the destination confirms it." />
 
       <div aria-live="polite" className="sr-only">

@@ -56,7 +56,7 @@ export default async function MessagesPage() {
   ].sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""));
 
   return (
-    <div className="mx-auto max-w-2xl space-y-3">
+    <div className="mx-auto max-w-2xl lg:max-w-none space-y-3">
       <header className="relative flex min-h-11 items-center justify-between gap-3">
         <h1 className="font-display text-[24px] leading-tight text-ink">Messages</h1>
         <KitArt art={KIT.mark.birds} sizes="3rem" className="pointer-events-none absolute left-[7.5rem] top-0 h-7 w-auto opacity-70" />
