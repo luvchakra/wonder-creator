@@ -236,7 +236,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         notes: [
           "To delete a card quickly, press and hold it, or right-click it. You’re always asked first.",
           "Deleting a Material can’t be undone. Archiving keeps it out of the way instead, and you can unarchive it.",
-          "If it’s on a page you published, you choose what happens there: keep it on the page, or take it off the page too. If you keep it, visitors go on seeing it until you next update the page or take it down.",
+          "If it’s on a page you published, you choose what happens there: keep it on the page, or take it off the page too. If you keep it, visitors go on seeing it until you next update the page or take it down. On a Carousel, taking it off clears it from the slides too; their words stay.",
           "Deleting a Collection keeps the Materials in it.",
         ],
         links: [
@@ -951,6 +951,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Then set what’s allowed, where and when (territory, channels, start and end), and review. Save it as a draft or activate it.",
           "To ask for permission to use someone’s public Creation, open its Rights tab and choose Request a license. Say how you’d like to use it.",
           "The owner can approve, decline or suggest other terms. If they suggest other terms, you can accept them or withdraw.",
+          "A license with an end date runs through that day. After it, the Rights tab shows the license as ended.",
         ],
         notes: ["Commercial, paid, limited-edition and exclusive licenses need your password to activate, or a code by email if you don’t have one."],
       },

@@ -17,7 +17,7 @@ import {
 } from "@wonder/creator-projects";
 import { addCollaborator, approvePublication, cancelPublication, createArtifact, preparePublications, proposeChange, acceptProposal, removeCollaborator } from "@wonder/creator-studio";
 import type { Db as AppDb } from "@wonder/db";
-import { adminClient, cleanupTestCreators, createTestCreator, expectDenied, expectOk, type TestCreator } from "./helpers";
+import { adminClient, cleanupTestCreators, createTestCreator, expectDenied, expectOk, loose, type TestCreator } from "./helpers";
 
 const admin = adminClient();
 let owner: TestCreator;
@@ -186,6 +186,12 @@ describe("rights summary", () => {
       signoffs: [{ creatorId: ivy.creatorId, decision: null }],
     });
     expect(await projectRightsSummary(db(out), projectId)).toEqual([]);
+    // Licenses count while they run: through their end date, not after it.
+    const rightsId = expectOk(await admin.from("rights_records").select("id").eq("artifact_id", piece).single()).id;
+    const license = { rights_id: rightsId, creator_id: owner.creatorId, license_type: "editorial", mode: "exclusive", exclusive: true, status: "active" };
+    const made = expectOk(await loose(admin).from("licenses").insert([{ ...license, ends_on: "2026-01-31" }, { ...license, ends_on: new Date().toISOString().slice(0, 10) }]).select("id")) as Array<{ id: string }>;
+    expect((await projectRightsSummary(db(cam), projectId))[0]).toMatchObject({ activeLicenses: 1, exclusiveLicenses: 1 });
+    expectOk(await admin.from("licenses").delete().in("id", made.map((l) => l.id)).select("id"));
   });
 });
 

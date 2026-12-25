@@ -75,7 +75,7 @@ interface Rights {
   commercial_use: string;
   commercial_channels: string[];
   rights_owners: Array<{ id: string; owner_name: string; share_percent: number; owner_creator_id: string | null }>;
-  licenses: Array<{ id: string; license_type: string; licensee_name: string | null; status: string; territory: string; exclusive: boolean; starts_on: string | null; ends_on: string | null; usage_channels: string[]; fee_amount?: number | null; fee_currency?: string | null }>;
+  licenses: Array<{ id: string; license_type: string; licensee_name: string | null; status: string; /** `licenseState`: active, ended, draft or revoked, today. */ state: string; territory: string; exclusive: boolean; starts_on: string | null; ends_on: string | null; usage_channels: string[]; fee_amount?: number | null; fee_currency?: string | null }>;
   events: Array<{ id: string; event: string; created_at: string; title: string; kind: "rights" | "license" | "publication" | "derivative"; derivativeId?: string }>;
 }
 
@@ -954,9 +954,9 @@ function RightsPanel({
                 {rights.commercial_channels.length ? ` · ${channelLabels(rights.commercial_channels).join(", ")}` : ""}
               </span>
             </span>
-            {rights.licenses.some((l) => l.license_type === "commercial" && l.status === "active") ? (
+            {rights.licenses.some((l) => l.license_type === "commercial" && l.state === "active") ? (
               <span className="text-ink-muted">
-                Licensed ({rights.licenses.filter((l) => l.license_type === "commercial" && l.status === "active").length})
+                Licensed ({rights.licenses.filter((l) => l.license_type === "commercial" && l.state === "active").length})
               </span>
             ) : isOwner ? (
               <Button size="sm" variant="secondary" onClick={() => setLicenseOpen(true)}>
@@ -1180,15 +1180,15 @@ function RightsPanel({
                     {l.licensee_name || "Any licensee"} · {l.territory}
                     {l.exclusive ? " · Exclusive" : ""}
                     {l.usage_channels?.length ? ` · ${channelLabels(l.usage_channels).join(", ")}` : ""}
-                    {l.ends_on ? ` · until ${l.ends_on}` : ""}
+                    {l.ends_on ? ` · ${l.state === "ended" ? "ended" : "until"} ${l.ends_on}` : ""}
                   </span>
                   {isOwner && l.status === "active" && Number(l.fee_amount) > 0 && l.fee_currency ? (
                     <LicencePayment licenseId={l.id} role="owner" fee={{ amount: Number(l.fee_amount), currency: l.fee_currency }} />
                   ) : null}
                 </span>
                 <span className="flex items-center gap-2">
-                  <Badge tone={l.status === "active" ? "success" : l.status === "revoked" ? "danger" : "neutral"}>{l.status}</Badge>
-                  {isOwner && l.status !== "revoked" ? (
+                  <Badge tone={l.state === "active" ? "success" : l.state === "revoked" ? "danger" : "neutral"}>{l.state}</Badge>
+                  {isOwner && l.state !== "revoked" && l.state !== "ended" ? (
                     <Button
                       size="sm"
                       variant="ghost"

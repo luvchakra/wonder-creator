@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { actOnLicenseRequest, addLicense, createArtifact, licenseTermsSchema, listLicenseRequests, requestLicense, respondToLicenseRequest } from "@wonder/creator-studio";
+import { actOnLicenseRequest, addLicense, createArtifact, getRights, licenseTermsSchema, listLicenseRequests, requestLicense, respondToLicenseRequest } from "@wonder/creator-studio";
 import type { Db as AppDb } from "@wonder/db";
 import { cleanupTestCreators, createTestCreator, expectDenied, expectOk, loose, type TestCreator } from "./helpers";
 
@@ -48,6 +48,19 @@ describe("license requests", () => {
     const lic = expectOk(await b.client.from("licenses").select("status, licensee_creator_id, license_type, permitted_use").eq("id", res.license_id!).single());
     expect(lic).toMatchObject({ status: "active", licensee_creator_id: b.creatorId, license_type: "editorial", permitted_use: "Our newsletter cover" });
     expect(expectOk(await c.client.from("licenses").select("id").eq("id", res.license_id!))).toEqual([]);
+  });
+
+  it("an approved license has ended once its end date has passed", async () => {
+    const other = (await createArtifact(db(a), a.creatorId, { artifactType: "poem", title: "Quay", content: "Rope.", authorKind: "creator", provenance: { origin: "typed" } })).id;
+    expectOk(await a.client.from("artifacts").update({ status: "final", privacy: "public" }).eq("id", other).select("id"));
+    const today = new Date().toISOString().slice(0, 10);
+    for (const [endsOn, ended, state] of [["2026-01-31", true, "ended"], [today, false, "active"]] as const) {
+      const req = await requestLicense(db(b), b.creatorId, other, { proposedUse: `Until ${endsOn}`, terms: terms({ endsOn }) });
+      expect((await listLicenseRequests(db(b), other)).find((r) => r.id === req.id)).toMatchObject({ status: "pending", ended: false });
+      const res = await respondToLicenseRequest(db(a), req.id, { decision: "approve" });
+      expect((await listLicenseRequests(db(b), other)).find((r) => r.id === req.id)).toMatchObject({ status: "approved", ended });
+      expect((await getRights(db(a), other))!.licenses.find((l) => l.id === res.license_id)).toMatchObject({ status: "active", state });
+    }
   });
 
   it("a counter-offer becomes a license only when the requester accepts it; requests can be withdrawn", async () => {
