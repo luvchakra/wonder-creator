@@ -34,7 +34,7 @@ export async function toThumbnail(bytes: Uint8Array) {
   return { bytes: new Uint8Array(out.data), width: out.info.width, height: out.info.height };
 }
 
-/** Keys come from Settings › Platform connections, with the environment as the fallback (platform-connections.ts). */
+/** Keys come from Platform admin › Platform connections, with the environment as the fallback (platform-connections.ts). */
 export async function trendDeps(model?: CreativeModelProvider): Promise<TrendDeps> {
   const env = await platformEnv();
   return {

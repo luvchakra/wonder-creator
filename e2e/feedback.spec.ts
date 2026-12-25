@@ -183,7 +183,7 @@ test.describe("The feedback inbox", () => {
     await page.goto("/settings");
     await expect(page.getByRole("link", { name: "Creative Memory" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Feedback inbox" })).toHaveCount(0);
-    await page.goto("/settings/feedback?status=received");
+    await page.goto("/admin/feedback?status=received");
     await expect(page.getByRole("heading", { name: "Feedback inbox" })).toHaveCount(0);
     await expect(page.getByText("Mine, still received")).toHaveCount(0);
     // Not even for their own.
@@ -206,7 +206,7 @@ test.describe("The feedback inbox", () => {
     const issue = (await feedbackRows(writer.id))[0]!;
 
     await newCreator(page, { name: "Platform Admin", email: PLATFORM_ADMIN_EMAIL });
-    await page.goto("/settings");
+    await page.goto("/admin");
     await page.getByRole("link", { name: "Feedback inbox" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Feedback inbox" })).toBeVisible();
     const item = page.getByRole("listitem").filter({ hasText: `${run} stops` });
@@ -225,7 +225,7 @@ test.describe("The feedback inbox", () => {
     await page.getByRole("navigation", { name: "About" }).getByRole("link", { name: "An issue" }).click();
     await expect(item).toBeVisible();
     await expect(page.getByText(`${run} comment`, { exact: false })).toHaveCount(0);
-    await page.goto(`/settings/feedback?kind=x'--&status=nope&before=2026-01-01,or(id.not.is.null)&kind=issue`);
+    await page.goto(`/admin/feedback?kind=x'--&status=nope&before=2026-01-01,or(id.not.is.null)&kind=issue`);
     await expect(item).toBeVisible();
     await expect(page.getByText(`${run} comment 0.`)).toBeVisible();
 

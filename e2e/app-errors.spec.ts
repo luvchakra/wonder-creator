@@ -9,7 +9,7 @@ test.describe("App errors", () => {
     consoleGuard.allow(/404/);
     await page.goto("/settings");
     await expect(page.getByRole("link", { name: "App errors" })).toHaveCount(0);
-    await page.goto("/settings/errors");
+    await page.goto("/admin/errors");
     await expect(page.getByRole("heading", { name: "App errors" })).toHaveCount(0);
     expect((await page.request.patch(`/api/v1/admin/errors/${randomUUID()}`)).status()).toBe(404);
     expect((await page.request.post("/api/v1/admin/errors/test")).status()).toBe(404);
@@ -20,7 +20,7 @@ test.describe("App errors", () => {
     await appErrorRow({ fingerprint: randomUUID(), event: "api.unhandled", route, detail: "Cannot read properties of undefined (reading 'map')", seen: 3 });
     await newCreator(page, { name: "Platform Admin", email: PLATFORM_ADMIN_EMAIL });
     await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto("/settings");
+    await page.goto("/admin");
     await page.getByRole("link", { name: "App errors" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "App errors" })).toBeVisible();
     await expect(page.getByText("no mailbox is connected", { exact: false })).toBeVisible();

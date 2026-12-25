@@ -17,13 +17,13 @@ content pages (nothing appears twice).
 If sending fails, the words stay in the form. One id per piece of feedback (`client_id`) makes a double tap or a retry land
 once; changing the words makes it a new piece.
 
-## For administrators: Settings › Feedback inbox (`/settings/feedback`)
+## For administrators: Platform admin › Feedback inbox (`/admin/feedback`)
 
 Platform administrators only (`WONDERCREATOR_PLATFORM_ADMIN_EMAILS`); anyone else gets "not found", page and API alike.
 Newest first, 30 a page, filtered by status and by what it's about. Setting a status saves at once, the writer sees it on
 their Feedback page, and it is audited (who, from, to; never the words).
 
-When a mailbox is connected (Settings › Platform connections › Email) each new piece is also emailed to the Contact inbox,
+When a mailbox is connected (Platform admin › Platform connections › Email) each new piece is also emailed to the Contact inbox,
 with Reply-To set to the writer. Without one it waits in the inbox; nothing claims to have been emailed.
 
 ## Rules

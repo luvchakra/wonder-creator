@@ -253,7 +253,7 @@ export interface KindleSettings {
 export async function getKindleSettings(db: Db, creatorId: string): Promise<KindleSettings> {
   const { data, error } = await db.from("creator_kindle_settings").select("kindle_email, auto_send").eq("creator_id", creatorId).maybeSingle();
   if (error) throw fromDbError(error);
-  // The mailbox may be set in Settings › Platform connections (saved wins) or in the environment.
+  // The mailbox may be set in Platform admin › Platform connections (saved wins) or in the environment.
   const env = await platformEnv();
   return { email: data?.kindle_email ?? null, autoSend: data?.auto_send ?? true, sender: kindleSender(env), maxBytes: kindleMaxBytes(env) };
 }

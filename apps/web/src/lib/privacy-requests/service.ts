@@ -18,7 +18,7 @@ export type RequestStatus = keyof typeof REQUEST_STATUS_LABEL;
 
 const OPEN = ["received", "in_progress"];
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
-const PAGE = "/settings/privacy-requests";
+const PAGE = "/admin/privacy-requests";
 
 /** Saves the request as its creator, then tells the administrators after the response. What they wrote stays in the app. */
 export async function filePrivacyRequestAndTell(db: Db, creatorId: string, raw: unknown) {
@@ -31,7 +31,7 @@ export async function filePrivacyRequestAndTell(db: Db, creatorId: string, raw: 
         env,
         alertRecipients(env),
         `Privacy request to answer by ${day(saved.due_at)}`,
-        ["Someone made a privacy request.", `What they asked: ${REQUEST_LABEL[saved.kind as PrivacyRequestKind]}`, `Answer by: ${day(saved.due_at)}`, "", whereTo(env, "Read it and answer it in Settings › Privacy requests", PAGE)],
+        ["Someone made a privacy request.", `What they asked: ${REQUEST_LABEL[saved.kind as PrivacyRequestKind]}`, `Answer by: ${day(saved.due_at)}`, "", whereTo(env, "Read it and answer it in Platform admin › Privacy requests", PAGE)],
         mailFailed,
       );
     } catch (e) {
@@ -142,7 +142,7 @@ export async function remindOfDueRequests(service: Db, now = Date.now()): Promis
     env,
     alertRecipients(env),
     late ? "Privacy requests are late" : "Privacy requests are due soon",
-    [`Waiting for an answer: ${data.length} due within a week${late ? `, ${late} of them already late` : ""}.`, `The first is due ${day(data[0]!.due_at)}.`, "", whereTo(env, "Answer them in Settings › Privacy requests", PAGE), "You get this once a day until they’re answered."],
+    [`Waiting for an answer: ${data.length} due within a week${late ? `, ${late} of them already late` : ""}.`, `The first is due ${day(data[0]!.due_at)}.`, "", whereTo(env, "Answer them in Platform admin › Privacy requests", PAGE), "You get this once a day until they’re answered."],
     mailFailed,
   );
   return data.length;

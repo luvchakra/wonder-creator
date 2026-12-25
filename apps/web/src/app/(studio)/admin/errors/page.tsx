@@ -1,6 +1,5 @@
 import { EmptyNote, PageTitle, chipBase, cn } from "@wonder/ui";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { MarkFixed } from "@/components/app-errors/mark-fixed";
 import { TestAlert } from "@/components/app-errors/test-alert";
 import { BackLink } from "@/components/back-link";
@@ -9,28 +8,26 @@ import { PaletteScope } from "@/components/creative-palette";
 import { failureTitle } from "@/lib/app-errors/describe";
 import { alertsByEmail } from "@/lib/app-errors/report";
 import { appErrors } from "@/lib/app-errors/service";
-import { platformAdminEmail } from "@/lib/platform-admin";
 import { platformEnv } from "@/lib/platform-connections";
-import { requireSession } from "@/lib/session";
+import { requireAdminSession } from "@/lib/session";
 import { serviceClient } from "@/lib/supabase/service";
 
 export const metadata = { title: "App errors", robots: { index: false, follow: false } };
 
-/** Settings › App errors (platform administrators only; docs/app-errors.md). Anyone else gets "not found". */
+/** Platform admin › App errors (platform administrators only; docs/app-errors.md). Anyone else gets "not found". */
 export default async function AppErrorsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { db } = await requireSession();
-  if (!(await platformAdminEmail(db))) notFound();
+  await requireAdminSession();
   const fixed = (await searchParams).show === "fixed";
   const [items, env] = await Promise.all([appErrors(serviceClient(), fixed), platformEnv()]);
   const tabs = [
-    { label: "Open", href: "/settings/errors", on: !fixed },
-    { label: "Fixed", href: "/settings/errors?show=fixed", on: fixed },
+    { label: "Open", href: "/admin/errors", on: !fixed },
+    { label: "Fixed", href: "/admin/errors?show=fixed", on: fixed },
   ];
   return (
     <>
       <PaletteScope context={{ page: "settings", strip: { label: "App errors" } }} />
       <div className="mx-auto max-w-3xl">
-        <BackLink home="/settings" homeLabel="Settings" />
+        <BackLink home="/admin" homeLabel="Platform admin" />
         <PageTitle title="App errors" subtitle="What broke for people using Wonder Creator. Never who, or what they wrote." className="mb-2 sm:mb-3" />
         <p className="text-[13px] text-ink-muted">
           {alertsByEmail(env) ? (
@@ -40,7 +37,7 @@ export default async function AppErrorsPage({ searchParams }: { searchParams: Pr
           ) : (
             <>
               Alerts aren’t emailed yet: no mailbox is connected.{" "}
-              <Link href="/settings/connections" className="font-medium text-accent-ink underline underline-offset-4">
+              <Link href="/admin/connections" className="font-medium text-accent-ink underline underline-offset-4">
                 Connect one
               </Link>
             </>

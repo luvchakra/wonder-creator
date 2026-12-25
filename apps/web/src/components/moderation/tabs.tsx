@@ -26,7 +26,7 @@ export function EmailNote({ on, what }: { on: boolean; what: string }) {
       ) : (
         <>
           New ones aren’t emailed to you yet: no mailbox is connected.{" "}
-          <Link href="/settings/connections" className="font-medium text-accent-ink underline underline-offset-4">
+          <Link href="/admin/connections" className="font-medium text-accent-ink underline underline-offset-4">
             Connect one
           </Link>
         </>

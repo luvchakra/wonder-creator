@@ -1,0 +1,55 @@
+import { PLATFORM_ADMIN_EMAIL, expect, newCreator, test } from "./fixtures";
+
+// Platform admin and Settings are two pages with two permissions (docs/platform-admin.md).
+const PAGES = [["connections", "Platform connections"], ["careers", "Careers"], ["reports", "Reports"], ["privacy-requests", "Privacy requests"], ["feedback", "Feedback inbox"], ["errors", "App errors"]] as const;
+
+test("a creator has Settings and no way into Platform admin", async ({ page, creator, consoleGuard }) => {
+  void creator;
+  consoleGuard.allow(/404/);
+  await page.goto("/settings?section=privacy");
+  await expect(page.getByRole("link", { name: "Security & activity" })).toBeVisible();
+  for (const [, name] of PAGES) await expect(page.getByRole("link", { name, exact: true })).toHaveCount(0);
+  for (const words of ["Huddle voice & video", "Licence payments"]) await expect(page.getByText(words)).toHaveCount(0);
+  await page.getByRole("button", { name: "Your account" }).click();
+  await expect(page.getByRole("menuitem", { name: "Settings" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Platform admin" })).toHaveCount(0);
+  await page.goto("/admin");
+  await expect(page.getByRole("heading", { level: 1, name: "Platform admin" })).toHaveCount(0);
+  for (const [path, name] of PAGES) {
+    for (const address of [`/admin/${path}`, `/settings/${path}`]) {
+      await page.goto(address);
+      await expect(page.getByRole("heading", { level: 1, name }), address).toHaveCount(0);
+    }
+  }
+  expect((await page.request.get("/api/v1/admin/platform-connections")).status()).toBe(404);
+});
+
+test("a visitor is sent to sign in", async ({ page }) => {
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/sign-in/);
+});
+
+test("an administrator has both, apart, and old addresses still lead there", async ({ page }) => {
+  await newCreator(page, { name: "Platform Admin", email: PLATFORM_ADMIN_EMAIL });
+  await page.goto("/settings");
+  for (const [, name] of PAGES) await expect(page.getByRole("link", { name, exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Your account" }).click();
+  await page.getByRole("menuitem", { name: "Platform admin" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("list", { name: "What’s connected" })).toContainText("CreativeMind (AI)");
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${width}px`).toBe(true);
+  }
+  await page.getByRole("link", { name: "Platform connections" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Platform connections" })).toBeVisible();
+  await page.getByRole("link", { name: "Back to Platform admin" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  for (const [path, name] of PAGES) {
+    await page.goto(`/settings/${path}`);
+    await expect(page).toHaveURL(new RegExp(`/admin/${path}$`));
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  }
+  await page.goto("/settings/errors?show=fixed");
+  await expect(page).toHaveURL(/\/admin\/errors\?show=fixed$/);
+});

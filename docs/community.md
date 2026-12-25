@@ -110,4 +110,4 @@ engagement ranking or infinite scroll.
 * Community prompts (§10).
 * Save as reference and Bring to Studio (Phase 04).
 * AI summaries and semantic matching (Phase 05).
-* Suspending an account. (The review queue is Settings › Reports, docs/moderation.md.)
+* Suspending an account. (The review queue is Platform admin › Reports, docs/moderation.md.)

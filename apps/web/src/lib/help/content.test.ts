@@ -120,7 +120,7 @@ describe("help content", () => {
 
   it("says plainly what depends on a service being connected", () => {
     const all = topics.map(({ topic }) => text(topic)).join("\n");
-    for (const phrase of ["Image generation isn’t connected", "Video rendering isn’t connected", "Licence payments", "Not connected"]) expect(all, phrase).toContain(phrase);
+    for (const phrase of ["Image generation isn’t connected", "Video rendering isn’t connected", "Online payment isn’t connected", "Not connected"]) expect(all, phrase).toContain(phrase);
     expect(all).toMatch(/legal advice/i);
   });
 

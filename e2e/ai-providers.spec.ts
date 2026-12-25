@@ -6,11 +6,12 @@ test.describe("AI providers & BYOK", () => {
     // The rejected key answers 422 on purpose.
     consoleGuard.allow(/api\/v1\/ai\/keys.*422|422.*api\/v1\/ai\/keys/);
     await page.goto("/settings");
-    await page.getByRole("link", { name: "AI Providers" }).click();
+    await page.getByRole("link", { name: "Your AI keys" }).click();
     await expect(page).toHaveURL(/\/settings\/ai$/);
     const status = page.getByRole("region", { name: "Status" });
     await expect(status).toContainText("CreativeMind uses");
-    await expect(status).toContainText("Wonder Creator's provider");
+    // The app's own key and model are Platform admin's business (docs/platform-admin.md), not shown beside a creator's.
+    await expect(page.getByText(/Wonder Creator's provider|gemini-\d/)).toHaveCount(0);
     await expect(page.getByText(/never shown again after you save them/)).toBeVisible();
 
     const gemini = page.getByRole("region", { name: "Google Gemini" });

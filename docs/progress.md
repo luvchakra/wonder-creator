@@ -321,7 +321,8 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Old links after a handle change | Done | 25 Dec 2026, migration 112. Links under an earlier handle open the current one, on public pages and in the app. Nobody else can take a handle someone gave up while that account exists; its owner can take it back. The ten latest are kept. `docs/creator-publish.md` › When a handle changes |
 | Privacy notice and terms for launch | Done | 25 Dec 2026. Privacy notice and Terms rewritten; they say WonderApps, based in India. Registered name, Grievance Officer and a lawyer's review stay open under C-2 |
 | Every file goes with a deleted account | Done | 25 Dec 2026 (CREATOR-38), migration 117. Past 1,000 files, some used to stay in storage. A Community that stays keeps its picture. `docs/security.md` › Deleting an account. Tests: `tests/db/account-files.test.ts`, `e2e/account-deletion.spec.ts` |
-| The app's Gemini keys in the admin pages | Done | 25 Dec 2026, migration 118. Settings › Platform connections › Gemini. The owner enters the key; no live save has been tried yet |
+| The app's Gemini keys in the admin pages | Done | 25 Dec 2026, migration 118. Platform admin › Platform connections › Gemini. The owner enters the key; no live save has been tried yet |
+| Platform admin apart from Settings | Done | 25 Dec 2026. `/admin` for administrators only, `/settings` for the creator's own; old links redirect |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)
 Done: `robots.txt` (AI crawlers refused), noindex/noai on signed-in pages and `/api/*`, source maps explicitly off,
@@ -366,7 +367,7 @@ streamed section). The Scrapbook strip components were removed. Closing a captur
 
 ## Careers through WonderJobs (owner, 21 Oct 2026)
 Public `/careers`, `/careers/{id}` (apply) and `/careers/status` (follow, withdraw), backed by WonderJobs; this app stores
-no applicant data. The career-site key is set by platform administrators in Settings › Careers (Vault, masked, audited;
+no applicant data. The career-site key is set by platform administrators in Platform admin › Careers (Vault, masked, audited;
 env fallback). Contract: `docs/careers.md`. Owner: set `WONDERCREATOR_PLATFORM_ADMIN_EMAILS`, paste the key, register the
 careers address in WonderJobs. Until a key is saved, visitors see "No positions are listed right now" (24 Dec 2026).
 Fix (same PR): the Quick Pic speed-up (#200) dropped the server write that marks a received file's Material clean — a
@@ -483,13 +484,13 @@ up, and prompts run the full width of the printed book.
 
 Owner: "create option for users to provide feedback on the features, functionalities, idea, issues, comments of the
 application". Account menu › Give feedback (`/feedback`): what it's about, the words, one button; below it, what they sent
-and where it stands. Platform administrators read and answer it in Settings › Feedback inbox. One new table,
+and where it stands. Platform administrators read and answer it in Platform admin › Feedback inbox. One new table,
 `app_feedback` (migration …103). docs/feedback.md.
 
 ## App errors: hearing about failures (24 Dec 2026)
 
 Kunal asked what to fix before new features, and said to go ahead with error alerts. What breaks on the server is counted
-in `app_errors` (migration …107), listed for platform administrators in Settings › App errors, and emailed to them when it is
+in `app_errors` (migration …107), listed for platform administrators in Platform admin › App errors, and emailed to them when it is
 new once a mailbox is connected. Never who it happened to, or what they wrote. Checked by making a page and a request fail
 in a production build: both were recorded and emailed. Failed Contact and Kindle emails and background work that fails for
 good are caught too. docs/app-errors.md.
@@ -497,8 +498,8 @@ Send a test alert, on the same page, raises a made-up failure that goes the same
 
 ## Reports and privacy requests reach the administrators (24 Dec 2026)
 
-Both were saved and never seen. Settings › Reports lists what was reported with the item itself, and removes it, puts it back
-or settles the report; Settings › Privacy requests lists them by due date and answers them. Settings shows how many wait, and
+Both were saved and never seen. Platform admin › Reports lists what was reported with the item itself, and removes it, puts it back
+or settles the report; Platform admin › Privacy requests lists them by due date and answers them. Settings shows how many wait, and
 administrators are emailed when a mailbox is connected, daily once a privacy answer is due within a week. No migration.
 docs/moderation.md.
 
@@ -521,7 +522,7 @@ voice and video token is revoked. They can't walk back in: they have to ask agai
 answer; if the host declines, they can't ask that Huddle again (migration 108). `wasRemoved`, `cannotAskAgain` in `packages/creator-huddle/src/lifecycle.ts`.
 
 ## Test email (Kunal, 24 Dec 2026)
-Settings › Platform connections › Email has Send test email: it sends one message from the saved mailbox to an address the
+Platform admin › Platform connections › Email has Send test email: it sends one message from the saved mailbox to an address the
 administrator types, and names what to fix when the mail server refuses. docs/books.md › Send to Kindle.
 
 ## Trend Kit: scripts on a creator's own Anthropic key (24 Dec 2026)
@@ -548,7 +549,13 @@ licence. It says who, never what was written. On unless switched off, in Setting
 docs/people-emails.md.
 
 ## The app's Gemini keys in the admin pages (Kunal, 25 Dec 2026)
-A platform administrator sets the key CreativeMind runs on in Settings › Platform connections › Gemini, with an optional
+A platform administrator sets the key CreativeMind runs on in Platform admin › Platform connections › Gemini, with an optional
 separate key for pictures. Google checks a key before it is saved; it is kept in Vault and shown only as its last four
 characters. A saved key wins over the hosting environment's, everywhere the app uses its own AI
 (`apps/web/src/lib/platform-ai.ts`). Creators' own keys are unchanged. Migration 118.
+
+## Platform admin apart from Settings (Kunal, 25 Dec 2026)
+Everything that runs the app for everyone moved from Settings to its own page, `/admin`, for platform administrators only:
+Reports, Privacy requests, Feedback inbox, App errors, Platform connections, Careers and what's connected. Settings holds
+only the creator's own. AI Providers is now Your AI keys and no longer shows the app's own key or model beside theirs.
+Every admin page and handler checks for itself, with a test that fails when one doesn't. docs/platform-admin.md. No migration.

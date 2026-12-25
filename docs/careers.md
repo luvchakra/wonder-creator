@@ -25,8 +25,8 @@ our own website" › Careers page address); WonderJobs builds its email links fr
   `wonderjobs.ts` (`server-only`) wires it to the key and is all pages and routes import; the server-only boundary test
   keeps it out of client code.
 - Host fixed at `https://jobs.wonderapps.biz`; `WONDERJOBS_CAREERS_URL` overrides only for `https://*.wonderapps.biz`.
-- Key `wjcs_…`, sent only as `Authorization: Bearer` from the server. Saved by a **platform administrator** in **Settings
-  › Careers** (`/settings/careers`): stored in Supabase Vault (`careers_connection`, migration …096, service role only),
+- Key `wjcs_…`, sent only as `Authorization: Bearer` from the server. Saved by a **platform administrator** in **Platform admin
+  › Careers** (`/admin/careers`): stored in Supabase Vault (`careers_connection`, migration …096, service role only),
   shown back only as `wjcs_••••••••abcd`, every save and clear audited (`admin.careers_key_saved` /
   `admin.careers_key_cleared`, who and when, last four only). `WONDERJOBS_CAREERS_KEY` is the fallback when none is saved.
   **Test connection** reports Connected (with the job count), Wrong key (401) or Unavailable.

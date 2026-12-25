@@ -103,6 +103,7 @@ function nameOf(p: string): string | null {
     [/^\/video-books$/, "Teasers & videos"],
     [/^\/explore/, "Explore"],
     [/^\/settings/, "Settings"],
+    [/^\/admin/, "Platform admin"],
     [/^\/me/, "Me"],
   ];
   return rules.find(([re]) => re.test(path))?.[1] ?? null;

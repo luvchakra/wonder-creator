@@ -114,7 +114,7 @@ WONDERCREATOR_IMAGE_SECONDARY_PROVIDER=openai
 WONDERCREATOR_IMAGE_EDIT_MODEL=
 ```
 
-Since 25 Dec 2026 a platform administrator can set the key in Settings › Platform connections › Gemini instead; a saved key wins
+Since 25 Dec 2026 a platform administrator can set the key in Platform admin › Platform connections › Gemini instead; a saved key wins
 (`apps/web/src/lib/platform-ai.ts`).
 
 Never expose provider API keys to the browser.

@@ -40,7 +40,7 @@ describe("telling the administrators", () => {
     expect(sendMail).not.toHaveBeenCalled();
     await settle();
     expect(mail()).toMatchObject({ to: ["admin@example.com"], subject: "[Wonder Creator] New report: Hate" });
-    expect(mail().text).toContain("https://app.example.com/settings/reports");
+    expect(mail().text).toContain("https://app.example.com/admin/reports");
     expect(mail().text).not.toContain("vile");
   });
 

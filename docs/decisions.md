@@ -6,7 +6,7 @@
    as adapters of the same interface.
 2. **Provider chosen by environment.** `WONDERCREATOR_AI_PROVIDER` selects `gemini` (Generative Language REST API,
    default `gemini-3.8-flash`, thinking level per task, `responseJsonSchema` structured output) or `anthropic`
-   (default `claude-opus-5`); the key is `WONDERCREATOR_AI_API_KEY` and `WONDERCREATOR_AI_MODEL` overrides the model. Since 25 Dec 2026 a Gemini key saved in Settings › Platform connections wins over it.
+   (default `claude-opus-5`); the key is `WONDERCREATOR_AI_API_KEY` and `WONDERCREATOR_AI_MODEL` overrides the model. Since 25 Dec 2026 a Gemini key saved in Platform admin › Platform connections wins over it.
    Gemini is called over REST (no extra SDK), with the key in the `x-goog-api-key` header so it never appears in URLs.
 3. **Offline provider** for development/CI only (deterministic, labelled). Production without a key is "not connected".
 4. **LiveKit** as the first `RealtimeMediaProvider` adapter (SFU; no browser mesh).

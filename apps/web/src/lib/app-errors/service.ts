@@ -22,6 +22,11 @@ export async function appErrors(service: Db, fixed: boolean, limit = 50): Promis
   return data.map((r) => ({ id: r.id, event: r.event, route: r.route, detail: r.detail, ref: r.last_ref, seen: r.seen, firstSeenAt: r.first_seen_at, lastSeenAt: r.last_seen_at }));
 }
 
+export async function openErrorCount(service: Db): Promise<number> {
+  const { count } = await service.from("app_errors").select("id", { count: "exact", head: true }).is("resolved_at", null);
+  return count ?? 0;
+}
+
 export async function markFixed(service: Db, adminCreatorId: string, id: string): Promise<void> {
   const { data, error } = await service.rpc("app_error_resolve", { p_creator: adminCreatorId, p_id: id });
   if (error) throw fromDbError(error);

@@ -1,6 +1,6 @@
 "use client";
 import { Avatar, ContextStrip, KIT, KitArt, Logo, cn, Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "@wonder/ui";
-import { Brain, FolderKanban, LifeBuoy, LogOut, Megaphone, MessageSquareHeart, Wallet, NotebookPen, Send, Settings } from "lucide-react";
+import { Brain, FolderKanban, LifeBuoy, LogOut, Megaphone, MessageSquareHeart, ShieldCheck, Wallet, NotebookPen, Send, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -14,7 +14,7 @@ import { clearBookCache } from "@/lib/books/local-cache";
  * The top bar (UI redesign §6): logo, the Context Strip, search, messages, notifications and your account — nothing else. There is no module tab
  * bar and no bottom navigation: destinations and actions live in the corner Creative Palette.
  */
-export function AppNav({ me }: { me: { name: string; handle: string | null; avatarUrl: string | null } }) {
+export function AppNav({ me, admin }: { me: { name: string; handle: string | null; avatarUrl: string | null }; /** Shows the way to /admin; each page there checks for itself. */ admin: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -89,6 +89,11 @@ export function AppNav({ me }: { me: { name: string; handle: string | null; avat
                   <MenuItem onSelect={() => router.push("/settings")}>
                     <Settings className="size-4 text-ink-subtle" aria-hidden /> Settings
                   </MenuItem>
+                  {admin ? (
+                    <MenuItem onSelect={() => router.push("/admin")}>
+                      <ShieldCheck className="size-4 text-ink-subtle" aria-hidden /> Platform admin
+                    </MenuItem>
+                  ) : null}
                   <MenuItem onSelect={() => router.push("/help")}>
                     <LifeBuoy className="size-4 text-ink-subtle" aria-hidden /> Get help
                   </MenuItem>
