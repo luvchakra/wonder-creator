@@ -161,11 +161,11 @@ export function MenuLabel({ children }: { children: React.ReactNode }) {
 export function MenuSeparator() {
   return <M.Separator className="my-1 h-px bg-border-soft" />;
 }
-export function MenuItem({ children, onSelect, destructive }: { children: React.ReactNode; onSelect?: () => void; destructive?: boolean }) {
+export function MenuItem({ children, onSelect, destructive, className }: { children: React.ReactNode; onSelect?: () => void; destructive?: boolean; className?: string }) {
   return (
     <M.Item
       onSelect={onSelect}
-      className={cn("flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl px-3 text-sm outline-none data-[highlighted]:bg-surface-muted", destructive ? "text-danger" : "text-ink")}
+      className={cn("flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl px-3 text-sm outline-none data-[highlighted]:bg-surface-muted", destructive ? "text-danger" : "text-ink", className)}
     >
       {children}
     </M.Item>

@@ -1,7 +1,9 @@
+import { notFound } from "next/navigation";
 import { KIT, PageTitle } from "@wonder/ui";
 import { BackLink } from "@/components/back-link";
 import { PaletteScope } from "@/components/creative-palette";
 import { FeedbackView } from "@/components/feedback/feedback-view";
+import { flagOn } from "@/lib/features";
 import { feedbackPage } from "@/lib/feedback/options";
 import { myFeedback } from "@/lib/feedback/service";
 import { requireSession } from "@/lib/session";
@@ -11,6 +13,7 @@ export const metadata = { title: "Give feedback" };
 /** A creator's feedback on Wonder Creator itself, and what they've sent before (docs/feedback.md). */
 export default async function FeedbackPage({ searchParams }: { searchParams: Promise<{ from?: string | string[] }> }) {
   const { db, creator } = await requireSession();
+  if (!(await flagOn("feedback_enabled"))) notFound();
   const [{ from }, sent] = await Promise.all([searchParams, myFeedback(db, creator.id)]);
   return (
     <>
