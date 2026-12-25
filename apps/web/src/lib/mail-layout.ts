@@ -3,7 +3,7 @@ import { EMAIL_LOGO } from "@wonder/ui/email-logo";
 /**
  * The one look every Wonder Creator email has (docs/emails.md): the logo, a title, a few lines and at most one button, with
  * the same words as plain text beside it. Kept small and honest on purpose, because that is also what keeps an email out of
- * spam: no hidden text, one small picture from our own address, and links that go where they say.
+ * spam: no hidden text, nothing loaded from the web (so no mail app asks "show images?"), and links that go where they say.
  */
 export interface MailBody {
   title: string;
@@ -37,9 +37,19 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const multiline = (s: string) => esc(s).replace(/\r?\n/g, "<br>");
 const sentence = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`);
 
-/** `origin` is the app's own address, or "" when it isn't known: then there is no picture and nothing to press. */
-export function mailLayout(body: MailBody, origin: string): { text: string; html: string } {
-  return { text: asText(body, origin), html: asHtml(body, origin) };
+const LOGO_ID = "logo@wondercreator";
+/** The logo travels inside the email. It has no file name, so mail apps don't list it as an attached file. */
+const LOGO = { cid: LOGO_ID, content: Buffer.from(EMAIL_LOGO.png, "base64"), contentType: "image/png", contentDisposition: "inline" as const, filename: false as const };
+
+/** What to send. `origin` is the app's own address, or "" when it isn't known: then there is nothing to press. */
+export function mailLayout(body: MailBody, origin: string) {
+  const logo = `<img src="cid:${LOGO_ID}" width="${EMAIL_LOGO.width}" height="${EMAIL_LOGO.height}" alt="Wonder Creator" style="display:block;border:0;font-family:${SERIF};font-size:22px;color:${INK}">`;
+  return { text: asText(body, origin), html: asHtml(body, origin, logo), attachments: [LOGO] };
+}
+
+/** The HTML alone, for Supabase, which can't put a picture inside an email: the name in words takes the logo's place. */
+export function mailTemplate(body: MailBody, origin: string): string {
+  return asHtml(body, origin, `<span style="font-family:${SERIF};font-size:24px;line-height:32px;font-weight:600;color:${VIOLET}">Wonder Creator</span>`);
 }
 
 function asText(b: MailBody, origin: string): string {
@@ -51,14 +61,11 @@ function asText(b: MailBody, origin: string): string {
     .join("\n\n");
 }
 
-function asHtml(b: MailBody, origin: string): string {
+function asHtml(b: MailBody, origin: string, logo: string): string {
   const facts = (b.facts ?? []).filter((f) => f !== null);
   const p = (inner: string, style = `font-size:16px;line-height:25px;color:${BODY}`) => `<p style="margin:0 0 16px;font-family:${SANS};${style}">${inner}</p>`;
   const a = (l: { label: string; path: string }) => `<a href="${esc(origin + l.path)}" style="color:${VIOLET};text-decoration:underline">${esc(l.label)}</a>`;
   const small = `font-size:13px;line-height:20px;color:${QUIET}`;
-  const logo = origin
-    ? `<img src="${esc(origin + EMAIL_LOGO.src)}" width="${EMAIL_LOGO.width}" height="${EMAIL_LOGO.height}" alt="Wonder Creator" style="display:block;border:0;font-family:${SERIF};font-size:22px;color:${INK}">`
-    : `<span style="font-family:${SERIF};font-size:22px;color:${INK}">Wonder Creator</span>`;
   const parts = [
     `<h1 style="margin:0 0 16px;font-family:${SERIF};font-size:26px;line-height:34px;font-weight:600;color:${INK}">${esc(b.title)}</h1>`,
     b.code && `<p style="margin:0 0 16px;padding:14px 18px;background-color:${CREAM};border:1px solid ${LINE};border-radius:12px;font-family:${SANS};font-size:30px;line-height:38px;font-weight:600;letter-spacing:6px;color:${INK}">${esc(b.code)}</p>`,
