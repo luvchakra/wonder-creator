@@ -330,6 +330,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Email library update (nodemailer 10.6.11) | Done | 25 Dec 2026. Closes three moderate address-parsing advisories (fixed from 10.1.4). Every kind of email, and a 6 MB book to a Kindle in each format, went to a local mail server from the old and new versions: identical |
 | Sign out always in reach, and tested | Done | 25 Dec 2026. On short screens (a phone on its side, a small phone) the account menu ran past the bottom edge and Sign out couldn't be reached; every menu now scrolls and Sign out stays in view. Signing out offline says you're still signed in. Tests: `e2e/sign-out.spec.ts`, `e2e/account-security.spec.ts` |
 | Dictation mic in every big text box | Done | 25 Dec 2026. The shared text box carries the mic, so every big box has it: forms, notes, comments, replies, the Creative Studio editor. Words go in at the cursor; typing or leaving the box stops it. Uses the browser's own speech-to-text, and says so where there is none. Not yet tried with a real voice on a phone. `docs/home-quick-capture.md`. Tests: `e2e/dictation.spec.ts` |
+| Scrapbook for writers | Done | 25 Dec 2026. Words first on a page that grows, a draft kept on the device, a Mine tab, and Keep writing into a private Writing. The tabs now change the posts (before, People you follow kept showing everyone’s until a reload). `e2e/scrapbook.spec.ts` |
 | My captures as a list or a grid | Done | 25 Dec 2026. One button at the end of the filters; remembered on the device. `docs/home-quick-capture.md`. Test: `e2e/home-capture.spec.ts` |
 | Quick note: full screen on larger screens | Done | 25 Dec 2026. A Full screen button beside Close makes the note fill the window, and back (Escape too); phones already open it full screen. Test: `e2e/home-capture.spec.ts` |
 
@@ -587,3 +588,9 @@ length is missing), and a topic anyone searched in the last 24 hours uses none. 
 YouTube's video details are deleted from a topic after 30 calendar days (first on 11 January 2027); scripts, captions,
 thumbnails and everything a creator made stay. Results show YouTube's icon and are ordered by its own view count. A saved
 YouTube video plays in the app only when YouTube says it isn't made for children; otherwise it opens on YouTube. Migration 121.
+
+## Scrapbook for writers (Kunal, 25 Dec 2026)
+The box is a sheet to write on: nothing to choose before the first word, larger type, and it grows with the text. Who will see
+it is said beside Share; kind, audience and replies open from there. An unfinished draft is kept on the device (per creator)
+until shared. A Mine tab shows only your own. Long posts show their opening with Read on. Keep writing, on your own posts,
+starts a private Writing with those words. No migration.
