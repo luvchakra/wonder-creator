@@ -67,12 +67,13 @@ export const HELP_SECTIONS: HelpSection[] = [
         slug: "signing-in",
         title: "Signing in and account security",
         summary: "Email and password, Google where it’s offered, and an extra code if you’ve turned on two-step verification.",
-        keywords: ["sign in", "log in", "login", "password", "forgot", "reset", "google", "two-step", "2fa", "authenticator", "code", "security", "change password"],
+        keywords: ["sign in", "log in", "login", "password", "forgot", "reset", "google", "two-step", "2fa", "authenticator", "code", "security", "change password", "change email", "new email", "email address"],
         steps: [
           "Sign in with your email and password. Where it’s switched on, Continue with Google also appears on the sign-in and sign-up pages.",
           "If you’ve turned on two-step verification, you’re asked for the 6-digit code from your authenticator app right after your password.",
           "Forgot your password? Choose Forgot your password? on the sign-in page and follow the link in the email. It works once, for an hour, in any browser.",
           "To change your password or turn two-step verification on or off, go to Settings, then Privacy & Security. Changing your password asks for your current one. If you joined with Google, choose Set a password there to add one.",
+          "To change the email you sign in with, go to Settings, then Privacy & Security, and choose Change email. We check it’s you, then send a link to your old address and your new one. Open both within an hour. Until then, nothing changes. If you use Continue with Google, you still sign in with the same Google account.",
         ],
         notes: [
           "Turning two-step verification off needs a verified session, so you’ll be asked for a code first.",

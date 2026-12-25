@@ -98,6 +98,58 @@ test.describe("sign-up and password reset emails", () => {
     await page.waitForURL(/\/(onboarding|consent)/);
   });
 
+  test("the sign-in email changes once it's you, and the links are opened", async ({ page, creator, openContext, consoleGuard }) => {
+    consoleGuard.allow(/\/api\/v1\/account\/email/); // asked for the password, and a taken address, on purpose
+    const next = `e2e-${uid()}@example.com`;
+    const taken = await createAuthUser("Already Here");
+    await page.goto("/settings?section=privacy");
+    const panel = page.getByRole("region", { name: "Sign-in & security" });
+    const confirm = page.getByRole("dialog", { name: "Confirm it's you" });
+    const ask = async (email: string) => {
+      await panel.getByLabel("New email").fill(email);
+      await panel.getByRole("button", { name: "Send links" }).click();
+    };
+    await panel.getByRole("button", { name: "Change email" }).click();
+    await ask(creator.email);
+    await expect(panel.getByText("already your sign-in email")).toBeVisible();
+    await ask(taken.email);
+    await confirm.getByLabel("Password").fill("not-my-password-1");
+    await confirm.getByRole("button", { name: "Confirm" }).click();
+    await expect(confirm.getByText("That password isn't right.")).toBeVisible();
+    await confirm.getByLabel("Password").fill(creator.password);
+    await confirm.getByRole("button", { name: "Confirm" }).click();
+    await expect(panel.getByText("That address can't be used")).toBeVisible();
+    await ask(next);
+    await confirm.getByLabel("Password").fill(creator.password);
+    await confirm.getByRole("button", { name: "Confirm" }).click();
+    await expect(panel.getByRole("status")).toContainText(`Waiting for you to confirm ${next}`);
+
+    const phone = (await openContext("phone")).page;
+    const old = await linkFromEmail(creator.email, "Confirm your new sign-in email");
+    const fresh = await linkFromEmail(next, "Confirm your new sign-in email");
+    expect(old).not.toBe(fresh);
+    await phone.goto(old);
+    await phone.getByRole("button", { name: "Confirm this address" }).click();
+    // The live project needs both links. The local stack confirms addresses by itself, so there the first one is enough.
+    const halfway = phone.getByRole("heading", { name: "One more to go" });
+    await expect(halfway.or(phone.getByText(next).first())).toBeVisible();
+    if (await halfway.isVisible()) {
+      await phone.goto(fresh);
+      await phone.getByRole("button", { name: "Confirm this address" }).click();
+    }
+    await phone.waitForURL(/\/settings/);
+    await expect(phone.getByRole("region", { name: "Sign-in & security" }).getByText(next, { exact: true })).toBeVisible();
+    await expect(phone.getByText("Waiting for you to confirm")).toHaveCount(0);
+    await signInViaUi((await openContext("new address")).page, { email: next, password: creator.password }, /^\/$/);
+  });
+
+  test("the first of the two links says there's one more", async ({ page }) => {
+    await page.route("**/auth/v1/verify**", (route) => route.fulfill({ json: { code: "200", msg: "Confirmation link accepted. Please proceed to confirm link sent to the other email" }, headers: { "access-control-allow-origin": "*" } }));
+    await page.goto("/auth/confirm?token_hash=anything&type=email_change");
+    await page.getByRole("button", { name: "Confirm this address" }).click();
+    await expect(page.getByRole("heading", { name: "One more to go" })).toBeVisible();
+  });
+
   test("a link with nothing in it says so", async ({ page }) => {
     await page.goto("/auth/confirm");
     await expect(page.getByRole("main").getByRole("alert")).toContainText("expired or was already used");

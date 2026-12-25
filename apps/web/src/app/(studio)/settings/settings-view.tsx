@@ -38,6 +38,7 @@ const toggle = (list: string[], v: string, max = 12) => (list.includes(v) ? list
 type Props = {
   section: string;
   email: string;
+  pendingEmail: string | null;
   /** False for someone who joined with Google and never set one. */
   hasPassword: boolean;
   avatarUrl: string | null;
@@ -513,7 +514,7 @@ function AutonomySection({ autonomy }: Props) {
   );
 }
 
-function PrivacySection({ profile, blocked, readiness, email, hasPassword }: Props) {
+function PrivacySection({ profile, blocked, readiness, email, pendingEmail, hasPassword }: Props) {
   const [visibility, setVisibility] = useState(profile.visibility);
   const { busy, save, status } = useSaver();
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -521,7 +522,7 @@ function PrivacySection({ profile, blocked, readiness, email, hasPassword }: Pro
     <div className="space-y-4">
       <h2 className="text-base font-semibold text-ink">Privacy & Security</h2>
       <p className="text-[13px] text-ink-muted">You own your materials and Creations. They&apos;re private unless you share them, and CreativeMind works only on what you choose.</p>
-      <SecurityPanel email={email ?? null} hasPassword={hasPassword} />
+      <SecurityPanel email={email ?? null} pendingEmail={pendingEmail} hasPassword={hasPassword} />
       <fieldset>
         <legend className="text-sm font-medium text-ink">Profile visibility</legend>
         <div className="mt-1.5 divide-y divide-border-soft rounded-xl border border-border-soft">

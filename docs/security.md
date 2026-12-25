@@ -43,8 +43,10 @@
   The auth server's own "require current password" setting is on in the hosted project as a second layer; alone it lets
   through anyone without a password and any session opened from an emailed link, however old. Setting a password
   through the auth admin API is refused too: call `account_allow_password_change` with the service key first.
-- **Step-up** (`apps/web/src/lib/step-up.ts`) for account deletion, ownership transfer, commercial licences, password
-  change and refunds: the password again. Someone who joined with Google has none (`account_has_password`), so the server
+- **Changing the sign-in email**: step-up, then a link to the old address and the new one, and both must be opened
+  (`docs/sign-in-emails.md`). A session alone, or the auth server called directly, can't move an account to another inbox.
+- **Step-up** (`apps/web/src/lib/step-up.ts`) for account deletion, ownership transfer, commercial licences, password and
+  sign-in email changes, and refunds: the password again. Someone who joined with Google has none (`account_has_password`), so the server
   emails a 6-digit code to their sign-in address from the connected mailbox (Settings › Platform connections). A code is
   for one person and one action, once, for 10 minutes, with 5 tries; at most 10 an hour. Only a keyed hash is kept
   (`step_up_codes`, server only). Anyone who has a password is always asked for that instead. Without a mailbox the answer
