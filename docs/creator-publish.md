@@ -124,3 +124,19 @@ revision. So every label asks `creation_publications` (the same rule as `public_
 * No live page (never published, private, taken down): its own status. "Public" needs finished work.
 * Someone else on the piece is told of a public page, never of a link-only one.
 * Publishing again without naming a visibility keeps the one it has.
+
+## When a handle changes (25 Dec 2026)
+
+Links outlive names. `creator_past_handles` (migration 112) keeps each handle a creator gives up:
+
+- **Old links work.** `/p/<old>`, its works, DejaVus and share pictures, and `/creators/<old>` in the app, find the same
+  creator and redirect to the current handle. The redirect is temporary (307), because a creator can take a handle back and
+  a remembered permanent one would loop. A page that isn't public stays not found, so an old link says nothing about a
+  hidden creator's new name.
+- **Nobody else can take it.** Otherwise a link someone shared could open a stranger's page. It reads as taken, for as long
+  as the account exists. Deleting the account frees it, as it frees the current handle.
+- **The former owner can take it back** at any time.
+- **Ten are kept**, latest first, so one account can't collect names; the eleventh change frees the oldest.
+- The `creators` trigger holds the rule for every writer, and locks both names so a claim racing a change is refused.
+- Handles given up before this shipped were not recorded, so those old links can't be mended.
+- Inviting or sharing by @handle takes the current one only.

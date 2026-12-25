@@ -61,6 +61,7 @@ export async function myPrivacyRequests(db: Db) {
  * table with a `creator_id` column is either here or in EXPORT_EXCLUDED with a reason, so new tables can't be missed.
  */
 export const EXPORT_TABLES = [
+  "creator_past_handles",
   "creators", "creator_disciplines", "creator_skills", "creator_languages", "creator_interests", "creator_voice_profiles", "creator_boundaries",
   "creator_autonomy_policies", "creator_open_to", "creator_pages", "creator_visits", "creator_album_photos", "creator_books", "creator_kindle_settings", "brand_profiles", "collaboration_profiles", "collaborator_shortlist",
   "consent_records", "privacy_requests",

@@ -7,7 +7,7 @@ import { PROFILE_SHELVES, type ProfileShelf } from "@wonder/creator-studio/types
 import { Avatar, BACKGROUNDS, BrandBackground, chipBase, cn } from "@wonder/ui";
 import { Briefcase, Globe2, MapPin, PenLine, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { PaletteScope } from "@/components/creative-palette";
 import { ShareProfile } from "@/components/profile/client";
@@ -56,6 +56,7 @@ export default async function CreatorProfilePage({ params, searchParams }: { par
   const profile = await getCreatorByHandle(db, handle); // RLS decides whether this profile is visible
   if (!profile) notFound();
   const c = profile.creator;
+  if (c.handle && c.handle !== handle.toLowerCase()) redirect(`/creators/${c.handle}${sp.tab ? `?tab=${tab}` : ""}`); // a handle they gave up
   const isMe = c.id === me.id;
   const base = `/creators/${c.handle}`;
   const name = c.display_name || c.handle || "Creator";

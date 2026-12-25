@@ -1,7 +1,7 @@
 import { followList, getCreatorByHandle } from "@wonder/creator-identity";
 import { Avatar, BACKGROUNDS, BrandBackground } from "@wonder/ui";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PaletteScope } from "@/components/creative-palette";
 import { avatarUrls } from "@/lib/avatars";
 import { requireSession } from "@/lib/session";
@@ -15,6 +15,7 @@ export async function FollowListPage({ handle, kind, before }: { handle: string;
   const profile = await getCreatorByHandle(db, handle);
   if (!profile) notFound();
   const c = profile.creator;
+  if (c.handle && c.handle !== handle.toLowerCase()) redirect(`/creators/${c.handle}/${kind}`); // a handle they gave up
   const { people, nextBefore } = await followList(db, c.id, kind, { before: before && !Number.isNaN(Date.parse(before)) ? before : null });
   const avatars = await avatarUrls(db, people.map((p) => p.id));
   const name = c.display_name || c.handle || "Creator";

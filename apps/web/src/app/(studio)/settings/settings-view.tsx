@@ -254,7 +254,7 @@ function ProfileSection({ profile, avatarUrl, email }: Props) {
         <Field label="Name" htmlFor="s-name">
           <Input id="s-name" value={p.displayName} onChange={(e) => setP({ ...p, displayName: e.target.value })} maxLength={80} />
         </Field>
-        <Field label="Handle" htmlFor="s-handle">
+        <Field label="Handle" htmlFor="s-handle" hint={profile.handle && p.handle !== profile.handle ? `Links with @${profile.handle} will still open your pages, and nobody else can take it.` : undefined}>
           <Input id="s-handle" value={p.handle} onChange={(e) => setP({ ...p, handle: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "") })} maxLength={30} />
         </Field>
         <Field label="Short description" htmlFor="s-bio" className="sm:col-span-2" counter={`${p.bio.length}/300`}>
