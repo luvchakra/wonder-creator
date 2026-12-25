@@ -199,6 +199,14 @@ export async function plantStepUpCode(userId: string, action: string, code: stri
   if (!res.ok || (await res.json()) !== true) throw new Error("plantStepUpCode failed");
 }
 
+/** The "turn them off" link an email to this person carries (lib/people-mail.ts › turnOffToken), as a path. */
+export async function turnOffEmailLink(userId: string, kind: "messages" | "invitations"): Promise<string> {
+  const headers = { apikey: SUPABASE_SECRET, authorization: `Bearer ${SUPABASE_SECRET}` };
+  const [creator] = (await (await fetch(`${SUPABASE_URL}/rest/v1/creators?select=id&user_id=eq.${userId}`, { headers })).json()) as Array<{ id: string }>;
+  const token = createHmac("sha256", SUPABASE_SECRET).update(`people-mail-off:${creator!.id}:${kind}`).digest("base64url");
+  return `/email-off?${new URLSearchParams({ c: creator!.id, k: kind, t: token })}`;
+}
+
 /** Sign in through the real sign-in form and wait until the app is loaded. */
 export async function signInViaUi(page: Page, c: { email: string; password: string }, expectPath: RegExp = /\/(onboarding)?$/) {
   await page.goto("/sign-in");

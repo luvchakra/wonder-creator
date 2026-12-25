@@ -9,6 +9,7 @@ import { runSyncJobs } from "@wonder/creator-sources/server";
 import { connectors } from "@/lib/sources";
 import { purgeAppErrors } from "@/lib/app-errors/service";
 import { cronAuthorized } from "@/lib/cron-auth";
+import { purgeEmailNotices } from "@/lib/people-mail";
 import { remindOfDueRequests } from "@/lib/privacy-requests/service";
 import { serviceClient } from "@/lib/supabase/service";
 import { trendDeps } from "@/lib/trends";
@@ -86,6 +87,7 @@ async function run(req: NextRequest) {
   });
   // Storage limitation (GDPR Art. 5(1)(e); DPDP §8(7)): purge what has outlived its purpose — docs/compliance/privacy.md.
   await purgeAppErrors(service);
+  await purgeEmailNotices(service);
   const retention = await service.rpc("run_retention");
   if (retention.error) log("error", "jobs.retention_failed", { error: retention.error.message.slice(0, 200) });
   // The promised 30 days: administrators hear of privacy requests due within a week or late.

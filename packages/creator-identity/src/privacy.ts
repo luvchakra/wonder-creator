@@ -81,7 +81,7 @@ export const EXPORT_TABLES = [
   "source_connections", "source_sync_cursors", "source_sync_jobs", "source_context_records", "context_candidates",
   "trend_runs", "trend_outputs", "trend_thumbnails",
   "video_books", "video_book_items", "video_book_media",
-  "app_feedback",
+  "app_feedback", "email_preferences",
 ] as const;
 
 /** Tables with a creator_id that aren't exported, and why. */
@@ -89,6 +89,7 @@ export const EXPORT_EXCLUDED: Record<string, string> = {
   search_embeddings: "Derived numeric vectors of content already in the export; regenerated from it.",
   creator_ai_keys: "Holds only a reference to an encrypted vault secret (the key itself is never readable back).",
   domain_events: "Internal system events; the creator's own actions are in audit_logs.",
+  email_notices: "Which item each email was about, only to stop repeats; no address or words, purged after 30 days.",
   jobs: "Transient processing queue entries, purged after 30 days.",
   platform_moderators: "Operator appointment; not the creator's personal data.",
   reconciliation_exceptions: "Operator control evidence about payment records; the records themselves are exported.",

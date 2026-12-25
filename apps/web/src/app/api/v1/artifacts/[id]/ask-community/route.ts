@@ -3,6 +3,7 @@ import { createConversation } from "@wonder/creator-community";
 import { z } from "zod";
 import { checkBudget, readJson, withApi } from "@/lib/api";
 import { assertUuid } from "@/lib/studio";
+import { emailConversationInvites } from "@/lib/people-mail";
 import { track } from "@/lib/telemetry";
 
 const schema = z.object({
@@ -41,6 +42,7 @@ export const POST = withApi<{ id: string }>(
       fragment: b.fragment,
       invite,
     });
+    emailConversationInvites(creatorId, conversation.id, invite);
     track(db, "ask_community_sent", creatorId);
     return { conversation };
   },

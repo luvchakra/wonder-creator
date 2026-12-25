@@ -1,10 +1,14 @@
 import { addCollaborator, removeCollaborator, updateCollaborator } from "@wonder/creator-studio";
 import { z } from "zod";
 import { readJson, requireUuid, withApi } from "@/lib/api";
+import { emailPeople } from "@/lib/people-mail";
 
 /** Add a collaborator ({ creatorId, role, access: comment | propose | edit }). The owner only. */
 export const POST = withApi<{ id: string }>(async ({ db, creatorId, req }, { id }) => {
-  await addCollaborator(db, creatorId, requireUuid(id, "Creation"), await readJson(req));
+  const creation = requireUuid(id, "Creation");
+  const body = await readJson(req);
+  await addCollaborator(db, creatorId, creation, body);
+  emailPeople({ to: [(body as { creatorId: string }).creatorId], from: creatorId, kind: "invitations", subject: `collaborator:${creation}`, did: "added you to a Creation", open: "Open it", path: `/creations/${creation}/collaborate` });
   return { ok: true };
 });
 

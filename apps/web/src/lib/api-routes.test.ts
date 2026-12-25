@@ -31,6 +31,7 @@ describe("API routes", () => {
       "v1/careers/status",
       "v1/contact",
       "v1/context-line",
+      "v1/email-preferences/off",
       "v1/payments/webhooks/razorpay",
       "v1/payments/webhooks/stripe",
       "v1/public/events",

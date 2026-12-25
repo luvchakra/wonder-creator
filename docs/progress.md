@@ -45,7 +45,7 @@ the gap listed) · **In progress** (being built, or waiting to merge) · **Not s
 ## Known follow-ups
 - Hostile tests across the whole app (23 Dec 2026, `docs/testing.md` › Hostile tests). Fixed with them: signed-out visitors could remove community replies; a refund confirmed before our request returned was recorded twice; reply counts fell short under load; 326 routes answered 500 to an unreadable `Origin`. Left as is: the same memory saved twice at the same instant is kept twice.
 - Gaps found on 24 Dec 2026 are listed as **Open** in the rows they belong to, which are Partial until fixed. Found the
-  same day, never promised by an item and so not counted: no email or push for messages, invitations and requests; no way
+  same day, never promised by an item and so not counted: no push notifications (email came on 25 Dec 2026); no way
   to change the sign-in email.
 - Optional providers stay off until configured: LiveKit (Huddle voice/video) and the malware
   hash-reputation check.
@@ -315,6 +315,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Reports and privacy requests reach the administrators | Done | 24 Dec 2026 |
 | Long recordings and large photos save | Done | 24 Dec 2026. A recording that didn't save waits on Home until it does |
 | Deleting something a published page shows | Done | 24 Dec 2026, migration 111. The creator chooses: keep it on the page, or take it off the page too. Since 25 Dec 2026, taking it off also clears it from the Carousel's own slides, so updating the page can't bring it back |
+| Emails about messages, invitations and licence requests | Done | 25 Dec 2026, migration 115. Two switches in Settings, and a link in each email. Not yet seen to arrive on live. `docs/people-emails.md` |
 | Privacy notice and terms for launch | Done | 25 Dec 2026. Privacy notice and Terms rewritten; they say WonderApps, based in India. Registered name, Grievance Officer and a lawyer's review stay open under C-2 |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)
@@ -535,3 +536,8 @@ private. It sits under Created, not In Progress, in Materials. Migration 109 (`c
 docs/creator-publish.md › What a Creation is called.
 The 25 Dec nightly failed on this: the navbar line now also says Published, so `writing-page.spec.ts` matched two lines. The
 test now finds the link's line by its address.
+
+## Emails about messages and invitations (Kunal, 25 Dec 2026)
+Someone who isn't in the app now hears by email that a person wrote to them, invited them, or asked for or answered a
+licence. It says who, never what was written. On unless switched off, in Settings or from the email. Migration 115.
+docs/people-emails.md.
