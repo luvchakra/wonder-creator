@@ -17,6 +17,10 @@ describe("the test email", () => {
       expect(sink.seen.rcpt).toHaveLength(1);
       expect(sink.seen.rcpt[0]).toContain("<admin@example.com>");
       expect(sink.seen.data).toMatch(/^Subject: Wonder Creator test email$/m);
+      // The shared look, with the same words as plain text for mail apps (and spam filters) that want them.
+      expect(sink.seen.data).toContain("Content-Type: multipart/alternative");
+      expect(sink.seen.data).toMatch(/^Your mailbox is working\.$/m);
+      expect(sink.seen.data).toContain("<h1");
     } finally {
       sink.close();
     }

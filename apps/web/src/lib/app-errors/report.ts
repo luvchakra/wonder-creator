@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { isDomainError, log } from "@wonder/core";
 import { after } from "next/server";
-import { alertRecipients, alertsByEmail, sendAppMail, whereTo } from "../admin-mail";
+import { alertRecipients, alertsByEmail, FOR_ADMINS, sendAppMail } from "../admin-mail";
 import { platformEnv } from "../platform-connections";
 import { serviceClient, serviceConfigured } from "../supabase/service";
 import { failureOf, failureTitle, pageRoute, type AppFailure } from "./describe";
@@ -20,17 +20,13 @@ export async function mailAlert(f: AppFailure, seen: number, env: Record<string,
     env,
     alertRecipients(env),
     `${title}${f.route ? `: ${f.route}` : ""}`,
-    [
-      `${title}.`,
-      "",
-      f.route ? `Where: ${f.route}` : null,
-      f.detail ? `What it said: ${f.detail}` : null,
-      `Times seen: ${seen}`,
-      f.ref ? `Reference for the server log: ${f.ref}` : null,
-      "",
-      whereTo(env, "See it and mark it fixed in Platform admin › App errors", "/admin/errors"),
-      "You get one email when something new breaks, then at most one a day while it goes on.",
-    ],
+    {
+      title,
+      facts: [f.route ? ["Where", f.route] : null, f.detail ? ["What it said", f.detail] : null, ["Times seen", String(seen)], f.ref ? ["Reference for the server log", f.ref] : null],
+      action: { label: "Open Platform admin › App errors", path: "/admin/errors" },
+      note: "You get one email when something new breaks, then at most one a day while it goes on.",
+      footer: FOR_ADMINS,
+    },
     (error) => log("warn", "app_errors.mail_failed", { error }),
   );
 }

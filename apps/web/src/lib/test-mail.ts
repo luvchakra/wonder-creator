@@ -1,6 +1,7 @@
 import "server-only";
 import { log } from "@wonder/core";
-import { smtpConfig, smtpTransport } from "./contact-mail";
+import { appOrigin, smtpConfig, smtpTransport } from "./contact-mail";
+import { mailLayout } from "./mail-layout";
 
 /**
  * "Send test email" in Platform admin › Platform connections › Email: one short message from the saved mailbox, so an
@@ -32,7 +33,15 @@ export async function sendTestEmail(to: string, env: Env = process.env): Promise
       from: smtp.from,
       to: { name: "", address: to },
       subject: "Wonder Creator test email",
-      text: "This is a test from Wonder Creator (Platform admin › Platform connections › Email). If you're reading it, the mailbox can send.",
+      ...mailLayout(
+        {
+          title: "Your mailbox is working",
+          lines: ["This is a test from Wonder Creator. If you’re reading it, the mailbox you saved can send email.", "Messages, invitations and confirmation codes go out from the same mailbox and look like this one."],
+          action: { label: "Open Platform connections", path: "/admin/connections" },
+          footer: { text: "Someone pressed Send test email in Platform admin and typed this address." },
+        },
+        appOrigin(env),
+      ),
     });
     return { sent: true, message: `Sent to ${to} from ${smtp.user}. If it isn't there in a few minutes, look in spam.` };
   } catch (e) {

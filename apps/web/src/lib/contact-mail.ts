@@ -1,6 +1,7 @@
 import "server-only";
 import { log } from "@wonder/core";
 import nodemailer from "nodemailer";
+import { mailLayout } from "./mail-layout";
 
 /**
  * Tells the team when someone sends a message from /contact (owner, 8 Oct 2026: "implement similar to WonderJobs").
@@ -60,6 +61,11 @@ export function smtpConfig(env: Env = process.env): SmtpConfig | null {
   return { host, port, user, pass, from: env.CONTACT_FROM_EMAIL?.trim() || `Wonder Creator <${user}>` };
 }
 
+/** The app's own address for a link in an email, or "" when it isn't known. */
+export function appOrigin(env: Env): string {
+  return env.WONDERCREATOR_APP_ORIGIN || (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
+}
+
 export interface MailResult {
   attempted: boolean;
   sent: boolean;
@@ -110,7 +116,15 @@ export async function mailContactMessage(m: ContactMessage, env: Env = process.e
       replyTo: m.email,
       // One line each: a name or address can't add headers.
       subject: `[Wonder Creator contact] ${oneLine(m.topic)} — ${oneLine(m.name)}`.slice(0, 200),
-      text: `${oneLine(m.name)} <${m.email}> wrote via ${oneLine(m.page ?? "") || "the Contact page"} (topic: ${oneLine(m.topic)}):\n\n${m.message}\n\nReply to this email to answer ${m.email}.`,
+      ...mailLayout(
+        {
+          title: "A message from the Contact page",
+          facts: [["From", `${oneLine(m.name)} <${m.email}>`], ["Topic", oneLine(m.topic)], m.page ? ["Sent from", oneLine(m.page)] : null],
+          quote: m.message,
+          note: `Reply to this email to answer ${m.email}.`,
+        },
+        appOrigin(env),
+      ),
     });
     return { attempted: true, sent: true, recipients };
   } catch (e) {
