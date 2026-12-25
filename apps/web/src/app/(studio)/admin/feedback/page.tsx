@@ -41,7 +41,7 @@ export default async function FeedbackInboxPage({ searchParams }: { searchParams
   return (
     <>
       <PaletteScope context={{ page: "settings", strip: { label: "Feedback inbox" } }} />
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-3xl lg:max-w-none">
         <BackLink home="/admin" homeLabel="Platform admin" />
         <PageTitle title="Feedback inbox" subtitle="What creators say about Wonder Creator. They see the status you set." className="mb-2 sm:mb-3" />
         <Filters label="Status" value={q.status} to={(status) => href({ kind: q.kind, status })} options={[{ value: null, label: "Any status" }, ...FEEDBACK_STATUSES.map((s) => ({ value: s, label: FEEDBACK_STATUS_LABEL[s] }))]} />

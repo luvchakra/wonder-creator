@@ -58,7 +58,7 @@ export function RunView({ initial, providerLive }: { initial: RunProgress; provi
   const backToTalk = p.run.conversationId ? `/create?c=${p.run.conversationId}` : "/create";
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl lg:max-w-none">
       <BackLink home={backToTalk} homeLabel="the conversation" />
       <header className="mt-3">
         <p className="text-sm text-ink-subtle" role="status">

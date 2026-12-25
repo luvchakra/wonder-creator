@@ -114,7 +114,7 @@ export function TrendRun({ initial, connected, writer }: { initial: TrendRunView
   const readyCount = reelsLeft.filter((o) => o.renderStatus === "ready" || o.renderStatus === "removed").length;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 pb-10">
+    <div className="mx-auto max-w-3xl lg:max-w-none space-y-5 pb-10">
       <BackLink home="/trends" homeLabel="From what's trending" />
       <header>
         <h1 className="font-display text-[26px] leading-tight text-ink sm:text-[34px]">{run.topic}</h1>

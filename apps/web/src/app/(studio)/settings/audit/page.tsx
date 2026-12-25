@@ -20,7 +20,7 @@ export default async function AuditPage() {
   return (
     <>
       <PaletteScope context={{ page: "settings", strip: { label: "Activity" } }} />
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-3xl lg:max-w-none">
         <BackLink home="/settings?section=privacy" homeLabel="Privacy & Security" />
         <PageTitle title="Security & activity" subtitle="What happened on your account, in plain words. Only you can see this." />
         <AuditView

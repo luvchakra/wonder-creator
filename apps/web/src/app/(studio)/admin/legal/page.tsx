@@ -14,7 +14,7 @@ export default async function LegalDetailsPage() {
   return (
     <>
       <PaletteScope context={{ page: "settings", strip: { label: "Legal details" } }} />
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-3xl lg:max-w-none">
         <BackLink home="/admin" homeLabel="Platform admin" />
         <PageTitle title="Legal details" subtitle="What the public legal pages say about who to turn to." />
         <ConnectionsForm page="legal" initial={connections.filter((c) => c.name === "grievance_officer")} adminEmail={adminEmail} />

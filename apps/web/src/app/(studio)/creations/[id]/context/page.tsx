@@ -72,7 +72,7 @@ export default async function ContextPage({ params, searchParams }: { params: Pr
   return (
     <>
       <PaletteScope context={{ page: "context", permissions: own ? ["edit", "collaborate"] : [], ids: { artifactId: id } }} />
-      <div className="mx-auto max-w-3xl space-y-5">
+      <div className="mx-auto max-w-3xl lg:max-w-none space-y-5">
         <BackLink home={`/creations/${a.id}`} homeLabel={a.title} />
         <header>
           <h1 className="font-display text-3xl text-ink sm:text-4xl">Context</h1>

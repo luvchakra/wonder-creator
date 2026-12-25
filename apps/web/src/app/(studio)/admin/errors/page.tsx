@@ -26,7 +26,7 @@ export default async function AppErrorsPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PaletteScope context={{ page: "settings", strip: { label: "App errors" } }} />
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-3xl lg:max-w-none">
         <BackLink home="/admin" homeLabel="Platform admin" />
         <PageTitle title="App errors" subtitle="What broke for people using Wonder Creator. Never who, or what they wrote." className="mb-2 sm:mb-3" />
         <p className="text-[13px] text-ink-muted">

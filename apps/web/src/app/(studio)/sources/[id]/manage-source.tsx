@@ -58,7 +58,7 @@ export function ManageSource({
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl lg:max-w-none">
       <BackLink home="/sources" homeLabel="Personal Sources" />
       <header className="relative isolate flex items-center gap-3">
         <SourceIcon provider={s.provider} className="size-14" />

@@ -57,7 +57,7 @@ export default async function MessagesPage() {
   ].sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""));
 
   return (
-    <div className="mx-auto max-w-2xl space-y-3">
+    <div className="mx-auto max-w-2xl lg:max-w-none space-y-3">
       <BackLink home="/" homeLabel="Home" className="-mb-2" />
       <header className="relative flex min-h-11 items-center justify-between gap-3">
         <h1 className="font-display text-[24px] leading-tight text-ink">Messages</h1>

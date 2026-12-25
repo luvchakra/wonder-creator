@@ -116,7 +116,7 @@ export function ListenView({
   const myOpenPart = parts.find((p) => p.href && !takenParts.has(p.id) && p.kind === "audio");
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-4 px-4 pb-24 pt-2 sm:px-6">
+    <div className="mx-auto w-full max-w-2xl lg:max-w-none space-y-4 px-4 pb-24 pt-2 sm:px-6">
       <BackLink home={`/rooms/${project.id}`} homeLabel={project.title} />
 
       {/* The work, heard: the hero (expressive surface). */}

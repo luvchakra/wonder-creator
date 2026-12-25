@@ -36,7 +36,7 @@ export function CompareView({ artifact, versions, currentId, initialA, initialB 
   );
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto max-w-5xl lg:max-w-none space-y-5">
       <BackLink home={`/creations/${artifact.id}?tab=versions`} homeLabel={artifact.title} />
       <header>
         <h1 className="font-display text-3xl text-ink sm:text-4xl">Compare versions</h1>

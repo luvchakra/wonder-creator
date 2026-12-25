@@ -46,7 +46,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PaletteScope context={{ page: "explore" }} />
-      <div className="mx-auto max-w-2xl space-y-3">
+      <div className="mx-auto max-w-2xl lg:max-w-none space-y-3">
         <BackLink home="/" homeLabel="Home" className="-mb-3" />
         <ExploreNav current="community" />
         <div className="flex items-center justify-between gap-2">

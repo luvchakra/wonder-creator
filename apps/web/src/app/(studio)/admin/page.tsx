@@ -37,7 +37,7 @@ export default async function PlatformAdminPage() {
   return (
     <>
       <PaletteScope context={{ page: "settings", strip: { label: "Platform admin" } }} />
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-3xl lg:max-w-none">
         <BackLink home="/" homeLabel="Home" />
         <PageTitle title="Platform admin" subtitle="What runs Wonder Creator for everyone. Your own settings are in Settings." className="mb-3" />
         <div className="space-y-4">

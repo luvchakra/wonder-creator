@@ -277,10 +277,10 @@ export function ProjectView({
               <Badge tone={status === "active" ? "success" : "accent"}>{PROJECT_STATUS_LABEL[status]}</Badge>
             )}
           </div>
-          {showTopics && project.brief ? <p className="whitespace-pre-line font-display text-[16.5px] italic leading-snug text-ink-muted">{project.brief}</p> : null}
+          {showTopics && project.brief ? <p className="max-w-3xl whitespace-pre-line font-display text-[16.5px] italic leading-snug text-ink-muted">{project.brief}</p> : null}
           {showOverview ? (
             <>
-          {project.brief ? <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink-muted">{project.brief}</p> : null}
+          {project.brief ? <p className="max-w-3xl whitespace-pre-line text-[15px] leading-relaxed text-ink-muted">{project.brief}</p> : null}
           {project.goals.length ? (
             <div>
               <h2 className="text-sm font-medium text-ink">Goals</h2>

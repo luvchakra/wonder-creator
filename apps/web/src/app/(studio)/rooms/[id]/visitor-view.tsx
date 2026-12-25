@@ -33,7 +33,7 @@ export async function VisitorView({ db, viewerId, room, view }: { db: Db; viewer
   return (
     <>
       <PaletteScope context={{ page: "community", ids: { projectId: id }, facts: { member: false, host: false }, strip: { label: `${room.title} · Creative Room` } }} />
-      <div className="mx-auto max-w-2xl space-y-4">
+      <div className="mx-auto max-w-2xl space-y-4 lg:max-w-none">
         <BackLink home="/rooms" homeLabel="Creative Rooms" className="-mb-2" />
         <header className="relative overflow-hidden rounded-3xl shadow-[var(--shadow-lift)]">
           <CommunityArt id={id} coverUrl={room.coverMaterialId ? (covers[room.coverMaterialId] ?? null) : null} className="h-[200px] w-full sm:h-[240px]" />
@@ -49,7 +49,7 @@ export async function VisitorView({ db, viewerId, room, view }: { db: Db; viewer
           </div>
         </header>
         <section aria-label="About this Creative Room" className="space-y-3">
-          {room.brief ? <p className="whitespace-pre-line font-display text-[16.5px] italic leading-snug text-ink-muted">{room.brief}</p> : null}
+          {room.brief ? <p className="max-w-3xl whitespace-pre-line font-display text-[16.5px] italic leading-snug text-ink-muted">{room.brief}</p> : null}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             {/* An invitation is answered on its own page, where the note, the role and Decline are. */}
             {room.invited && room.crewId ? (

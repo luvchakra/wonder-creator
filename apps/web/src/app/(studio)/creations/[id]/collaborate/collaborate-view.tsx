@@ -67,7 +67,7 @@ export function CollaborateView({ viewerId, access, artifact, current, collabora
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
+    <div className="mx-auto max-w-4xl lg:max-w-none space-y-8">
       <BackLink home={`/creations/${artifact.id}`} homeLabel={artifact.title} />
       <header className="space-y-2">
         <h1 className="font-display text-3xl text-ink sm:text-4xl">Collaborate</h1>

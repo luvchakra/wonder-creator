@@ -144,7 +144,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         />
       )}
       {discover.length ? (
-        <div className="mt-6 max-w-2xl">
+        <div className="mt-6">
           <CommunitiesList title={q ? "Open to join" : "Discover"} items={discover} pictures={pictures} />
         </div>
       ) : null}
