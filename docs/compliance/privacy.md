@@ -77,7 +77,7 @@ reviewed by counsel before launch, and the controller details below must be comp
 | Which item an email was about (`email_notices`; `purgeEmailNotices` in the daily job) | 30 days after it was sent |
 | App errors (`app_errors`: the kind of failure, where, how often; no creator, no content) | 90 days after last seen |
 | Payment/ledger records | Statutory period (handled by the financial controls, not this job) |
-| Backups (hosted) | Rolling, per Supabase plan (≤30 days) |
+| Backups (hosted) | None kept: the current Supabase plan has no automatic backups. If enabled, keep ≤30 days |
 
 ## A message sent from Contact (operator)
 Messages from `/contact` are in `contact_messages` (service role only; not tied to an account, since the sender types their
