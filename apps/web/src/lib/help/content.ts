@@ -1015,7 +1015,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "If other people are in a Creative Room or Community you own, choose who takes it over, or that it’s deleted for everyone. Whoever you choose becomes its owner straight away and is told in their notifications.",
         ],
         notes: [
-          "Deleting is permanent. It removes your profile, Materials, Creations, memories and conversations, and it can’t be undone. That includes what you made or posted in spaces you hand over.",
+          "Deleting is permanent. It removes your profile, Materials, Creations, memories and conversations, and it can’t be undone. That includes what you made or posted in spaces you hand over. A Community that stays keeps its profile picture, even if you chose it.",
           "Want a copy first? Export before you delete.",
         ],
         links: [{ label: "Privacy & Security settings", href: "/settings?section=privacy" }],

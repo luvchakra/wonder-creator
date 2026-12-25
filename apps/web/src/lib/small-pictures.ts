@@ -97,16 +97,3 @@ export async function removeSmallPictures(service: Db, creatorId: string, object
     if (error) log("warn", "small_picture.left_behind", { count: Math.min(300, paths.length - i) });
   }
 }
-
-/** Every small version of a creator's pictures, when the account goes. */
-export async function removeAllSmallPictures(service: Db, creatorId: string): Promise<void> {
-  const store = service.storage.from(MATERIAL_BUCKET);
-  const folder = `_small/${creatorId}`;
-  for (let round = 0; round < 100; round++) {
-    const { data } = await store.list(folder, { limit: 1000 });
-    if (!data?.length) return;
-    const { error } = await store.remove(data.map((f) => `${folder}/${f.name}`));
-    if (error) break;
-  }
-  log("warn", "small_picture.left_behind", { account: true });
-}

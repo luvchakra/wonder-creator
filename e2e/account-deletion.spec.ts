@@ -1,4 +1,4 @@
-import { expect, newCreator, newCreatorWithoutPassword, plantStepUpCode, test, uid } from "./fixtures";
+import { adminSelect, creatorIdOf, expect, newCreator, newCreatorWithoutPassword, plantStepUpCode, pngBytes, storedMediaNames, test, uid } from "./fixtures";
 
 // Deleting an account (docs/security.md): spaces other people are in are handed over or deleted, as the owner chooses,
 // and someone without a password confirms with an emailed code. The local app has no mailbox, so nothing is sent.
@@ -67,5 +67,31 @@ test.describe("Deleting an account", () => {
     await page.goto("/");
     await expect(page.getByRole("button", { name: "Delete my account" })).toHaveCount(0);
     expect((await page.request.get("/api/v1/creators/me")).status()).toBe(401);
+  });
+
+  test("every file goes with the account, and a Community it handed over keeps its picture", async ({ page, browser }) => {
+    const owner = await newCreator(page, { name: "Filed Fay" });
+    const creatorId = await creatorIdOf(owner.id);
+    const made = await page.request.post("/api/v1/communities", { data: { title: `Lantern Club ${uid()}`, about: "", privacy: "public" } });
+    const id = ((await made.json()) as { id: string }).id;
+    const up = await page.request.post(`/api/v1/communities/${id}/avatar`, { multipart: { file: { name: "lantern.png", mimeType: "image/png", buffer: pngBytes(64) } } });
+    expect(up.ok(), await up.text()).toBe(true);
+    const picture = (await adminSelect<{ avatar_object_id: string }>("projects", `id=eq.${id}&select=avatar_object_id`))[0]!.avatar_object_id;
+
+    const other = await browser.newContext();
+    const member = await other.newPage();
+    const heir = await newCreator(member, { name: "Keeping Kit" });
+    const heirId = await creatorIdOf(heir.id);
+    expect((await member.request.post(`/api/v1/communities/${id}/join`)).ok()).toBe(true);
+    expect((await storedMediaNames(creatorId)).length).toBeGreaterThan(0);
+
+    const gone = await page.request.post("/api/v1/account/delete", { data: { password: owner.password, confirm: "DELETE", spaces: [{ id, to: heirId }] } });
+    expect(gone.status(), await gone.text()).toBe(200);
+    expect(await storedMediaNames(creatorId)).toEqual([]);
+    expect(await adminSelect("projects", `id=eq.${id}&select=creator_id,avatar_object_id`)).toEqual([{ creator_id: heirId, avatar_object_id: picture }]);
+    await member.goto(`/communities/${id}`);
+    const shown = member.locator(`img[src*="${picture}"]`).first();
+    await expect.poll(() => shown.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+    await other.close();
   });
 });
