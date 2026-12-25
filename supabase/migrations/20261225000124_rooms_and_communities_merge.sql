@@ -75,8 +75,9 @@ returns trigger language plpgsql set search_path = ''
 as $$
 begin
   if tg_op = 'INSERT' then
-    new.community_privacy := coalesce(new.community_privacy, case when new.visibility = 'discoverable' then 'public' else 'private' end);
-  elsif new.community_privacy is null then
+    if new.visibility = 'discoverable' and coalesce(new.community_privacy, 'private') = 'private' then new.community_privacy := 'public'; end if;
+  end if;
+  if new.community_privacy is null then
     raise exception 'A Creative Room is Private, Unlisted or Public' using errcode = '42501';
   end if;
   new.visibility := case when new.community_privacy = 'public' then 'discoverable' else 'private' end;
@@ -87,7 +88,7 @@ end $$;
 alter table public.projects disable trigger user;
 update public.projects set community_privacy = 'private' where community_privacy is null;
 alter table public.projects enable trigger user;
-alter table public.projects alter column community_privacy set not null;
+alter table public.projects alter column community_privacy set default 'private', alter column community_privacy set not null;
 
 -- An invitation past its date opens nothing (docs/communities.md): these now answer for every Room, so they check the date
 -- the way the crew's own invitation page does.
