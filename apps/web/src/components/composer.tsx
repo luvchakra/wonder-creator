@@ -1,9 +1,8 @@
 "use client";
 import { tooBig } from "@wonder/core/upload-limits";
-import { Button, IconButton, cn } from "@wonder/ui";
+import { Button, IconButton, cn, useDictation } from "@wonder/ui";
 import { ArrowRight, Camera, FileText, Link2, Mic, MicOff, Paperclip, PenLine, Square, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { useDictation } from "@/components/audio/use-dictation";
 
 export interface ComposerPayload {
   message: string;

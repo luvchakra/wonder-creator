@@ -1,8 +1,8 @@
 "use client";
 import { Button, Field, Input } from "@wonder/ui";
-import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { BackLink } from "@/components/back-link";
 
 /**
  * Forgotten password: always the same answer whether or not the email has an account, so the page can't be used to
@@ -29,6 +29,7 @@ export default function ForgotPasswordPage() {
   }
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
+      <BackLink plain home="/sign-in" homeLabel="Sign in" className="-mb-2" />
       <div>
         <h1 className="font-display text-3xl text-ink">Reset your password</h1>
         <p className="mt-1.5 text-ink-muted">We&rsquo;ll email you a link to choose a new one.</p>
@@ -49,11 +50,6 @@ export default function ForgotPasswordPage() {
       <Button type="submit" size="lg" className="w-full" loading={busy} disabled={!ready}>
         Send reset link
       </Button>
-      <p className="text-center text-sm text-ink-muted">
-        <Link href="/sign-in" className="font-medium text-accent-ink underline-offset-4 hover:underline">
-          Back to sign in
-        </Link>
-      </p>
     </form>
   );
 }

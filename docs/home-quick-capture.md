@@ -173,3 +173,20 @@ Home shows one calm glance — never a feed (`homeCommunityGlance`, `components/
 Full Community, Open Conversations, Ask Community, AI conversation summaries, popularity metrics, follows and semantic
 DejaVu generation. "You were refining slide 3" needs Studio activity tracking that doesn't exist yet, so Continue says
 what it can honestly know.
+
+## Dictation in every big text box (owner, 25 Dec 2026)
+
+"Give dictation microphone icons for these boxes and all other big boxes in the app."
+
+- The mic is part of the shared `Textarea` (`packages/ui/src/components/dictated-textarea.tsx`), so a new big box has it
+  without extra work. A box with its own look uses `DictatedTextarea`. Don't write a bare `<textarea>`.
+- Top right corner (the resize handle has the bottom one), 44px target. Tap: `Dictate`; while listening: `Stop dictating`
+  and the hint reads "Listening…".
+- Words go in at the cursor, or at the end when the box wasn't in use, through the box's own `onChange`, so limits and
+  autosave work as for typing. A started new line stays.
+- Typing, leaving the box, or the page changing its text (Send) ends it, and words still arriving are dropped.
+- The browser's own speech-to-text (`use-dictation.ts`): we record and upload nothing. No dictation, a blocked or missing
+  microphone and an unreachable speech service each say so under the box.
+- Without a mic: one-line fields, read-only text, and words typed straight onto a picture. The meTalk composer (`Talk`) and
+  Quick note keep their own.
+- Tests: `e2e/dictation.spec.ts`, `packages/ui/src/components/place-words.test.ts`.

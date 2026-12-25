@@ -1,6 +1,7 @@
 import { listTrendRuns, trendScriptAsBook } from "@wonder/creator-brain";
 import { KIT, PageTitle } from "@wonder/ui";
 import { notFound } from "next/navigation";
+import { BackLink } from "@/components/back-link";
 import { PaletteScope } from "@/components/creative-palette";
 import { VideoBooksHome } from "@/components/video-books/home";
 import { flagOn } from "@/lib/features";
@@ -30,6 +31,7 @@ export default async function VideoBooksPage({ searchParams }: { searchParams: P
   return (
     <div className="mx-auto max-w-5xl">
       <PaletteScope context={{ page: "video-books" }} />
+      <BackLink home="/" homeLabel="Home" className="mb-1" />
       <PageTitle art={KIT.painted.coralLeaves} title="Teasers & videos" subtitle="Start from a story of your own, or from what’s trending." />
       <VideoBooksHome key={`${start}:${scriptId}`} books={books} topics={topics} writing={writer.writing} trends={trends} start={fromScript ? "story" : start === "trending" ? "trending" : null} fromScript={fromScript} />
     </div>

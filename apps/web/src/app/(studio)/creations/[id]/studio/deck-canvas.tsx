@@ -1,6 +1,6 @@
 "use client";
 import { blankSlide, DECK_THEMES, DECK_THEME_LABEL, MAX_SLIDES, type Deck, type DeckSlide } from "@wonder/creator-studio/deck";
-import { Dialog, DialogContent, cn } from "@wonder/ui";
+import { DictatedTextarea, Dialog, DialogContent, cn } from "@wonder/ui";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ImagePlus, NotebookText, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { SlideView } from "@/components/deck/slide-view";
@@ -149,8 +149,8 @@ export function DeckCanvas({ artifactId, title, initial, pictures: initialPictur
       {editing && slide ? (
         <div className="mt-3 space-y-2 rounded-2xl bg-surface-muted/60 p-3">
           <input ref={titleField} aria-label="Slide title" value={slide.title} maxLength={200} placeholder="A title" onChange={(e) => edit({ title: e.target.value })} className="block w-full rounded-xl border border-border-soft bg-surface px-3 py-2 font-display text-[18px] text-ink outline-none focus:border-accent" />
-          <textarea aria-label="Words on the slide" value={slide.body} maxLength={2000} rows={4} placeholder={"What the slide says.\n- A line starting with a dash is a point"} onChange={(e) => edit({ body: e.target.value })} className="block w-full resize-y rounded-xl border border-border-soft bg-surface px-3 py-2 text-[14px] text-ink outline-none focus:border-accent" />
-          <textarea aria-label="Speaker notes" value={slide.notes} maxLength={4000} rows={2} placeholder="Speaker notes — only you see these while presenting" onChange={(e) => edit({ notes: e.target.value })} className="block w-full resize-y rounded-xl border border-border-soft bg-surface px-3 py-2 text-[13.5px] text-ink-muted outline-none focus:border-accent" />
+          <DictatedTextarea aria-label="Words on the slide" value={slide.body} maxLength={2000} rows={4} placeholder={"What the slide says.\n- A line starting with a dash is a point"} onChange={(e) => edit({ body: e.target.value })} className="block w-full resize-y rounded-xl border border-border-soft bg-surface px-3 py-2 text-[14px] text-ink outline-none focus:border-accent" />
+          <DictatedTextarea aria-label="Speaker notes" value={slide.notes} maxLength={4000} rows={2} placeholder="Speaker notes — only you see these while presenting" onChange={(e) => edit({ notes: e.target.value })} className="block w-full resize-y rounded-xl border border-border-soft bg-surface px-3 py-2 text-[13.5px] text-ink-muted outline-none focus:border-accent" />
           <div className="flex flex-wrap items-center gap-1">
             <button type="button" onClick={() => setChoosing(true)} className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-accent-ink hover:underline">
               <ImagePlus className="size-4" aria-hidden /> {slide.image ? "Change the picture" : "Add a picture"}

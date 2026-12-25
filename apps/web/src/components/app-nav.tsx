@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useContextStrip } from "./creative-palette";
 import { FeedbackButton, useFeedbackHref } from "./feedback/feedback-entry";
 import { MessagesButton } from "./messages-button";
+import { forgetTrail } from "./nav-memory";
 import { NotificationsButton } from "./notifications";
 import { NavSearch } from "./nav-search";
 import { clearBookCache } from "@/lib/books/local-cache";
@@ -29,6 +30,7 @@ export function AppNav({ me, admin }: { me: { name: string; handle: string | nul
     await clearBookCache();
     const res = await fetch("/auth/sign-out", { method: "POST" }).catch(() => null);
     if (!res?.ok) return setSignOutFailed(true);
+    forgetTrail();
     // A full load, not a route change: nothing this account had in memory is left for the next person on this device.
     window.location.replace("/sign-in");
   }

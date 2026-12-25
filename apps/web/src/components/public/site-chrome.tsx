@@ -1,6 +1,7 @@
 import { Logo } from "@wonder/ui";
 import Link from "next/link";
 import { Suspense } from "react";
+import { NavMemory } from "@/components/nav-memory";
 import { careersOffered } from "@/lib/careers/wonderjobs";
 
 /**
@@ -26,6 +27,7 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
           </Link>
         )}
       </div>
+      <NavMemory />
     </header>
   );
 }

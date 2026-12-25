@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
-import { BackLink } from "@/components/back-link";
 
 type Availability = "open" | "selective" | "closed";
 const AVAILABILITY_LABEL: Record<Availability, string> = { open: "Open to collaborate", selective: "Selective", closed: "Not taking collaborations" };
@@ -74,9 +73,6 @@ export function DiscoverView({
 
   return (
     <div className="mx-auto max-w-4xl space-y-4">
-      {project ? (
-        <BackLink home={`/rooms/${project.id}`} homeLabel={project.title} />
-      ) : null}
       <PageTitle
         art={KIT.botanical.botanicalSprig2}
         title="Find collaborators"

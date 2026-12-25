@@ -648,7 +648,7 @@ function TextTool({
         <span className="flex items-baseline justify-between text-sm font-medium">
           Words for this slide <span className="text-xs font-normal text-ink-subtle">{slide.displayText.length} / 2000</span>
         </span>
-        <Textarea rows={Math.min(5, Math.max(2, lines))} className="mt-1 min-h-0 font-display" maxLength={2000} value={slide.displayText} onChange={(e) => setText(e.target.value)} />
+        <Textarea boxClassName="mt-1" rows={Math.min(5, Math.max(2, lines))} className="min-h-0 font-display" maxLength={2000} value={slide.displayText} onChange={(e) => setText(e.target.value)} />
       </label>
       <div className="flex min-h-11 items-center justify-between gap-3">
         <span className="text-sm">Place on image</span>
