@@ -10,6 +10,7 @@ import { sweepStalePresence } from "@/lib/presence";
 import { requireSession } from "@/lib/session";
 import { StartHuddle, type RelatedStart } from "./start-huddle";
 import { PaletteScope } from "@/components/creative-palette";
+import { BackLink } from "@/components/back-link";
 
 export const metadata = { title: "Huddles" };
 
@@ -33,6 +34,7 @@ export default async function HuddlesPage({ searchParams }: { searchParams: Prom
     <>
       <PaletteScope context={{ page: "huddles" }} />
       <div className="space-y-5">
+        <BackLink home="/" homeLabel="Home" className="-mb-4" />
         <ExploreNav current="huddles" />
         <BrandBackground src={BACKGROUNDS.coastalVillage} overlay="cream" position="right center" className="-mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-3xl lg:px-10">
           <div className="py-5 lg:py-10">

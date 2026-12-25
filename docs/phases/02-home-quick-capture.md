@@ -202,7 +202,7 @@ Cancel                      Save
 same note through the browser's own speech-to-text, words appearing as they're recognised; tapping it again (`Stop
 dictating`) or typing hands back to the keyboard, and both can be mixed. Where the browser has no dictation the note says
 so and suggests typing or a Voice note. Nothing extra is recorded or uploaded; Voice note stays the way to keep the sound
-itself. Shared with the composer: `components/audio/use-dictation.ts`.
+itself. Shared with the composer: `packages/ui/src/components/use-dictation.ts`.
 
 Rules:
 

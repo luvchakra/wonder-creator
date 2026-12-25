@@ -20,6 +20,7 @@ export function BackLink({
   homeLabel,
   variant = "text",
   className,
+  plain = false,
   onBeforeLeave,
 }: {
   /** Where Back goes when nothing better is known: the page's natural home for its context. */
@@ -28,6 +29,8 @@ export function BackLink({
   homeLabel: string;
   variant?: "icon" | "text" | "close";
   className?: string;
+  /** Always `home`, never the trail: the sign-in pages, where the last page visited may need signing in to open. */
+  plain?: boolean;
   /** Flush pending work (an autosave) before leaving; Back never loses work. */
   onBeforeLeave?: () => void | Promise<void>;
 }) {
@@ -35,10 +38,10 @@ export function BackLink({
   const pathname = usePathname();
   const raw = useSyncExternalStore(subscribeTrail, trailSnapshot, () => null);
   const search = useSyncExternalStore(subscribeTrail, () => window.location.search, () => "");
-  const fromTrail = raw ? trailTarget(raw, `${pathname}${search}`) : null;
-  const fromLink = raw !== null ? fromTarget(new URLSearchParams(search).get("from")) : null;
+  const fromTrail = raw && !plain ? trailTarget(raw, `${pathname}${search}`) : null;
+  const fromLink = raw !== null && !plain ? fromTarget(new URLSearchParams(search).get("from")) : null;
   const target = fromTrail?.p ?? fromLink ?? home;
-  const label = plain(fromTrail ? (fromTrail.t ?? nameOf(fromTrail.p) ?? homeLabel) : fromLink ? (nameOf(fromLink) ?? homeLabel) : homeLabel);
+  const label = withoutMarkup(fromTrail ? (homeName(fromTrail.p) ?? fromTrail.t ?? nameOf(fromTrail.p) ?? homeLabel) : fromLink ? (nameOf(fromLink) ?? homeLabel) : homeLabel);
   const name = `Back to ${label}`;
 
   return (
@@ -76,10 +79,13 @@ export function BackLink({
 }
 
 /** A name, never markup: titles come from what creators type (the Studio's title field) and from page titles. */
-const plain = (label: string) => label.replace(/</g, "").replace(/>/g, "");
+const withoutMarkup = (label: string) => label.replace(/</g, "").replace(/>/g, "");
 
 /** "the Creative Room" reads "Creative Room" beside the arrow. */
 const display = (label: string) => label.replace(/^the /, "").replace(/^./, (c) => c.toUpperCase());
+
+/** Home, signed in or out, is always "Home": its own title is the app's name or the landing page's slogan. */
+const homeName = (p: string) => (["/", "/welcome"].includes(p.split(/[?#]/)[0]!) ? "Home" : null);
 
 /** A name for a page known only by its address. */
 function nameOf(p: string): string | null {

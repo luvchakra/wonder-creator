@@ -1,4 +1,4 @@
-import { listCommunities } from "@wonder/creator-community";
+import { communityTopics, listCommunities } from "@wonder/creator-community";
 import { signedUrlsFor } from "@wonder/creator-library";
 import { listProjects, myCrewInvites, myPartInvites, PROJECT_STATUSES, PROJECT_STATUS_LABEL, type ProjectStatus } from "@wonder/creator-projects";
 import { Search } from "lucide-react";
@@ -6,13 +6,18 @@ import { BACKGROUNDS, EmptyState, PageTitle, cn, chipBase, KIT } from "@wonder/u
 import Link from "next/link";
 import { LocalTime } from "@/components/client-time";
 import { CommunitiesList } from "@/components/community/communities-list";
+import { TopicRow } from "@/components/community/topic-row";
 import { ProjectCard } from "@/components/project-card";
 import { communityAvatars } from "@/lib/communities";
 import { flagOn } from "@/lib/features";
 import { requireSession } from "@/lib/session";
 import { NewProjectButton } from "./new-project";
+import { BackLink } from "@/components/back-link";
 
 export const metadata = { title: "Creative Rooms" };
+
+/** How many topics "Latest" shows; the rest are in their Rooms. */
+const LATEST = 3;
 
 const FILTERS = [{ key: "open", label: "All" }, ...PROJECT_STATUSES.map((s) => ({ key: s, label: PROJECT_STATUS_LABEL[s] }))] as const;
 
@@ -22,9 +27,13 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   const openOn = flagOn("communities_enabled");
   const q = sp.q?.trim().slice(0, 80) || undefined;
   const status = (FILTERS.find((f) => f.key === sp.status)?.key ?? "open") as ProjectStatus | "open";
-  const [all, invites, partInvites, statuses, open] = await Promise.all([listProjects(db, { status, viewerId: creator.id }), myCrewInvites(db, creator.id), myPartInvites(db, creator.id), db.from("projects").select("status").limit(200),
+  const [all, invites, partInvites, statuses, open, topics] = await Promise.all([listProjects(db, { status, viewerId: creator.id }), myCrewInvites(db, creator.id), myPartInvites(db, creator.id), db.from("projects").select("status").limit(200),
     // Rooms others opened to anyone, latest activity first (docs/communities.md): never ranked, never by size.
-    openOn && status === "open" ? listCommunities(db, { query: q, limit: 40 }).catch(() => []) : Promise.resolve([])]);
+    openOn && status === "open" ? listCommunities(db, { query: q, limit: 40 }).catch(() => []) : Promise.resolve([]),
+    // What's being said in the viewer's own Rooms, and whether it's new to them.
+    openOn && status === "open" && !q ? communityTopics(db, null, 60).catch(() => []) : Promise.resolve([]),
+  ]);
+  const withNew = new Set(topics.filter((t) => t.isNew).map((t) => t.community.id));
   const words = q?.toLowerCase();
   const projects = words ? all.filter((p) => `${p.title} ${p.brief}`.toLowerCase().includes(words)) : all;
   const discover = open.filter((c) => !c.isMember);
@@ -35,6 +44,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div>
+      <BackLink home="/" homeLabel="Home" className="mb-1" />
       <PageTitle art={KIT.painted.flowerBranch} title="Creative Rooms" action={<NewProjectButton canOpen={openOn} initialOpen={sp.new === "1"} />} />
       {partInvites.length ? (
         <section aria-label="Part invitations" className="mb-6 space-y-2">
@@ -84,6 +94,20 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
           />
         </form>
       ) : null}
+      {topics.length ? (
+        <section aria-labelledby="rooms-latest" className="mb-5 space-y-1.5">
+          <h2 id="rooms-latest" className="text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-subtle">
+            Latest in your Rooms
+          </h2>
+          <ul className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border-soft bg-surface/95 shadow-[var(--shadow-card)]">
+            {topics.slice(0, LATEST).map((t) => (
+              <li key={t.id} className="flex">
+                <TopicRow topic={t} viewerId={creator.id} showCommunity />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {filters.length && !q ? (
       <nav aria-label="Filter Creative Rooms" className="-mx-4 mb-3 overflow-x-auto px-4 [scrollbar-width:none]">
         <ul className="flex gap-2">
@@ -108,7 +132,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         <ul aria-label="Your Creative Rooms" className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-5 lg:grid-cols-3">
           {projects.map((p) => (
             <li key={p.id}>
-              <ProjectCard p={{ ...p, coverUrl: p.coverObjectId ? (covers[p.coverObjectId] ?? null) : null }} />
+              <ProjectCard hasNew={withNew.has(p.id)} p={{ ...p, coverUrl: p.coverObjectId ? (covers[p.coverObjectId] ?? null) : null }} />
             </li>
           ))}
         </ul>

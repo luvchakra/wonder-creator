@@ -111,7 +111,7 @@ export function ProjectView({
   parts: PartsData | null;
   avatars: Record<string, string | null>;
   /** Its topics, for a Room that has them (the list is filled in on that tab). */
-  topics: Omit<React.ComponentProps<typeof RoomTopics>, "roomId" | "isMember"> | null;
+  topics: Omit<React.ComponentProps<typeof RoomTopics>, "roomId" | "isMember" | "viewerId"> | null;
   /** How the viewer belongs: its owner, on its crew, or on one of its parts only. */
   membership: "owner" | "member" | "part";
   items: Item[];
@@ -345,7 +345,7 @@ export function ProjectView({
       {tab === "topics" && topics ? (
         <div className="space-y-3">
           <StartTopicButton communityId={project.id} title={project.title} />
-          <RoomTopics roomId={project.id} isMember {...topics} />
+          <RoomTopics roomId={project.id} isMember viewerId={viewerId} {...topics} />
         </div>
       ) : null}
 

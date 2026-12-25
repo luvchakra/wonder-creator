@@ -2,7 +2,7 @@ import { DomainError, fromDbError } from "@wonder/core";
 import { liveCards } from "@wonder/creator-huddle";
 import type { Db } from "@wonder/db";
 import { z } from "zod";
-import { createConversation, peopleById, type OpenConversation } from "./conversations";
+import { createConversation, type OpenConversation } from "./conversations";
 import type { CommunityPrivacy, ConversationIntent } from "./shared";
 
 /**
@@ -49,6 +49,11 @@ export interface CommunityTopic {
   postCount: number;
   lastActivityAt: string;
   closed: boolean;
+  community: { id: string; title: string };
+  /** The newest post the viewer may read (the first post when nobody has replied), in a line. */
+  lastPost: { by: { id: string; name: string }; excerpt: string };
+  /** Someone else posted since the viewer last read it (or since they joined). Private to them; always false for non-members. */
+  isNew: boolean;
 }
 
 export interface Community {
@@ -76,6 +81,8 @@ export interface MyCommunity {
   privacy: CommunityPrivacy;
   isHost: boolean;
   lastActivityAt: string;
+  brief: string;
+  topicCount: number;
 }
 
 /** Public communities the viewer can find, latest activity first; `query` matches title and brief. */
@@ -132,6 +139,8 @@ export async function myCommunities(db: Db, limit = 12): Promise<MyCommunity[]> 
     privacy: r.privacy as CommunityPrivacy,
     isHost: r.is_host,
     lastActivityAt: r.last_activity_at,
+    brief: r.brief ?? "",
+    topicCount: r.topic_count,
   }));
 }
 
@@ -149,30 +158,25 @@ export async function communityMembers(db: Db, projectId: string): Promise<Commu
   }));
 }
 
-/** The community's topics the viewer can see (each topic keeps its own visibility), latest activity first. */
-export async function communityTopics(db: Db, projectId: string, limit = 50): Promise<CommunityTopic[]> {
-  const { data: links, error } = await db.from("open_conversation_links").select("conversation_id").eq("project_id", projectId).eq("kind", "project").limit(500);
+/**
+ * Topics the viewer can see, latest activity first: one community's, or (with `projectId` null) those of every community
+ * they belong to. Muted and blocked creators' topics and posts are left out.
+ */
+export async function communityTopics(db: Db, projectId: string | null, limit = 50): Promise<CommunityTopic[]> {
+  const { data, error } = await db.rpc("community_topics_for_me", { p_project: projectId ?? undefined, p_limit: limit });
   if (error) throw fromDbError(error);
-  const ids = [...new Set((links ?? []).map((l) => l.conversation_id))];
-  if (!ids.length) return [];
-  const { data: convs } = await db
-    .from("open_conversations")
-    .select("id, title, intent, creator_id, reply_count, last_reply_at, created_at, closed_at, removed_at")
-    .in("id", ids)
-    .is("removed_at", null);
-  const people = await peopleById(db, (convs ?? []).map((c) => c.creator_id));
-  return (convs ?? [])
-    .map((c) => ({
-      id: c.id,
-      title: c.title,
-      intent: c.intent as ConversationIntent,
-      author: { id: c.creator_id, name: people.get(c.creator_id)?.name ?? "A creator" },
-      postCount: c.reply_count,
-      lastActivityAt: c.last_reply_at ?? c.created_at,
-      closed: !!c.closed_at,
-    }))
-    .sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt))
-    .slice(0, limit);
+  return (data ?? []).map((t) => ({
+    id: t.id,
+    title: t.title,
+    intent: t.intent as ConversationIntent,
+    author: { id: t.creator_id, name: t.author_name || "A creator" },
+    postCount: t.reply_count,
+    lastActivityAt: t.last_activity_at,
+    closed: t.closed,
+    community: { id: t.community_id, title: t.community_title },
+    lastPost: { by: { id: t.last_post_by, name: t.last_post_name || "A creator" }, excerpt: t.last_post_excerpt ?? "" },
+    isNew: t.is_new,
+  }));
 }
 
 /** Live Huddles started from the community's topics (Huddles are private by design; only live ones are listed). */

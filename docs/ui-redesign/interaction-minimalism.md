@@ -1328,7 +1328,8 @@ Main screens, second pass (25 Dec 2026): the screens one tap from Home or the Pa
 - **Creative Rooms**: two to a row, each with its own painted wash; status chips only for statuses in use.
 - **Creative Room**: status is part of the line under the title; one Add work, whose sheet asks the kind, replaces an Add
   per kind; Edit lives under More; Rights shows on the overview only when there's a note.
-- **Me, Messages, Scrapbook**: titles are the links; no second Edit; the Scrapbook box is one line until you write in it.
+- **Me, Messages, Scrapbook**: titles are the links; no second Edit; the Scrapbook box is one line until you write in it
+  (then only the words, who will see it, Attach and Share; kind, audience and replies open from the audience line).
 - An empty state doesn't repeat the action already in the page's header.
 
 Not yet done (after launch): Settings, Publishing, Business, Campaigns, Approvals, Shared, Sources, a Room's Tasks,

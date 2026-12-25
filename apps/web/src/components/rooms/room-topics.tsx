@@ -1,10 +1,9 @@
-import { INTENT_LABEL } from "@wonder/creator-community/shared";
 import type { CommunityTopic, communityHuddles } from "@wonder/creator-community";
 import { EmptyState, KIT } from "@wonder/ui";
-import { AudioLines, ChevronRight } from "lucide-react";
+import { AudioLines } from "lucide-react";
 import Link from "next/link";
-import { RelativeTime } from "@/components/client-time";
 import { RemoveTopicButton } from "@/components/community/community-actions";
+import { TopicRow } from "@/components/community/topic-row";
 
 export type RoomHuddle = Awaited<ReturnType<typeof communityHuddles>>[number];
 
@@ -12,7 +11,7 @@ export type RoomHuddle = Awaited<ReturnType<typeof communityHuddles>>[number];
  * A Creative Room's topics (docs/communities.md), latest activity first, with any Huddle going on from one of them above.
  * Members start topics and reply; whoever can see the Room can read them. No likes, counts of followers or ranking.
  */
-export function RoomTopics({ roomId, topics, huddles, isHost, isMember }: { roomId: string; topics: CommunityTopic[]; huddles: RoomHuddle[]; isHost: boolean; isMember: boolean }) {
+export function RoomTopics({ roomId, topics, huddles, isHost, isMember, viewerId }: { roomId: string; topics: CommunityTopic[]; huddles: RoomHuddle[]; isHost: boolean; isMember: boolean; viewerId: string }) {
   const list = "divide-y divide-border-soft overflow-hidden rounded-2xl border border-border-soft bg-surface/95 shadow-[var(--shadow-card)]";
   return (
     <div className="space-y-3">
@@ -39,16 +38,7 @@ export function RoomTopics({ roomId, topics, huddles, isHost, isMember }: { room
         <ul aria-label="Topics" className={list}>
           {topics.map((t) => (
             <li key={t.id} className="flex items-center">
-              <Link href={`/pulse/conversations/${t.id}`} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-3.5 py-2.5 hover:bg-black/[0.02]">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-display text-[16px] leading-snug text-ink">{t.title}</span>
-                  <span className="mt-0.5 block truncate text-[12.5px] text-ink-subtle">
-                    <span className="text-accent-ink">{INTENT_LABEL[t.intent]}</span> · {t.author.name} · {t.postCount === 0 ? "1 post" : `${t.postCount + 1} posts`} · <RelativeTime iso={t.lastActivityAt} />
-                    {t.closed ? " · Closed" : ""}
-                  </span>
-                </span>
-                {isHost ? null : <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />}
-              </Link>
+              <TopicRow topic={t} viewerId={viewerId} />
               {isHost ? <RemoveTopicButton communityId={roomId} topicId={t.id} topicTitle={t.title} /> : null}
             </li>
           ))}

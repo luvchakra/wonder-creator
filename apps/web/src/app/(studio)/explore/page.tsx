@@ -8,6 +8,7 @@ import { EMPTY_RESULTS, isSearchable, MATERIAL_KINDS, parseSearch, SEARCH_WHEN, 
 import { requireSession } from "@/lib/session";
 import { PaletteScope } from "@/components/creative-palette";
 import { ExploreNav } from "@/components/explore-nav";
+import { BackLink } from "@/components/back-link";
 
 export const metadata = { title: "Search" };
 
@@ -62,6 +63,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     <>
       <PaletteScope context={{ page: "search", strip: searchable ? { count: [total, "result", "results"] } : undefined }} />
       <div>
+        <BackLink home="/" homeLabel="Home" className="mb-0" />
         <ExploreNav current="ideas" />
         <PageTitle art={KIT.painted.blossomSprig} title="Search" className="mt-3" />
 

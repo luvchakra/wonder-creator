@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
+import { BackLink } from "@/components/back-link";
 
 export const metadata: Metadata = {
   title: "About",
@@ -45,6 +46,7 @@ export default function AboutPage() {
         <section aria-labelledby="about-title" className="relative mx-auto max-w-6xl px-4 pb-14 pt-10 sm:px-6 sm:pt-16">
           <KitArt art={KIT.wash.washLavender} priority className="pointer-events-none absolute -right-24 -top-10 w-[30rem] max-w-none opacity-60" />
           <KitArt art={KIT.painted.flowerBranch} sizes="12rem" className="pointer-events-none absolute right-2 top-6 hidden w-40 opacity-90 sm:block" />
+          <BackLink home="/" homeLabel="Home" className="relative -mt-6 mb-3 sm:-mt-10" />
           <p className="relative text-[12px] font-semibold uppercase tracking-[0.18em] text-accent-ink">About Wonder Creator</p>
           <h1 id="about-title" className="relative mt-4 max-w-3xl font-display text-[42px] leading-[1.02] tracking-[-0.02em] [text-wrap:balance] sm:text-[64px]">
             A quiet place where the pieces of your world become <em className="text-brand-gradient pr-1 italic">something</em>.

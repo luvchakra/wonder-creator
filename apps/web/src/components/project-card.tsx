@@ -11,7 +11,7 @@ type Card = Pick<ProjectCardData, "id" | "title" | "brief" | "status" | "counts"
 const SHOWN: ProjectItemKind[] = ["artifact", "material", "conversation", "huddle"];
 
 /** A project at a glance: its image, name, status and what's in it. No scores, no percentages. */
-export function ProjectCard({ p, className }: { p: Card; className?: string }) {
+export function ProjectCard({ p, className, hasNew }: { p: Card; className?: string; /** Someone posted in its topics since the viewer last read them. */ hasNew?: boolean }) {
   const inside = SHOWN.filter((k) => p.counts[k]).map((k) => `${p.counts[k]} ${(p.counts[k] === 1 ? PROJECT_ITEM_LABEL[k].one : PROJECT_ITEM_LABEL[k].many).toLowerCase()}`);
   return (
     <Link href={`/rooms/${p.id}`} className={cn("group block rounded-2xl focus-visible:outline-2", className)}>
@@ -38,7 +38,7 @@ export function ProjectCard({ p, className }: { p: Card; className?: string }) {
       <div className="px-1 pt-2">
         <p className="line-clamp-2 font-display text-[16px] leading-snug text-ink">{p.title}</p>
         {p.owner ? <p className="line-clamp-1 text-sm text-accent-ink">Crew · {p.owner.name}&rsquo;s Creative Room</p> : null}
-        <p className="line-clamp-1 text-[13px] text-ink-muted">{inside.length ? inside.join(" · ") : p.brief || "Nothing added yet"}</p>
+        <p className="line-clamp-1 text-[13px] text-ink-muted">{hasNew ? <span className="font-medium text-accent-ink">New posts{inside.length || p.brief ? " · " : ""}</span> : null}{inside.length ? inside.join(" · ") : p.brief || (hasNew ? "" : "Nothing added yet")}</p>
       </div>
     </Link>
   );

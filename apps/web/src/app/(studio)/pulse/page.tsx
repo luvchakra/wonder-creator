@@ -11,6 +11,7 @@ import { requireSession } from "@/lib/session";
 import { flagOn } from "@/lib/features";
 import { notFound, redirect } from "next/navigation";
 import { pictureLinks } from "@/lib/picture-links";
+import { BackLink } from "@/components/back-link";
 
 export const metadata = { title: "Pulse" };
 
@@ -46,6 +47,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
     <>
       <PaletteScope context={{ page: "explore" }} />
       <div className="mx-auto max-w-2xl space-y-3">
+        <BackLink home="/" homeLabel="Home" className="-mb-3" />
         <ExploreNav current="community" />
         <div className="flex items-center justify-between gap-2">
           <h1 className="font-display text-[24px] leading-tight text-ink">Pulse</h1>

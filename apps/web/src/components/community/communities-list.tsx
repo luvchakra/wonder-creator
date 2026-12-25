@@ -1,11 +1,17 @@
 import type { CommunityListItem } from "@wonder/creator-community";
+import { PRIVACY_LABEL } from "@wonder/creator-community/shared";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { RelativeTime } from "@/components/client-time";
 import { CommunityAvatar } from "./community-art";
 
-/** A short list of communities: picture, name, what it's about, and when it last moved. No rank, no likes, no member counts. */
-export function CommunitiesList({ title, items, pictures }: { title: string; items: CommunityListItem[]; pictures: Record<string, string> }) {
+type Item = Pick<CommunityListItem, "id" | "title" | "brief" | "avatarObjectId" | "privacy" | "topicCount" | "lastActivityAt">;
+
+/**
+ * A short list of communities: picture, name, what it's about, and when it last moved. No rank, no likes, no member counts.
+ * `withNew` marks the ones with posts the viewer hasn't read.
+ */
+export function CommunitiesList({ title, items, pictures, withNew }: { title: string; items: Item[]; pictures: Record<string, string>; withNew?: ReadonlySet<string> }) {
   const id = `communities-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
   return (
     <section aria-labelledby={id} className="space-y-1.5">
@@ -21,6 +27,8 @@ export function CommunitiesList({ title, items, pictures }: { title: string; ite
                 <span className="block truncate font-display text-[16.5px] leading-snug text-ink">{c.title}</span>
                 {c.brief ? <span className="block truncate text-[13px] text-ink-muted">{c.brief}</span> : null}
                 <span className="block truncate text-[12px] text-ink-subtle">
+                  {withNew?.has(c.id) ? <span className="font-medium text-accent-ink">New posts · </span> : null}
+                  {c.privacy === "public" ? "" : `${PRIVACY_LABEL[c.privacy].label} · `}
                   {c.topicCount ? `${c.topicCount === 1 ? "1 topic" : `${c.topicCount} topics`} · ` : ""}active <RelativeTime iso={c.lastActivityAt} />
                 </span>
               </span>

@@ -4874,7 +4874,7 @@ isOneToOne: false
                            },
 "community_mine":
 { Args: { "p_limit"?: number }; Returns: {
-              "avatar_object_id": string,"cover_material_id": string,"id": string,"is_host": boolean,"last_activity_at": string,"privacy": string,"title": string
+              "avatar_object_id": string,"brief": string,"cover_material_id": string,"id": string,"is_host": boolean,"last_activity_at": string,"privacy": string,"title": string,"topic_count": number
             }[]
                            },
 "community_remove_topic":
@@ -4885,6 +4885,11 @@ isOneToOne: false
                            },
 "community_set_privacy":
 { Args: { "p_privacy": string,"p_project": string }; Returns: undefined
+                           },
+"community_topics_for_me":
+{ Args: { "p_limit"?: number,"p_project"?: string }; Returns: {
+              "author_name": string,"closed": boolean,"community_id": string,"community_title": string,"creator_id": string,"id": string,"intent": string,"is_new": boolean,"last_activity_at": string,"last_post_by": string,"last_post_excerpt": string,"last_post_name": string,"reply_count": number,"title": string
+            }[]
                            },
 "complete_project":
 { Args: { "p_acknowledge_open"?: boolean,"p_confirm_title": string,"p_dissolve_crew": boolean,"p_note"?: string,"p_outcome": string,"p_project": string }; Returns: string

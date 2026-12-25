@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 /**
  * Live dictation into a text field, using the browser's own speech-to-text (Web Speech API). Nothing is recorded or
  * uploaded by us: words appear as the browser recognises them and the creator can keep typing around them. Browsers
- * without it get an honest notice instead. Used by Quick Capture's note and the universal composer.
+ * without it get an honest notice instead. Used by every big text box (`DictatedTextarea`), Quick Capture's note and the
+ * universal composer.
  */
 type SpeechRecognitionLike = {
   continuous: boolean;
@@ -25,7 +26,16 @@ function getSpeech(): (new () => SpeechRecognitionLike) | null {
 
 export const DICTATION_UNAVAILABLE = "Dictation isn't available in this browser. You can type, or record a voice note instead.";
 export const DICTATION_LISTENING = "Listening… your browser turns speech into text.";
+export const DICTATION_NO_MIC = "No microphone was found. Connect one, or type instead.";
+export const DICTATION_OFFLINE = "Dictation couldn't reach your browser's speech service. Try again, or type instead.";
 export const DICTATION_BLOCKED = "Microphone access was blocked. You can allow it in your browser settings.";
+
+const ERRORS: Record<string, string> = {
+  "not-allowed": DICTATION_BLOCKED,
+  "service-not-allowed": DICTATION_BLOCKED,
+  "audio-capture": DICTATION_NO_MIC,
+  network: DICTATION_OFFLINE,
+};
 
 /**
  * `toggle(current)` starts listening and appends what's said after `current` (calling `setText` as words arrive), or
@@ -61,7 +71,8 @@ export function useDictation(setText: (text: string) => void) {
       r.continuous = true;
       r.interimResults = true;
       r.lang = navigator.language || "en-US";
-      const base = current.trim() ? `${current.trimEnd()} ` : "";
+      // A new line the creator started stays: the words go on it.
+      const base = !current.trim() ? "" : /\s$/.test(current) ? current : `${current} `;
       let finalText = "";
       r.onresult = (e) => {
         let interim = "";
@@ -79,7 +90,7 @@ export function useDictation(setText: (text: string) => void) {
       r.onerror = (e) => {
         if (rec.current === r) rec.current = null;
         setListening(false);
-        setNotice(e.error === "not-allowed" || e.error === "service-not-allowed" ? DICTATION_BLOCKED : null);
+        setNotice(ERRORS[e.error] ?? null);
       };
       rec.current = r;
       try {
@@ -95,5 +106,7 @@ export function useDictation(setText: (text: string) => void) {
     [setText],
   );
 
-  return { listening, notice, toggle, stop };
+  const clearNotice = useCallback(() => setNotice(null), []);
+
+  return { listening, notice, toggle, stop, clearNotice };
 }

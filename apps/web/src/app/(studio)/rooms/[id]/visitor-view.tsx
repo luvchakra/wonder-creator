@@ -17,7 +17,7 @@ const ROLE: Record<CommunityMember["access"], string> = { owner: "Owner", admin:
  * name, what it's about, its people and its topics — and one way in. Its work, tasks, chat, budget and rights are never
  * read here. A Private Room reaches this only for someone with an open invitation.
  */
-export async function VisitorView({ db, room, view }: { db: Db; room: Community; view: "topics" | "members" }) {
+export async function VisitorView({ db, viewerId, room, view }: { db: Db; viewerId: string; room: Community; view: "topics" | "members" }) {
   const id = room.id;
   const [members, topics, huddles, covers, pictures] = await Promise.all([
     communityMembers(db, id).catch(() => []),
@@ -73,7 +73,7 @@ export async function VisitorView({ db, room, view }: { db: Db; room: Community;
           </nav>
         )}
         {shown === "topics" ? (
-          <RoomTopics roomId={id} topics={topics} huddles={huddles} isHost={false} isMember={false} />
+          <RoomTopics roomId={id} topics={topics} huddles={huddles} isHost={false} isMember={false} viewerId={viewerId} />
         ) : (
           <ul aria-label="Members" className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border-soft bg-surface/95">
             {members.map((m) => {

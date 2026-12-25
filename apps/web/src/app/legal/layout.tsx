@@ -1,6 +1,8 @@
 import { KIT, KitArt, Logo } from "@wonder/ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BackLink } from "@/components/back-link";
+import { NavMemory } from "@/components/nav-memory";
 
 const LINKS = [
   ["/legal/privacy", "Privacy notice"],
@@ -28,8 +30,10 @@ export default function LegalLayout({ children }: { children: ReactNode }) {
         </nav>
       </header>
       <main id="main" className="relative mx-auto max-w-3xl px-5 pb-20 pt-8 [&_h1]:font-display [&_h1]:text-[34px] [&_h1]:leading-tight [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-[21px] [&_li]:mt-1 [&_p]:mt-3 [&_p]:leading-relaxed [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5 [&_table]:mt-3 [&_table]:w-full [&_td]:border-t [&_td]:border-[#e6dccb] [&_td]:py-2 [&_td]:pr-3 [&_td]:align-top [&_th]:pb-1 [&_th]:pr-3 [&_th]:text-left [&_th]:text-[13px] [&_th]:font-semibold">
+        <BackLink home="/" homeLabel="Home" className="-mt-5 mb-1" />
         {children}
       </main>
+      <NavMemory />
     </div>
   );
 }

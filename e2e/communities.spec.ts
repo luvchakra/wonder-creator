@@ -72,6 +72,19 @@ test.describe("Creative Rooms open to others", () => {
     await expect(page.getByRole("region", { name: "Replies" })).toContainText("then the breath");
     await expect(page.getByText(/likes?|followers|trending|karma/i)).toHaveCount(0);
 
+    // Back among their Rooms, the member sees what was said and that it's new; reading it clears the mark.
+    await b.goto("/rooms");
+    const latest = b.getByRole("region", { name: "Latest in your Rooms" });
+    await expect(latest.getByRole("link", { name: /Reading aloud changes the line breaks/ })).toContainText("I trust the page, then the breath.");
+    await expect(latest.getByText("New", { exact: true })).toBeVisible();
+    await expect(b.getByRole("list", { name: "Your Creative Rooms" }).getByRole("link", { name: new RegExp(tag) })).toContainText("New posts");
+    const read = b.waitForResponse((r) => r.url().endsWith("/read") && r.ok());
+    await latest.getByRole("link", { name: /Reading aloud changes the line breaks/ }).click();
+    await read;
+    await b.goto("/rooms");
+    await expect(latest).toBeVisible();
+    await expect(latest.getByText("New", { exact: true })).toHaveCount(0);
+
     // Only members add anything: after leaving, the topic offers Join instead of a reply box, and the API refuses.
     await b.goto(roomUrl);
     await b.getByRole("button", { name: "Leave this Creative Room" }).click();
@@ -102,6 +115,9 @@ test.describe("Creative Rooms open to others", () => {
     await privacy.getByRole("radio", { name: /Unlisted/ }).check();
     await privacy.getByRole("button", { name: "Save" }).click();
     await expect(page.getByRole("button", { name: /Who can find this Creative Room: Unlisted/ })).toBeVisible();
+    // Its members still find it among their Rooms.
+    await b.goto("/rooms");
+    await expect(b.getByRole("list", { name: "Your Creative Rooms" }).getByRole("link", { name: new RegExp(tag) })).toContainText("Unlisted");
     const { page: c } = await openContext("C");
     await newCreator(c);
     await c.goto(`/rooms?q=${tag}`);

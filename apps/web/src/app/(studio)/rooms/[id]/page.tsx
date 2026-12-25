@@ -56,7 +56,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     // Not theirs to open: an Unlisted or Public Room, or an invitation, shows its outside; anything else isn't found.
     const outside = openOn ? await getCommunity(db, id).catch(() => null) : null;
     if (!outside) notFound();
-    return <VisitorView db={db} room={outside} view={requested === "members" ? "members" : "topics"} />;
+    return <VisitorView db={db} viewerId={creator.id} room={outside} view={requested === "members" ? "members" : "topics"} />;
   }
   const { project: p, items } = data;
   const privacy = p.community_privacy as CommunityPrivacy;

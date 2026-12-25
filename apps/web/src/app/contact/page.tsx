@@ -7,6 +7,7 @@ import { ContactForm } from "@/components/public/contact-form";
 import { SiteFooter, SiteHeader, contactLink } from "@/components/public/site-chrome";
 import { grievanceOfficer } from "@/lib/legal";
 import { freshPlatformEnv } from "@/lib/platform-connections";
+import { BackLink } from "@/components/back-link";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -72,6 +73,7 @@ export default async function ContactPage() {
       <main id="main" className="relative z-10 mx-auto max-w-3xl px-4 pb-20 pt-10 sm:px-6 sm:pt-16">
         <KitArt art={KIT.wash.washPeach} priority className="pointer-events-none absolute -right-28 -top-6 -z-10 w-[26rem] max-w-none opacity-60" />
         <KitArt art={KIT.painted.blossomSprig} sizes="10rem" className="pointer-events-none absolute -right-24 -top-2 -z-10 hidden w-24 opacity-90 lg:block" />
+        <BackLink home="/" homeLabel="Home" className="-mt-6 mb-3 sm:-mt-10" />
         <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-accent-ink">Contact</p>
         <h1 className="mt-4 font-display text-[42px] leading-[1.04] tracking-[-0.02em] [text-wrap:balance] sm:text-[56px]">
           We&rsquo;d love to <em className="text-brand-gradient pr-1 italic">hear</em> from you.

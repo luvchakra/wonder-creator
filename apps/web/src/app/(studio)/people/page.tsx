@@ -9,6 +9,7 @@ import { requireSession } from "@/lib/session";
 import { DiscoverView } from "./discover-view";
 import { PaletteScope } from "@/components/creative-palette";
 import { ExploreNav } from "@/components/explore-nav";
+import { BackLink } from "@/components/back-link";
 
 export const metadata = { title: "Find collaborators" };
 
@@ -56,6 +57,7 @@ export default async function DiscoverPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PaletteScope context={{ page: "discover" }} />
+      <BackLink home={project ? `/rooms/${project.id}` : "/"} homeLabel={project ? project.title : "Home"} />
       <ExploreNav current="people" />
       <DiscoverView
         filters={filters}
