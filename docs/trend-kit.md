@@ -56,10 +56,11 @@ that, YouTube refuses and the page says it didn't answer. A higher limit is free
 ## Discovery
 
 - **YouTube**: Data API v3. One search, most viewed in the last 30 days (a second only for a missing length), each followed
-  by one `videos.list` for views, duration and tags. Live streams and videos over 20 minutes are left out. Ranked by
-  views per day. Up to 6 Shorts-length and 4 regular videos.
+  by one `videos.list` for views, duration and tags. Live streams and videos over 20 minutes are left out. Ordered by
+  YouTube's own view count: its policies (III.E.4.h) don't allow a score worked out from its numbers. Up to 6 Shorts-length and 4 regular videos.
 - **Instagram**: Graph API hashtag search → `top_media`, Reels only. It needs an Instagram professional account
   connected to a Meta app; Instagram allows 30 different hashtags per account per week. The topic becomes one hashtag.
+- Each YouTube result shows YouTube's own icon (`YouTubeIcon`) inside its link to YouTube, as its branding rules require.
 - A platform without credentials is `not_connected`, said on the page. No scraping, no invented trends (invariant 7).
 - Only public metadata is kept (title, link, channel, views, length, date, tags, the first 400 characters of the
   description). **No like counts** are read into the product or shown (plan guardrail).
@@ -99,7 +100,10 @@ a whole request over list or number limits in the schema (`minItems` above 1, `m
 
 ## What is kept
 
-- Kept with the run: topic, trends, style, scripts, titles, captions, descriptions, hashtags, tags, thumbnails.
+- **YouTube's video details: 30 calendar days (UTC) at most**, counted from `youtube_found_at` (Developer Policies III.E.4.d).
+  The daily job (04:00 UTC) deletes the YouTube entries in `trends` (`expireYouTubeDetails`), and nothing reads them from
+  that day on even if the job is late. Instagram's results, the style, scripts, captions, tags, thumbnails and clips stay.
+- Kept with the run: topic, Instagram trends, style, scripts, titles, captions, descriptions, hashtags, tags, thumbnails.
 - **Not kept**: rendered videos. Each is removed about a day after its first download (in case the download failed),
   or after 7 days if never downloaded (`sweepTrendMedia`, daily job). The output then reads "Downloaded and removed".
 - Deleting a run goes through the API so stored files are removed with it.
@@ -131,8 +135,6 @@ below are the fallback. `CRON_SECRET` and `WONDERCREATOR_APP_ORIGIN` stay in the
 
 ## Not done yet
 
-- Removing or refreshing YouTube's video details 30 days after `youtube_found_at`, as its Developer Policies (III.E.4.d)
-  require. Today they stay with the run.
 - Posting to YouTube or Instagram (the creator uploads by hand).
 - Watching the trending videos themselves (only their public metadata is studied).
 - Longer YouTube videos: the length is bounded by clip extension and by cost.

@@ -5474,6 +5474,9 @@ isOneToOne: false
 "testimonials_setting":
 { Args: { "p_from": string }; Returns: undefined
                            },
+"trend_youtube_expire":
+{ Args: { "p_before": string }; Returns: number
+                           },
 "unread_messages":
 { Args: Record<PropertyKey, never>; Returns: {
               "id": string,"kind": string,"latest_at": string,"latest_author": string,"project_id": string,"title": string,"unread": number

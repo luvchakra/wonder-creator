@@ -52,4 +52,32 @@ test.describe("Make from what's trending", () => {
     await expect(page.getByText("This didn't finish")).toBeVisible();
     await expect(page.getByRole("button", { name: /Write scripts/ })).toHaveCount(0);
   });
+
+  test("marks YouTube's results as YouTube's, and says so once their details are 30 days old", async ({ page, creator }) => {
+    const creatorId = await creatorIdOf(creator.id);
+    const topic = `Pottery ${uid()}`;
+    await adminInsert("trend_runs", [{ creator_id: creatorId, topic, status: "found", source_status: { youtube: "ok" }, youtube_found_at: new Date().toISOString(), trends: [trend(1), trend(2)] }]);
+    const [run] = await adminSelect<{ id: string }>("trend_runs", `creator_id=eq.${creatorId}&select=id`);
+    await page.goto(`/trends/${run!.id}`);
+    const result = page.getByRole("link", { name: /Tea in 10 seconds/ });
+    await expect(result).toContainText("YouTube Short");
+    await expect(result.locator("img")).not.toHaveJSProperty("naturalHeight", 0);
+
+    await adminPatch("trend_runs", `id=eq.${run!.id}`, { youtube_found_at: new Date(Date.now() - 31 * 86_400_000).toISOString() });
+    await page.reload();
+    await expect(page.getByText("These video details were removed")).toBeVisible();
+    await expect(page.getByRole("link", { name: /Tea in/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Search again" })).toHaveAttribute("href", "/trends");
+  });
+
+  test("a saved YouTube video that can't be checked opens on YouTube instead of playing here", async ({ page, creator }) => {
+    const creatorId = await creatorIdOf(creator.id);
+    await adminInsert("provenance_records", [{ creator_id: creatorId, origin: "youtube" }]);
+    const [prov] = await adminSelect<{ id: string }>("provenance_records", `creator_id=eq.${creatorId}&origin=eq.youtube&select=id`);
+    await adminInsert("creative_materials", [{ creator_id: creatorId, provenance_id: prov!.id, security_status: "clean", type: "url", title: "Throwing a bowl", source_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", metadata: { youtubeId: "dQw4w9WgXcQ" }, processing_state: "ready" }]);
+    const [m] = await adminSelect<{ id: string }>("creative_materials", `creator_id=eq.${creatorId}&title=eq.Throwing%20a%20bowl&select=id`);
+    await page.goto(`/materials/${m!.id}`);
+    await expect(page.getByRole("link", { name: /Watch on YouTube/ })).toHaveAttribute("href", "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+    await expect(page.locator("iframe")).toHaveCount(0);
+  });
 });

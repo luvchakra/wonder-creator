@@ -1,10 +1,12 @@
 "use client";
 import type { TrendOutputView, TrendRunView } from "@wonder/creator-brain";
-import { Badge, Button, ConfirmDialog, ErrorState, Skeleton, cn } from "@wonder/ui";
+import { Badge, Button, buttonClasses, ConfirmDialog, ErrorState, Skeleton, cn } from "@wonder/ui";
 import { Check, Copy, Download, ExternalLink } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { BackLink } from "@/components/back-link";
+import { YouTubeIcon } from "@/components/youtube";
 import { api, errorMessage } from "@/lib/client";
 import { restCost, scriptsCost, type StepCost, type TrendWriter } from "@/lib/trend-costs";
 import { usePoll } from "@/lib/use-poll";
@@ -179,11 +181,11 @@ export function TrendRun({ initial, connected, writer }: { initial: TrendRunView
                 {run.trends.map((t) => (
                   <li key={`${t.platform}-${t.id}`}>
                     <a href={t.url} target="_blank" rel="noopener noreferrer nofollow" className="flex min-h-12 items-center gap-3 px-3 py-2 hover:bg-accent-softer">
-                      <Badge tone="neutral">{t.platform === "youtube" ? (t.format === "short" ? "YouTube Short" : "YouTube") : "Instagram Reel"}</Badge>
+                      {t.platform === "youtube" ? <YouTubeIcon /> : <Badge tone="neutral">Instagram Reel</Badge>}
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[14px] text-ink">{t.title}</span>
                         <span className="block text-[12px] text-ink-subtle">
-                          {[t.channel, t.views !== null ? `${compact.format(t.views)} views` : null, t.durationS !== null ? `${Math.floor(t.durationS / 60)}:${String(t.durationS % 60).padStart(2, "0")}` : null].filter(Boolean).join(" · ")}
+                          {[t.platform === "youtube" ? (t.format === "short" ? "YouTube Short" : "YouTube") : null, t.channel, t.views !== null ? `${compact.format(t.views)} views` : null, t.durationS !== null ? `${Math.floor(t.durationS / 60)}:${String(t.durationS % 60).padStart(2, "0")}` : null].filter(Boolean).join(" · ")}
                         </span>
                       </span>
                       <ExternalLink className="size-4 shrink-0 text-ink-subtle" aria-label="Opens in a new tab" />
@@ -265,6 +267,17 @@ function StatusPanel({ run, connected, writer, asking, onWrite, confirming, onCo
             </Button>
           </>
         )}
+      </div>
+    );
+  }
+  if (!run.trends.length && !run.outputs.length && run.sourceStatus.youtube === "removed") {
+    return (
+      <div className={box}>
+        <p className="font-display text-[17px] text-ink">These video details were removed</p>
+        <p className="mt-0.5 text-[13px] text-ink-muted">YouTube lets us keep them for 30 days. Search the topic again to see what&apos;s trending now; it&apos;s free.</p>
+        <Link href="/trends" className={cn(buttonClasses({ size: "sm" }), "mt-3")}>
+          Search again
+        </Link>
       </div>
     );
   }

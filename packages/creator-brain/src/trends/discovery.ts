@@ -35,12 +35,8 @@ export function hashtagFor(topic: string): string {
 
 const clip = (s: string | null | undefined, n = DESCRIPTION_CHARS) => (s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
-/** Views per day since publishing: a fair "trending" rank between a new video and an old one. */
-export function trendScore(item: Pick<TrendItem, "views" | "publishedAt">, now = Date.now()): number {
-  const views = item.views ?? 0;
-  const age = item.publishedAt ? Math.max(1, (now - Date.parse(item.publishedAt)) / 86_400_000) : LOOKBACK_DAYS;
-  return views / age;
-}
+/** Most viewed first, by the platform's own count: YouTube's rules don't allow a score worked out from its numbers. */
+const byViews = (a: TrendItem, b: TrendItem) => (b.views ?? 0) - (a.views ?? 0);
 
 async function getJson(fetcher: typeof fetch, url: string, headers: Record<string, string>, what: string): Promise<unknown> {
   let res: Response;
@@ -84,7 +80,7 @@ export class YouTubeTrends implements TrendSource {
     const best = (f: TrendItem["format"], n: number) =>
       [...items.values()]
         .filter((i) => i.format === f)
-        .sort((a, b) => trendScore(b, now) - trendScore(a, now))
+        .sort(byViews)
         .slice(0, n);
     const add = (found: TrendItem[]) => found.forEach((i) => items.set(i.id, i));
 

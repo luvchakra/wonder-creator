@@ -6,6 +6,7 @@ import { DejaVuChips } from "@/components/dejavu/dejavu-chips";
 import { AddToRoom } from "@/components/rooms/add-to-room";
 import { PaletteScope } from "@/components/creative-palette";
 import { requireSession } from "@/lib/session";
+import { youtubePlayback } from "@/lib/youtube";
 import { MaterialDetail } from "./detail";
 
 export const metadata = { title: "Material" };
@@ -34,6 +35,9 @@ export default async function MaterialPage({ params }: { params: Promise<{ id: s
   const { db, creator } = await requireSession();
   const m = await getMaterial(db, id).catch(() => null);
   if (!m) notFound();
+  const youtubeId = (m.metadata as { youtubeId?: unknown } | null)?.youtubeId;
+  // Not awaited: the page never waits on YouTube; the player streams in once it has answered.
+  const youtube = typeof youtubeId === "string" ? youtubePlayback(youtubeId) : null;
   // Everything after the Material itself is asked at once: the few reads that need another's answer (the Creations it
   // is used in, the thumbnails of similar Materials) are chained inside their own branch, so the page takes the Material
   // plus one stage of two round trips at most — it used to take six in a row.
@@ -94,6 +98,7 @@ export default async function MaterialPage({ params }: { params: Promise<{ id: s
         }}
       />
       <MaterialDetail
+        youtube={youtube}
         dejavu={<DejaVuChips entityType="material" entityId={id} initial={dejavus} />}
         rooms={rooms ? <AddToRoom kind="material" itemId={id} rooms={rooms.rooms} inRooms={rooms.inRooms} /> : null}
         canGenerate={m.creator_id === creator.id}

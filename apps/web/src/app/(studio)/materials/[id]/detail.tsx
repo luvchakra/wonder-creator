@@ -13,6 +13,8 @@ import { VoiceEditor } from "@/components/audio/voice-editor";
 import { parseEdit, type Range } from "@/lib/audio-edit";
 import { VisualDirections } from "@/components/visual-directions";
 import { BackLink } from "@/components/back-link";
+import { YouTubeVideo } from "@/components/youtube";
+import type { YouTubePlayback } from "@/lib/youtube";
 import { forget } from "@/components/nav-memory";
 import { smallPicture } from "@wonder/core/pictures";
 
@@ -59,6 +61,7 @@ const META_LABEL: Record<string, string> = {
 export function MaterialDetail({
   m,
   dejavu,
+  youtube,
   rooms,
   url,
   file,
@@ -109,6 +112,8 @@ export function MaterialDetail({
   intake: { id: string; state: string; error_message: string | null } | null;
   /** DejaVu chips (docs/moments-dejavu.md §10). */
   dejavu?: React.ReactNode;
+  /** For a saved YouTube video: whether it may play here (lib/youtube.ts). */
+  youtube: Promise<YouTubePlayback> | null;
   /** "Add to a Creative Room" (the creator's own Material only). */
   rooms?: React.ReactNode;
   usedIn: Array<{ id: string; title: string; artifact_type: string }>;
@@ -181,16 +186,8 @@ export function MaterialDetail({
           Open <ExternalLink className="size-4" aria-hidden />
         </a>
       </div>
-    ) : yt ? (
-      <iframe
-        className="aspect-video w-full"
-        src={`https://www.youtube-nocookie.com/embed/${yt}`}
-        title={m.title ?? "YouTube video"}
-        allow="accelerometer; encrypted-media; picture-in-picture"
-        sandbox="allow-scripts allow-same-origin allow-presentation"
-        referrerPolicy="strict-origin-when-cross-origin"
-        allowFullScreen
-      />
+    ) : yt && youtube ? (
+      <YouTubeVideo id={yt} title={m.title} playback={youtube} />
     ) : m.type === "url" && m.sourceUrl ? (
       <div className="bg-surface p-5">
         <p className="text-[13px] text-ink-subtle">{(m.metadata.siteName as string) ?? new URL(m.sourceUrl).hostname}</p>

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { GeminiProvider } from "../providers/gemini";
 import { OfflineProvider } from "../providers/offline";
-import { discoverTrends, hashtagFor, InstagramTrends, isoDurationSeconds, selectTrendSources, trendScore, YouTubeTrends } from "./discovery";
+import { discoverTrends, hashtagFor, InstagramTrends, isoDurationSeconds, selectTrendSources, YouTubeTrends } from "./discovery";
 import { clipPrompt, clipSeconds, normalizeKit, REEL_SCENES, trendKitPrompt, VIDEO_SCENES, writeTrendKit } from "./scripts";
-import { cleanTopic, fileSlug } from "./service";
+import { cleanTopic, fileSlug, youtubeExpired } from "./service";
 import type { TrendItem } from "./types";
 import { GeminiVideoProvider, isProviderVideoUri, selectVideoProvider } from "./video";
 
@@ -30,10 +30,11 @@ describe("discovery helpers", () => {
     expect(hashtagFor("चाय की दुकान")).toBe("चायकीदुकान");
   });
 
-  it("ranks by views per day", () => {
-    const fresh = trendScore({ views: 10_000, publishedAt: "2026-12-04T00:00:00Z" }, NOW);
-    const old = trendScore({ views: 100_000, publishedAt: "2026-11-05T00:00:00Z" }, NOW);
-    expect(fresh).toBeGreaterThan(old);
+  it("counts 30 calendar days for YouTube's details", () => {
+    const found = "2026-12-12T06:40:55Z";
+    expect(youtubeExpired(found, Date.parse("2027-01-10T23:59:59Z"))).toBe(false);
+    expect(youtubeExpired(found, Date.parse("2027-01-11T00:00:00Z"))).toBe(true); // before the daily job at 04:00 UTC
+    expect(youtubeExpired(null, Date.parse("2030-01-01T00:00:00Z"))).toBe(false);
   });
 });
 
@@ -96,6 +97,20 @@ describe("YouTube searches are scarce", () => {
   it("doesn't ask again when YouTube has nothing more, and keeps what it has when the second search is refused", async () => {
     expect(await run(yt({ any: many("short", 3, "PT40S") }, false))).toEqual({ shorts: 3, longs: 0, asked: ["any"] });
     expect(await run(yt({ any: many("short", 50, "PT40S") }, true))).toEqual({ shorts: 6, longs: 0, asked: ["any", "medium"] });
+  });
+
+  it("orders by YouTube's own view count, not a score", async () => {
+    const { f } = recorder((url) =>
+      url.includes("/search?")
+        ? json({ items: ["older_video", "newer_video"].map((videoId) => ({ id: { videoId } })) })
+        : json({
+            items: [
+              { id: "newer_video", snippet: { title: "new", publishedAt: "2026-12-04T00:00:00Z" }, statistics: { viewCount: "10000" }, contentDetails: { duration: "PT30S" } },
+              { id: "older_video", snippet: { title: "old", publishedAt: "2026-11-10T00:00:00Z" }, statistics: { viewCount: "20000" }, contentDetails: { duration: "PT30S" } },
+            ],
+          }),
+    );
+    expect((await new YouTubeTrends({ apiKey: "k", fetch: f }).search("tea", NOW)).map((i) => i.id)).toEqual(["older_video", "newer_video"]);
   });
 
   it("leaves out live streams and very long videos", async () => {

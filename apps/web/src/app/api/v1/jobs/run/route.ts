@@ -1,5 +1,5 @@
 import { isDomainError, log } from "@wonder/core";
-import { advanceTrendRenders, indexStaleSubjects, runImageGeneration, runImageRevision, sweepTrendMedia } from "@wonder/creator-brain";
+import { advanceTrendRenders, expireYouTubeDetails, indexStaleSubjects, runImageGeneration, runImageRevision, sweepTrendMedia } from "@wonder/creator-brain";
 import { processIntake } from "@wonder/creator-send";
 import { runDuePublications } from "@wonder/creator-studio";
 import { NextResponse, type NextRequest } from "next/server";
@@ -29,6 +29,11 @@ async function run(req: NextRequest) {
   const published = await runDuePublications({ service, appOrigin: req.nextUrl.origin }).catch((e) => {
     log("error", "jobs.publications_failed", { error: isDomainError(e) ? e.code : "internal" });
     return { results: [], left: -1 };
+  });
+  // YouTube's 30-day limit is a rule, not housekeeping, so it runs before anything slow (docs/trend-kit.md › What is kept).
+  const youtubeExpired = await expireYouTubeDetails(service).catch(() => {
+    log("error", "jobs.youtube_expiry_failed", {});
+    return 0;
   });
   const cleaned = await service.rpc("huddle_cleanup_stale", { p_timeout_seconds: 90 });
   const { data: jobs } = await service
@@ -97,7 +102,7 @@ async function run(req: NextRequest) {
   const reconciliation = await service.rpc("run_reconciliation");
   if (reconciliation.error) log("error", "jobs.reconciliation_failed", { error: reconciliation.error.message.slice(0, 200) });
   else if (Number((reconciliation.data as { exceptions?: number } | null)?.exceptions) > 0) log("warn", "finance.reconciliation_exceptions", { result: reconciliation.data });
-  return NextResponse.json({ staleParticipants: cleaned.data ?? 0, jobs: results, indexed, publications: published.results, publicationsLeft: published.left, soundtrack: soundtrack.mirrored.length, sources: sources.ran, trendsPending: trends.pending, trendMediaRemoved, retention: retention.data ?? null, reconciliation: reconciliation.data ?? null });
+  return NextResponse.json({ staleParticipants: cleaned.data ?? 0, jobs: results, indexed, publications: published.results, publicationsLeft: published.left, soundtrack: soundtrack.mirrored.length, sources: sources.ran, trendsPending: trends.pending, trendMediaRemoved, youtubeExpired, retention: retention.data ?? null, reconciliation: reconciliation.data ?? null });
 }
 
 export const GET = run;
