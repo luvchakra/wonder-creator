@@ -1963,6 +1963,25 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"feature_flags": {
+                  Row: {
+                    "enabled": boolean,"name": string,"updated_at": string,"updated_by": string | null
+                  }
+                  Insert: {
+                    "enabled": boolean,"name": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "enabled"?: boolean,"name"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "feature_flags_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "creators"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"huddle_events": {
                   Row: {
                     "created_at": string,"creator_id": string | null,"event": string,"huddle_id": string,"id": number

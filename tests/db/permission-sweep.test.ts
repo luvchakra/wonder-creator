@@ -22,7 +22,7 @@ const SERVER_FUNCTIONS = [
 ];
 
 /** Tables no browser session may read at all, not even about itself. */
-const SERVER_TABLES = ["app_errors", "careers_connection", "contact_messages", "email_notices", "payment_events", "platform_branding", "platform_connections", "rate_limit_counters", "reconciliation_exceptions", "reconciliation_runs", "source_connection_secrets", "step_up_codes"];
+const SERVER_TABLES = ["app_errors", "careers_connection", "contact_messages", "email_notices", "feature_flags", "payment_events", "platform_branding", "platform_connections", "rate_limit_counters", "reconciliation_exceptions", "reconciliation_runs", "source_connection_secrets", "step_up_codes"];
 
 interface Column { type?: string; format?: string; enum?: string[] }
 interface Spec {

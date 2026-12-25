@@ -1,7 +1,7 @@
 import { PLATFORM_ADMIN_EMAIL, expect, newCreator, test } from "./fixtures";
 
 // Platform admin and Settings are two pages with two permissions (docs/platform-admin.md).
-const PAGES = [["connections", "Platform connections"], ["careers", "Careers"], ["reports", "Reports"], ["privacy-requests", "Privacy requests"], ["feedback", "Feedback inbox"], ["errors", "App errors"]] as const;
+const PAGES = [["features", "Feature flags"], ["connections", "Platform connections"], ["careers", "Careers"], ["reports", "Reports"], ["privacy-requests", "Privacy requests"], ["feedback", "Feedback inbox"], ["errors", "App errors"]] as const;
 // Pages that were never in Settings, so have no old address.
 const NEW_PAGES = [["branding", "Branding"]] as const;
 

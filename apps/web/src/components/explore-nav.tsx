@@ -16,10 +16,11 @@ const DOORS = [
   { key: "huddles", label: "Huddles", href: "/huddles" },
 ] as const;
 
-export function ExploreNav({ current }: { current: (typeof DOORS)[number]["key"] }) {
+export async function ExploreNav({ current }: { current: (typeof DOORS)[number]["key"] }) {
+  const pulse = await flagOn("community_enabled");
   return (
     <nav aria-label="Explore" className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
-      {DOORS.filter((d) => d.key !== "community" || flagOn("community_enabled")).map((d) => (
+      {DOORS.filter((d) => d.key !== "community" || pulse).map((d) => (
         <Link key={d.key} href={d.href} aria-current={current === d.key ? "page" : undefined} className="inline-flex min-h-11 shrink-0 items-center">
           <span className={cn("inline-flex h-8 items-center rounded-full px-3.5 text-[13.5px] font-medium", current === d.key ? "bg-ink text-white" : "text-ink-muted hover:bg-surface-muted hover:text-ink")}>{d.label}</span>
         </Link>

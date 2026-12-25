@@ -10,7 +10,8 @@ branding is concerned"). An empty field means the original. With nothing set, th
 - `apps/web/src/lib/branding-rules.ts`: the defaults, limits and colour maths, safe for the browser. Every other shade comes
   from the four colours, and is darkened where words would be hard to read.
 - `apps/web/src/lib/branding.ts`: the server's read, cached under the tag `branding`. Saving clears it, so pages built ahead
-  of time change at once too. If the read fails, the original brand shows.
+  of time change at once too. If the read fails, the last known or original brand shows.
+  A change made straight in the database can take up to an hour to show, so use the page.
 - `apps/web/src/lib/branding-admin.ts`: saving, administrators only, with an audit entry. Uploads go through `inspectUpload`
   and are redrawn as PNG.
 - `/brand-files/*` serves the uploaded pictures, the browser-tab icon and the home-screen icons.

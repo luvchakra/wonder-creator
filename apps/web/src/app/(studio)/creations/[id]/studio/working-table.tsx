@@ -190,6 +190,8 @@ function TableBody({
   onResponses: () => void;
   onDejaVu: () => void;
 }) {
+  const dejavuOn = useFeature("dejavu_enabled");
+  const dejavu = dejavuOn ? set?.dejavu : null;
   const [tab, setTab] = useState<Tab>(initialTab);
   const line = responsesLine(responses);
   const all = (set?.sources ?? []).filter((s) => s.available);
@@ -204,14 +206,14 @@ function TableBody({
   return (
     <div className="space-y-3">
       {/* Groups that stay closed until asked for (Phase 04 §5, §14): a DejaVu being explored, and Community replies. */}
-      {set?.dejavu || line ? (
+      {dejavu || line ? (
         <ul className="divide-y divide-border-soft rounded-2xl border border-border-soft bg-surface/70" aria-label="More on the table">
-          {set?.dejavu ? (
+          {dejavu ? (
             <li>
               <button type="button" onClick={onDejaVu} className="flex min-h-12 w-full items-center gap-2.5 px-3 py-1.5 text-left">
                 <Sparkles className="size-4 shrink-0 text-accent" aria-hidden />
                 <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink">
-                  <span className="font-medium">{set.dejavu.name}</span> · {set.dejavu.count} {set.dejavu.count === 1 ? "Moment" : "Moments"} available
+                  <span className="font-medium">{dejavu.name}</span> · {dejavu.count} {dejavu.count === 1 ? "Moment" : "Moments"} available
                 </span>
                 <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />
               </button>

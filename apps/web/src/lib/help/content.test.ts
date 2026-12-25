@@ -2,7 +2,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { HELP_SECTIONS, allTopics, type HelpTopic } from "./content";
+import { flagsForStage, linkOn } from "@/lib/flags";
+import { HELP_SECTIONS, allTopics, helpFor, type HelpTopic } from "./content";
 import { PUBLIC_HELP_SLUGS, PUBLIC_PATHS, isPublicPath, publicHelpTopics } from "./public";
 import { searchHelp as search, stem, tokenize } from "./search";
 
@@ -262,5 +263,26 @@ describe("searchHelp", () => {
     expect(searchHelp("   ")).toEqual([]);
     expect(searchHelp("how do i")).toEqual([]);
     expect(searchHelp("zzzqqxx")).toEqual([]);
+  });
+});
+
+describe("features that are switched off (docs/feature-flags.md)", () => {
+  const off = flagsForStage("E", { trends_enabled: false, video_books_enabled: false });
+  const sections = helpFor(off);
+  const all = allTopics(sections).map(({ topic }) => text(topic)).join("\n");
+
+  it("aren't mentioned, listed or linked", () => {
+    expect(all).not.toMatch(/dejavu|creativeradio|teasers|make from what’s trending|kindle|webhook|testimonial|\balbum\b|campaign|connect your world|for a destination|licen[cs]es you can offer/i);
+    for (const { topic } of allTopics(sections)) for (const l of topic.links ?? []) expect(linkOn(off, l.href), `${topic.slug}: ${l.href}`).toBe(true);
+    expect(sections.map((s) => s.id)).not.toContain("business");
+  });
+
+  it("leave no marks or empty topics behind", () => {
+    for (const s of [...sections, ...HELP_SECTIONS]) {
+      for (const t of s.topics) {
+        expect(text(t)).not.toMatch(/\[\[|\]\]|  /);
+        expect((t.body?.length ?? 0) + (t.steps?.length ?? 0) + (t.terms?.length ?? 0), t.slug).toBeGreaterThan(0);
+      }
+    }
   });
 });

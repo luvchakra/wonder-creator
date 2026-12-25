@@ -3,6 +3,7 @@ import { TOOLS } from "@wonder/creator-brain";
 import { liveCards } from "@wonder/creator-huddle";
 import { inviteThreadsWaiting, myCrewInvites, unreadMessages } from "@wonder/creator-projects";
 import { log } from "@wonder/core";
+import { flags } from "./features";
 import type { Db } from "@wonder/db";
 import { brandText } from "./branding";
 
@@ -134,7 +135,10 @@ export async function listNotifications(db: Db, creatorId: string): Promise<Noti
       actor: { id: null, name: t.author },
     });
   }
-  return out.sort((a, b) => b.at.localeCompare(a.at));
+  // What a switched-off feature would say waits until it is back (docs/feature-flags.md).
+  const on = await flags();
+  const quiet = new Set<NotificationKind>([...(on.licensing_enabled ? [] : (["license_request", "license_response"] as const)), ...(on.testimonials_enabled ? [] : (["testimonial", "testimonial_shown"] as const))]);
+  return out.filter((n) => !quiet.has(n.kind)).sort((a, b) => b.at.localeCompare(a.at));
 }
 
 type PublicationOutcome = { id: string; artifact_id: string; title: string; destination_name: string; destination_kind?: string; status: string; failure_reason: string | null; published_at: string | null; updated_at: string };

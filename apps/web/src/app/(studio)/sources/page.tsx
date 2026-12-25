@@ -12,7 +12,7 @@ export const metadata = { title: "Personal Sources" };
  * worth exploring. Connect, Discover, Review and Bring In stay separate; nothing becomes a Material until you choose it.
  */
 export default async function SourcesPage({ searchParams }: { searchParams: Promise<{ gmail?: string; calendar?: string }> }) {
-  if (!flagOn("personal_sources_enabled")) notFound();
+  if (!(await flagOn("personal_sources_enabled"))) notFound();
   const { db } = await requireSession();
   const [sources, candidates, sp] = await Promise.all([sourceRows(db), candidateCards(db), searchParams]);
   return (

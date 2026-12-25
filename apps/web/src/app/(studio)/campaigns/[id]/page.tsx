@@ -1,12 +1,14 @@
 import { getCampaign } from "@wonder/creator-projects";
 import { notFound } from "next/navigation";
 import { PaletteScope } from "@/components/creative-palette";
+import { flagOn } from "@/lib/features";
 import { requireSession } from "@/lib/session";
 import { CampaignView } from "./campaign-view";
 
 export const metadata = { title: "Campaign" };
 
 export default async function CampaignPage({ params }: { params: Promise<{ id: string }> }) {
+  if (!(await flagOn("brand_work_enabled"))) notFound();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { db, creator } = await requireSession();

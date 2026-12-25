@@ -9,6 +9,7 @@ import { ConnectWebhookDialog as ConnectDialog } from "@/components/connect-webh
 import { api, errorMessage } from "@/lib/client";
 import { GoesOut } from "@/components/publish/goes-out";
 import { PublishOnPage } from "@/components/publish/publish-on-page";
+import { useFeature } from "@/components/features";
 import { BackLink } from "@/components/back-link";
 
 type Destination = { id: string; name: string; url: string; secret: string };
@@ -51,6 +52,7 @@ export function PublishFlow(props: {
 }) {
   const rename = useBrandText();
   const { artifact } = props;
+  const destinationsOn = useFeature("destinations_enabled");
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [destinations, setDestinations] = useState(props.destinations);
@@ -192,7 +194,7 @@ export function PublishFlow(props: {
         <BackLink home={`/creations/${artifact.id}`} homeLabel={artifact.title} />
       )}
       <h1 className="mt-2 font-display text-[28px] leading-tight text-ink">Publish</h1>
-      <p className="mt-1 text-[15px] text-ink-muted">Nothing goes out until you approve it, and it&apos;s shown as published only once the destination confirms.</p>
+      {destinationsOn ? <p className="mt-1 text-[15px] text-ink-muted">Nothing goes out until you approve it, and it&apos;s shown as published only once the destination confirms.</p> : null}
       <p className="mt-1 text-sm text-ink-muted">
         Just want people to see it?{" "}
         <Link href={`/creations/${artifact.id}/share`} className="font-medium text-accent-ink hover:underline">
@@ -212,7 +214,7 @@ export function PublishFlow(props: {
         </p>
       ) : null}
 
-      {!blocked ? (
+      {!blocked && destinationsOn ? (
         <section aria-labelledby="flow-h" className="mt-6 rounded-2xl border border-border-soft bg-surface p-5">
           <ol className="mb-5 flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="Steps">
             {STEPS.map((s, i) => (
@@ -430,27 +432,32 @@ export function PublishFlow(props: {
         </section>
       ) : null}
 
-      <section aria-labelledby="history-h" className="mt-8">
-        <h2 id="history-h" className="text-lg font-semibold text-ink">
-          Publication history
-        </h2>
-        <p className="text-sm text-ink-muted">
-          Everything you&rsquo;re publishing, across Creations, is in{" "}
-          <Link href="/publishing" className="font-medium text-accent-ink hover:underline">
-            Publishing
-          </Link>
-          .
-        </p>
-        {publications.length ? (
-          <ul className="mt-3 space-y-3">
-            {publications.map((p) => (
-              <ResultRow key={p.id} p={p} busy={busy} history onRetry={() => act(p.id, "retry")} onApprove={() => act(p.id, "approve")} onCancel={() => act(p.id, "cancel")} />
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-2 text-[15px] text-ink-muted">This Creation hasn&apos;t been published anywhere yet.</p>
-        )}
-      </section>
+      {/* With other destinations switched off, what went out or is still waiting stays here, so it can be cancelled. */}
+      {destinationsOn || publications.length ? (
+        <section aria-labelledby="history-h" className="mt-8">
+          <h2 id="history-h" className="text-lg font-semibold text-ink">
+            Publication history
+          </h2>
+          {destinationsOn ? (
+            <p className="text-sm text-ink-muted">
+              Everything you&rsquo;re publishing, across Creations, is in{" "}
+              <Link href="/publishing" className="font-medium text-accent-ink hover:underline">
+                Publishing
+              </Link>
+              .
+            </p>
+          ) : null}
+          {publications.length ? (
+            <ul className="mt-3 space-y-3">
+              {publications.map((p) => (
+                <ResultRow key={p.id} p={p} busy={busy} history onRetry={() => act(p.id, "retry")} onApprove={() => act(p.id, "approve")} onCancel={() => act(p.id, "cancel")} />
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-[15px] text-ink-muted">This Creation hasn&apos;t been published anywhere yet.</p>
+          )}
+        </section>
+      ) : null}
 
       <ConnectDialog
         open={connectOpen}

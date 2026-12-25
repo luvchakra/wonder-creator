@@ -119,6 +119,7 @@ jobs:
               `SUPABASE_SECRET_KEY=${d.SECRET_KEY}`,
               "CRON_SECRET=ci-cron-secret-0000000000000000",
               "WONDERCREATOR_AI_PROVIDER=offline",
+              "WONDERCREATOR_OPTIONAL_FEATURES=on",
               // A throwaway user the tests make themselves (e2e/fixtures.ts).
               "WONDERCREATOR_PLATFORM_ADMIN_EMAILS=e2e-platform-admin@example.com",
               // Payments e2e: a key Stripe refuses (checkout fails honestly) and a test-only webhook secret.

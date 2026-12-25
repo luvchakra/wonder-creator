@@ -9,7 +9,7 @@ export const metadata = { title: "Reading" };
 
 /** One of the creator's own books, full screen (docs/books.md › Reader). RLS decides whether it exists for them. */
 export default async function BookPage({ params }: { params: Promise<{ id: string }> }) {
-  if (!flagOn("books_enabled")) notFound();
+  if (!(await flagOn("books_enabled"))) notFound();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { db } = await requireSession();
