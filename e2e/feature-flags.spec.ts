@@ -46,6 +46,18 @@ test("Give feedback can be switched off, while its inbox stays", async ({ page, 
     await page.goto("/");
     await expect(page.getByRole("button", { name: "Your account" })).toBeVisible();
     await expect(entry).toHaveCount(0);
+    // Nor on a phone, where it sits on Home and in the account menu.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByRole("main").getByRole("link", { name: /My captures/ })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: /Give feedback/ })).toHaveCount(0);
+    await page.getByRole("button", { name: "Your account" }).click();
+    await expect(page.getByRole("menuitem", { name: "Get help" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Give feedback" })).toHaveCount(0);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    // The page and the API are closed too, not just hidden.
+    await page.goto("/feedback");
+    await expect(page.getByRole("form", { name: "Give feedback" })).toHaveCount(0);
+    expect((await page.request.post("/api/v1/feedback", { data: { clientId: crypto.randomUUID(), kind: "idea", message: "Sent while it is off" } })).status()).toBe(404);
     await page.goto("/admin/feedback");
     await expect(page.getByRole("heading", { level: 1, name: "Feedback inbox" })).toBeVisible();
   } finally {
