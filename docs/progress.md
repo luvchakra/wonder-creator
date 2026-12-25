@@ -329,6 +329,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Email library update (nodemailer 10.6.11) | Done | 25 Dec 2026. Closes three moderate address-parsing advisories (fixed from 10.1.4). Every kind of email, and a 6 MB book to a Kindle in each format, went to a local mail server from the old and new versions: identical |
 | Sign out always in reach, and tested | Done | 25 Dec 2026. On short screens (a phone on its side, a small phone) the account menu ran past the bottom edge and Sign out couldn't be reached; every menu now scrolls and Sign out stays in view. Signing out offline says you're still signed in. Tests: `e2e/sign-out.spec.ts`, `e2e/account-security.spec.ts` |
 | Scrapbook for writers | Done | 25 Dec 2026. Words first on a page that grows, a draft kept on the device, a Mine tab, and Keep writing into a private Writing. The tabs now change the posts (before, People you follow kept showing everyone’s until a reload). `e2e/scrapbook.spec.ts` |
+| My captures as a list or a grid | Done | 25 Dec 2026. One button at the end of the filters; remembered on the device. `docs/home-quick-capture.md`. Test: `e2e/home-capture.spec.ts` |
 | Quick note: full screen on larger screens | Done | 25 Dec 2026. A Full screen button beside Close makes the note fill the window, and back (Escape too); phones already open it full screen. Test: `e2e/home-capture.spec.ts` |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)

@@ -9,6 +9,7 @@ import { forget } from "@/components/nav-memory";
 import { api, errorMessage } from "@/lib/client";
 import { DeleteMaterialDialog, deleteMaterialPath, type OnPages } from "@/components/delete-material-dialog";
 import { smallPicture } from "@wonder/core/pictures";
+import { useCapturesView } from "./captures-view";
 
 /**
  * The captures by day, in the viewer's own time zone (so the days only appear once the page is running here; the server
@@ -16,6 +17,7 @@ import { smallPicture } from "@wonder/core/pictures";
  * caught together sit together as frames. Each can be deleted from here (owner, 7 Oct 2026: "allow deleting a capture
  * from the captures page"): a quiet bin on the capture, a question first (it can't be undone), then it's gone from the
  * list — the Material, its file and its Moment with it. The server decides who may delete (RLS); this only asks.
+ * As a grid (owner, 25 Dec 2026), each day is one set of equal squares in the same order, whatever was caught.
  */
 export function CaptureDays({ kind, initial, next: firstNext, empty }: { kind: string | null; initial: CaptureItem[]; next: string | null; empty: React.ReactNode }) {
   const [items, setItems] = useState(initial);
@@ -24,6 +26,7 @@ export function CaptureDays({ kind, initial, next: firstNext, empty }: { kind: s
   const [error, setError] = useState<string | null>(null);
   const now = useNow();
   const player = useVoice();
+  const grid = useCapturesView() === "grid";
   const [asking, setAsking] = useState<CaptureItem | null>(null);
   const [removing, setRemoving] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
@@ -101,25 +104,35 @@ export function CaptureDays({ kind, initial, next: firstNext, empty }: { kind: s
       {days.map((d) => (
         <section key={d.key} aria-label={d.label ?? "Captures"}>
           {d.label ? <h2 className="mb-1.5 px-0.5 font-display text-[17px] text-ink">{d.label}</h2> : null}
-          <div className="space-y-2">
-            {runs(d.items).map((run) =>
-              run.media ? (
-                <ul key={run.items[0]!.id} aria-label="Pictures and videos" className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
-                  {run.items.map((c) => (
-                    <li key={c.id}>
-                      <Frame c={c} onDelete={ask} />
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <ul key={run.items[0]!.id} className="space-y-2">
-                  {run.items.map((c) => (
-                    <li key={c.id}>{c.kind === "voice" ? <VoiceRow c={c} player={player} onDelete={ask} /> : <NoteCard c={c} onDelete={ask} />}</li>
-                  ))}
-                </ul>
-              ),
-            )}
-          </div>
+          {grid ? (
+            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {d.items.map((c) => (
+                <li key={c.id}>
+                  {c.kind === "voice" ? <VoiceTile c={c} player={player} onDelete={ask} /> : c.kind === "note" ? <NoteTile c={c} onDelete={ask} /> : <Frame c={c} onDelete={ask} binClassName="bottom-0 right-0" />}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="space-y-2">
+              {runs(d.items).map((run) =>
+                run.media ? (
+                  <ul key={run.items[0]!.id} aria-label="Pictures and videos" className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
+                    {run.items.map((c) => (
+                      <li key={c.id}>
+                        <Frame c={c} onDelete={ask} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <ul key={run.items[0]!.id} className="space-y-2">
+                    {run.items.map((c) => (
+                      <li key={c.id}>{c.kind === "voice" ? <VoiceRow c={c} player={player} onDelete={ask} /> : <NoteCard c={c} onDelete={ask} />}</li>
+                    ))}
+                  </ul>
+                ),
+              )}
+            </div>
+          )}
         </section>
       ))}
       {next ? (
@@ -176,19 +189,25 @@ function NoteCard({ c, onDelete }: { c: CaptureItem; onDelete: (c: CaptureItem) 
   );
 }
 
-function VoiceRow({ c, player, onDelete }: { c: CaptureItem; player: ReturnType<typeof useVoice>; onDelete: (c: CaptureItem) => void }) {
+function PlayButton({ c, player }: { c: CaptureItem; player: ReturnType<typeof useVoice> }) {
   const on = player.playing === c.id;
   return (
+    <button
+      type="button"
+      disabled={!c.mediaUrl}
+      onClick={() => player.toggle(c.id, c.mediaUrl!, c.keep)}
+      aria-label={on ? "Pause the voice note" : `Play the voice note${c.seconds ? `, ${clock(c.seconds)}` : ""}`}
+      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-white disabled:opacity-50"
+    >
+      {on ? <Pause className="size-4" aria-hidden /> : <Play className="ml-0.5 size-4" aria-hidden />}
+    </button>
+  );
+}
+
+function VoiceRow({ c, player, onDelete }: { c: CaptureItem; player: ReturnType<typeof useVoice>; onDelete: (c: CaptureItem) => void }) {
+  return (
     <div className="flex items-center gap-2.5 rounded-2xl border border-border-soft bg-[linear-gradient(135deg,#f3eefb,#fbf6ef)] py-1.5 pl-1.5 pr-0.5 shadow-[var(--shadow-card)]">
-      <button
-        type="button"
-        disabled={!c.mediaUrl}
-        onClick={() => player.toggle(c.id, c.mediaUrl!, c.keep)}
-        aria-label={on ? "Pause the voice note" : `Play the voice note${c.seconds ? `, ${clock(c.seconds)}` : ""}`}
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-white disabled:opacity-50"
-      >
-        {on ? <Pause className="size-4" aria-hidden /> : <Play className="ml-0.5 size-4" aria-hidden />}
-      </button>
+      <PlayButton c={c} player={player} />
       <Link href={`/materials/${c.id}`} className="min-w-0 flex-1 py-1">
         <span className="line-clamp-2 font-display text-[14.5px] italic leading-snug text-ink">{c.text ?? c.title}</span>
         <span className="mt-0.5 flex items-center gap-1 text-[12px] text-ink-muted">
@@ -200,7 +219,40 @@ function VoiceRow({ c, player, onDelete }: { c: CaptureItem; player: ReturnType<
   );
 }
 
-function Frame({ c, onDelete }: { c: CaptureItem; onDelete: (c: CaptureItem) => void }) {
+/** A note as a square: its opening lines, and the bin in the corner every tile keeps it in. */
+function NoteTile({ c, onDelete }: { c: CaptureItem; onDelete: (c: CaptureItem) => void }) {
+  return (
+    <div className="relative aspect-square overflow-hidden rounded-2xl border border-border-soft bg-[#fffdf8] shadow-[var(--shadow-card)] hover:border-[#cfd0ff]">
+      <Link href={`/materials/${c.id}`} className="flex size-full flex-col justify-between rounded-2xl p-3">
+        <span className="line-clamp-4 whitespace-pre-line break-words font-display text-[15px] leading-snug text-ink sm:line-clamp-6">{c.text ?? c.title}</span>
+        <span className="block whitespace-nowrap pr-6 text-[12px] text-ink-subtle">
+          Note · <Time iso={c.createdAt} />
+        </span>
+      </Link>
+      <Bin c={c} onDelete={onDelete} className="absolute bottom-0 right-0" />
+    </div>
+  );
+}
+
+/** A voice note as a square: it plays here, and the rest of the square opens it. */
+function VoiceTile({ c, player, onDelete }: { c: CaptureItem; player: ReturnType<typeof useVoice>; onDelete: (c: CaptureItem) => void }) {
+  return (
+    <div className="relative aspect-square overflow-hidden rounded-2xl border border-border-soft bg-[linear-gradient(135deg,#f3eefb,#fbf6ef)] shadow-[var(--shadow-card)] hover:border-[#cfd0ff]">
+      <Link href={`/materials/${c.id}`} className="flex size-full flex-col justify-between rounded-2xl p-3 pt-[3.75rem]">
+        <span className="line-clamp-2 break-words font-display text-[14.5px] italic leading-snug text-ink sm:line-clamp-4">{c.text ?? c.title}</span>
+        <span className="flex items-center gap-1 whitespace-nowrap pr-6 text-[12px] text-ink-muted">
+          <Mic className="size-3 shrink-0 text-accent" aria-hidden /> {c.seconds ? clock(c.seconds) : "Voice"} · <Time iso={c.createdAt} />
+        </span>
+      </Link>
+      <div className="absolute left-2 top-2">
+        <PlayButton c={c} player={player} />
+      </div>
+      <Bin c={c} onDelete={onDelete} className="absolute bottom-0 right-0" />
+    </div>
+  );
+}
+
+function Frame({ c, onDelete, binClassName = "right-0 top-0" }: { c: CaptureItem; onDelete: (c: CaptureItem) => void; binClassName?: string }) {
   const box = "relative block aspect-square overflow-hidden rounded-xl border border-border-soft shadow-[var(--shadow-card)]";
   return (
     <div className="relative">
@@ -215,7 +267,7 @@ function Frame({ c, onDelete }: { c: CaptureItem; onDelete: (c: CaptureItem) => 
           <span className="absolute bottom-1.5 left-2 text-[11px] tabular-nums opacity-80">{c.seconds ? clock(c.seconds) : <Time iso={c.createdAt} />}</span>
         </Link>
       )}
-      <Bin c={c} onDelete={onDelete} onArt className="absolute right-0 top-0" />
+      <Bin c={c} onDelete={onDelete} onArt className={cn("absolute", binClassName)} />
     </div>
   );
 }
