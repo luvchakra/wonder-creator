@@ -323,6 +323,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Every file goes with a deleted account | Done | 25 Dec 2026 (CREATOR-38), migration 117. Past 1,000 files, some used to stay in storage. A Community that stays keeps its picture. `docs/security.md` › Deleting an account. Tests: `tests/db/account-files.test.ts`, `e2e/account-deletion.spec.ts` |
 | The app's Gemini keys in the admin pages | Done | 25 Dec 2026, migration 118. Platform admin › Platform connections › Gemini. The owner enters the key; no live save has been tried yet |
 | Platform admin apart from Settings | Done | 25 Dec 2026. `/admin` for administrators only, `/settings` for the creator's own; old links redirect |
+| A lasting test site | Done | 25 Dec 2026 (CREATOR-01). https://wonder-creator-test.vercel.app with its own database of made-up people, free offline AI and no email; updated by `npm run test-site` (`docs/test-site.md`). Changes still go straight to live until Kunal starts testing first |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)
 Done: `robots.txt` (AI crawlers refused), noindex/noai on signed-in pages and `/api/*`, source maps explicitly off,

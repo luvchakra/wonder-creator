@@ -47,6 +47,18 @@ export function filesToSend(tree) {
     .map(([, mode, blob, file]) => ({ mode: parseInt(mode, 8), blob, file }));
 }
 
+/** The contents of many blobs from one git process: one process per file takes over a minute here. */
+function readBlobs(ids) {
+  const out = execFileSync("git", ["cat-file", "--batch"], { cwd: ROOT, input: ids.join("\n"), maxBuffer: 512 * 1024 * 1024 });
+  let at = 0;
+  return ids.map(() => {
+    const head = out.indexOf(10, at); // "<id> blob <size>\n<contents>\n"
+    const size = Number(out.toString("latin1", at, head).split(" ")[2]);
+    at = head + 1 + size + 1;
+    return out.subarray(head + 1, head + 1 + size);
+  });
+}
+
 /** Runs `work` over the items, a few at a time. */
 async function each(items, atOnce, work) {
   const queue = [...items];
@@ -61,10 +73,9 @@ export async function deploy(ref = "main") {
   const branch = !/^[0-9a-f]{7,40}$/.test(ref);
   if (branch) git("fetch", "-q", "origin", ref);
   const sha = git("rev-parse", branch ? "FETCH_HEAD" : `${ref}^{commit}`).toString().trim();
-  const files = filesToSend(git("ls-tree", "-r", "-z", sha).toString()).map((f) => {
-    const data = git("cat-file", "blob", f.blob);
-    return { ...f, data, sha: createHash("sha1").update(data).digest("hex") };
-  });
+  const wanted = filesToSend(git("ls-tree", "-r", "-z", sha).toString());
+  const contents = readBlobs(wanted.map((f) => f.blob));
+  const files = wanted.map((f, i) => ({ ...f, data: contents[i], sha: createHash("sha1").update(contents[i]).digest("hex") }));
   const create = () =>
     vercel("/v13/deployments?forceNew=1", {
       method: "POST",
@@ -73,6 +84,8 @@ export async function deploy(ref = "main") {
         project: PROJECT,
         target: "production",
         files: files.map(({ file, mode, sha: digest, data }) => ({ file, mode, sha: digest, size: data.length })),
+        // Without this an upload is built from apps/web alone, and npm can't find the packages/ workspaces.
+        projectSettings: { framework: "nextjs", rootDirectory: "apps/web", sourceFilesOutsideRootDirectory: true, nodeVersion: "22.x" },
         meta: { ref, commit: sha },
       },
     });
