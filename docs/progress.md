@@ -1,6 +1,6 @@
 # P0 progress
 
-Last updated: 24 December 2026
+Last updated: 25 December 2026
 
 How this is counted: every table row below is one item. The total is the number of rows; finished is the rows whose
 Status starts with **Done**. The WonderApps portal reads the date and the Status column, so keep both as they are. A gap
@@ -523,3 +523,5 @@ A Creation whose page others can open now says Published, and to whom (Public, A
 private. It sits under Created, not In Progress, in Materials. Migration 109 (`creation_publications`); rule in
 `creationStanding`. Fixed with it: "Publish the latest version" in Preview turned a link-only page into a public one.
 docs/creator-publish.md › What a Creation is called.
+The 25 Dec nightly failed on this: the navbar line now also says Published, so `writing-page.spec.ts` matched two lines. The
+test now finds the link's line by its address.
