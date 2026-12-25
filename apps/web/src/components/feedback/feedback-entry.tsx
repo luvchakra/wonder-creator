@@ -1,5 +1,5 @@
 "use client";
-import { cn } from "@wonder/ui";
+import { AppName, cn } from "@wonder/ui";
 import { MessageSquareHeart } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -47,7 +47,7 @@ export function HomeFeedback({ free }: { free: boolean }) {
         <div className="px-3 py-2.5">
           <p className="font-display text-[16px] leading-snug text-ink">{FREE_TITLE}</p>
           <p className="mt-0.5 text-[13px] leading-snug text-ink-muted">
-            {FREE_AFTER} Until then, enjoy Wonder Creator{href ? " and tell us what you think" : ""}.
+            {FREE_AFTER} Until then, enjoy <AppName />{href ? " and tell us what you think" : ""}.
           </p>
         </div>
       ) : null}

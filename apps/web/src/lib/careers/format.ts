@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "@wonder/ui/app-name";
 import type { CareerJob, CareerSite } from "./client";
 
 /** How a job and the consent read on the page (shared by the server pages and the apply form). */
@@ -29,7 +30,7 @@ export function jobFacts(j: CareerJob): string[] {
  * The consent line. The retention period comes from WonderJobs; when it doesn't give one, the sentence leaves the period
  * out rather than inventing it.
  */
-export function consentText(retentionMonths: CareerSite["retentionMonths"], org = "Wonder Creator"): string {
+export function consentText(retentionMonths: CareerSite["retentionMonths"], org = DEFAULT_APP_NAME): string {
   const base = `I agree that ${org} stores my application to consider me for this and similar roles`;
   return retentionMonths ? `${base}, and deletes it ${retentionMonths} month${retentionMonths === 1 ? "" : "s"} after its last update.` : `${base}.`;
 }
@@ -50,7 +51,7 @@ export function descriptionBlocks(text: string): Block[] {
 }
 
 /** schema.org JobPosting for a job page (the only script on it; text is JSON-escaped, `<` included). */
-export function jobPostingJsonLd(j: CareerJob, url: string): string {
+export function jobPostingJsonLd(j: CareerJob, url: string, org = DEFAULT_APP_NAME): string {
   const data = {
     "@context": "https://schema.org",
     "@type": "JobPosting",
@@ -58,7 +59,7 @@ export function jobPostingJsonLd(j: CareerJob, url: string): string {
     description: j.description,
     datePosted: j.updatedAt,
     employmentType: j.jobType ? j.jobType.toUpperCase() : undefined,
-    hiringOrganization: { "@type": "Organization", name: j.company || "Wonder Creator" },
+    hiringOrganization: { "@type": "Organization", name: j.company || org },
     jobLocationType: j.workMode === "remote" ? "TELECOMMUTE" : undefined,
     jobLocation: j.location ? { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: j.location } } : undefined,
     skills: j.skills?.length ? j.skills.join(", ") : undefined,

@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
+import { getBranding } from "@/lib/branding";
 import { loadPublicWork, siteOrigin } from "@/lib/public-pages";
 
-export const alt = "A published work on Wonder Creator";
+export const alt = "A published work";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -12,7 +13,7 @@ export const contentType = "image/png";
 export default async function Image({ params }: { params: Promise<{ handle: string; slug: string }> }) {
   const { handle, slug } = await params;
   const work = await loadPublicWork(handle, slug);
-  const origin = await siteOrigin();
+  const [origin, { name }] = await Promise.all([siteOrigin(), getBranding()]);
   if (!work || work.preview) return new ImageResponse(<div style={{ width: "100%", height: "100%", display: "flex", background: "#f7f2ea" }} />, size);
   const m = work.manifest;
   const s = work.snapshot;
@@ -38,7 +39,7 @@ export default async function Image({ params }: { params: Promise<{ handle: stri
         <div style={{ fontSize: 24, opacity: 0.7 }}>{work.creator.name}</div>
         <div style={{ fontSize: 64, lineHeight: 1.1, marginTop: 12, fontWeight: 600 }}>{s.title.slice(0, 80)}</div>
         <div style={{ fontSize: 28, marginTop: 20, opacity: 0.8 }}>{line}</div>
-        <div style={{ fontSize: 20, marginTop: 40, opacity: 0.55, letterSpacing: 4 }}>WONDER CREATOR</div>
+        <div style={{ fontSize: 20, marginTop: 40, opacity: 0.55, letterSpacing: 4 }}>{name.toUpperCase()}</div>
       </div>
     </div>,
     size,

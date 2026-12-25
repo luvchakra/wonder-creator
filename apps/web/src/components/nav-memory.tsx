@@ -1,4 +1,5 @@
 "use client";
+import { useAppBrand } from "@wonder/ui";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 
@@ -36,7 +37,8 @@ function write(list: TrailEntry[]) {
   }
 }
 const pathOf = (p: string) => p.split(/[?#]/)[0]!;
-const pageTitle = () => document.title.replace(/\s*·\s*Wonder Creator$/, "").trim() || undefined;
+/** The page's own title, without the " · app name" the root layout adds (the name can change: docs/branding.md). */
+const pageTitle = (app: string) => (document.title.endsWith(` · ${app}`) ? document.title.slice(0, -` · ${app}`.length) : document.title).trim() || undefined;
 
 /** Drop every page under `prefix` from the trail (a Creation or Material deleted, a Huddle left). */
 export function forget(prefix: string) {
@@ -172,6 +174,7 @@ function QuerySync({ pathname }: { pathname: string }) {
 
 /** Records each page this tab visits (mounted once in the app shell). */
 export function NavMemory() {
+  const { name: app } = useAppBrand();
   // The path drives the trail; the query is read as it is at that moment, and QuerySync keeps it current afterwards. Its
   // useSearchParams sits behind its own small Suspense boundary, so the app shell around it still streams as before.
   const pathname = usePathname();
@@ -193,20 +196,20 @@ export function NavMemory() {
     // Slide editor, then Back on the Studio, goes where the Studio was opened from — not back into the Slide editor.
     const list = read();
     const at = list.map((e) => pathOf(e.p)).lastIndexOf(pathOf(here));
-    write([...(at >= 0 ? list.slice(0, at) : list), { p: here, t: pageTitle() }]);
+    write([...(at >= 0 ? list.slice(0, at) : list), { p: here, t: pageTitle(app) }]);
     // The title can arrive just after the path (streamed metadata): keep this page's entry in step with it — but only
     // while this is still the page: on a navigation the next page's title lands before this effect is cleaned up.
     const head = document.head;
     const obs = new MutationObserver(() => {
       if (window.location.pathname !== pathname) return;
-      const t = pageTitle();
+      const t = pageTitle(app);
       const list = read();
       const last = list[list.length - 1];
       if (last && pathOf(last.p) === pathname && last.t !== t) write([...list.slice(0, -1), { ...last, t }]);
     });
     obs.observe(head, { subtree: true, childList: true, characterData: true });
     return () => obs.disconnect();
-  }, [pathname]);
+  }, [pathname, app]);
   return (
     <Suspense fallback={null}>
       <QuerySync pathname={pathname} />

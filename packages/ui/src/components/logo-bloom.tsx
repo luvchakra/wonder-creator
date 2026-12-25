@@ -1,3 +1,5 @@
+"use client";
+import { useAppBrand } from "./app-brand";
 import { cn } from "../cn";
 
 /**
@@ -7,9 +9,19 @@ import { cn } from "../cn";
  * upright to its own angle — the middle first, then left, then right — the sparkle catches, it rests a moment open,
  * then gently folds and blooms again while the page is on its way. The open frame is the logo itself.
  *
+ * When an icon or logo was uploaded in Platform admin › Branding, that picture breathes softly instead.
+ *
  * Reduced motion: the open logo, still. Purely visual: one status for assistive tech, the drawing is hidden.
  */
 export function LogoBloom({ size = 64, label = "Loading", className }: { size?: number; label?: string; className?: string }) {
+  const { icon, logo } = useAppBrand();
+  if (icon || logo)
+    return (
+      <span role="status" aria-label={label} className={cn("inline-flex motion-safe:animate-pulse", className)}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={(icon ?? logo)!.src} alt="" width={size} height={size} draggable={false} className={cn("object-contain", icon && "rounded-[22%]")} style={{ width: size, height: size }} />
+      </span>
+    );
   return (
     <span role="status" aria-label={label} className={cn("wc-bloom inline-flex", className)}>
       <svg viewBox="0 0 1024 1024" width={size} height={size} aria-hidden focusable="false">

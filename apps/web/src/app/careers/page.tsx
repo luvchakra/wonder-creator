@@ -6,11 +6,13 @@ import { careersJobs, careersOffered } from "@/lib/careers/wonderjobs";
 import { viewerIsPlatformAdmin } from "./admin-reason";
 import { CareersNotice } from "./notice";
 import { BackLink } from "@/components/back-link";
+import { brandText } from "@/lib/branding";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
+  const rename = await brandText();
   // Not linked and not indexed until jobs can be listed (docs/careers.md).
-  return { title: "Careers", description: "Open positions at Wonder Creator.", ...((await careersOffered()) ? {} : { robots: { index: false } }) };
+  return { title: "Careers", description: rename("Open positions at Wonder Creator."), ...((await careersOffered()) ? {} : { robots: { index: false } }) };
 }
 
 /**

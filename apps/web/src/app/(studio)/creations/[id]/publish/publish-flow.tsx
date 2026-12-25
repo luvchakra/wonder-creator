@@ -1,5 +1,5 @@
 "use client";
-import { Badge, Button, ConfirmDialog, Field, Input, StickyActions, Textarea, cn } from "@wonder/ui";
+import { Badge, Button, ConfirmDialog, Field, Input, StickyActions, Textarea, cn, useBrandText } from "@wonder/ui";
 import { ArrowUpRight, Check, CircleAlert, Globe, Loader, Sparkles, Webhook } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -50,6 +50,7 @@ export function PublishFlow(props: {
   available: boolean;
   preferences: { defaultDestinations: string[]; defaultTags: string[] };
 }) {
+  const rename = useBrandText();
   const { artifact } = props;
   const destinationsOn = useFeature("destinations_enabled");
   const router = useRouter();
@@ -88,7 +89,7 @@ export function PublishFlow(props: {
 
   const scheduledFor = when === "later" && at ? new Date(at).toISOString() : null;
   const canNext = step === 0 ? chosen.length > 0 : step === 1 ? !!title.trim() : step === 2 ? when !== "later" || !!at : false;
-  const nameOf = (k: string) => (k === "profile" ? "Your Wonder Creator profile" : (destinations.find((d) => d.id === k)?.name ?? "A destination"));
+  const nameOf = (k: string) => (k === "profile" ? rename("Your Wonder Creator profile") : (destinations.find((d) => d.id === k)?.name ?? "A destination"));
   const parseTags = (t: string) => t.split(",").map((x) => x.replace(/^#+/, "").trim()).filter(Boolean).slice(0, 10);
 
   async function planWithBrain() {
@@ -246,7 +247,7 @@ export function PublishFlow(props: {
                   </ul>
                 </div>
               ) : null}
-              <Choice id="profile" checked={chosen.includes("profile")} onChange={(on) => setChosen((c) => (on ? [...c, "profile"] : c.filter((x) => x !== "profile")))} icon={<Globe className="size-5" aria-hidden />} label="Your Wonder Creator profile" note="Public, shown on your profile to people who can see it." />
+              <Choice id="profile" checked={chosen.includes("profile")} onChange={(on) => setChosen((c) => (on ? [...c, "profile"] : c.filter((x) => x !== "profile")))} icon={<Globe className="size-5" aria-hidden />} label={rename("Your Wonder Creator profile")} note="Public, shown on your profile to people who can see it." />
               {destinations.map((d) => (
                 <Choice key={d.id} id={d.id} checked={chosen.includes(d.id)} onChange={(on) => setChosen((c) => (on ? [...c, d.id] : c.filter((x) => x !== d.id)))} icon={<Webhook className="size-5" aria-hidden />} label={d.name} note={new URL(d.url).host} />
               ))}
@@ -327,7 +328,7 @@ export function PublishFlow(props: {
               <dl className="space-y-3 rounded-xl bg-black/[0.03] p-4 text-[15px]">
                 <div>
                   <dt className="text-sm text-ink-muted">Going to</dt>
-                  <dd className="text-ink">{chosen.map((c) => (c === "profile" ? "Your Wonder Creator profile" : destinations.find((d) => d.id === c)?.name)).join(", ")}</dd>
+                  <dd className="text-ink">{chosen.map((c) => (c === "profile" ? rename("Your Wonder Creator profile") : destinations.find((d) => d.id === c)?.name)).join(", ")}</dd>
                 </div>
                 <div>
                   <dt className="text-sm text-ink-muted">Title</dt>
@@ -493,13 +494,14 @@ function Choice({ id, checked, onChange, icon, label, note }: { id: string; chec
 }
 
 function ResultRow({ p, busy, history, onRetry, onApprove, onCancel }: { p: Publication; busy: string | null; history?: boolean; onRetry: () => void; onApprove: () => void; onCancel?: () => void }) {
+  const rename = useBrandText();
   const s = STATUS[p.status] ?? STATUS.draft;
   const icon = p.status === "published" ? <Check className="size-4" aria-hidden /> : p.status === "failed" ? <CircleAlert className="size-4" aria-hidden /> : null;
   return (
     <li className="rounded-2xl border border-border-soft bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[15px] font-medium text-ink">{p.destination_name}</p>
+          <p className="text-[15px] font-medium text-ink">{p.destination_kind === "profile" ? rename(p.destination_name) : p.destination_name}</p>
           <p className="text-sm text-ink-muted">
             {p.title}
             {history ? (

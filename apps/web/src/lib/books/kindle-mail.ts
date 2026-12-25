@@ -1,5 +1,7 @@
 import "server-only";
 import { log } from "@wonder/core";
+import { DEFAULT_APP_NAME } from "@wonder/ui/app-name";
+import { getBranding } from "../branding";
 import { smtpConfig, smtpTransport } from "../contact-mail";
 import { attachmentName, FORMAT_MIME, kindleAddress, kindleMaxBytes, type BookFormat, type KindleError } from "./formats";
 
@@ -40,14 +42,15 @@ export async function sendToKindle(m: KindleMail, env: Env = process.env): Promi
   if (m.bytes.byteLength > kindleMaxBytes(env)) return { sent: false, error: "too_large" };
 
   // A large book takes a while to hand over: allow two minutes of silence before giving up.
+  const { name } = await getBranding();
   const transport = smtpTransport(smtp, 120_000);
   try {
     await transport.sendMail({
-      from: `Wonder Creator <${from}>`,
+      from: name === DEFAULT_APP_NAME ? `${name} <${from}>` : { name, address: from },
       to,
       // One line: a title can't add headers. Amazon ignores the subject and the body; they are for the mailbox's own record.
       subject: oneLine(m.title).slice(0, 150) || "Book",
-      text: "Sent to your Kindle from your books in Wonder Creator.",
+      text: `Sent to your Kindle from your books in ${name}.`,
       attachments: [{ filename: attachmentName(m.title, m.format), content: Buffer.from(m.bytes.buffer, m.bytes.byteOffset, m.bytes.byteLength), contentType: FORMAT_MIME[m.format] }],
     });
     return { sent: true };

@@ -5,6 +5,7 @@ import { inviteThreadsWaiting, myCrewInvites, unreadMessages } from "@wonder/cre
 import { log } from "@wonder/core";
 import { flags } from "./features";
 import type { Db } from "@wonder/db";
+import { brandText } from "./branding";
 
 export type NotificationKind = "proposal" | "join_request" | "huddle_invite" | "intake_failed" | "run_active" | "run_unfinished" | "license_request" | "license_response" | "shared_with_you" | "crew_invite" | "crew_question" | "proposal_review" | "proposal_decided" | "collaborator_added" | "rights_claim" | "message" | "testimonial" | "testimonial_shown" | "song_signoff" | "handed_over" | "publication_sent" | "publication_failed";
 
@@ -140,20 +141,21 @@ export async function listNotifications(db: Db, creatorId: string): Promise<Noti
   return out.filter((n) => !quiet.has(n.kind)).sort((a, b) => b.at.localeCompare(a.at));
 }
 
-type PublicationOutcome = { id: string; artifact_id: string; title: string; destination_name: string; status: string; failure_reason: string | null; published_at: string | null; updated_at: string };
+type PublicationOutcome = { id: string; artifact_id: string; title: string; destination_name: string; destination_kind?: string; status: string; failure_reason: string | null; published_at: string | null; updated_at: string };
 
 /** This week's publications that didn't go through, and scheduled ones that went out while the creator was away. */
 async function publicationOutcomes(db: Db, creatorId: string): Promise<PublicationOutcome[]> {
   const since = new Date(Date.now() - FAILED_INTAKE_WINDOW_MS).toISOString();
   const { data, error } = await db
     .from("publications")
-    .select("id, artifact_id, title, destination_name, status, failure_reason, published_at, updated_at")
+    .select("id, artifact_id, title, destination_name, destination_kind, status, failure_reason, published_at, updated_at")
     .eq("creator_id", creatorId)
     .or(`and(status.eq.failed,updated_at.gte.${since}),and(status.eq.published,scheduled_for.not.is.null,published_at.gte.${since})`)
     .order("updated_at", { ascending: false })
     .limit(10);
   if (error) log("warn", "notifications.publications_unavailable", { code: error.code });
-  return data ?? [];
+  const rename = await brandText();
+  return (data ?? []).map((p) => (p.destination_kind === "profile" ? { ...p, destination_name: rename(p.destination_name) } : p));
 }
 
 export function publicationNotices(rows: PublicationOutcome[]): Notification[] {

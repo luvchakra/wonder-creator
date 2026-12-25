@@ -8,11 +8,15 @@ import { SiteFooter, SiteHeader, contactLink } from "@/components/public/site-ch
 import { grievanceOfficer } from "@/lib/legal";
 import { freshPlatformEnv } from "@/lib/platform-connections";
 import { BackLink } from "@/components/back-link";
+import { brandText } from "@/lib/branding";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "How to reach Wonder Creator: questions and feedback, your data and privacy, and security reports.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const rename = await brandText();
+  return {
+    title: "Contact",
+    description: rename("How to reach Wonder Creator: questions and feedback, your data and privacy, and security reports."),
+  };
+}
 
 /**
  * Contact (owner, 3 Oct 2026). Shows only channels that exist: inboxes configured for this deployment
@@ -61,6 +65,7 @@ function Address({ to }: { to: { href: string; label: string } }) {
 }
 
 export default async function ContactPage() {
+  const rename = await brandText();
   const general = contactLink(process.env.WONDERCREATOR_CONTACT_EMAIL);
   const privacy = contactLink(process.env.WONDERCREATOR_PRIVACY_CONTACT);
   const security = contactLink(process.env.WONDERCREATOR_SECURITY_CONTACT);
@@ -126,7 +131,7 @@ export default async function ContactPage() {
               page.
             </p>
           </Channel>
-          <Channel icon={<Flag className="size-5" />} title="Something wrong on Wonder Creator">
+          <Channel icon={<Flag className="size-5" />} title={rename("Something wrong on Wonder Creator")}>
             <p>Report a post, a reply or a conversation from its More menu. You can mute or block someone from their profile or a conversation, and they won&rsquo;t reach you again.</p>
           </Channel>
           {!general ? (

@@ -1,5 +1,5 @@
 "use client";
-import { Button, KIT, KitArt, buttonClasses, cn } from "@wonder/ui";
+import { AppName, Button, KIT, KitArt, buttonClasses, cn } from "@wonder/ui";
 import { ArrowRight, ChevronRight, Loader2, RefreshCw, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -280,7 +280,7 @@ function SourceStatus({ s }: { s: SourceRow }) {
     );
   }
   if (s.paused) {
-    return <p className="text-[12.5px] text-warning-ink">Paused for now on Wonder Creator&rsquo;s side — nothing you&rsquo;ve found is lost.</p>;
+    return <p className="text-[12.5px] text-warning-ink">Paused for now on <AppName />&rsquo;s side — nothing you&rsquo;ve found is lost.</p>;
   }
   if (s.pick) {
     return (

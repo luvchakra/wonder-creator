@@ -1,5 +1,5 @@
 "use client";
-import { Dialog, DialogContent, KIT } from "@wonder/ui";
+import { Dialog, DialogContent, KIT, useBrandText } from "@wonder/ui";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Composer, type ComposerPayload } from "@/components/composer";
@@ -11,6 +11,7 @@ import { PENDING_TURN_KEY, sendToCreator, type PendingTurn } from "@/lib/send";
  * brings any material in, then continues in the conversation that makes the Creation.
  */
 export function MeTalkSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const rename = useBrandText();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +51,7 @@ export function MeTalkSheet({ open, onOpenChange }: { open: boolean; onOpenChang
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent art={KIT.mark.sparklePurple} title="meTalk" description="Tell Wonder Creator what you'd like to make or change — type, speak, or bring something in.">
+      <DialogContent art={KIT.mark.sparklePurple} title="meTalk" description={rename("Tell Wonder Creator what you'd like to make or change — type, speak, or bring something in.")}>
         <Composer onSubmit={submit} busy={busy} placeholder="What are you thinking about today?" />
         {error ? (
           <p role="alert" className="mt-2 text-sm text-danger">

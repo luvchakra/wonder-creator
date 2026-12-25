@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PublishedWorkPage } from "@/components/publish/work-page";
 import { followHandleChange, loadPublicWork, publicVisitor, siteOrigin } from "@/lib/public-pages";
+import { brandText } from "@/lib/branding";
 
 type Params = { params: Promise<{ handle: string; slug: string }> };
 
 /** A published work at its stable address (docs/creator-publish.md §24): /p/<handle>/<slug>. Public; no app state. */
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const rename = await brandText();
   const { handle, slug } = await params;
   const work = await loadPublicWork(handle, slug);
   if (!work) return { title: "Not found", robots: { index: false } };
@@ -25,7 +27,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title: s.title,
       description,
       url: `/p/${work.creator.handle}/${work.slug}`,
-      siteName: "Wonder Creator",
+      siteName: rename("Wonder Creator"),
       type: work.manifest.experience === "watch" ? "video.other" : work.manifest.experience === "listen" ? "music.song" : "article",
     },
     twitter: { card: "summary_large_image", title: s.title, description },

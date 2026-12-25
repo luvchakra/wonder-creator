@@ -1,5 +1,5 @@
 "use client";
-import { KIT, KitArt, buttonClasses, cn } from "@wonder/ui";
+import { AppName, KIT, KitArt, buttonClasses, cn } from "@wonder/ui";
 import { ArrowRight, ChevronDown, Compass, LifeBuoy, Mail, PenLine, Scale, Search, Send, ShieldCheck, Sparkles, Users, Wand2, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -62,7 +62,7 @@ export function HelpCenter({ sections }: { sections: HelpSection[] }) {
         <h1 id="help-title" className="mt-4 font-display text-[42px] leading-[1.04] tracking-[-0.02em] [text-wrap:balance] sm:text-[56px]">
           A little <em className="text-brand-gradient pr-1 italic">help</em> along the way.
         </h1>
-        <p className="mt-4 max-w-[34rem] text-[17px] leading-relaxed text-ink-muted">Short guides to what’s in Wonder Creator, and what to try when something isn’t working.</p>
+        <p className="mt-4 max-w-[34rem] text-[17px] leading-relaxed text-ink-muted">Short guides to what’s in <AppName />, and what to try when something isn’t working.</p>
 
         <form role="search" aria-label="Help" onSubmit={(e) => e.preventDefault()} className="mt-7 max-w-xl">
           <label htmlFor="help-search" className="sr-only">

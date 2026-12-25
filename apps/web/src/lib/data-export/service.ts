@@ -6,6 +6,7 @@ import type { Db } from "@wonder/db";
 import { serviceClient } from "../supabase/service";
 import { canExport, filesIn, nameInZip, planParts, type ExportPart, type OwnFile } from "./plan";
 import type { ZipEntry } from "./zip";
+import { brandText } from "../branding";
 
 /** Every file the creator has stored, read as the creator (RLS). */
 export async function ownFiles(db: Db, creatorId: string): Promise<OwnFile[]> {
@@ -58,7 +59,7 @@ ${parts > 1 ? `\nThis is part 1 of ${parts}. The other parts hold the rest of yo
 export async function* exportEntries(db: Db, creatorId: string, files: OwnFile[], range: Pick<ExportPart, "after" | "upto">): AsyncGenerator<ZipEntry> {
   if (!range.after) {
     const parts = planParts(files);
-    yield { name: "README.txt", chunks: text(readme(parts.length)) };
+    yield { name: "README.txt", chunks: text((await brandText())(readme(parts.length))) };
     yield { name: "data.json", chunks: dataJson(db, creatorId) };
     yield { name: "files.json", chunks: text(JSON.stringify(fileList(files, parts), null, 2)) };
   }

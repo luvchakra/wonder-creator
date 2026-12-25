@@ -7,6 +7,7 @@ import { careersJob } from "@/lib/careers/wonderjobs";
 import { CareersNotice } from "../notice";
 import { ApplyForm } from "./apply-form";
 import { ShareJob } from "./share-job";
+import { getBranding } from "@/lib/branding";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +48,7 @@ export default async function CareerJobPage({ params }: { params: Promise<{ id: 
   return (
     <>
       {back}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jobPostingJsonLd(job, url) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jobPostingJsonLd(job, url, (await getBranding()).name) }} />
       <article aria-labelledby="job-title">
         <header>
           {job.company ? <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-accent-ink">{job.company}</p> : null}

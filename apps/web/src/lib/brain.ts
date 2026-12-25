@@ -1,7 +1,8 @@
 import "server-only";
 import { log } from "@wonder/core";
-import { providerWithKey, type BrainDeps, type CreativeModelProvider } from "@wonder/creator-brain";
+import { providerWithKey, underName, type BrainDeps, type CreativeModelProvider } from "@wonder/creator-brain";
 import type { Db } from "@wonder/db";
+import { getBranding } from "./branding";
 import { platformProvider } from "./platform-ai";
 import { serviceClient, serviceConfigured } from "./supabase/service";
 
@@ -19,7 +20,7 @@ export async function providerFor(creatorId: string): Promise<{ provider: Creati
       const { data: key } = await service.from("creator_ai_keys").select("provider, default_model, status").eq("creator_id", creatorId).eq("use_for_brain", true).neq("status", "invalid").maybeSingle();
       if (key) {
         const { data: secret } = await service.rpc("byok_secret", { p_creator: creatorId, p_provider: key.provider });
-        if (secret) return { provider: providerWithKey(key.provider as "gemini" | "anthropic", secret, key.default_model), source: "own_key", keyProvider: key.provider, chosenModel: !!key.default_model };
+        if (secret) return { provider: underName(providerWithKey(key.provider as "gemini" | "anthropic", secret, key.default_model), (await getBranding()).name), source: "own_key", keyProvider: key.provider, chosenModel: !!key.default_model };
       }
     } catch {
       log("warn", "byok.resolve_failed", { creatorId });

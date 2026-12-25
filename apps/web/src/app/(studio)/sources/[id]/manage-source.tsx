@@ -1,6 +1,6 @@
 "use client";
 import type { Provider } from "@wonder/creator-sources";
-import { Button, ConfirmDialog, KIT, KitArt, Segmented, Switch } from "@wonder/ui";
+import { AppName, Button, ConfirmDialog, KIT, KitArt, Segmented, Switch, useBrandText } from "@wonder/ui";
 import { Lock, RefreshCw, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -27,6 +27,7 @@ export function ManageSource({
   source: { id: string; provider: Provider; label: string; status: string; lastSyncedAt: string | null; connectedAt: string; indexed: number; account: string | null; scope: Record<string, unknown> };
   activeJob: { id: string; status: string; phase: string } | null;
 }) {
+  const rename = useBrandText();
   const router = useRouter();
   const sync = useSync({ activeJobIds: activeJob ? [activeJob.id] : [] });
   const [confirm, setConfirm] = useState(false);
@@ -81,7 +82,7 @@ export function ManageSource({
       {s.provider === "phone_photos" ? (
         <section aria-label="Photos" className="mt-4 rounded-2xl border border-border-soft bg-surface/95 px-3 py-3 shadow-[var(--shadow-card)]">
           <p className="text-[15px] font-medium text-ink">Only what you choose</p>
-          <p className="mt-0.5 text-[13px] leading-snug text-ink-muted">{WHAT[s.provider]} Wonder Creator keeps when each was taken and a tiny preview — the originals stay on your device until you bring one in.</p>
+          <p className="mt-0.5 text-[13px] leading-snug text-ink-muted">{rename(WHAT[s.provider])} <AppName /> keeps when each was taken and a tiny preview — the originals stay on your device until you bring one in.</p>
           <p className="mt-1 text-[12.5px] text-ink-subtle">
             {s.indexed} {s.indexed === 1 ? "photo" : "photos"} chosen
           </p>
@@ -92,7 +93,7 @@ export function ManageSource({
       ) : (
       <section aria-label="Sync" className="mt-4 rounded-2xl border border-border-soft bg-surface/95 px-3 py-3 shadow-[var(--shadow-card)]">
         <p className="text-[15px] font-medium text-ink">Sync this source</p>
-        <p className="mt-0.5 text-[13px] leading-snug text-ink-muted">{WHAT[s.provider]}</p>
+        <p className="mt-0.5 text-[13px] leading-snug text-ink-muted">{rename(WHAT[s.provider])}</p>
         <p className="mt-1 text-[12.5px] text-ink-subtle">
           {s.indexed} {s.indexed === 1 ? "item" : "items"} discovered · sync is manual
         </p>
@@ -122,7 +123,7 @@ export function ManageSource({
 
       {s.status === "needs_reconnect" && (s.provider === "gmail" || s.provider === "google_calendar") ? (
         <div role="status" className="mt-3 flex items-center gap-3 rounded-2xl bg-warning-soft px-3 py-2.5">
-          <p className="min-w-0 flex-1 text-[13.5px] text-warning-ink">Google no longer lets Wonder Creator read this {s.provider === "gmail" ? "mailbox" : "calendar"}. Reconnect to keep syncing.</p>
+          <p className="min-w-0 flex-1 text-[13.5px] text-warning-ink">Google no longer lets <AppName /> read this {s.provider === "gmail" ? "mailbox" : "calendar"}. Reconnect to keep syncing.</p>
           <Button size="sm" variant="secondary" loading={busy} onClick={() => void reconnect()}>
             Reconnect
           </Button>
@@ -158,7 +159,7 @@ export function ManageSource({
         open={confirm}
         onOpenChange={setConfirm}
         title={`Disconnect ${s.label}?`}
-        body="Wonder Creator stops looking at this source and deletes everything it discovered from it, including suggestions. Materials you already brought in stay where they are."
+        body={rename("Wonder Creator stops looking at this source and deletes everything it discovered from it, including suggestions. Materials you already brought in stay where they are.")}
         confirmLabel="Disconnect"
         destructive
         busy={busy}

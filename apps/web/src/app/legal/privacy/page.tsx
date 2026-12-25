@@ -1,8 +1,10 @@
+import { AppName } from "@wonder/ui";
 import Link from "next/link";
 import { contactLink } from "@/components/public/site-chrome";
 import { grievanceOfficer, operator } from "@/lib/legal";
 import { freshPlatformEnv } from "@/lib/platform-connections";
 import { LegalDocument, type LegalSection } from "../legal-document";
+import { brandText } from "@/lib/branding";
 
 export const metadata = { title: "Privacy notice" };
 
@@ -14,6 +16,7 @@ export const dynamic = "force-dynamic";
  * NOTICE_VERSION, which asks every creator to agree again. Wording is reviewed by counsel (docs/compliance/privacy.md).
  */
 export default async function PrivacyNoticePage() {
+  const rename = await brandText();
   const { name, where } = operator();
   const privacy = contactLink(process.env.WONDERCREATOR_PRIVACY_CONTACT);
   const grievance = grievanceOfficer(await freshPlatformEnv());
@@ -25,7 +28,7 @@ export default async function PrivacyNoticePage() {
       body: (
         <>
             <p>
-              Wonder Creator is operated by {name}, {where} (&ldquo;we&rdquo;, &ldquo;us&rdquo;). We are the controller (GDPR) and Data Fiduciary (DPDP) for the personal data described here.
+              <AppName /> is operated by {name}, {where} (&ldquo;we&rdquo;, &ldquo;us&rdquo;). We are the controller (GDPR) and Data Fiduciary (DPDP) for the personal data described here.
               {privacy ? <> Write to us about privacy at <a href={privacy.href} className="underline">{privacy.label}</a>.</> : " You can reach us about privacy from Settings › Privacy & Security › Make a privacy request."}
             </p>
         </>
@@ -82,12 +85,12 @@ export default async function PrivacyNoticePage() {
               <li><strong>How long</strong>: what we found expires after 30 days. Disconnecting deletes it at once and removes our access. What you brought in stays yours until you delete it.</li>
             </ul>
             <p>
-              Wonder Creator&rsquo;s use and transfer of information received from Google APIs adheres to the{" "}
+              <AppName />&rsquo;s use and transfer of information received from Google APIs adheres to the{" "}
               <a href="https://developers.google.com/terms/api-services-user-data-policy" className="underline">Google API Services User Data Policy</a>, including its Limited Use requirements. We don&rsquo;t use it for advertising, sell it, or use it
               to train AI models, and people don&rsquo;t read it unless you ask us to, or security or the law requires it.
             </p>
             <p>
-              Features that look up YouTube videos use YouTube API Services; the <a href="https://policies.google.com/privacy" className="underline">Google Privacy Policy</a> covers what Google does with that. You can remove Wonder Creator&rsquo;s access to
+              Features that look up YouTube videos use YouTube API Services; the <a href="https://policies.google.com/privacy" className="underline">Google Privacy Policy</a> covers what Google does with that. You can remove <AppName />&rsquo;s access to
               your Google account at any time in your <a href="https://myaccount.google.com/connections" className="underline">Google account&rsquo;s connections</a>.
             </p>
         </>
@@ -111,7 +114,7 @@ export default async function PrivacyNoticePage() {
               <li>if you connect your own AI key, the material you choose goes to that provider under your agreement with it.</li>
             </ul>
             <p>
-              Other people see what you share with them or make public. We may also disclose data where the law requires it, to protect people or our rights, or to a new operator if Wonder Creator changes hands. We&rsquo;d tell you before that happened, and the new operator would have to honour this notice.
+              Other people see what you share with them or make public. We may also disclose data where the law requires it, to protect people or our rights, or to a new operator if <AppName /> changes hands. We&rsquo;d tell you before that happened, and the new operator would have to honour this notice.
             </p>
         </>
       ),
@@ -167,7 +170,7 @@ export default async function PrivacyNoticePage() {
       title: "Children",
       body: (
         <>
-            <p>Wonder Creator is for people aged 18 and over. We ask you to confirm your age when you join and don&rsquo;t knowingly process children&rsquo;s data; if we learn an account belongs to a child, we close it and erase its data.</p>
+            <p><AppName /> is for people aged 18 and over. We ask you to confirm your age when you join and don&rsquo;t knowingly process children&rsquo;s data; if we learn an account belongs to a child, we close it and erase its data.</p>
         </>
       ),
     },
@@ -221,8 +224,8 @@ export default async function PrivacyNoticePage() {
   return (
     <LegalDocument
       title="Privacy notice"
-      intro="Wonder Creator is a place to make things. What you make, and what you bring in to make it, belongs to you. This notice explains what personal data we process, why, for how long, who receives it, and the rights you have under the EU/UK General Data Protection Regulation (GDPR) and India’s Digital Personal Data Protection Act, 2023 (DPDP)."
-      changed="This version says who runs Wonder Creator, and adds what happens to shared spaces and published pages when you delete, connected Google accounts, books and Kindle, job applications, and what is kept in your browser."
+      intro={rename("Wonder Creator is a place to make things. What you make, and what you bring in to make it, belongs to you. This notice explains what personal data we process, why, for how long, who receives it, and the rights you have under the EU/UK General Data Protection Regulation (GDPR) and India’s Digital Personal Data Protection Act, 2023 (DPDP).")}
+      changed={rename("This version says who runs Wonder Creator, and adds what happens to shared spaces and published pages when you delete, connected Google accounts, books and Kindle, job applications, and what is kept in your browser.")}
       sections={sections}
     />
   );
