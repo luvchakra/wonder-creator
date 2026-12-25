@@ -31,7 +31,7 @@ export function CommunityAvatarButton({ communityId, className }: { communityId:
   }
   return (
     <>
-      <input ref={input} id="community-avatar-file" type="file" accept="image/*" className="sr-only" onChange={(e) => void upload(e.target.files?.[0])} />
+      <input ref={input} id="community-avatar-file" type="file" aria-label="Choose a picture for this Creative Room" accept="image/*" className="sr-only" onChange={(e) => void upload(e.target.files?.[0])} />
       <button
         type="button"
         onClick={() => input.current?.click()}
