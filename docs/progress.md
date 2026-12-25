@@ -313,6 +313,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Reports and privacy requests reach the administrators | Done | 24 Dec 2026 |
 | Long recordings and large photos save | Done | 24 Dec 2026. A recording that didn't save waits on Home until it does |
 | Deleting something a published page shows | Done | 24 Dec 2026, migration 111. The creator chooses: keep it on the page, or take it off the page too |
+| Legal pages for launch | Done | 25 Dec 2026. Privacy notice and Terms rewritten; they say WonderApps, based in India. Registered name, Grievance Officer and a lawyer's review stay open under C-2 |
 | Privacy notice and terms for launch | In progress | Written (PR 246); merging waits on the owner, because every creator is asked to agree again |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)
