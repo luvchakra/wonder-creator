@@ -4450,13 +4450,13 @@ isOneToOne: false
                   ]
                 },"trend_runs": {
                   Row: {
-                    "confirmed_at": string | null,"created_at": string,"creator_id": string,"error_code": string | null,"id": string,"source_status": NonNullable<Json>,"status": string,"style": Json | null,"topic": string,"trends": NonNullable<Json>,"updated_at": string
+                    "confirmed_at": string | null,"created_at": string,"creator_id": string,"error_code": string | null,"id": string,"source_status": NonNullable<Json>,"status": string,"style": Json | null,"topic": string,"topic_key": string | null,"trends": NonNullable<Json>,"updated_at": string,"youtube_found_at": string | null
                   }
                   Insert: {
-                    "confirmed_at"?: string | null,"created_at"?: string,"creator_id": string,"error_code"?: string | null,"id"?: string,"source_status"?: NonNullable<Json>,"status"?: string,"style"?: Json | null,"topic": string,"trends"?: NonNullable<Json>,"updated_at"?: string
+                    "confirmed_at"?: string | null,"created_at"?: string,"creator_id": string,"error_code"?: string | null,"id"?: string,"source_status"?: NonNullable<Json>,"status"?: string,"style"?: Json | null,"topic": string,"topic_key"?: never,"trends"?: NonNullable<Json>,"updated_at"?: string,"youtube_found_at"?: string | null
                   }
                   Update: {
-                    "confirmed_at"?: string | null,"created_at"?: string,"creator_id"?: string,"error_code"?: string | null,"id"?: string,"source_status"?: NonNullable<Json>,"status"?: string,"style"?: Json | null,"topic"?: string,"trends"?: NonNullable<Json>,"updated_at"?: string
+                    "confirmed_at"?: string | null,"created_at"?: string,"creator_id"?: string,"error_code"?: string | null,"id"?: string,"source_status"?: NonNullable<Json>,"status"?: string,"style"?: Json | null,"topic"?: string,"topic_key"?: never,"trends"?: NonNullable<Json>,"updated_at"?: string,"youtube_found_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -5473,6 +5473,9 @@ isOneToOne: false
                            },
 "testimonials_setting":
 { Args: { "p_from": string }; Returns: undefined
+                           },
+"trend_youtube_expire":
+{ Args: { "p_before": string }; Returns: number
                            },
 "unread_messages":
 { Args: Record<PropertyKey, never>; Returns: {

@@ -302,7 +302,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Deleting an account: hand over shared spaces, and confirm without a password | Done | 24 Dec 2026, migration 110. The owner chooses, for each Creative Room or Community other people are in, who takes it over or that it is deleted. Someone who joined with Google confirms with an emailed code wherever a password was demanded (deletion, licences, ownership, refunds, setting a password). `docs/security.md`. Tests: `tests/db/account-deletion.test.ts`, `apps/web/src/lib/step-up.test.ts`, `e2e/account-deletion.spec.ts` |
 | Books: Send to Kindle | Partial | Built 6 Dec 2026. 25 Dec 2026: Send to Kindle for everyone with no setup (phone share menu → Kindle app; computer: download + Amazon's Send to Kindle page). Not yet tried on a real phone or computer with a Kindle. Emailing stays optional in Settings |
 | Next.js security upgrade | Done | 6 Dec 2026 |
-| Trend Kit: scripts and videos from what's trending | Partial | Built 6 Dec 2026. Scripts were written live on 25 Dec 2026, after the fix of 24 Dec. Finding trends is free and stops there; writing scripts, videos and thumbnails are separate steps marked paid, with the cost (25 Dec 2026, migration 120). Still open: no live video has been made, because no video model is set, and Instagram isn't connected. Tests: `tests/db/trend-runs.test.ts`, `e2e/trends.spec.ts` |
+| Trend Kit: scripts and videos from what's trending | Partial | Built 6 Dec 2026. Scripts were written live on 25 Dec 2026, after the fix of 24 Dec. Finding trends is free and stops there; writing scripts, videos and thumbnails are separate steps marked paid, with the cost (25 Dec 2026, migration 120). A topic uses one or two YouTube searches, none if searched in the last day (25 Dec 2026, migration 121). YouTube's video details are removed after 30 days. Still open: no live video has been made, because no video model is set, and Instagram isn't connected. Tests: `tests/db/trend-runs.test.ts`, `e2e/trends.spec.ts` |
 | Home: a menu of plain rows | Done | 12 Dec 2026. Replaces the 21 Oct 2026 doors |
 | Teasers & videos | Done (provider-gated) | 23 Dec 2026. Not yet tried with live AI |
 | Give feedback, and its inbox | Done | 23 Dec 2026 |
@@ -570,3 +570,12 @@ Finding trends calls no AI and now stops once the list is in. "Write scripts (pa
 uses, roughly what it costs and who is billed: the creator's own key, or Wonder Creator's. "Make the rest" is marked the same
 way. A failed write keeps its trends and can be asked for again. With no video creation, captions can be copied straight away.
 Migration 120. docs/trend-kit.md › What costs money.
+
+## Trend Kit: fewer YouTube searches (25 Dec 2026)
+YouTube allows 100 searches a day for the whole app. A new topic now uses one search instead of two (a second only when one
+length is missing), and a topic anyone searched in the last 24 hours uses none. Migration 121. docs/trend-kit.md › Search limits.
+
+## YouTube's rules, ahead of asking for a higher limit (25 Dec 2026)
+YouTube's video details are deleted from a topic after 30 calendar days (first on 11 January 2027); scripts, captions,
+thumbnails and everything a creator made stay. Results show YouTube's icon and are ordered by its own view count. A saved
+YouTube video plays in the app only when YouTube says it isn't made for children; otherwise it opens on YouTube. Migration 121.

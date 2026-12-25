@@ -6,12 +6,15 @@
 export const TREND_PLATFORMS = ["youtube", "instagram"] as const;
 export type TrendPlatform = (typeof TREND_PLATFORMS)[number];
 
-/** How a source answered for a run. `not_connected` is honest: nothing configured, nothing faked. */
-export type TrendSourceState = "ok" | "empty" | "not_connected" | "failed";
+/**
+ * How a source answered for a run. `not_connected` is honest: nothing configured, nothing faked. `removed`: it answered,
+ * and its video details have since been deleted because they were 30 days old.
+ */
+export type TrendSourceState = "ok" | "empty" | "not_connected" | "failed" | "removed";
 
 /**
- * One trending video, public metadata only. No like counts are kept or shown (plan guardrail); views and recency rank
- * YouTube results, Instagram's own "top media" order ranks Instagram's.
+ * One trending video, public metadata only. No like counts are kept or shown (plan guardrail); YouTube's own view count
+ * orders its results, Instagram's own "top media" order ranks Instagram's.
  */
 export interface TrendItem {
   platform: TrendPlatform;

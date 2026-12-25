@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { advanceTrendRenders, confirmTrendRun, createTrendRun, deleteTrendRun, findRunTrends, listTrendRuns, OfflineProvider, requestTrendScripts, sweepTrendMedia, trendDownloadLink, trendRunView, UnavailableImageProvider, writeRunScripts, type TrendDeps, type TrendItem, type VideoProvider } from "@wonder/creator-brain";
+import { advanceTrendRenders, confirmTrendRun, createTrendRun, deleteTrendRun, expireYouTubeDetails, findRunTrends, listTrendRuns, OfflineProvider, requestTrendScripts, sweepTrendMedia, trendDownloadLink, trendRunView, UnavailableImageProvider, writeRunScripts, type TrendDeps, type TrendItem, type VideoProvider } from "@wonder/creator-brain";
 import type { Db as AppDb } from "@wonder/db";
 import { adminClient, cleanupTestCreators, createTestCreator, expectNoRowsAffected, expectOk, type TestCreator } from "./helpers";
 
@@ -159,6 +159,71 @@ describe("Trend Kit runs", () => {
     expect(await requestTrendScripts(admin, maya.creatorId, id)).toBe(true);
     await writeRunScripts(d, id);
     expect(await trendRunView(db(maya), admin, id)).toMatchObject({ status: "first_reel", errorCode: null });
+  });
+
+  it("reuses a topic YouTube answered in the last day, for anyone, without making the answer look newer", async () => {
+    let searches = 0;
+    const d = deps(fakeVideo());
+    d.sources = { youtube: { platform: "youtube", search: async () => (searches++, [trend]) } };
+    const start = Date.now();
+    const topic = `Street Food ${start}`; // other test files share this database
+    const find = async (who: TestCreator, t: string, hours: number) => {
+      const { id } = await createTrendRun(admin, who.creatorId, t);
+      await findRunTrends({ ...d, now: () => start + hours * 3_600_000 }, id);
+      return expectOk(await admin.from("trend_runs").select("status, trends, youtube_found_at").eq("id", id).single());
+    };
+    const first = await find(maya, topic, 0);
+    expect(searches).toBe(1);
+    const again = await find(other, `  ${topic.toUpperCase().replace(" ", "   ")} `, 20);
+    expect(searches).toBe(1);
+    expect(again).toEqual(first); // the same videos, and the time YouTube was really asked
+    await find(maya, `${topic} stalls`, 20);
+    expect(searches).toBe(2);
+    await find(maya, topic, 25); // a day after the first answer, whoever reused it since
+    expect(searches).toBe(3);
+    for (const r of await listTrendRuns(db(other))) await deleteTrendRun(db(other), admin, other.creatorId, r.id);
+  });
+
+  it("deletes only YouTube's video details, 30 calendar days after YouTube was asked", async () => {
+    const reel: TrendItem = { ...trend, platform: "instagram", id: "ig1", url: "https://www.instagram.com/reel/ig1/", format: "reel" };
+    const d = deps(fakeVideo());
+    d.sources = { ...d.sources, instagram: { platform: "instagram", search: async () => [reel] } };
+    const found = Date.now() - 400 * 86_400_000; // long ago, so the sweep below can't touch other tests' runs
+    const at = { ...d, now: () => found };
+    const both = await createTrendRun(admin, maya.creatorId, `both ${found}`);
+    await findRunTrends(at, both.id);
+    expect(await requestTrendScripts(admin, maya.creatorId, both.id)).toBe(true);
+    await writeRunScripts(at, both.id);
+    const only = await createTrendRun(admin, maya.creatorId, `only ${found}`);
+    await findRunTrends({ ...at, sources: deps(fakeVideo()).sources }, only.id);
+    const before = (await trendRunView(db(maya), admin, both.id, found))!;
+    expect(before.trends.map((t) => t.platform)).toEqual(["youtube", "instagram"]);
+    const day = Math.floor(found / 86_400_000) * 86_400_000;
+
+    await expireYouTubeDetails(admin, day + 30 * 86_400_000 - 1);
+    expect(await trendRunView(db(maya), admin, both.id, found)).toEqual(before);
+
+    // From the 30th day nothing shows them, even before the daily job has run.
+    expect((await trendRunView(db(maya), admin, both.id, day + 30 * 86_400_000))!.trends).toEqual([reel]);
+    expect(expectOk(await admin.from("trend_runs").select("trends").eq("id", both.id).single()).trends).toHaveLength(2);
+
+    expect(await expireYouTubeDetails(admin, day + 30 * 86_400_000)).toBe(2);
+    expect(await trendRunView(db(maya), admin, both.id, found)).toEqual({ ...before, trends: [reel], sourceStatus: { youtube: "removed", instagram: "ok" } });
+    expect(await trendRunView(db(maya), admin, only.id, found)).toMatchObject({ status: "found", trends: [], canWriteScripts: false });
+    await expect(requestTrendScripts(admin, maya.creatorId, only.id)).rejects.toThrow(/removed after 30 days/);
+    // Only the server may run it.
+    expect((await db(maya).rpc("trend_youtube_expire", { p_before: new Date().toISOString() })).error).not.toBeNull();
+  });
+
+  it("doesn't reuse a search that failed", async () => {
+    const d = deps(fakeVideo());
+    const down = { ...d, sources: { youtube: { platform: "youtube" as const, search: async () => Promise.reject(new Error("down")) } } };
+    const topic = `pottery ${Date.now()}`;
+    const a = await createTrendRun(admin, maya.creatorId, topic);
+    await findRunTrends(down, a.id);
+    const b = await createTrendRun(admin, maya.creatorId, topic);
+    await findRunTrends(d, b.id);
+    expect(await trendRunView(db(maya), admin, b.id)).toMatchObject({ status: "found", trends: [{ id: trend.id }] });
   });
 
   it("says so when nothing is connected, and deletes a run with its files", async () => {

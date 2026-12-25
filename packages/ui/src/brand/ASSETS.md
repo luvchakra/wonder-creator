@@ -83,3 +83,9 @@ Emails now carry the picture inside them (`brand/email-logo.ts`); the published 
   as-is — the same three petal paths, gradients, fills, opacities and angles, and the sparkle — with motion only: each
   petal turns from upright to its own angle about its base, the sparkle appears, and the loop folds and repeats. The
   open frame is the symbol exactly; nothing is redrawn or recoloured. Reduced motion shows the open symbol, still.
+
+## YouTube icon (25 Dec 2026)
+
+`apps/web/public/brand/youtube/youtube-icon-18.svg` is Google's own "small-use" YouTube icon (red, 18px), unchanged, from
+<https://developers.google.com/youtube/terms/branding-guidelines>. Use it only beside YouTube content, inside a link to YouTube.
+Never recolour, crop or restyle it, and never make it the most prominent thing on a page.

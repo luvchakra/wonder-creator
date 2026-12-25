@@ -22,6 +22,10 @@ import type { VideoProvider } from "./video";
 export const TREND_BUCKET = "creator-media";
 const POLL_MS = 10_000;
 const LEASE_MS = 3 * 60_000;
+/** A topic YouTube was asked about this recently isn't searched again. */
+const REUSE_MS = 24 * 3_600_000;
+/** YouTube's rules: its data is kept for 30 calendar days (UTC) at most, counted from when YouTube was asked. */
+const YOUTUBE_KEEP_DAYS = 30;
 const STALE_WRITING_MS = 10 * 60_000;
 const KEEP_AFTER_DOWNLOAD_MS = 24 * 3_600_000;
 const KEEP_UNDOWNLOADED_MS = 7 * 24 * 3_600_000;
@@ -44,6 +48,25 @@ const nowOf = (d: Pick<TrendDeps, "now">) => (d.now ? d.now() : Date.now());
 const iso = (t: number) => new Date(t).toISOString();
 const sha256 = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
 const errorCode = (e: unknown) => (isDomainError(e) ? e.code : "internal");
+
+const youtubeCutoff = (now: number) => (Math.floor(now / 86_400_000) - YOUTUBE_KEEP_DAYS + 1) * 86_400_000;
+export const youtubeExpired = (foundAt: string | null, now: number) => !!foundAt && Date.parse(foundAt) < youtubeCutoff(now);
+
+/** A run's trends, without YouTube's once they are too old to use (even if the daily job hasn't removed them yet). */
+function usableTrends(run: { trends: Json; youtube_found_at: string | null }, now: number): TrendItem[] {
+  const items = (Array.isArray(run.trends) ? run.trends : []) as unknown as TrendItem[];
+  return youtubeExpired(run.youtube_found_at, now) ? items.filter((i) => i.platform !== "youtube") : items;
+}
+
+/**
+ * Delete what YouTube told us about its videos once it is 30 calendar days old. Only that: other platforms' results, the
+ * style, scripts, captions, tags, thumbnails and clips stay with the run. Returns how many runs changed.
+ */
+export async function expireYouTubeDetails(service: Db, now = Date.now()): Promise<number> {
+  const { data, error } = await service.rpc("trend_youtube_expire", { p_before: iso(youtubeCutoff(now)) });
+  if (error) throw new DomainError("internal", "Old video details couldn't be removed.", { cause: error });
+  return data ?? 0;
+}
 
 /** A file name a creator would recognise: "morning-routines-reel-1.mp4". */
 export function fileSlug(topic: string, kind: "reel" | "video", sequence: number): string {
@@ -80,20 +103,41 @@ function missingSourcesCode(status: Record<TrendPlatform, TrendSourceState>): st
   return "no_trends";
 }
 
+/** What YouTube answered for this topic in the last day, for anyone: public videos only, never whose topic it was. */
+async function recentYouTube(service: Db, topicKey: string | null, now: number): Promise<{ items: TrendItem[]; foundAt: string } | null> {
+  if (!topicKey) return null;
+  const { data } = await service
+    .from("trend_runs")
+    .select("trends, youtube_found_at")
+    .eq("topic_key", topicKey)
+    .gt("youtube_found_at", iso(now - REUSE_MS))
+    .order("youtube_found_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!data?.youtube_found_at) return null;
+  const items = (Array.isArray(data.trends) ? data.trends : []) as unknown as TrendItem[];
+  return { items: items.filter((i) => i.platform === "youtube"), foundAt: data.youtube_found_at };
+}
+
 /**
  * The free part: search the platforms and stop. No model is called here, so it costs nobody anything. Safe to repeat:
  * only a run still `discovering` takes the result.
  */
-export async function findRunTrends(deps: Pick<TrendDeps, "service" | "sources">, runId: string): Promise<void> {
+export async function findRunTrends(deps: Pick<TrendDeps, "service" | "sources" | "now">, runId: string): Promise<void> {
   const { service } = deps;
-  const { data: run } = await service.from("trend_runs").select("topic").eq("id", runId).eq("status", "discovering").maybeSingle();
+  const { data: run } = await service.from("trend_runs").select("topic, topic_key").eq("id", runId).eq("status", "discovering").maybeSingle();
   if (!run) return;
-  const found = await discoverTrends(deps.sources, run.topic);
+  const now = nowOf(deps);
+  const recent = deps.sources.youtube ? await recentYouTube(service, run.topic_key, now) : null;
+  const sources: TrendSources = recent ? { ...deps.sources, youtube: { platform: "youtube", search: async () => recent.items } } : deps.sources;
+  const found = await discoverTrends(sources, run.topic);
+  const answered = found.status.youtube === "ok" || found.status.youtube === "empty";
   await service
     .from("trend_runs")
     .update({
       ...(found.items.length ? { status: "found" } : { status: "failed", error_code: missingSourcesCode(found.status) }),
       source_status: found.status,
+      youtube_found_at: answered ? (recent?.foundAt ?? iso(now)) : null,
       trends: found.items as unknown as JsonValue,
     })
     .eq("id", runId)
@@ -110,12 +154,14 @@ export async function requestTrendScripts(service: Db, creatorId: string, runId:
     .update({ status: "writing", error_code: null })
     .eq("id", runId)
     .eq("creator_id", creatorId)
+    .neq("trends", "[]") // nothing left to write from
     .or(`status.eq.found,and(status.eq.failed,error_code.in.(${CAN_WRITE_AGAIN.join(",")}))`)
     .select("id")
     .maybeSingle();
   if (claimed) return true;
   const { data: run } = await service.from("trend_runs").select("status").eq("id", runId).eq("creator_id", creatorId).maybeSingle();
   if (!run) throw new DomainError("not_found", "We couldn't find that topic.");
+  if (run.status === "found") throw new DomainError("conflict", "The video details were removed after 30 days. Search the topic again.");
   if (run.status === "discovering") throw new DomainError("conflict", "The trends are still being found.");
   if (run.status === "failed") throw new DomainError("conflict", "No trends were found for this topic, so there is nothing to write from.");
   return false; // already being written, or written
@@ -127,7 +173,7 @@ export async function requestTrendScripts(service: Db, creatorId: string, runId:
  */
 export async function writeRunScripts(deps: TrendDeps, runId: string, opts: { resume?: boolean } = {}): Promise<void> {
   const { service } = deps;
-  const columns = "id, creator_id, topic, trends";
+  const columns = "id, creator_id, topic, trends, youtube_found_at";
   const { data: claimed } = opts.resume
     ? await service
         .from("trend_runs")
@@ -140,7 +186,7 @@ export async function writeRunScripts(deps: TrendDeps, runId: string, opts: { re
     : await service.from("trend_runs").select(columns).eq("id", runId).eq("status", "writing").maybeSingle();
   if (!claimed) return;
   const fail = (code: string) => service.from("trend_runs").update({ status: "failed", error_code: code }).eq("id", runId);
-  const items = (Array.isArray(claimed.trends) ? claimed.trends : []) as unknown as TrendItem[];
+  const items = usableTrends(claimed, nowOf(deps));
   if (!items.length) return void (await fail("no_trends"));
 
   let written: Awaited<ReturnType<typeof writeTrendKit>>;
@@ -484,9 +530,9 @@ export async function listTrendRuns(db: Db, opts: { limit?: number; before?: str
   return (data ?? []).map((r) => ({ id: r.id, topic: r.topic, status: r.status as TrendRunStatus, createdAt: r.created_at }));
 }
 
-export async function trendRunView(db: Db, service: Db, runId: string): Promise<TrendRunView | null> {
+export async function trendRunView(db: Db, service: Db, runId: string, now = Date.now()): Promise<TrendRunView | null> {
   const [{ data: run }, { data: outputs }] = await Promise.all([
-    db.from("trend_runs").select("id, topic, status, error_code, source_status, trends, style, created_at, confirmed_at").eq("id", runId).maybeSingle(),
+    db.from("trend_runs").select("id, topic, status, error_code, source_status, trends, youtube_found_at, style, created_at, confirmed_at").eq("id", runId).maybeSingle(),
     db
       .from("trend_outputs")
       .select("id, kind, sequence, script, render_status, render_step, render_steps, duration_s, media_object_id, downloaded_at, media_removed_at, error_code, trend_thumbnails(id, sequence, concept, status, storage_object_id)")
@@ -494,6 +540,8 @@ export async function trendRunView(db: Db, service: Db, runId: string): Promise<
       .order("sequence"),
   ]);
   if (!run) return null;
+  const trends = usableTrends(run, now);
+  const sourceStatus = (run.source_status ?? {}) as TrendRunView["sourceStatus"];
   const thumbIds = (outputs ?? []).flatMap((o) => o.trend_thumbnails.map((t) => t.storage_object_id)).filter((v): v is string => !!v);
   const links = new Map<string, { preview: string | null; download: string | null }>();
   if (thumbIds.length) {
@@ -509,10 +557,10 @@ export async function trendRunView(db: Db, service: Db, runId: string): Promise<
     id: run.id,
     topic: run.topic,
     status: run.status as TrendRunStatus,
-    canWriteScripts: canWriteScripts({ status: run.status, errorCode: run.error_code }),
+    canWriteScripts: trends.length > 0 && canWriteScripts({ status: run.status, errorCode: run.error_code }),
     errorCode: run.error_code,
-    sourceStatus: (run.source_status ?? {}) as TrendRunView["sourceStatus"],
-    trends: (Array.isArray(run.trends) ? run.trends : []) as unknown as TrendItem[],
+    sourceStatus: youtubeExpired(run.youtube_found_at, now) ? { ...sourceStatus, youtube: "removed" } : sourceStatus,
+    trends,
     style: (run.style ?? null) as unknown as TrendStyle | null,
     createdAt: run.created_at,
     confirmedAt: run.confirmed_at,

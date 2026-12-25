@@ -11,6 +11,7 @@ const YOUTUBE_API = "https://www.googleapis.com/youtube/v3";
 const GRAPH_API = "https://graph.facebook.com";
 const LOOKBACK_DAYS = 30;
 const SHORTS_MAX_S = 180;
+const REGULAR_MAX_S = 20 * 60;
 const KEEP = { short: 6, long: 4, reel: 6 } as const;
 const DESCRIPTION_CHARS = 400;
 const TIMEOUT_MS = 15_000;
@@ -34,12 +35,8 @@ export function hashtagFor(topic: string): string {
 
 const clip = (s: string | null | undefined, n = DESCRIPTION_CHARS) => (s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
-/** Views per day since publishing: a fair "trending" rank between a new video and an old one. */
-export function trendScore(item: Pick<TrendItem, "views" | "publishedAt">, now = Date.now()): number {
-  const views = item.views ?? 0;
-  const age = item.publishedAt ? Math.max(1, (now - Date.parse(item.publishedAt)) / 86_400_000) : LOOKBACK_DAYS;
-  return views / age;
-}
+/** Most viewed first, by the platform's own count: YouTube's rules don't allow a score worked out from its numbers. */
+const byViews = (a: TrendItem, b: TrendItem) => (b.views ?? 0) - (a.views ?? 0);
 
 async function getJson(fetcher: typeof fetch, url: string, headers: Record<string, string>, what: string): Promise<unknown> {
   let res: Response;
@@ -53,6 +50,7 @@ async function getJson(fetcher: typeof fetch, url: string, headers: Record<strin
 }
 
 interface YtSearch {
+  nextPageToken?: string;
   items?: Array<{ id?: { videoId?: string } }>;
 }
 interface YtVideos {
@@ -64,7 +62,10 @@ interface YtVideos {
   }>;
 }
 
-/** YouTube Data API v3: the most-viewed recent Shorts-length and regular videos on the topic. */
+/**
+ * YouTube Data API v3: the most-viewed recent Shorts-length and regular videos on the topic. Searches are the scarce part
+ * (100 a day for the whole app), so one search covers both lengths, and a second runs only when one length is short.
+ */
 export class YouTubeTrends implements TrendSource {
   readonly platform = "youtube" as const;
   private apiKey: string;
@@ -75,13 +76,36 @@ export class YouTubeTrends implements TrendSource {
   }
 
   async search(topic: string, now = Date.now()): Promise<TrendItem[]> {
+    const items = new Map<string, TrendItem>();
+    const best = (f: TrendItem["format"], n: number) =>
+      [...items.values()]
+        .filter((i) => i.format === f)
+        .sort(byViews)
+        .slice(0, n);
+    const add = (found: TrendItem[]) => found.forEach((i) => items.set(i.id, i));
+
+    const first = await this.find(topic, "any", 50, now);
+    add(first.items);
+    const missing = best("long", KEEP.long).length < KEEP.long ? "medium" : best("short", KEEP.short).length < KEEP.short ? "short" : null;
+    if (missing && first.more) {
+      try {
+        add((await this.find(topic, missing, 15, now)).items);
+      } catch (e) {
+        if (!items.size) throw e; // what the first search found still stands
+      }
+    }
+    return [...best("short", KEEP.short), ...best("long", KEEP.long)];
+  }
+
+  /** One search, then the details of what it found. `more` says YouTube has further results. */
+  private async find(topic: string, duration: "any" | "short" | "medium", max: number, now: number): Promise<{ items: TrendItem[]; more: boolean }> {
     const headers = { "x-goog-api-key": this.apiKey, accept: "application/json" };
     const after = new Date(now - LOOKBACK_DAYS * 86_400_000).toISOString();
-    const query = (duration: "short" | "medium") =>
-      `${YOUTUBE_API}/search?${new URLSearchParams({ part: "id", type: "video", q: topic, order: "viewCount", publishedAfter: after, maxResults: "15", videoDuration: duration, safeSearch: "moderate" })}`;
-    const [short, medium] = (await Promise.all([getJson(this.fetch, query("short"), headers, "YouTube"), getJson(this.fetch, query("medium"), headers, "YouTube")])) as [YtSearch, YtSearch];
-    const ids = [...new Set([...(short.items ?? []), ...(medium.items ?? [])].map((i) => i.id?.videoId).filter((v): v is string => !!v && /^[\w-]{6,20}$/.test(v)))];
-    if (!ids.length) return [];
+    const query = new URLSearchParams({ part: "id", type: "video", q: topic, order: "viewCount", publishedAfter: after, maxResults: String(max), videoDuration: duration, safeSearch: "moderate" });
+    const search = (await getJson(this.fetch, `${YOUTUBE_API}/search?${query}`, headers, "YouTube")) as YtSearch;
+    const more = !!search.nextPageToken;
+    const ids = [...new Set((search.items ?? []).map((i) => i.id?.videoId).filter((v): v is string => !!v && /^[\w-]{6,20}$/.test(v)))];
+    if (!ids.length) return { items: [], more };
     const videos = (await getJson(this.fetch, `${YOUTUBE_API}/videos?${new URLSearchParams({ part: "snippet,statistics,contentDetails", id: ids.join(",") })}`, headers, "YouTube")) as YtVideos;
     const items: TrendItem[] = (videos.items ?? []).map((v) => {
       const durationS = isoDurationSeconds(v.contentDetails?.duration);
@@ -101,12 +125,8 @@ export class YouTubeTrends implements TrendSource {
         description: clip(v.snippet?.description),
       };
     });
-    const rank = (f: TrendItem["format"], n: number) =>
-      items
-        .filter((i) => i.format === f)
-        .sort((a, b) => trendScore(b, now) - trendScore(a, now))
-        .slice(0, n);
-    return [...rank("short", KEEP.short), ...rank("long", KEEP.long)];
+    // Live streams (no length yet), films and long recordings aren't something to learn a one-minute video from.
+    return { items: items.filter((i) => i.durationS === null || (i.durationS > 0 && i.durationS <= REGULAR_MAX_S)), more };
   }
 }
 

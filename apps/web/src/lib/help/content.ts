@@ -350,7 +350,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Who pays: if CreativeMind runs on your own AI key, your key’s provider bills you for writing the scripts. Otherwise Wonder Creator’s own AI is used and you aren’t charged. Videos and thumbnails always use Wonder Creator’s own. The amounts shown are estimates.",
           "If the scripts couldn’t be written, the trends are kept and you can ask again without a new search.",
           "Only the way trending videos are made is used. Their words, footage, music and people are never copied. The music is original, in the same feel.",
-          "Each topic is kept, with its trends, scripts, captions, tags and thumbnails. The videos themselves are removed about a day after you first download them, or after 7 days if you never do.",
+          "Each topic is kept, with its scripts, captions, tags and thumbnails. The list of YouTube videos it was based on is removed after 30 days, as YouTube asks; search the topic again to see a new one. The videos made for you are removed about a day after you first download them, or after 7 days if you never do.",
           "Wonder Creator doesn’t post for you here: you upload the files yourself.",
           "If YouTube or Instagram shows “isn’t connected”, that platform isn’t searched. If video creation isn’t connected, you can still have the scripts, captions and tags, but no videos.",
           "You can search up to 10 topics a day, and have scripts written for up to 5.",
