@@ -8,8 +8,10 @@ sent to a Kindle is the exception: only Amazon reads that one.
 
 ## Staying out of spam
 
-- Our own address only: every link and the one picture start with the app's address. No link shorteners, trackers or
-  attachments, no hidden preview text, no scripts, under 10 KB. A test holds these.
+- Nothing loads from the web, so no mail app asks "show images?", even the first time (Kunal, 25 Dec 2026: "so that none of
+  the emails face this issue"). The logo travels inside the email, with no file name, so it isn't listed as an attachment.
+- Every link starts with the app's address. No link shorteners or trackers, no hidden preview text, no scripts, and the HTML
+  stays under 10 KB. Tests hold all of this, for every place that sends and every template file.
 - Always a plain-text part, and a From that is the signed-in mailbox. Emails that can be turned off keep their
   `List-Unsubscribe` headers.
 - `wonderapps.biz` publishes SPF, DKIM and DMARC records for the GoDaddy mailbox (looked up 25 Dec 2026). Changing the mail
@@ -20,10 +22,11 @@ sent to a Kindle is the exception: only Amazon reads that one.
 
 Supabase sends these from `supabase/templates/*.html`, which come from the same layout. Change the words in
 `mail-layout.test.ts`, then run `npx vitest run apps/web/src/lib/mail-layout.test.ts -u`; without `-u` the test fails when a
-file and the layout differ. The live project has its own copy: after the merge is live (the logo must be there first), send
-the three files to the project's Authentication settings (`docs/sign-in-emails.md`). They go out as HTML only.
+file and the layout differ. The live project has its own copy: after merging, send the three files to the project's
+Authentication settings (`docs/sign-in-emails.md`). They go out as HTML only, and Supabase can't put a picture inside an
+email, so the name in words takes the logo's place.
 
 ## The logo
 
-`node scripts/prepare-email-logo.mjs` renders the supplied logo to a PNG, on white so it survives dark mode. Never delete an
-earlier PNG: emails already sent still point to it.
+`node scripts/prepare-email-logo.mjs` writes the supplied logo as a PNG into `packages/ui/src/brand/email-logo.ts`, on white so it
+survives dark mode. Emails sent on 25 Dec 2026 load `brand/kit/email-logo.*.png` from the site: don't delete that file.

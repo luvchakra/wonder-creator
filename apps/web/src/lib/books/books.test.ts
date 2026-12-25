@@ -109,6 +109,9 @@ describe("Send to Kindle", () => {
       expect(sink.seen.rcpt).toEqual(["RCPT TO:<asha@kindle.com>"]);
       expect(sink.seen.mailFrom).toContain("<connect@wonderapps.example>");
       expect(sink.seen.data).toContain("Content-Type: application/epub+zip");
+      // Nothing but the book: no logo, no HTML.
+      expect(sink.seen.data.match(/^Content-Disposition:/gm)).toHaveLength(1);
+      expect(sink.seen.data).not.toMatch(/image\/png|text\/html/);
       expect(sink.seen.data).toMatch(/filename="?Tide & Salt\.epub"?/);
       expect(sink.seen.data).toContain("Content-Transfer-Encoding: base64");
     } finally {

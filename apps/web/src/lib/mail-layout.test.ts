@@ -1,7 +1,20 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { mailLayout, type MailBody } from "./mail-layout";
+import { mailLayout, mailTemplate, type MailBody } from "./mail-layout";
 
 const ORIGIN = "https://app.example.com";
+const TEMPLATES = join(import.meta.dirname, "../../../../supabase/templates");
+
+/** Anything here makes a mail app ask before showing pictures, or a filter suspicious. `cid:` is a part of the email itself. */
+function expectNothingFromTheWeb(html: string) {
+  // Only real tags: somebody's quoted words are escaped, so they never are one.
+  const tags = (html.match(/<[a-z][^>]*>/gi) ?? []).join("\n");
+  for (const [, src] of tags.matchAll(/\bsrc\s*=\s*["']?([^"'\s>]*)/gi)) expect(src).toMatch(/^cid:/);
+  expect(html).not.toMatch(/srcset|poster=|background=|url\(|@import|@font-face|<(link|iframe|object|embed|video|audio|script|form|svg)\b/i);
+  expect(html).not.toMatch(/display:\s*none|visibility:\s*hidden|opacity:\s*0|font-size:\s*[01](px)?[;"]|max-height:\s*0|mso-hide|<!--|\shidden\b/i);
+}
+
 const full: MailBody = {
   title: "A title",
   lines: ["First line."],
@@ -31,19 +44,38 @@ describe("the shared look of an email", () => {
     expect(html).not.toContain("<b>x</b>");
   });
 
-  it("keeps to what mail filters trust: our own links and one picture, no scripts, nothing hidden, small", () => {
+  it("keeps to what mail filters trust: our own links, nothing from the web, nothing hidden, small", () => {
     const { html } = mailLayout(full, ORIGIN);
-    const addresses = [...html.matchAll(/(?:href|src)="([^"]*)"/g)].map((m) => m[1]!);
+    const addresses = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]!);
     expect(addresses.length).toBeGreaterThan(0);
     for (const u of addresses) expect(u.startsWith(ORIGIN)).toBe(true);
-    expect(html.match(/<img/g)).toHaveLength(1);
-    expect(html).not.toMatch(/<script|<form|display:none|<!--/i);
+    expectNothingFromTheWeb(html);
     expect(html.length).toBeLessThan(10_000);
   });
 
-  it("without the app's address there is no picture and nothing to press", () => {
+  it("carries its logo inside, without a file name that would list it as an attachment", () => {
+    const { html, attachments } = mailLayout(full, ORIGIN);
+    expect(attachments).toHaveLength(1);
+    expect(attachments[0]).toMatchObject({ contentDisposition: "inline", filename: false });
+    expect([...html.matchAll(/src="([^"]*)"/g)].map((m) => m[1])).toEqual([`cid:${attachments[0]!.cid}`]);
+    expect(attachments[0]!.content.subarray(1, 4).toString()).toBe("PNG");
+    expect(attachments[0]!.content.length).toBeLessThan(40_000);
+  });
+
+  it("is what every email uses, except a book for a Kindle", () => {
+    const src = join(import.meta.dirname, "..");
+    const senders = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => /(?<!\.test)\.tsx?$/.test(f) && readFileSync(join(src, f), "utf8").includes(".sendMail("));
+    expect(senders.length).toBeGreaterThan(2);
+    for (const f of senders) {
+      const code = readFileSync(join(src, f), "utf8");
+      expect(code, f).not.toMatch(/\bhtml:/);
+      if (!f.endsWith("kindle-mail.ts")) expect(code, f).toContain("...mailLayout(");
+    }
+  });
+
+  it("without the app's address there is nothing to press", () => {
     const { text, html } = mailLayout(full, "");
-    expect(html).not.toMatch(/<img|href=/);
+    expect(html).not.toContain("href=");
     expect(html).toContain("Open it.");
     expect(text).toContain("Open it.");
     expect(text).not.toContain("Turn them off");
@@ -75,6 +107,13 @@ describe("the sign-in emails", () => {
     },
   };
   it.each(Object.entries(templates))("%s matches its file", async (name, body) => {
-    await expect(mailLayout(body, "{{ .SiteURL }}").html).toMatchFileSnapshot(`../../../../supabase/templates/${name}.html`);
+    await expect(mailTemplate(body, "{{ .SiteURL }}")).toMatchFileSnapshot(join(TEMPLATES, `${name}.html`));
+  });
+  it("load nothing from the web, whichever files are there", () => {
+    for (const f of readdirSync(TEMPLATES)) {
+      const html = readFileSync(join(TEMPLATES, f), "utf8");
+      expectNothingFromTheWeb(html);
+      expect(html, f).not.toContain("<img");
+    }
   });
 });

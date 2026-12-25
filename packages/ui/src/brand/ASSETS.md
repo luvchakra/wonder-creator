@@ -65,6 +65,7 @@ for full-bleed backgrounds on phones (their paint filters are costly to rasteris
 
 `kit/email-logo.*.png` is the kit's `wonder-creator-logo-no-tagline.svg` rendered by `scripts/prepare-email-logo.mjs`, for mail
 apps that don't show SVG. Same mark, colours and letters; only the blank space around it is trimmed, and it sits on white.
+Emails now carry the picture inside them (`brand/email-logo.ts`); the published PNG stays for emails sent before that.
 
 ## Vector Kit notes (27 Sep 2026)
 

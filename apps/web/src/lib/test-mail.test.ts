@@ -21,6 +21,12 @@ describe("the test email", () => {
       expect(sink.seen.data).toContain("Content-Type: multipart/alternative");
       expect(sink.seen.data).toMatch(/^Your mailbox is working\.$/m);
       expect(sink.seen.data).toContain("<h1");
+      // The logo is a part of the message, beside the HTML that shows it, and not a named file.
+      expect(sink.seen.data).toContain("Content-Type: multipart/related");
+      expect(sink.seen.data).toMatch(/^Content-Disposition: inline$/m);
+      expect(sink.seen.data).toMatch(/^Content-ID: <logo@wondercreator>$/im);
+      expect(sink.seen.data).toMatch(/^Content-Type: image\/png$/m);
+      expect(sink.seen.data).not.toContain("filename");
     } finally {
       sink.close();
     }
