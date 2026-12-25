@@ -29,7 +29,7 @@ export default async function VideoBooksPage({ searchParams }: { searchParams: P
     scriptId ? trendScriptAsBook(db, scriptId) : null,
   ]);
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-5xl lg:max-w-none">
       <PaletteScope context={{ page: "video-books" }} />
       <BackLink home="/" homeLabel="Home" className="mb-1" />
       <PageTitle art={KIT.painted.coralLeaves} title="Teasers & videos" subtitle="Start from a story of your own, or from what’s trending." />

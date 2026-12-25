@@ -97,7 +97,7 @@ export function Book({ initial, connected }: { initial: VideoBook; connected: { 
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-5xl lg:max-w-none">
       <div className="flex items-center justify-between">
         <BackLink home="/video-books" homeLabel="Teasers & videos" />
         <Menu>

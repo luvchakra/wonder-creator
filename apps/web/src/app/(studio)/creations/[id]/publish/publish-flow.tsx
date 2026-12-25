@@ -182,7 +182,7 @@ export function PublishFlow(props: {
   const blocked = artifact.archived ? "This Creation is archived. Restore it to publish." : !artifact.hasContent ? "Write something first — there's nothing to publish yet." : !props.available ? "Publishing isn't set up on this server yet." : null;
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl lg:max-w-none">
       {dirty ? (
         <button type="button" onClick={() => setLeaveOpen(true)} className="inline-flex min-h-11 items-center text-sm text-accent-ink hover:underline">
           ← {artifact.title}

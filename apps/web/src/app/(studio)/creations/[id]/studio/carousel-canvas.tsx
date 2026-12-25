@@ -276,7 +276,7 @@ export function CarouselCanvas({
       {/* The slide, big, as it will be seen. Tapping it opens the Slide Editor. */}
       <div
         style={{ ["--slide-w" as string]: phoneWidth }}
-        className="mx-auto w-full max-w-[var(--slide-w)] overflow-hidden rounded-3xl border border-border-soft bg-surface shadow-[var(--shadow-card)] sm:max-w-none"
+        className="mx-auto w-full max-w-[var(--slide-w)] overflow-hidden rounded-3xl border border-border-soft bg-surface shadow-[var(--shadow-card)] sm:max-w-none lg:max-w-[max(24rem,var(--slide-w))]"
       >
         <div className="relative">
           <Link

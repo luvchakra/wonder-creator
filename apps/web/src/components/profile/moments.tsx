@@ -24,7 +24,7 @@ export function MomentsTab({ posts, isMe }: { posts: ScrapbookPost[]; isMe: bool
       </p>
     );
   return (
-    <ul aria-label="Moments" className="columns-2 gap-2.5 sm:columns-3 [&>li]:mb-2.5">
+    <ul aria-label="Moments" className="columns-2 gap-2.5 sm:columns-3 lg:columns-4 [&>li]:mb-2.5">
       {posts.map((p) => (
         <li key={p.id} className="break-inside-avoid">
           <MomentCard p={p} isMe={isMe} />

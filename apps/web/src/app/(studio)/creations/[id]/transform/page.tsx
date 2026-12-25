@@ -56,7 +56,7 @@ export default async function TransformPage({ params, searchParams }: { params: 
         }}
       />
       {/* Before a costly full transformation, cheap preview-tier looks at where it could go (image-generation §33). */}
-      <VisualDirections creationId={id} purpose="transform-preview" title="See it first" className="mx-auto mt-6 max-w-3xl" />
+      <VisualDirections creationId={id} purpose="transform-preview" title="See it first" className="mt-6" />
     </>
   );
 }

@@ -29,7 +29,7 @@ export default async function PrivacyRequestsPage({ searchParams }: { searchPara
   return (
     <>
       <PaletteScope context={{ page: "settings", strip: { label: "Privacy requests" } }} />
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-3xl lg:max-w-none">
         <BackLink home="/admin" homeLabel="Platform admin" />
         <PageTitle title="Privacy requests" subtitle="What people asked about their data. Each is promised an answer within 30 days." className="mb-2 sm:mb-3" />
         <EmailNote on={alertsByEmail(env)} what="You’re emailed when one comes in, and daily once an answer is due within a week." />

@@ -105,7 +105,7 @@ export function CaptureDays({ kind, initial, next: firstNext, empty }: { kind: s
         <section key={d.key} aria-label={d.label ?? "Captures"}>
           {d.label ? <h2 className="mb-1.5 px-0.5 font-display text-[17px] text-ink">{d.label}</h2> : null}
           {grid ? (
-            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
               {d.items.map((c) => (
                 <li key={c.id}>
                   {c.kind === "voice" ? <VoiceTile c={c} player={player} onDelete={ask} /> : c.kind === "note" ? <NoteTile c={c} onDelete={ask} /> : <Frame c={c} onDelete={ask} binClassName="bottom-0 right-0" />}
@@ -116,7 +116,7 @@ export function CaptureDays({ kind, initial, next: firstNext, empty }: { kind: s
             <div className="space-y-2">
               {runs(d.items).map((run) =>
                 run.media ? (
-                  <ul key={run.items[0]!.id} aria-label="Pictures and videos" className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
+                  <ul key={run.items[0]!.id} aria-label="Pictures and videos" className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
                     {run.items.map((c) => (
                       <li key={c.id}>
                         <Frame c={c} onDelete={ask} />

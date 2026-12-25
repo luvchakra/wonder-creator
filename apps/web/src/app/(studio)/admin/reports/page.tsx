@@ -27,7 +27,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PaletteScope context={{ page: "settings", strip: { label: "Reports" } }} />
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-3xl lg:max-w-none">
         <BackLink home="/admin" homeLabel="Platform admin" />
         <PageTitle title="Reports" subtitle="People and posts someone asked you to look at. Nobody is told who reported them." className="mb-2 sm:mb-3" />
         <EmailNote on={alertsByEmail(env)} what="You’re emailed when a new report comes in." />

@@ -71,7 +71,7 @@ export function TransformChooser({
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl lg:max-w-none space-y-6">
       <BackLink home={`/creations/${artifactId}`} homeLabel={source.title} />
       <header>
         <h1 className="font-display text-3xl text-ink sm:text-4xl">Transform</h1>

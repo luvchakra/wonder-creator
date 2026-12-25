@@ -14,7 +14,7 @@ export default async function SharedPiecePage({ params }: { params: Promise<{ id
   const piece = await openCreatorShare(db, id).catch(() => null);
   return (
     <div>
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto max-w-2xl lg:max-w-none">
         <BackLink home="/shared" homeLabel="Shared with you" />
       </div>
       {piece ? (

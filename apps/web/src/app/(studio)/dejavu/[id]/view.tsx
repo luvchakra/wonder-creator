@@ -133,7 +133,7 @@ export function DejaVuView({
   const filtered = !!(filter || range.from || range.to);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-3">
+    <div className="mx-auto max-w-2xl lg:max-w-none space-y-3">
       <BackLink home="/dejavu" homeLabel="DejaVus" className="-mb-2" />
       <header className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
