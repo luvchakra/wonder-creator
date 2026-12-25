@@ -2,6 +2,7 @@
 import { cn } from "@wonder/ui";
 import { Clapperboard, Feather, FileText, Lightbulb, ListChecks, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { useFeature } from "@/components/features";
 import { useState } from "react";
 import { TransformDialog, type TransformSource } from "../view";
 import { BackLink } from "@/components/back-link";
@@ -41,6 +42,7 @@ export function TransformChooser({
   others: FormatOption[];
   source: TransformSource;
 }) {
+  const destinationsOn = useFeature("destinations_enabled");
   const [chosen, setChosen] = useState<string | null>(initialType);
   const byCategory = others.reduce<Record<string, FormatOption[]>>((acc, o) => ({ ...acc, [o.category]: [...(acc[o.category] ?? []), o] }), {});
 
@@ -103,12 +105,14 @@ export function TransformChooser({
             </details>
           ))}
         </div>
-        <p className="mt-3 text-sm text-ink-muted">
-          Making something for a specific place — a YouTube description, a post, a thumbnail?{" "}
-          <Link href={`/creations/${artifactId}/derivatives`} className="font-medium text-accent-ink hover:underline">
-            Create for a destination
-          </Link>
-        </p>
+        {destinationsOn ? (
+          <p className="mt-3 text-sm text-ink-muted">
+            Making something for a specific place — a YouTube description, a post, a thumbnail?{" "}
+            <Link href={`/creations/${artifactId}/derivatives`} className="font-medium text-accent-ink hover:underline">
+              Create for a destination
+            </Link>
+          </p>
+        ) : null}
       </section>
 
       {chosen ? <TransformDialog key={chosen} open focused onOpenChange={(o) => !o && setChosen(null)} artifactId={artifactId} currentType={sourceType} initialType={chosen} source={source} /> : null}

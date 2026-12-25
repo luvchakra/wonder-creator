@@ -10,7 +10,7 @@ export const metadata = { title: "Teasers & videos" };
 
 /** Teasers & videos (docs/video-books.md): a story and its characters in, a reference book to make the video from out. */
 export default async function VideoBooksPage() {
-  if (!flagOn("video_books_enabled")) notFound();
+  if (!(await flagOn("video_books_enabled"))) notFound();
   const { db, creator } = await requireSession();
   const [books, connected] = await Promise.all([listVideoBooks(db), videoBookReadiness(creator.id)]);
   return (

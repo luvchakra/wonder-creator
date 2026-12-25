@@ -15,7 +15,7 @@ export const metadata = { title: "Conversation" };
  * viewer can open them — publicly visible is never the same as free to reuse, and a private attachment stays private.
  */
 export default async function ConversationPage({ params }: { params: Promise<{ id: string }> }) {
-  if (!flagOn("open_conversations_enabled")) notFound();
+  if (!(await flagOn("open_conversations_enabled"))) notFound();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { db, creator } = await requireSession();
@@ -36,7 +36,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
       refs.some((r) => r.type === "creation") ? db.from("artifacts").select("id, title").in("id", refs.filter((r) => r.type === "creation").map((r) => r.id)) : Promise.resolve({ data: [] }),
     ]),
     (async () => {
-      const rawCommunities = flagOn("communities_enabled") ? await topicCommunities(db, id).catch(() => []) : [];
+      const rawCommunities = (await flagOn("communities_enabled")) ? await topicCommunities(db, id).catch(() => []) : [];
       const pictures = await communityAvatars(rawCommunities.map((c) => c.avatarObjectId));
       return rawCommunities.map((c) => ({ id: c.id, title: c.title, isHost: c.isHost, isMember: c.isMember, picture: c.avatarObjectId ? (pictures[c.avatarObjectId] ?? null) : null }));
     })(),

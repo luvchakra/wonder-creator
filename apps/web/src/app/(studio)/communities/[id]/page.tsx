@@ -29,7 +29,7 @@ const ROLE: Record<CommunityMember["access"], string> = { owner: "Owner", admin:
  * Ordered by latest activity; no counts of likes or followers, no ranking.
  */
 export default async function CommunityPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ view?: string }> }) {
-  if (!flagOn("communities_enabled")) notFound();
+  if (!(await flagOn("communities_enabled"))) notFound();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const sp = await searchParams;

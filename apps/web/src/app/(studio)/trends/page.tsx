@@ -1,5 +1,7 @@
 import { listTrendRuns } from "@wonder/creator-brain";
 import { KIT, PageTitle } from "@wonder/ui";
+import { notFound } from "next/navigation";
+import { flagOn } from "@/lib/features";
 import { requireSession } from "@/lib/session";
 import { trendReadiness } from "@/lib/trends";
 import { TrendsHome } from "./trends-home";
@@ -8,6 +10,7 @@ export const metadata = { title: "From what's trending" };
 
 /** Trend Kit (docs/trend-kit.md): a free search for what is trending on a topic; scripts and videos are paid steps after it. */
 export default async function TrendsPage() {
+  if (!(await flagOn("trends_enabled"))) notFound();
   const { db } = await requireSession();
   const [runs, connected] = await Promise.all([listTrendRuns(db, { limit: 20 }), trendReadiness()]);
   return (

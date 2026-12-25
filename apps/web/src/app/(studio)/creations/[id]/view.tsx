@@ -39,6 +39,7 @@ import {
 } from "@wonder/ui";
 import { Check, ChevronRight, CircleAlert, Compass, Download, ExternalLink, Eye, GitBranch, History, Layers, MoreHorizontal, PenLine, Radio, RotateCcw, Send, Share2, Shield, Sparkles, Trash2, Users, Wand2 } from "lucide-react";
 import Link from "next/link";
+import { useFeature, useFeatures } from "@/components/features";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { type MaterialCardData } from "@/components/cards";
@@ -127,6 +128,7 @@ export function ArtifactView(props: {
   commercialStance: { commercialUse: string; commercialChannels: string[] } | null;
 }) {
   const { artifact: a, isOwner } = props;
+  const features = useFeatures();
   const router = useRouter();
   const current = props.versions.find((v) => v.id === a.current_version_id) ?? props.versions[0];
   const [tab, setTab] = useState(["details", "material", "versions", "rights"].includes(props.initialTab ?? "") ? props.initialTab! : "details");
@@ -263,9 +265,11 @@ export function ArtifactView(props: {
             ) : null}
             {isOwner ? (
               <>
-                <MenuItem onSelect={() => router.push(`/creations/${a.id}/derivatives`)}>
-                  <Layers className="size-4" aria-hidden /> For a destination
-                </MenuItem>
+                {features.destinations_enabled ? (
+                  <MenuItem onSelect={() => router.push(`/creations/${a.id}/derivatives`)}>
+                    <Layers className="size-4" aria-hidden /> For a destination
+                  </MenuItem>
+                ) : null}
                 <MenuItem onSelect={() => router.push(`/create?artifact=${a.id}`)}>
                   <Sparkles className="size-4" aria-hidden /> meTalk about this
                 </MenuItem>
@@ -894,6 +898,7 @@ function RightsPanel({
   provenance: { derivedFrom: { id: string; title: string } | null; materials: number; references: number };
 }) {
   const router = useRouter();
+  const licensing = useFeature("licensing_enabled");
   const [edit, setEdit] = useState(false);
   const [licenseOpen, setLicenseOpen] = useState(false);
   const [historyFilter, setHistoryFilter] = useState<"all" | "rights" | "license" | "publication" | "derivative">("all");
@@ -914,7 +919,7 @@ function RightsPanel({
     return (
       <div className="space-y-3">
         <p className="text-ink-muted">Rights details are only visible to the creator.</p>
-        {title ? <RequesterLicensing artifactId={artifactId} title={title} requests={licenseRequests} stance={stance} /> : null}
+        {title && licensing ? <RequesterLicensing artifactId={artifactId} title={title} requests={licenseRequests} stance={stance} /> : null}
       </div>
     );
   const history = historyFilter === "all" ? rights.events : rights.events.filter((e) => e.kind === historyFilter);
@@ -958,7 +963,7 @@ function RightsPanel({
               <span className="text-ink-muted">
                 Licensed ({rights.licenses.filter((l) => l.license_type === "commercial" && l.state === "active").length})
               </span>
-            ) : isOwner ? (
+            ) : isOwner && licensing ? (
               <Button size="sm" variant="secondary" onClick={() => setLicenseOpen(true)}>
                 Add a commercial license
               </Button>
@@ -1127,7 +1132,7 @@ function RightsPanel({
         ) : null}
       </section>
 
-      {isOwner ? (
+      {isOwner && licensing ? (
         <details className="group rounded-2xl border border-border-soft bg-surface px-5 py-1 lg:col-span-full">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-semibold text-ink [&::-webkit-details-marker]:hidden">
             Before licensing commercially
@@ -1161,58 +1166,60 @@ function RightsPanel({
         </details>
       ) : null}
 
-      <section className="rounded-2xl border border-border-soft bg-surface p-5">
-        <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-ink">Licenses</h2>
-          {isOwner ? (
-            <Button size="sm" variant="secondary" onClick={() => setLicenseOpen(true)}>
-              Add license
-            </Button>
-          ) : null}
-        </div>
-        {rights.licenses.length ? (
-          <ul className="mt-3 space-y-2">
-            {rights.licenses.map((l) => (
-              <li key={l.id} className="flex items-center justify-between gap-2 rounded-xl bg-surface-muted p-3 text-sm">
-                <span className="min-w-0">
-                  <span className="font-medium text-ink">{LICENSE_LABEL[l.license_type]}</span>
-                  <span className="block text-xs text-ink-subtle">
-                    {l.licensee_name || "Any licensee"} · {l.territory}
-                    {l.exclusive ? " · Exclusive" : ""}
-                    {l.usage_channels?.length ? ` · ${channelLabels(l.usage_channels).join(", ")}` : ""}
-                    {l.ends_on ? ` · ${l.state === "ended" ? "ended" : "until"} ${l.ends_on}` : ""}
+      {licensing ? (
+        <section className="rounded-2xl border border-border-soft bg-surface p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold text-ink">Licenses</h2>
+            {isOwner ? (
+              <Button size="sm" variant="secondary" onClick={() => setLicenseOpen(true)}>
+                Add license
+              </Button>
+            ) : null}
+          </div>
+          {rights.licenses.length ? (
+            <ul className="mt-3 space-y-2">
+              {rights.licenses.map((l) => (
+                <li key={l.id} className="flex items-center justify-between gap-2 rounded-xl bg-surface-muted p-3 text-sm">
+                  <span className="min-w-0">
+                    <span className="font-medium text-ink">{LICENSE_LABEL[l.license_type]}</span>
+                    <span className="block text-xs text-ink-subtle">
+                      {l.licensee_name || "Any licensee"} · {l.territory}
+                      {l.exclusive ? " · Exclusive" : ""}
+                      {l.usage_channels?.length ? ` · ${channelLabels(l.usage_channels).join(", ")}` : ""}
+                      {l.ends_on ? ` · ${l.state === "ended" ? "ended" : "until"} ${l.ends_on}` : ""}
+                    </span>
+                    {isOwner && l.status === "active" && Number(l.fee_amount) > 0 && l.fee_currency ? (
+                      <LicencePayment licenseId={l.id} role="owner" fee={{ amount: Number(l.fee_amount), currency: l.fee_currency }} />
+                    ) : null}
                   </span>
-                  {isOwner && l.status === "active" && Number(l.fee_amount) > 0 && l.fee_currency ? (
-                    <LicencePayment licenseId={l.id} role="owner" fee={{ amount: Number(l.fee_amount), currency: l.fee_currency }} />
-                  ) : null}
-                </span>
-                <span className="flex items-center gap-2">
-                  <Badge tone={l.state === "active" ? "success" : l.state === "revoked" ? "danger" : "neutral"}>{l.state}</Badge>
-                  {isOwner && l.state !== "revoked" && l.state !== "ended" ? (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={async () => {
-                        try {
-                          // Activating a commercial license asks for the password (step-up).
-                          await stepUp.run((password) => api(`/api/v1/licenses/${l.id}`, { method: "PATCH", json: { status: l.status === "active" ? "revoked" : "active", password } }).then(() => undefined));
-                          router.refresh();
-                        } catch (e) {
-                          setError(stepUpErrorMessage(e));
-                        }
-                      }}
-                    >
-                      {l.status === "active" ? "Revoke" : "Activate"}
-                    </Button>
-                  ) : null}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-2 text-sm text-ink-muted">No licenses. Personal viewing only.</p>
-        )}
-      </section>
+                  <span className="flex items-center gap-2">
+                    <Badge tone={l.state === "active" ? "success" : l.state === "revoked" ? "danger" : "neutral"}>{l.state}</Badge>
+                    {isOwner && l.state !== "revoked" && l.state !== "ended" ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={async () => {
+                          try {
+                            // Activating a commercial license asks for the password (step-up).
+                            await stepUp.run((password) => api(`/api/v1/licenses/${l.id}`, { method: "PATCH", json: { status: l.status === "active" ? "revoked" : "active", password } }).then(() => undefined));
+                            router.refresh();
+                          } catch (e) {
+                            setError(stepUpErrorMessage(e));
+                          }
+                        }}
+                      >
+                        {l.status === "active" ? "Revoke" : "Activate"}
+                      </Button>
+                    ) : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-sm text-ink-muted">No licenses. Personal viewing only.</p>
+          )}
+        </section>
+      ) : null}
       <section className={cn("rounded-2xl border border-border-soft bg-surface p-5 lg:col-span-full", !isOwner && "hidden")} aria-labelledby="rights-history">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="rights-history" className="font-semibold text-ink">
@@ -1223,7 +1230,7 @@ function RightsPanel({
               [
                 ["all", "All"],
                 ["rights", "Ownership"],
-                ["license", "Licenses"],
+                ...(licensing ? ([["license", "Licenses"]] as const) : []),
                 ["publication", "Publication"],
                 ["derivative", "Derivatives"],
               ] as const
@@ -1267,7 +1274,7 @@ function RightsPanel({
           <p className="mt-3 text-sm text-ink-muted">Nothing recorded here yet.</p>
         )}
       </section>
-      {isOwner ? <OwnerLicenseRequests requests={licenseRequests} /> : title ? <RequesterLicensing artifactId={artifactId} title={title} requests={licenseRequests} stance={stance} /> : null}
+      {!licensing ? null : isOwner ? <OwnerLicenseRequests requests={licenseRequests} /> : title ? <RequesterLicensing artifactId={artifactId} title={title} requests={licenseRequests} stance={stance} /> : null}
       {isOwner && licenseOpen ? <CreateLicenseDialog open onOpenChange={setLicenseOpen} artifactId={artifactId} /> : null}
     </div>
   );

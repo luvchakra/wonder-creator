@@ -12,7 +12,7 @@ import { journeyLine } from "@/lib/home/journey";
 import { buildHomePayload, type HomePayload } from "@/lib/home/payload";
 import { sweepStalePresence } from "@/lib/presence";
 import { requireSession } from "@/lib/session";
-import { flagOn } from "@/lib/features";
+import { flags } from "@/lib/features";
 import { track } from "@/lib/telemetry";
 
 export const metadata = { title: "Home" };
@@ -24,7 +24,7 @@ const CORNER_SIZES = "(min-width: 640px) 11rem, 8.5rem";
  * menu of plain rows, one per place the creator goes (owner, 12 Dec 2026). Never a feed, a dashboard or a chat.
  */
 export default async function HomePage() {
-  const { db, creator } = await requireSession();
+  const [{ db, creator }, on] = await Promise.all([requireSession(), flags()]);
   preloadWatercolor("cornerTopRight", CORNER_SIZES);
   after(sweepStalePresence);
 
@@ -55,7 +55,7 @@ export default async function HomePage() {
           first four"): two cards of plain rows, each one opening its own page. No previews, sub-lists or cards of what's
           new; those live behind the rows and in notifications. */}
       <HomeDoors />
-      <HomeMenu testimonials={flagOn("testimonials_enabled") ? `${creator.handle ? `/creators/${creator.handle}` : "/me"}?tab=community#testimonials` : null} />
+      <HomeMenu flags={on} />
     </div>
   );
 }

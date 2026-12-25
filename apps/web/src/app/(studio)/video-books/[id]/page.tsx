@@ -9,7 +9,7 @@ export const metadata = { title: "Reference book" };
 
 export default async function VideoBookPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!flagOn("video_books_enabled") || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  if (!(await flagOn("video_books_enabled")) || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { db, creator } = await requireSession();
   const [book, connected] = await Promise.all([videoBook(db, id), videoBookReadiness(creator.id)]);
   if (!book) notFound();

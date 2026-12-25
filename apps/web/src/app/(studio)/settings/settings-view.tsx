@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { TESTIMONIALS_FROM, TESTIMONIALS_FROM_HINT, TESTIMONIALS_FROM_LABEL, type TestimonialsFrom } from "@wonder/creator-identity/testimonials-options";
 import { api, errorMessage } from "@/lib/client";
+import { useFeature, useFeatures } from "@/components/features";
 import { OpenToEditor } from "@/components/community/open-to";
 import { PrivacyPanel } from "./privacy-panel";
 import { DeleteAccountDialog } from "./delete-account";
@@ -81,7 +82,9 @@ type Props = {
 };
 
 export function SettingsView(props: Props) {
-  const SECTIONS = props.kindle ? [...BASE_SECTIONS, KINDLE_SECTION] : BASE_SECTIONS;
+  const features = useFeatures();
+  const base = BASE_SECTIONS.filter((x) => x.key !== "brand" || features.brand_work_enabled);
+  const SECTIONS = props.kindle ? [...base, KINDLE_SECTION] : base;
   const [section, setSection] = useState(SECTIONS.some((s) => s.key === props.section) ? props.section : "profile");
   return (
     <div className="grid gap-3 [&>*]:min-w-0 lg:grid-cols-[220px_1fr] lg:gap-6">
@@ -111,16 +114,20 @@ export function SettingsView(props: Props) {
           </span>
         </Link>
         {/* Where connecting sources lives now that Home no longer advertises it (fewer buttons, owner 4 Oct 2026). */}
-        <Link href="/sources" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
-          <span className={NAV_PILL}>
-            <FolderSync className="size-4" aria-hidden /> Personal sources
-          </span>
-        </Link>
-        <Link href="/publishing" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
-          <span className={NAV_PILL}>
-            <Plug className="size-4" aria-hidden /> Connected apps
-          </span>
-        </Link>
+        {features.personal_sources_enabled ? (
+          <Link href="/sources" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
+            <span className={NAV_PILL}>
+              <FolderSync className="size-4" aria-hidden /> Personal sources
+            </span>
+          </Link>
+        ) : null}
+        {features.destinations_enabled ? (
+          <Link href="/publishing" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
+            <span className={NAV_PILL}>
+              <Plug className="size-4" aria-hidden /> Connected apps
+            </span>
+          </Link>
+        ) : null}
       </nav>
       <div className="min-w-0 rounded-2xl border border-border-soft bg-surface p-3.5 sm:p-5">
         {section === "profile" ? <ProfileSection {...props} /> : null}
@@ -467,6 +474,7 @@ function AutonomySection({ autonomy }: Props) {
 }
 
 function PrivacySection({ profile, blocked, email, pendingEmail, hasPassword }: Props) {
+  const testimonialsOn = useFeature("testimonials_enabled");
   const [visibility, setVisibility] = useState(profile.visibility);
   const { busy, save, status } = useSaver();
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -502,7 +510,7 @@ function PrivacySection({ profile, blocked, email, pendingEmail, hasPassword }: 
         ) : null}
       </fieldset>
 
-      <TestimonialsSetting />
+      {testimonialsOn ? <TestimonialsSetting /> : null}
 
       <section>
         <h3 className="text-sm font-medium text-ink">Account</h3>

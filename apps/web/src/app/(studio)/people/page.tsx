@@ -49,7 +49,7 @@ export default async function DiscoverPage({ searchParams }: { searchParams: Pro
       : Promise.resolve([]),
     listShortlist(db, creator.id, project?.id ?? null),
     // Before a search: creators you can see, people you've worked with first (docs/community.md).
-    searched || !flagOn("community_enabled") ? Promise.resolve(null) : communityFeed(db, creator.id, "people", { links: pictureLinks }).then((f) => communityView(db, f)).catch(() => null),
+    searched || !(await flagOn("community_enabled")) ? Promise.resolve(null) : communityFeed(db, creator.id, "people", { links: pictureLinks }).then((f) => communityView(db, f)).catch(() => null),
   ]);
   const avatars = await avatarUrls(db, [...people.map((p) => p.id), ...shortlist.map((s) => s.candidate.id)]);
 

@@ -1,5 +1,6 @@
 import { artifactType, listDerivatives, publicationDerivativesFor } from "@wonder/creator-studio";
 import { notFound } from "next/navigation";
+import { flagOn } from "@/lib/features";
 import { requireSession } from "@/lib/session";
 import { DerivativesView } from "./derivatives-view";
 import { PaletteScope } from "@/components/creative-palette";
@@ -7,6 +8,7 @@ import { PaletteScope } from "@/components/creative-palette";
 export const metadata = { title: "Derivatives" };
 
 export default async function DerivativesPage({ params }: { params: Promise<{ id: string }> }) {
+  if (!(await flagOn("destinations_enabled"))) notFound();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { db, creator } = await requireSession();

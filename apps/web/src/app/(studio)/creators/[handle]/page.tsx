@@ -22,7 +22,7 @@ import { surface } from "@/components/profile/shared";
 import { avatarUrls } from "@/lib/avatars";
 import { profileCreations } from "@/lib/profile";
 import { loadCreatorPage } from "@/lib/public-pages";
-import { flagOn } from "@/lib/features";
+import { flags } from "@/lib/features";
 import { requireSession } from "@/lib/session";
 import { pictureLinks } from "@/lib/picture-links";
 import { ProfileActions } from "./profile-actions";
@@ -52,6 +52,7 @@ export default async function CreatorProfilePage({ params, searchParams }: { par
   if (!/^[a-z0-9_]{3,30}$/i.test(handle)) notFound();
   const tab: Tab = TABS.some((t) => t.value === sp.tab) ? (sp.tab as Tab) : "overview";
   const shelf = (PROFILE_SHELVES.some((s) => s.value === sp.shelf) ? sp.shelf : "all") as ProfileShelf | "all";
+  const flagsP = flags();
   const { db, creator: me } = await requireSession();
   const profile = await getCreatorByHandle(db, handle); // RLS decides whether this profile is visible
   if (!profile) notFound();
@@ -63,11 +64,11 @@ export default async function CreatorProfilePage({ params, searchParams }: { par
 
   // Everything below needs only the profile, so it all starts now and overlaps (docs/performance.md, phase 5); the
   // awaits further down only collect it. It was seven stages in a row.
-  const testimonialsOn = flagOn("testimonials_enabled");
+  const { testimonials_enabled: testimonialsOn, photo_album_enabled: albumOn, brand_work_enabled: brandOn } = await flagsP;
   const testimonialsP = testimonialsOn
     ? Promise.all([testimonialsOf(db, c.id).catch(() => []), isMe ? Promise.resolve(false) : canWriteTestimonial(db, me.id, c.id).catch(() => false)])
     : Promise.resolve([[] as Awaited<ReturnType<typeof testimonialsOf>>, false] as const);
-  const albumP = tab === "overview" && flagOn("photo_album_enabled") ? albumOf(db, c.id, 5).catch(() => []) : Promise.resolve([]);
+  const albumP = tab === "overview" && albumOn ? albumOf(db, c.id, 5).catch(() => []) : Promise.resolve([]);
   const overviewP =
     tab === "overview"
       ? Promise.all([
@@ -90,7 +91,7 @@ export default async function CreatorProfilePage({ params, searchParams }: { par
     isMe ? Promise.resolve([]) : liveCards(db, { creatorId: me.id, limit: 1 }).catch(() => []),
     isMe ? Promise.resolve({ data: null }) : db.from("creator_follows").select("followed_creator_id").eq("follower_creator_id", me.id).eq("followed_creator_id", c.id).maybeSingle(),
     avatarUrls(db, [c.id]),
-    brandSummaryOf(db, c.id).catch(() => null),
+    brandOn ? brandSummaryOf(db, c.id).catch(() => null) : null,
     isMe ? Promise.resolve(false) : canMessage(db, c.id),
     followCounts(db, c.id).catch(() => null),
   ]);
@@ -107,7 +108,7 @@ export default async function CreatorProfilePage({ params, searchParams }: { par
 
   // Photo album (docs/photo-album.md): a glimpse on the Overview; the whole album has its own page.
   const album = await albumP;
-  const albumBlock = tab === "overview" && flagOn("photo_album_enabled") ? <AlbumPreview photos={album} href={`${base}/album`} isMe={isMe} /> : null;
+  const albumBlock = tab === "overview" && albumOn ? <AlbumPreview photos={album} href={`${base}/album`} isMe={isMe} /> : null;
 
   let body: ReactNode = null;
   if (tab === "overview") {

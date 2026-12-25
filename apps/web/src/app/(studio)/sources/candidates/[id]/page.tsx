@@ -9,7 +9,7 @@ export const metadata = { title: "From your world" };
 
 /** Review one group (board "Candidate detail"): choose exactly what to bring in. Nothing is brought in by looking. */
 export default async function CandidatePage({ params }: { params: Promise<{ id: string }> }) {
-  if (!flagOn("personal_sources_enabled")) notFound();
+  if (!(await flagOn("personal_sources_enabled"))) notFound();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { db } = await requireSession();
