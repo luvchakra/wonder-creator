@@ -1,4 +1,4 @@
-import { communityHuddles, communityMembers, communityTopics, getCommunity, INTENT_LABEL, PRIVACY_LABEL, type CommunityMember } from "@wonder/creator-community";
+import { communityHuddles, communityMembers, communityTopics, getCommunity, PRIVACY_LABEL, type CommunityMember } from "@wonder/creator-community";
 import { listSharedItems } from "@wonder/creator-projects";
 import { Avatar, AvatarStack, EmptyState, KIT, KitArt, cn } from "@wonder/ui";
 import { AudioLines, ChevronRight, FileText, Globe, Link2, Lock } from "lucide-react";
@@ -9,6 +9,7 @@ import { RelativeTime } from "@/components/client-time";
 import { CommunityArt, CommunityAvatar } from "@/components/community/community-art";
 import { CommunityAvatarButton } from "@/components/community/community-avatar-button";
 import { CommunityPrivacyButton, JoinCommunityButton, RemoveTopicButton, StartTopicButton } from "@/components/community/community-actions";
+import { TopicRow } from "@/components/community/topic-row";
 import { PaletteScope } from "@/components/creative-palette";
 import { avatarUrls } from "@/lib/avatars";
 import { communityAvatars, communityCovers } from "@/lib/communities";
@@ -115,16 +116,7 @@ export default async function CommunityPage({ params, searchParams }: { params: 
             <ul aria-label="Topics" className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border-soft bg-surface/95 shadow-[var(--shadow-card)]">
               {topics.map((t) => (
                 <li key={t.id} className="flex items-center">
-                  <Link href={`/pulse/conversations/${t.id}`} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-3.5 py-2.5 hover:bg-black/[0.02]">
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-display text-[16px] leading-snug text-ink">{t.title}</span>
-                      <span className="mt-0.5 block truncate text-[12.5px] text-ink-subtle">
-                        <span className="text-accent-ink">{INTENT_LABEL[t.intent]}</span> · {t.author.name} · {t.postCount === 0 ? "1 post" : `${t.postCount + 1} posts`} · <RelativeTime iso={t.lastActivityAt} />
-                        {t.closed ? " · Closed" : ""}
-                      </span>
-                    </span>
-                    {community.isHost ? null : <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />}
-                  </Link>
+                  <TopicRow topic={t} viewerId={creator.id} />
                   {community.isHost ? <RemoveTopicButton communityId={id} topicId={t.id} topicTitle={t.title} /> : null}
                 </li>
               ))}

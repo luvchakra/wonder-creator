@@ -1,5 +1,6 @@
 "use client";
 import type { CarouselView, SlideView } from "@wonder/creator-brain";
+import { BackLink } from "@/components/back-link";
 import { CAROUSEL_ASPECTS, CAROUSEL_COUNTS, CAROUSEL_MAX_SLIDES, CAROUSEL_STYLES, IMAGE_INSTRUCTION_CHIPS } from "@wonder/creator-studio/carousel";
 import { Button, Dialog, DialogContent, Field, Menu, MenuContent, MenuItem, MenuTrigger, Textarea, buttonClasses, chipBase, cn } from "@wonder/ui";
 import { ArrowDown, ArrowUp, ChevronRight, Copy, GripVertical, ImageOff, MoreHorizontal, PenLine, Plus, RefreshCw, Rows3, Trash2, Type } from "lucide-react";
@@ -71,13 +72,16 @@ export function CarouselComposer({
   const [adding, setAdding] = useState(false);
 
   const header = hideHeader ? null : (
-    <header className="space-y-1">
-      <h1 className="break-words font-display text-[22px] leading-tight text-ink sm:text-[26px]">{title}</h1>
-      <p className="text-[12.5px] text-ink-subtle">
-        {meta}
-        {source ? <span className="block">Created from “{source}”</span> : null}
-      </p>
-    </header>
+    <div>
+      <BackLink home="/materials?tab=creations" homeLabel="Creations" />
+      <header className="space-y-1">
+        <h1 className="break-words font-display text-[22px] leading-tight text-ink sm:text-[26px]">{title}</h1>
+        <p className="text-[12.5px] text-ink-subtle">
+          {meta}
+          {source ? <span className="block">Created from “{source}”</span> : null}
+        </p>
+      </header>
+    </div>
   );
 
   if (!view.settings || (!view.slides.length && !view.generating && !view.failed)) {

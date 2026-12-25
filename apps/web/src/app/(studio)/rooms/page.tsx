@@ -6,6 +6,7 @@ import { LocalTime } from "@/components/client-time";
 import { ProjectCard } from "@/components/project-card";
 import { requireSession } from "@/lib/session";
 import { NewProjectButton } from "./new-project";
+import { BackLink } from "@/components/back-link";
 
 export const metadata = { title: "Creative Rooms" };
 
@@ -23,6 +24,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div>
+      <BackLink home="/" homeLabel="Home" className="mb-1" />
       <PageTitle art={KIT.painted.flowerBranch} title="My Creative Rooms" action={<NewProjectButton initialOpen={sp.new === "1"} />} />
       {partInvites.length ? (
         <section aria-label="Part invitations" className="mb-6 space-y-2">

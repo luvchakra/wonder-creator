@@ -8,6 +8,7 @@ import { LocalTime, RelativeTime } from "@/components/client-time";
 import { ConnectWebhookDialog } from "@/components/connect-webhook-dialog";
 import { GoesOut } from "@/components/publish/goes-out";
 import { api, errorMessage } from "@/lib/client";
+import { BackLink } from "@/components/back-link";
 
 interface Item {
   id: string;
@@ -151,6 +152,7 @@ export function PublishingHub({
 
   return (
     <div className="mx-auto max-w-4xl lg:max-w-none space-y-8">
+      <BackLink home="/" homeLabel="Home" className="-mb-7" />
       <PageTitle art={KIT.painted.coralLeaves} title="Publishing" subtitle="What's waiting, what went out, and where it can go. Nothing is published without your approval, and nothing is marked published until the destination confirms it." />
 
       <div aria-live="polite" className="sr-only">

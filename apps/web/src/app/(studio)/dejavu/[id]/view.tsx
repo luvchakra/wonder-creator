@@ -8,6 +8,7 @@ import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 import type { MomentView } from "@/lib/moments";
 import { smallPicture } from "@wonder/core/pictures";
+import { BackLink } from "@/components/back-link";
 
 type Page = { items: MomentView[]; nextCursor: string | null };
 
@@ -133,6 +134,7 @@ export function DejaVuView({
 
   return (
     <div className="mx-auto max-w-2xl lg:max-w-none space-y-3">
+      <BackLink home="/dejavu" homeLabel="DejaVus" className="-mb-2" />
       <header className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <h1 className="break-words font-display text-[22px] leading-tight text-ink">{name}</h1>

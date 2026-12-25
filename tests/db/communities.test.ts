@@ -225,6 +225,46 @@ describe("Communities — Public, Unlisted and Private; ordinary rooms unchanged
     expectOk(await owner.client.rpc("community_set_privacy", { p_project: community, p_privacy: "public" }));
   });
 
+  it("a member sees the latest topics of every community they belong to, and what is new to them", async () => {
+    const [asha, ravi, outsider] = await Promise.all(["cAsha", "cRavi", "cLooker"].map((l) => createTestCreator(l)));
+    const open = await room(asha!, "Ghazal Circle");
+    expectOk(await asha!.client.rpc("community_set_privacy", { p_project: open, p_privacy: "public" }));
+    const hidden = await room(asha!, "Ghazal Drafts");
+    expectOk(await asha!.client.rpc("community_set_privacy", { p_project: hidden, p_privacy: "unlisted" }));
+    const start = async (project: string, title: string) => {
+      const t = await topic(asha!, title);
+      expectOk(await asha!.client.rpc("open_conversation_link", { p_conversation: t, p_kind: "project", p_target: project }));
+      return t;
+    };
+    const before = await start(open, "From before Ravi joined");
+    for (const p of [open, hidden]) expectOk(await ravi!.client.rpc("community_join", { p_project: p }));
+    const after = await start(hidden, "Radif and qafia");
+    const topicsOf = async (c: TestCreator, p?: string) => expectOk(await c.client.rpc("community_topics_for_me", { p_project: p, p_limit: 60 }));
+
+    // Both communities, latest first; only what came after joining is new; the author's own topic isn't new to them.
+    const seen = await topicsOf(ravi!);
+    expect(seen.map((t) => [t.id, t.community_id, t.is_new])).toEqual([[after, hidden, true], [before, open, false]]);
+    expect((await topicsOf(asha!)).every((t) => !t.is_new)).toBe(true);
+    expect(expectOk(await ravi!.client.rpc("community_mine", { p_limit: 50 })).find((r) => r.id === hidden)).toMatchObject({ brief: "Ghazal Drafts brief", topic_count: 1, privacy: "unlisted" });
+
+    // Reading it clears the mark; a reply brings it back for the other person, with who said what.
+    expectOk(await ravi!.client.from("open_conversation_reads").upsert({ conversation_id: after, creator_id: ravi!.creatorId, last_read_at: new Date().toISOString() }).select("conversation_id"));
+    expect((await topicsOf(ravi!)).find((t) => t.id === after)!.is_new).toBe(false);
+    expectOk(await ravi!.client.from("open_conversation_replies").insert({ conversation_id: before, creator_id: ravi!.creatorId, body: "The refrain\n\ncarries it." }).select("id"));
+    expect((await topicsOf(asha!))[0]).toMatchObject({ id: before, is_new: true, last_post_by: ravi!.creatorId, last_post_excerpt: "The refrain carries it." });
+
+    // Someone outside: nothing of theirs, a public community's topics without a "new" mark, and nothing after a block.
+    expect(await topicsOf(outsider!)).toEqual([]);
+    expect((await topicsOf(outsider!, open)).map((t) => [t.id, t.is_new])).toEqual([[before, false]]);
+    expectOk(await asha!.client.rpc("community_set_privacy", { p_project: hidden, p_privacy: "private" }));
+    expect(await topicsOf(outsider!, hidden)).toEqual([]);
+    // A muted person's words aren't quoted, and their topics leave the list.
+    expectOk(await asha!.client.from("creator_mutes").insert({ muter_creator_id: asha!.creatorId, muted_creator_id: ravi!.creatorId }).select("muter_creator_id"));
+    expect((await topicsOf(asha!)).find((t) => t.id === before)).toMatchObject({ last_post_by: asha!.creatorId, is_new: false });
+    expectOk(await outsider!.client.from("creator_blocks").insert({ blocker_creator_id: outsider!.creatorId, blocked_creator_id: asha!.creatorId }).select("blocker_creator_id"));
+    expect(await topicsOf(outsider!, open)).toEqual([]);
+  });
+
   it("community topics stay open to their community: a limited topic can't join, and a joined topic can't be narrowed", async () => {
     const limited = await topic(maya, "Only for a few", "limited");
     expectDenied(await maya.client.rpc("open_conversation_link", { p_conversation: limited, p_kind: "project", p_target: community }), "22023");

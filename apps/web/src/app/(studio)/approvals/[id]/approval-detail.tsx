@@ -51,11 +51,15 @@ export function ApprovalDetail({ approval: a, setting }: { approval: ApprovalVie
     <div className="mx-auto max-w-2xl lg:max-w-none">
       <nav aria-label="Back" className="flex flex-wrap gap-x-5">
         {a.conversationId ? (
-          <BackLink home={`/create?c=${a.conversationId}`} homeLabel="the conversation" />
-        ) : null}
-        <Link href="/approvals" className="inline-flex min-h-11 items-center text-sm text-accent-ink hover:underline">
-          All approvals
-        </Link>
+          <>
+            <BackLink home={`/create?c=${a.conversationId}`} homeLabel="the conversation" />
+            <Link href="/approvals" className="inline-flex min-h-11 items-center text-sm text-accent-ink hover:underline">
+              All approvals
+            </Link>
+          </>
+        ) : (
+          <BackLink home="/approvals" homeLabel="Approvals" />
+        )}
       </nav>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <h1 className="font-display text-[28px] leading-tight text-ink">{a.actionLabel}</h1>

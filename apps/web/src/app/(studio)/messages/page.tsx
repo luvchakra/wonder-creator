@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MessagesList, type MessageRow } from "@/components/messages/messages-list";
 import { avatarUrls } from "@/lib/avatars";
 import { requireSession } from "@/lib/session";
+import { BackLink } from "@/components/back-link";
 
 export const metadata = { title: "Messages" };
 
@@ -57,6 +58,7 @@ export default async function MessagesPage() {
 
   return (
     <div className="mx-auto max-w-2xl lg:max-w-none space-y-3">
+      <BackLink home="/" homeLabel="Home" className="-mb-2" />
       <header className="relative flex min-h-11 items-center justify-between gap-3">
         <h1 className="font-display text-[24px] leading-tight text-ink">Messages</h1>
         <KitArt art={KIT.mark.birds} sizes="3rem" className="pointer-events-none absolute left-[7.5rem] top-0 h-7 w-auto opacity-70" />

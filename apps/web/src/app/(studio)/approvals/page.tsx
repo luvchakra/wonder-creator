@@ -8,6 +8,7 @@ import { RelativeTime } from "@/components/client-time";
 import { requireSession } from "@/lib/session";
 import { StateBadge } from "./shared";
 import { PaletteScope } from "@/components/creative-palette";
+import { BackLink } from "@/components/back-link";
 
 export const metadata = { title: "Approvals" };
 
@@ -27,6 +28,7 @@ export default async function ApprovalsPage() {
     <>
       <PaletteScope context={{ page: "approvals", strip: pending.length ? { pendingApprovalCount: pending.length } : undefined }} />
       <div className="mx-auto max-w-3xl lg:max-w-none">
+        <BackLink home="/" homeLabel="Home" className="mb-1" />
         <PageTitle art={KIT.painted.leafSprigSage} title="Approvals" subtitle="What CreativeMind wants to do, waiting on your OK. Nothing here happens until you approve it." />
 
         <section aria-labelledby="pending-h" className="space-y-6">

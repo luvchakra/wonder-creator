@@ -4,6 +4,7 @@ import { HelpCenter } from "@/components/public/help-center";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
 import { HELP_SECTIONS } from "@/lib/help/content";
 import { requireSession } from "@/lib/session";
+import { BackLink } from "@/components/back-link";
 
 export const metadata: Metadata = {
   title: "Help",
@@ -28,7 +29,8 @@ export default async function HelpPage() {
     <div className="relative min-h-dvh overflow-x-clip bg-cream text-ink">
       <KitArt art={KIT.texture.texturePaper} priority className="pointer-events-none absolute inset-x-0 top-0 h-[120vh] w-full object-cover opacity-[0.35]" />
       <SiteHeader signedIn />
-      <main id="main" className="relative z-10 mx-auto max-w-3xl px-4 lg:max-w-7xl pb-20 pt-10 sm:px-6 sm:pt-16">
+      <main id="main" className="relative z-10 mx-auto max-w-3xl px-4 pb-20 lg:max-w-7xl pt-10 sm:px-6 sm:pt-16">
+        <BackLink home="/" homeLabel="Home" className="-mt-6 mb-2 sm:-mt-10" />
         <HelpCenter sections={HELP_SECTIONS} />
       </main>
       <SiteFooter signedIn />

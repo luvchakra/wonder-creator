@@ -1,19 +1,31 @@
 "use client";
 import type { ScrapbookPost } from "@wonder/creator-library";
-import { Avatar, Badge } from "@wonder/ui";
+import { Avatar, Badge, cn } from "@wonder/ui";
 import { FileText, Lock } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { creationPath } from "@wonder/creator-studio/pages";
+import { MODE_DEFAULT_TYPE } from "@wonder/creator-studio/working-set";
 import { smallPicture } from "@wonder/core/pictures";
+import { api, errorMessage } from "@/lib/client";
 import { RelativeTime } from "./client-time";
 
 const KIND: Record<string, string> = { thought: "Thought", reflection: "Reflection", sketch: "Sketch", fragment: "Fragment" };
 
 /** A Scrapbook post: the fragment first; who, when and privacy after. No engagement numbers. */
 export function ScrapbookPostCard({ post, linkToDetail = true }: { post: ScrapbookPost; linkToDetail?: boolean }) {
+  // In a list, a long passage shows its opening; its own page has all of it.
+  const long = linkToDetail && (post.body.length > 700 || post.body.split("\n").length > 10);
   return (
     // Anyone's public post shows in everyone's feed, so one unbroken word (a long link, "9999…") must wrap, not widen the page.
     <article className="rounded-2xl border border-border-soft bg-surface p-4 [overflow-wrap:anywhere]" aria-label={`${KIND[post.kind] ?? "Post"} by ${post.author.name}`}>
-      {post.body ? <p className="max-w-3xl whitespace-pre-wrap font-display text-[17px] leading-relaxed text-ink">{post.body}</p> : null}
+      {post.body ? <p className={cn("max-w-3xl whitespace-pre-wrap font-display text-[17px] leading-relaxed text-ink", long && "line-clamp-[10]")}>{post.body}</p> : null}
+      {long ? (
+        <Link href={`/scrapbook/${post.id}`} className="inline-flex min-h-11 items-center text-sm font-medium text-accent-ink hover:underline">
+          Read on
+        </Link>
+      ) : null}
       {post.attachments.length ? (
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {post.attachments.map((a) => (
@@ -64,12 +76,53 @@ export function ScrapbookPostCard({ post, linkToDetail = true }: { post: Scrapbo
           </span>
         ) : null}
         {post.replyPolicy === "none" ? <span>Replies off</span> : null}
-        {linkToDetail ? (
-          <Link href={`/scrapbook/${post.id}`} className="ml-auto inline-flex min-h-11 items-center font-medium text-accent-ink hover:underline">
-            {post.replyPolicy === "none" ? "Open" : "Open and reply"}
-          </Link>
-        ) : null}
+        <span className="ml-auto inline-flex items-center gap-4">
+          {post.mine && post.body ? <KeepWriting words={post.body} /> : null}
+          {/* "Read on" already opens a long one; only replying is worth a second link. */}
+          {linkToDetail && !(long && (post.mine || post.replyPolicy === "none")) ? (
+            <Link href={`/scrapbook/${post.id}`} className="inline-flex min-h-11 items-center font-medium text-accent-ink hover:underline">
+              {post.mine || post.replyPolicy === "none" ? "Open" : "Open and reply"}
+            </Link>
+          ) : null}
+        </span>
       </footer>
     </article>
+  );
+}
+
+/** From a scrap to a piece: a new, private Writing that opens with these words. The post itself is left as it is. */
+function KeepWriting({ words }: { words: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <>
+      {error ? (
+        <span role="alert" className="text-danger">
+          {error}
+        </span>
+      ) : null}
+      <button
+        type="button"
+        disabled={busy}
+        className="inline-flex min-h-11 items-center font-medium text-accent-ink hover:underline disabled:opacity-60"
+        onClick={async () => {
+          setBusy(true);
+          setError(null);
+          try {
+            const { artifact } = await api<{ artifact: { id: string; artifact_type: string } }>("/api/v1/artifacts", {
+              method: "POST",
+              json: { artifactType: MODE_DEFAULT_TYPE.writing, title: "Untitled", content: words },
+            });
+            router.push(creationPath(artifact.id, artifact.artifact_type));
+          } catch (e) {
+            setError(errorMessage(e));
+            setBusy(false);
+          }
+        }}
+      >
+        {busy ? "Opening…" : "Keep writing"}
+      </button>
+    </>
   );
 }

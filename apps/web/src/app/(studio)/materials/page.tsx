@@ -10,6 +10,7 @@ import { smallPicture } from "@wonder/core/pictures";
 import { NewCollectionButton } from "./collections/new-collection";
 import { SpaceSearch } from "./space-controls";
 import { PaletteScope } from "@/components/creative-palette";
+import { BackLink } from "@/components/back-link";
 
 export const metadata = { title: "Creative Space" };
 
@@ -68,6 +69,7 @@ export default async function SpacePage({ searchParams }: { searchParams: Promis
     return (
       <div>
         <PaletteScope context={{ page: "materials", strip: counts && !q ? { count: [counts[mFilter], ...NOUN[mFilter]] } : undefined }} />
+        <BackLink home="/" homeLabel="Home" className="mb-1" />
         <PageTitle art={KIT.painted.lavenderSprig} title="Materials" subtitle="Your visual memory — photos, notes, sounds, links and ideas." action={<SpaceSearch initial={q} />} />
         {counts ? (
           <nav aria-label="Material type" className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
@@ -117,6 +119,7 @@ export default async function SpacePage({ searchParams }: { searchParams: Promis
     <>
       <PaletteScope context={{ page: "spaces", facts: { activeCreationId: active?.card.id ?? null } }} />
       <div>
+        <BackLink home="/" homeLabel="Home" className="mb-1" />
         <PageTitle
           art={KIT.painted.flowerBranch}
           title="My Creative Space"

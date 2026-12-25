@@ -8,6 +8,7 @@ import { MaterialVisual, type MaterialCardData } from "@/components/cards";
 import { api, errorMessage } from "@/lib/client";
 import { autosaveLine, useAutosave } from "@/lib/use-autosave";
 import { sendToCreator } from "@/lib/send";
+import { BackLink } from "@/components/back-link";
 
 interface Item {
   id: string;
@@ -29,6 +30,7 @@ export function ReferenceShelf({ shelves, activeShelf, items }: { shelves: Array
 
   return (
     <div>
+      <BackLink home="/materials?tab=ideas" homeLabel="Materials" className="mb-1" />
       <PageTitle
         art={KIT.botanical.botanicalSprig1}
         title="Reference Shelf"

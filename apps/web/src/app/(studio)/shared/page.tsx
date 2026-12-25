@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { RelativeTime } from "@/components/client-time";
 import { requireSession } from "@/lib/session";
+import { BackLink } from "@/components/back-link";
 
 export const metadata = { title: "Shared with you" };
 
@@ -12,6 +13,7 @@ export default async function SharedWithMePage() {
   const items = await sharedWithMe(db);
   return (
     <div className="mx-auto max-w-3xl lg:max-w-none">
+      <BackLink home="/" homeLabel="Home" className="mb-1" />
       <PageTitle art={KIT.painted.leafSprigSage} title="Shared with you" subtitle="Creations other creators shared with you directly. You can read them; they stay theirs." />
       {items.length ? (
         <ul className="divide-y divide-border-soft rounded-2xl border border-border-soft bg-surface">
