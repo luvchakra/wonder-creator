@@ -2,16 +2,19 @@ import "server-only";
 import { log } from "@wonder/core";
 import { consentNeeded } from "@wonder/creator-identity/privacy-options";
 import type { Db, Tables } from "@wonder/db";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { consentsFor } from "./consents";
 import { mfaPending } from "./mfa";
+import { isPlatformAdminEmail } from "./platform-admin";
 import { createClient } from "./supabase/server";
 
 export interface Session {
   db: Db;
   userId: string;
   creator: Tables<"creators">;
+  /** The sign-in email of a platform administrator; null for everyone else (platform-admin.ts). */
+  adminEmail: string | null;
 }
 
 /** Resolve the signed-in creator for a Server Component (deduplicated per request). */
@@ -25,7 +28,8 @@ export const getSession = cache(async (): Promise<Session | null> => {
   void consentsFor(db).catch(() => undefined);
   const creator = await db.from("creators").select("*").eq("user_id", userId).maybeSingle();
   if (!creator.data) return null;
-  return { db, userId, creator: creator.data };
+  const email = typeof data?.claims?.email === "string" ? data.claims.email : null;
+  return { db, userId, creator: creator.data, adminEmail: isPlatformAdminEmail(email) ? email : null };
 });
 
 /**
@@ -55,4 +59,14 @@ export async function requireSession(opts: { allowOnboarding?: boolean; allowCon
   if (!opts.allowConsent && (await needsConsent(s.db))) redirect("/consent");
   if (!opts.allowOnboarding && s.creator.onboarding_step !== "complete" && !s.creator.handle) redirect("/onboarding");
   return s;
+}
+
+/**
+ * For every page under /admin: a full session that belongs to a platform administrator. Anyone else gets the same answer as
+ * a page that doesn't exist. Each page asks for itself, because a layout isn't run again when moving between its pages.
+ */
+export async function requireAdminSession(): Promise<Session & { adminEmail: string }> {
+  const s = await requireSession();
+  if (!s.adminEmail) notFound();
+  return { ...s, adminEmail: s.adminEmail };
 }

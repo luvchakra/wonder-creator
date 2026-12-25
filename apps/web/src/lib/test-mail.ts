@@ -3,7 +3,7 @@ import { log } from "@wonder/core";
 import { smtpConfig, smtpTransport } from "./contact-mail";
 
 /**
- * "Send test email" in Settings › Platform connections › Email: one short message from the saved mailbox, so an
+ * "Send test email" in Platform admin › Platform connections › Email: one short message from the saved mailbox, so an
  * administrator can see whether it really sends. "Sent" means the mail server accepted it; whether it arrives is for the
  * inbox to say. Never throws, and never logs or returns the password.
  */
@@ -32,7 +32,7 @@ export async function sendTestEmail(to: string, env: Env = process.env): Promise
       from: smtp.from,
       to: { name: "", address: to },
       subject: "Wonder Creator test email",
-      text: "This is a test from Wonder Creator (Settings › Platform connections › Email). If you're reading it, the mailbox can send.",
+      text: "This is a test from Wonder Creator (Platform admin › Platform connections › Email). If you're reading it, the mailbox can send.",
     });
     return { sent: true, message: `Sent to ${to} from ${smtp.user}. If it isn't there in a few minutes, look in spam.` };
   } catch (e) {

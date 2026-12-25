@@ -1,14 +1,12 @@
 import { EmptyNote, PageTitle, chipBase, cn } from "@wonder/ui";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { BackLink } from "@/components/back-link";
 import { RelativeTime } from "@/components/client-time";
 import { PaletteScope } from "@/components/creative-palette";
 import { StatusSelect } from "@/components/feedback/status-select";
 import { FEEDBACK_KIND, FEEDBACK_KINDS, FEEDBACK_STATUSES, FEEDBACK_STATUS_LABEL } from "@/lib/feedback/options";
 import { feedbackInbox, inboxQuery, type InboxQuery } from "@/lib/feedback/service";
-import { platformAdminEmail } from "@/lib/platform-admin";
-import { requireSession } from "@/lib/session";
+import { requireAdminSession } from "@/lib/session";
 import { serviceClient } from "@/lib/supabase/service";
 
 export const metadata = { title: "Feedback inbox", robots: { index: false, follow: false } };
@@ -16,7 +14,7 @@ export const metadata = { title: "Feedback inbox", robots: { index: false, follo
 function href(q: Partial<InboxQuery>): string {
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(q)) if (v) p.set(k, v);
-  return `/settings/feedback${p.size ? `?${p}` : ""}`;
+  return `/admin/feedback${p.size ? `?${p}` : ""}`;
 }
 
 function Filters<T extends string>({ label, options, value, to }: { label: string; options: Array<{ value: T | null; label: string }>; value: T | null; to: (v: T | null) => string }) {
@@ -32,12 +30,11 @@ function Filters<T extends string>({ label, options, value, to }: { label: strin
 }
 
 /**
- * Settings › Feedback inbox (platform administrators only; docs/feedback.md): what creators said about Wonder Creator, and
+ * Platform admin › Feedback inbox (platform administrators only; docs/feedback.md): what creators said about Wonder Creator, and
  * where each piece stands. Anyone else gets "not found". The words are shown as plain text, never as links or markup.
  */
 export default async function FeedbackInboxPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { db } = await requireSession();
-  if (!(await platformAdminEmail(db))) notFound();
+  await requireAdminSession();
   const q = inboxQuery(await searchParams);
   const { items, next } = await feedbackInbox(serviceClient(), q);
   const filtered = !!(q.kind || q.status || q.before);
@@ -45,7 +42,7 @@ export default async function FeedbackInboxPage({ searchParams }: { searchParams
     <>
       <PaletteScope context={{ page: "settings", strip: { label: "Feedback inbox" } }} />
       <div className="mx-auto max-w-3xl">
-        <BackLink home="/settings" homeLabel="Settings" />
+        <BackLink home="/admin" homeLabel="Platform admin" />
         <PageTitle title="Feedback inbox" subtitle="What creators say about Wonder Creator. They see the status you set." className="mb-2 sm:mb-3" />
         <Filters label="Status" value={q.status} to={(status) => href({ kind: q.kind, status })} options={[{ value: null, label: "Any status" }, ...FEEDBACK_STATUSES.map((s) => ({ value: s, label: FEEDBACK_STATUS_LABEL[s] }))]} />
         <Filters label="About" value={q.kind} to={(kind) => href({ kind, status: q.status })} options={[{ value: null, label: "Everything" }, ...FEEDBACK_KINDS.map((k) => ({ value: k, label: FEEDBACK_KIND[k].label }))]} />

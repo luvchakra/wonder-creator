@@ -5,7 +5,7 @@ import { cache } from "react";
 import { serviceClient, serviceConfigured } from "@/lib/supabase/service";
 
 /**
- * Platform connections (owner, 10 Dec 2026): the keys behind Trend Kit and the outgoing mailbox, and the app's own Gemini keys, set by a platform administrator in Settings ›
+ * Platform connections (owner, 10 Dec 2026): the keys behind Trend Kit and the outgoing mailbox, and the app's own Gemini keys, set by a platform administrator in Platform admin ›
  * Platform connections instead of in the hosting dashboard. Values live in Supabase Vault (migration …100) and are read
  * here with the service role. A saved value wins; the matching environment variable is the fallback. Nothing here ever
  * goes to a browser except `display` (a mask for secrets, the value itself for ids and model names).

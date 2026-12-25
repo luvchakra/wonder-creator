@@ -22,9 +22,9 @@ last seen. An instance writes the same failure at most every ten seconds and car
 
 ## Telling the team
 
-- **Settings › App errors** (`/settings/errors`), platform administrators only (`WONDERCREATOR_PLATFORM_ADMIN_EMAILS`); anyone
+- **Platform admin › App errors** (`/admin/errors`), platform administrators only (`WONDERCREATOR_PLATFORM_ADMIN_EMAILS`); anyone
   else gets "not found". Open and Fixed lists; **Mark fixed** is audited. One that happens again is open again.
-- **Email** to those administrators (else the Contact inbox) when a mailbox is connected (Settings › Platform connections ›
+- **Email** to those administrators (else the Contact inbox) when a mailbox is connected (Platform admin › Platform connections ›
   Email): the first time, when a fixed one returns, and once a day while it goes on. At most ten an hour. The page says when
   alerts aren't being emailed.
 

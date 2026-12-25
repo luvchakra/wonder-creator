@@ -70,6 +70,8 @@ const nextConfig: NextConfig = {
       ["/search", "/explore"],
       ["/discover", "/people"],
       ["/profile", "/me"],
+      // What runs the app itself left the creator's own Settings (owner, 25 Dec 2026).
+      ...["connections", "careers", "reports", "privacy-requests", "feedback", "errors"].map((p): [string, string] => [`/settings/${p}`, `/admin/${p}`]),
     ];
     return moved.flatMap(([from, to]) => [
       { source: from, destination: to, permanent: true },

@@ -85,7 +85,7 @@ own address). To answer a request about one, find it by email (`select * from co
 export or delete the row, and set `handled_at` when answered. The daily retention run removes them after 12 months.
 
 ## Handling a privacy request (operator runbook)
-1. Requests appear in Settings › Privacy requests (platform administrators; docs/moderation.md), soonest due first. Each is
+1. Requests appear in Platform admin › Privacy requests (platform administrators; docs/moderation.md), soonest due first. Each is
    emailed to them when it comes in, with a daily reminder from a week before it is due.
 2. Verify the requester is the account holder (they filed it signed in; for nominations, verify the nominee's identity
    and authority out of band).

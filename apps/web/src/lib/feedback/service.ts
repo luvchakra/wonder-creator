@@ -78,6 +78,12 @@ export async function feedbackInbox(service: Db, q: InboxQuery, limit = 30): Pro
   };
 }
 
+/** Feedback nobody has looked at yet. Same caller rule as the inbox. */
+export async function newFeedbackCount(service: Db): Promise<number> {
+  const { count } = await service.from("app_feedback").select("id", { count: "exact", head: true }).eq("status", "received");
+  return count ?? 0;
+}
+
 export const feedbackStatusSchema = z.object({ status: z.enum(FEEDBACK_STATUSES, { error: "Choose where it stands." }) });
 
 /** Says where a piece of feedback stands, with an audit entry. Same caller rule as the inbox. */

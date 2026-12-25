@@ -19,6 +19,6 @@ CREATOR-23 (25 Dec 2026). Code: `apps/web/src/lib/people-mail.ts`; migration 116
   nothing, because mail scanners open links. Mail apps can show their own Unsubscribe button (RFC 8058).
 - `email_notice_claim` decides and records in one step: switches, blocks either way, a confirmed address, already told, and
   at most 20 a day per person. The app adds 30 an hour per sender and 100 an hour in all.
-- Sent after the response, through the mailbox in Settings › Platform connections. No mailbox: nothing is sent, and Settings
+- Sent after the response, through the mailbox in Platform admin › Platform connections. No mailbox: nothing is sent, and Settings
   says so. A failed send is forgotten, so the next one can go, and shows in App errors.
 - A new kind of invitation calls `emailPeople` from its route, after the domain service has accepted it.

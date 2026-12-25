@@ -1,6 +1,6 @@
 import { PLATFORM_ADMIN_EMAIL, expect, newCreator, test } from "./fixtures";
 
-// Settings › Platform connections › Email › Send test email (docs/books.md). The local stack has no mailbox, so nothing is sent.
+// Platform admin › Platform connections › Email › Send test email (docs/books.md). The local stack has no mailbox, so nothing is sent.
 
 test.describe("Test email", () => {
   test("is not there for anyone but an administrator", async ({ page, creator, consoleGuard }) => {
@@ -15,7 +15,7 @@ test.describe("Test email", () => {
     consoleGuard.allow(/422/); // the value that can't be saved
     await newCreator(page, { name: "Platform Admin", email: PLATFORM_ADMIN_EMAIL });
     await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto("/settings/connections");
+    await page.goto("/admin/connections");
     await expect(page.getByLabel("Send a test email to")).toHaveValue(PLATFORM_ADMIN_EMAIL);
     await page.getByRole("button", { name: "Send test email" }).click();
     await expect(page.getByText("no mailbox is connected yet", { exact: false })).toBeVisible();

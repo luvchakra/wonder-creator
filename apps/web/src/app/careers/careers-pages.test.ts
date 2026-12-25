@@ -54,7 +54,7 @@ describe("/careers", () => {
     html = await render();
     expect(html).toContain("Careers isn&#x27;t set up yet");
     expect(html).toContain("No WonderJobs career-site key is saved");
-    expect(html).toContain('href="/settings/careers"');
+    expect(html).toContain('href="/admin/careers"');
   });
 });
 

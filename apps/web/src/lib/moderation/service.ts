@@ -29,7 +29,7 @@ export async function fileReport(db: Db, creatorId: string, contextType: ReportC
         env,
         alertRecipients(env),
         `New report: ${reason}`,
-        [`Someone reported a ${REPORT_ABOUT[contextType]}.`, `Reason: ${reason}`, "", whereTo(env, "Read it and act on it in Settings › Reports", "/settings/reports")],
+        [`Someone reported a ${REPORT_ABOUT[contextType]}.`, `Reason: ${reason}`, "", whereTo(env, "Read it and act on it in Platform admin › Reports", "/admin/reports")],
         mailFailed,
       );
     } catch (e) {

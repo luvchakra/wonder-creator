@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { PLATFORM_ADMIN_EMAIL, adminInsert, adminSelect, creatorIdOf, expect, newCreator, test, uid, type Page } from "./fixtures";
 
-// Settings › Reports and Settings › Privacy requests (docs/moderation.md, docs/compliance/privacy.md).
+// Platform admin › Reports and Platform admin › Privacy requests (docs/moderation.md, docs/compliance/privacy.md).
 
 const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 const statusOf = async (id: string) => (await adminSelect<{ status: string }>("moderation_reports", `id=eq.${id}&select=status`))[0]!.status;
@@ -14,7 +14,7 @@ test("neither inbox is there for anyone but an administrator", async ({ page, cr
   await adminInsert("privacy_requests", { id: request, creator_id: me, kind: "access", details: "my own request" });
   await page.goto("/settings");
   await expect(page.getByRole("link", { name: "Creative Memory" })).toBeVisible();
-  for (const [name, path, words] of [["Reports", "/settings/reports", "my own report"], ["Privacy requests", "/settings/privacy-requests", "my own request"]] as const) {
+  for (const [name, path, words] of [["Reports", "/admin/reports", "my own report"], ["Privacy requests", "/admin/privacy-requests", "my own request"]] as const) {
     await page.goto("/settings");
     await expect(page.getByRole("link", { name })).toHaveCount(0);
     await page.goto(path);
@@ -46,8 +46,8 @@ test("an administrator sees reports with the item, removes it, puts it back, and
   await file({ contextType: "profile", contextId: writer, reason: "impersonation", details: `Person ${run}` });
 
   await newCreator(page, { name: "Platform Admin", email: PLATFORM_ADMIN_EMAIL });
-  await page.goto("/settings");
-  await page.getByRole("link", { name: /^Reports · \d+ waiting$/ }).click();
+  await page.goto("/admin");
+  await page.getByRole("link", { name: /^Reports .*\d+ waiting$/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Reports" })).toBeVisible();
   const item = (words: string) => page.getByRole("listitem").filter({ hasText: `${words} ${run}` });
   await expect(item("First")).toContainText(`<b>Rude</b> ${run}`);
@@ -109,8 +109,8 @@ test("a privacy request reaches an administrator, and its answer reaches the per
   const id = ((await filed.json()) as { request: { id: string } }).request.id;
 
   await newCreator(page, { name: "Platform Admin", email: PLATFORM_ADMIN_EMAIL });
-  await page.goto("/settings");
-  await page.getByRole("link", { name: /^Privacy requests · \d+ waiting$/ }).click();
+  await page.goto("/admin");
+  await page.getByRole("link", { name: /^Privacy requests .*\d+ waiting$/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Privacy requests" })).toBeVisible();
   const item = page.getByRole("listitem").filter({ hasText: run });
   await expect(item).toContainText(`<i>Fix</i> my name ${run}`);

@@ -171,7 +171,7 @@ on the margin like page 1; Escape toggles the controls. The page-turn zones are 
   `KINDLE_FROM_EMAIL`, else the mailbox (`SMTP_USER`).
 * **Sending** uses the operator's mailbox over SMTP — the same one the Contact page uses (`SMTP_HOST`, `SMTP_PORT`,
   `SMTP_USER`, `SMTP_PASS`; `lib/books/kindle-mail.ts`). One book per email, as an attachment named after its title.
-  A platform administrator sets the mailbox in Settings › Platform connections › Email (Vault, migration …101); a
+  A platform administrator sets the mailbox in Platform admin › Platform connections › Email (Vault, migration …101); a
   saved value wins over the environment variable of the same name. Contact-page notes read the same values.
   **Send test email**, on the same page, sends one short email from that mailbox to an address the administrator types
   and says what went wrong if it can't (`lib/test-mail.ts`). Details typed but not saved are saved first.

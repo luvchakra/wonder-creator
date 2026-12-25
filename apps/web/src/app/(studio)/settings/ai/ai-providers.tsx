@@ -23,7 +23,8 @@ const FAILURE: Record<string, string> = {
 export function AiProviders(props: {
   providers: Provider[];
   initialKeys: Key[];
-  platform: { live: boolean; note: string };
+  /** Whether the AI that comes with Wonder Creator is on. Nothing else about it belongs on a creator's page. */
+  includedLive: boolean;
   inUse: { source: "own_key" | "platform"; provider: string | null };
   lastFailure: { code: string; at: string | null } | null;
   byokAvailable: boolean;
@@ -31,7 +32,12 @@ export function AiProviders(props: {
   const router = useRouter();
   const [keys, setKeys] = useState(props.initialKeys);
   const byProvider = new Map(keys.map((k) => [k.provider, k]));
-  const inUseName = props.inUse.source === "own_key" ? `your ${props.providers.find((p) => p.id === props.inUse.provider)?.name ?? ""} key` : "Wonder Creator's provider";
+  const own = props.inUse.source === "own_key";
+  const inUse = own
+    ? { name: `Your ${props.providers.find((p) => p.id === props.inUse.provider)?.name ?? ""} key`, note: "It runs on your own account with them." }
+    : props.includedLive
+      ? { name: "The AI included with Wonder Creator", note: "There’s nothing to set up." }
+      : { name: "Not connected", note: "The AI included with Wonder Creator isn’t on right now. You can connect your own key below." };
 
   function upsert(k: Key) {
     setKeys((ks) => [...ks.filter((x) => x.provider !== k.provider).map((x) => (k.useForBrain ? { ...x, useForBrain: false } : x)), k]);
@@ -40,20 +46,14 @@ export function AiProviders(props: {
 
   return (
     <div className="space-y-6">
-      <section aria-label="Status" className="grid gap-3 sm:grid-cols-2">
+      <section aria-label="Status" className="space-y-3">
         <div className="rounded-2xl border border-border-soft bg-surface p-4">
           <p className="text-sm text-ink-muted">CreativeMind uses</p>
-          <p className="mt-1 text-lg font-semibold text-ink">{inUseName.charAt(0).toUpperCase() + inUseName.slice(1)}</p>
-        </div>
-        <div className="rounded-2xl border border-border-soft bg-surface p-4">
-          <p className="text-sm text-ink-muted">Wonder Creator&apos;s provider</p>
-          <p className="mt-1 flex items-center gap-2 text-[15px] text-ink">
-            <Badge tone={props.platform.live ? "success" : "warning"}>{props.platform.live ? "Connected" : "Not connected"}</Badge>
-          </p>
-          <p className="mt-1 text-sm text-ink-muted">{props.platform.note}</p>
+          <p className="mt-1 text-lg font-semibold text-ink">{inUse.name}</p>
+          <p className="mt-0.5 text-sm text-ink-muted">{inUse.note}</p>
         </div>
         {props.lastFailure ? (
-          <div className="rounded-2xl border border-warning bg-warning-soft p-4 sm:col-span-2" role="status">
+          <div className="rounded-2xl border border-warning bg-warning-soft p-4" role="status">
             <p className="text-[15px] font-medium text-ink">Recent problem: {FAILURE[props.lastFailure.code] ?? "The AI service had a problem"}</p>
             <p className="text-sm text-ink-muted">{props.lastFailure.at ? <RelativeTime iso={props.lastFailure.at} /> : null} Your material was kept; you can retry the run.</p>
           </div>
@@ -63,7 +63,7 @@ export function AiProviders(props: {
       <p className="flex items-start gap-2 rounded-2xl bg-surface-muted p-4 text-sm text-ink-muted">
         <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
         Keys are stored encrypted and are never shown again after you save them — only their last four characters. They&apos;re used only to run CreativeMind for you, never
-        logged, and you can rotate or remove them any time. Search indexing always uses Wonder Creator&apos;s provider.
+        logged, and you can rotate or remove them any time. Search always uses the AI included with Wonder Creator.
       </p>
 
       {!props.byokAvailable ? <p className="rounded-xl bg-warning-soft px-4 py-3 text-[15px] text-warning-ink">Connecting your own key isn&apos;t set up on this server yet.</p> : null}
@@ -223,7 +223,7 @@ function ProviderCard({ p, k, disabled, onSaved, onRemoved }: { p: Provider; k: 
         onOpenChange={setRemoveOpen}
         destructive
         title={`Remove your ${p.name} key?`}
-        body="The key is deleted from Wonder Creator. CreativeMind goes back to Wonder Creator's provider."
+        body="The key is deleted from Wonder Creator. CreativeMind goes back to the AI included with Wonder Creator."
         confirmLabel="Remove key"
         busy={busy === "remove"}
         onConfirm={() =>

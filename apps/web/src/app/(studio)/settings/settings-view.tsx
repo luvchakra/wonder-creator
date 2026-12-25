@@ -2,8 +2,8 @@
 import { AUTONOMY_DOMAINS, AUTONOMY_LEVELS, type AutonomyDomain, type AutonomyLevel } from "@wonder/creator-identity/autonomy";
 import { CONTACT_PREFERENCES, EXCLUSIVITY, RATE_VISIBILITY, WORK_MODES } from "@wonder/creator-identity/collaboration-options";
 import { DISCIPLINES, EXPERIMENTATION, FORMALITY, LANGUAGES, SUGGESTED_AVOID, SUGGESTED_PRESERVE, TONES, VISUAL_STYLES, WRITING_STYLES } from "@wonder/creator-identity/vocabulary";
-import { Avatar, Badge, Button, ChoiceChip, ConfirmDialog, Field, Input, Select, Switch, TagInput, Textarea, buttonClasses, cn } from "@wonder/ui";
-import { BadgeCheck, BookOpen, Brain, Briefcase, FileLock2, Flag, FolderSync, Handshake, Inbox, KeyRound, Palette, Plug, Shield, SlidersHorizontal, Sparkles, UserRound, TriangleAlert } from "lucide-react";
+import { Avatar, Button, ChoiceChip, ConfirmDialog, Field, Input, Select, Switch, TagInput, Textarea, buttonClasses, cn } from "@wonder/ui";
+import { BadgeCheck, BookOpen, Brain, FolderSync, Handshake, KeyRound, Palette, Plug, Shield, SlidersHorizontal, Sparkles, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -76,11 +76,6 @@ type Props = {
     exclusivity: "open" | "case_by_case" | "non_exclusive_only";
   };
   blocked: Array<{ id: string; name: string; handle: string | null }>;
-  readiness: { ai: { provider: string; live: boolean; note: string }; mediaConfigured: boolean; payments: { stripe: boolean; razorpay: boolean; any: boolean } };
-  /** Platform administrators also see the settings that run Wonder Creator itself (Careers). */
-  platformAdmin?: boolean;
-  /** For administrators: how many reports and privacy requests wait for them. */
-  waiting?: { reports: number; privacy: number } | null;
   /** The creator's Kindle settings; absent while Books is off. */
   kindle?: KindleSettings | null;
 };
@@ -112,53 +107,9 @@ export function SettingsView(props: Props) {
         </Link>
         <Link href="/settings/ai" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
           <span className={NAV_PILL}>
-            <KeyRound className="size-4" aria-hidden /> AI Providers
+            <KeyRound className="size-4" aria-hidden /> Your AI keys
           </span>
         </Link>
-        {props.platformAdmin ? (
-          <Link href="/settings/careers" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
-            <span className={NAV_PILL}>
-              <Briefcase className="size-4" aria-hidden /> Careers
-            </span>
-          </Link>
-        ) : null}
-        {props.platformAdmin ? (
-          <Link href="/settings/connections" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
-            <span className={NAV_PILL}>
-              <Plug className="size-4" aria-hidden /> Platform connections
-            </span>
-          </Link>
-        ) : null}
-        {props.platformAdmin ? (
-          <Link href="/settings/reports" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
-            <span className={NAV_PILL}>
-              <Flag className="size-4" aria-hidden /> Reports
-              {props.waiting?.reports ? <span className="font-medium text-accent-ink">· {props.waiting.reports} waiting</span> : null}
-            </span>
-          </Link>
-        ) : null}
-        {props.platformAdmin ? (
-          <Link href="/settings/privacy-requests" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
-            <span className={NAV_PILL}>
-              <FileLock2 className="size-4" aria-hidden /> Privacy requests
-              {props.waiting?.privacy ? <span className="font-medium text-accent-ink">· {props.waiting.privacy} waiting</span> : null}
-            </span>
-          </Link>
-        ) : null}
-        {props.platformAdmin ? (
-          <Link href="/settings/feedback" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
-            <span className={NAV_PILL}>
-              <Inbox className="size-4" aria-hidden /> Feedback inbox
-            </span>
-          </Link>
-        ) : null}
-        {props.platformAdmin ? (
-          <Link href="/settings/errors" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
-            <span className={NAV_PILL}>
-              <TriangleAlert className="size-4" aria-hidden /> App errors
-            </span>
-          </Link>
-        ) : null}
         {/* Where connecting sources lives now that Home no longer advertises it (fewer buttons, owner 4 Oct 2026). */}
         <Link href="/sources" className={cn(NAV_ITEM, "text-ink-muted [&>span]:hover:bg-black/[0.04]")}>
           <span className={NAV_PILL}>
@@ -515,7 +466,7 @@ function AutonomySection({ autonomy }: Props) {
   );
 }
 
-function PrivacySection({ profile, blocked, readiness, email, pendingEmail, hasPassword }: Props) {
+function PrivacySection({ profile, blocked, email, pendingEmail, hasPassword }: Props) {
   const [visibility, setVisibility] = useState(profile.visibility);
   const { busy, save, status } = useSaver();
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -564,20 +515,6 @@ function PrivacySection({ profile, blocked, readiness, email, pendingEmail, hasP
               </span>
               <span aria-hidden className="text-ink-muted">›</span>
             </Link>
-          </li>
-          <li className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2">
-            <span className="text-ink">CreativeMind (AI)</span>
-            <Badge tone={readiness.ai.live ? "success" : "warning"}>{readiness.ai.live ? "Connected" : readiness.ai.provider === "offline" ? "Offline development model" : "Not connected"}</Badge>
-          </li>
-          <li className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2">
-            <span className="text-ink">Huddle voice & video</span>
-            <Badge tone={readiness.mediaConfigured ? "success" : "neutral"}>{readiness.mediaConfigured ? "Connected" : "Not connected (text chat only)"}</Badge>
-          </li>
-          <li className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2">
-            <span className="text-ink">Licence payments</span>
-            <Badge tone={readiness.payments.any ? "success" : "neutral"}>
-              {readiness.payments.any ? [readiness.payments.razorpay && "Razorpay", readiness.payments.stripe && "Stripe"].filter(Boolean).join(" · ") : "Not connected"}
-            </Badge>
           </li>
           <li>
             <ExportData />

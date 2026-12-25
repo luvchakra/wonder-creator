@@ -47,7 +47,7 @@
   (`docs/sign-in-emails.md`). A session alone, or the auth server called directly, can't move an account to another inbox.
 - **Step-up** (`apps/web/src/lib/step-up.ts`) for account deletion, ownership transfer, commercial licences, password and
   sign-in email changes, and refunds: the password again. Someone who joined with Google has none (`account_has_password`), so the server
-  emails a 6-digit code to their sign-in address from the connected mailbox (Settings › Platform connections). A code is
+  emails a 6-digit code to their sign-in address from the connected mailbox (Platform admin › Platform connections). A code is
   for one person and one action, once, for 10 minutes, with 5 tries; at most 10 an hour. Only a keyed hash is kept
   (`step_up_codes`, server only). Anyone who has a password is always asked for that instead. Without a mailbox the answer
   is an honest "can't email you a code"; Forgot password still gives them a password to use.

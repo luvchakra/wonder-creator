@@ -26,7 +26,7 @@ export default async function StudioLayout({ children }: { children: React.React
     <ViewerProvider id={s.creator.id}>
     <AudioProvider>
       <PaletteProvider>
-        <AppNav me={{ name: s.creator.display_name || "You", handle: s.creator.handle, avatarUrl }} />
+        <AppNav me={{ name: s.creator.display_name || "You", handle: s.creator.handle, avatarUrl }} admin={!!s.adminEmail} />
         <main id="main" className="relative mx-auto w-full max-w-7xl px-4 pb-[calc(var(--palette-clearance)+env(safe-area-inset-bottom)+1rem)] pt-6 sm:px-6">
           {children}
         </main>

@@ -1,6 +1,5 @@
 import { EmptyNote, PageTitle } from "@wonder/ui";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { BackLink } from "@/components/back-link";
 import { RelativeTime } from "@/components/client-time";
 import { PaletteScope } from "@/components/creative-palette";
@@ -9,20 +8,18 @@ import { EmailNote, InboxTabs, PersonName, pageNumber } from "@/components/moder
 import { alertsByEmail } from "@/lib/admin-mail";
 import { REMOVABLE, REPORT_ABOUT, REPORT_REASON_LABEL, REPORT_STATUS_LABEL } from "@/lib/moderation/options";
 import { reports } from "@/lib/moderation/service";
-import { platformAdminEmail } from "@/lib/platform-admin";
 import { platformEnv } from "@/lib/platform-connections";
-import { requireSession } from "@/lib/session";
+import { requireAdminSession } from "@/lib/session";
 import { serviceClient } from "@/lib/supabase/service";
 
 export const metadata = { title: "Reports", robots: { index: false, follow: false } };
 
 /**
- * Settings › Reports (platform administrators only; docs/moderation.md): what people reported, the item itself, and what to
+ * Platform admin › Reports (platform administrators only; docs/moderation.md): what people reported, the item itself, and what to
  * do about it. Anyone else gets "not found". Everyone's words are shown as plain text, never as links or markup.
  */
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { db } = await requireSession();
-  if (!(await platformAdminEmail(db))) notFound();
+  await requireAdminSession();
   const sp = await searchParams;
   const settled = sp.show === "done";
   const page = pageNumber(sp.page);
@@ -31,10 +28,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     <>
       <PaletteScope context={{ page: "settings", strip: { label: "Reports" } }} />
       <div className="mx-auto max-w-3xl">
-        <BackLink home="/settings" homeLabel="Settings" />
+        <BackLink home="/admin" homeLabel="Platform admin" />
         <PageTitle title="Reports" subtitle="People and posts someone asked you to look at. Nobody is told who reported them." className="mb-2 sm:mb-3" />
         <EmailNote on={alertsByEmail(env)} what="You’re emailed when a new report comes in." />
-        <InboxTabs path="/settings/reports" param="done" open="Waiting" done="Dealt with" showDone={settled} />
+        <InboxTabs path="/admin/reports" param="done" open="Waiting" done="Dealt with" showDone={settled} />
         {items.length ? (
           <ul className="mt-2 divide-y divide-border-soft rounded-2xl border border-border-soft bg-surface px-3.5">
             {items.map((r) => {
@@ -83,7 +80,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <EmptyNote className="mt-3">{settled ? "Nothing dealt with yet." : "No reports waiting. They appear here as soon as someone sends one."}</EmptyNote>
         )}
         {more ? (
-          <Link href={`/settings/reports?${settled ? "show=done&" : ""}page=${page + 1}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-accent-ink underline-offset-4 hover:underline">
+          <Link href={`/admin/reports?${settled ? "show=done&" : ""}page=${page + 1}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-accent-ink underline-offset-4 hover:underline">
             Older reports
           </Link>
         ) : null}

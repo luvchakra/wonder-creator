@@ -5,7 +5,7 @@ Supabase Auth sends these, not the app. They need live settings that are not in 
 
 | Setting | Value | Why |
 |---|---|---|
-| SMTP | The mailbox saved in Settings › Platform connections › Email | Without it, Supabase only emails its own team members, 2 an hour. Saving a new mailbox or password in the app does not change this copy: update both |
+| SMTP | The mailbox saved in Platform admin › Platform connections › Email | Without it, Supabase only emails its own team members, 2 an hour. Saving a new mailbox or password in the app does not change this copy: update both |
 | Site URL | `https://creator.wonderapps.biz` | All lowercase. The email links start with it |
 | Redirect URLs | `https://creator.wonderapps.biz/auth/callback**` | All lowercase: the match is case-sensitive. Google sign-in and older links return here |
 | Confirm signup, Reset password and Change email address templates | `supabase/templates/confirmation.html`, `recovery.html`, `email_change.html` | They link to `/auth/confirm` |

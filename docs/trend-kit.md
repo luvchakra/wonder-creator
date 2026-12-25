@@ -82,7 +82,7 @@ a whole request over list or number limits in the schema (`minItems` above 1, `m
 
 ## Configuration
 
-A platform administrator sets the YouTube, Instagram and video values in **Settings › Platform connections** (owner,
+A platform administrator sets the YouTube, Instagram and video values in **Platform admin › Platform connections** (owner,
 10 Dec 2026), with no redeploy. They are kept in Supabase Vault (migration …100, `apps/web/src/lib/platform-connections.ts`);
 secrets come back only as a mask, and every save and clear is audited. A saved value wins; the environment variables
 below are the fallback. `CRON_SECRET` and `WONDERCREATOR_APP_ORIGIN` stay in the environment.

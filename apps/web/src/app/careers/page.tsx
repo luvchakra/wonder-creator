@@ -84,8 +84,8 @@ function NotSetUp({ reason, admin }: { reason: "not_configured" | "unauthorized"
       body={
         <p>
           {reason === "not_configured" ? "No WonderJobs career-site key is saved." : "WonderJobs refused the saved career-site key: it may have been revoked."} Add one in{" "}
-          <Link href="/settings/careers" className="font-medium text-accent-ink underline underline-offset-2">
-            Settings › Careers
+          <Link href="/admin/careers" className="font-medium text-accent-ink underline underline-offset-2">
+            Platform admin › Careers
           </Link>
           . Until then, visitors see that no positions are listed.
         </p>
