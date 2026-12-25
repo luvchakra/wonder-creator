@@ -17,7 +17,7 @@ export default async function FeatureFlagsPage() {
   return (
     <>
       <PaletteScope context={{ page: "settings", strip: { label: "Feature flags" } }} />
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-3xl lg:max-w-none">
         <BackLink home="/admin" homeLabel="Platform admin" />
         <PageTitle title="Feature flags" subtitle="Switch a feature on or off for everyone. While one is off, nobody sees it, and anything already made with it is kept for when it comes back." className="mb-3" />
         <FeatureList initial={features} />
