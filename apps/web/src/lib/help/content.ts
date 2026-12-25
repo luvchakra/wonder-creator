@@ -197,10 +197,11 @@ export const HELP_SECTIONS: HelpSection[] = [
         slug: "my-captures",
         title: "Looking back at what you caught",
         summary: "Your notes, voice notes, pictures and videos, newest first — on Home and day by day.",
-        keywords: ["my captures", "captures", "look back", "recent", "notes", "voice notes", "pictures", "videos", "history", "delete capture"],
+        keywords: ["my captures", "captures", "look back", "recent", "notes", "voice notes", "pictures", "videos", "history", "delete capture", "grid", "list"],
         steps: [
           "On Home, under the greeting, choose My captures to see everything you caught, by day. Voice notes play in place.",
           "Filter by All, Notes, Voice, Pictures or Videos.",
+          "To see them as a grid of squares, choose Show as a grid at the end of the filters; Show as a list brings the list back. Your choice is remembered on this device.",
           "Open one to see it as a Material. To delete one, use its bin; you’re asked first, and it’s removed everywhere.",
         ],
         links: [{ label: "My captures", href: "/captures" }],

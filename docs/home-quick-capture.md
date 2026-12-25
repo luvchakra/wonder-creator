@@ -149,6 +149,10 @@ Home shows one calm glance — never a feed (`homeCommunityGlance`, `components/
     44px target, named "Delete note: …"). It asks first — it can't be undone — then the capture leaves the list at once,
     with its Material, file and Moment (`DELETE /api/v1/materials/:id?confirm=true`, RLS decides). Home's row stays
     calm: no bins there.
+  * **List or grid** (owner, 25 Dec 2026: "give grid display option"): one button at the end of the filter row offers the
+    other view. As a grid, each day is equal squares in the order things were caught (two across on a phone, three from
+    640px); voice notes still play in place and every tile keeps its bin, bottom right. The choice is remembered on the
+    device (`wc-captures-view`), holds across the filters, and the list is the default.
   * Back returns to where the creator came from (Home by default). Nothing else to press.
 * **What counts as a capture**: a Material the creator caught in the moment — a typed note or idea, a voice note, a
   camera picture or video (`source_type` typed / voice / voice_transcript / camera). Uploads, links and imports aren't.
