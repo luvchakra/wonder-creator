@@ -24,6 +24,7 @@ export const FLAG_STAGE = {
   photo_album_enabled: "B",
   books_enabled: "B",
   video_books_enabled: "B",
+  feedback_enabled: "A",
   semantic_connections_enabled: "D",
   dejavu_ai_suggestions_enabled: "D",
   conversation_summaries_enabled: "D",

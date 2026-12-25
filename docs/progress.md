@@ -306,6 +306,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Home: a menu of plain rows | Done | 12 Dec 2026. Replaces the 21 Oct 2026 doors |
 | Teasers & videos | Done (provider-gated) | 23 Dec 2026. Not yet tried with live AI |
 | Give feedback, and its inbox | Done | 23 Dec 2026 |
+| Give feedback easy to find, with an off switch for administrators | Partial | 25 Dec 2026. A Feedback button in the top bar; on phones, a row on Home and the account menu's first item. Gap: the `feedback_enabled` flag works, but its switch waits for Platform admin › Feature flags |
 | Emails about messages, invitations and licence requests | Done | 25 Dec 2026, migration 116. Two switches in Settings, and a link in each email. Not yet seen to arrive on live. `docs/people-emails.md` |
 | Hostile tests across the whole app | Done | 23 Dec 2026 |
 | App errors reach the administrators | Done | 24 Dec 2026, with a test alert |
@@ -493,6 +494,10 @@ Owner: "create option for users to provide feedback on the features, functionali
 application". Account menu › Give feedback (`/feedback`): what it's about, the words, one button; below it, what they sent
 and where it stands. Platform administrators read and answer it in Platform admin › Feedback inbox. One new table,
 `app_feedback` (migration …103). docs/feedback.md.
+
+Owner, 25 Dec 2026: "make the feedback option prominent so users can give their feedback. make disable possible in
+platform admin". It moved out of the account menu's end into the top bar (768px and up), and on phones onto Home and to
+the top of the account menu. `feedback_enabled` turns off every way in, the page and the API; the inbox stays.
 
 ## App errors: hearing about failures (24 Dec 2026)
 
