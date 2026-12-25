@@ -7,7 +7,7 @@ import { imageWorkerDeps } from "./images";
 /** Run image work after the response; the jobs table retries anything interrupted (the page never waits). */
 export function runGenerationAfter(generationId: string) {
   after(async () => {
-    const w = imageWorkerDeps();
+    const w = await imageWorkerDeps();
     try {
       await runImageGeneration(w, generationId);
       await w.service.from("jobs").update({ status: "succeeded" }).eq("idempotency_key", `imagegen:${generationId}`);
@@ -19,7 +19,7 @@ export function runGenerationAfter(generationId: string) {
 
 export function runRevisionAfter(revisionId: string) {
   after(async () => {
-    const w = imageWorkerDeps();
+    const w = await imageWorkerDeps();
     try {
       await runImageRevision(w, revisionId);
       await w.service.from("jobs").update({ status: "succeeded" }).eq("idempotency_key", `imagerev:${revisionId}`);

@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { DomainError, fromDbError, isDomainError, log } from "@wonder/core";
 import { inspectUpload, mediaLink, safeFilename, sha256Hex, SIZE_LIMITS } from "@wonder/core/server";
-import { claimBookWrite, makeBookPicture, resolveImageModel, runBookWrite, selectImageProvider, WRITE_STALE_MS, type ImageReference } from "@wonder/creator-brain";
+import { claimBookWrite, makeBookPicture, resolveImageModel, runBookWrite, WRITE_STALE_MS, type ImageReference } from "@wonder/creator-brain";
 import { MATERIAL_BUCKET } from "@wonder/creator-library";
 import { incomingPath, isOwnIncomingPath } from "@wonder/creator-send";
 import { createArtifact } from "@wonder/creator-studio";
@@ -16,6 +16,7 @@ import { providerFor } from "../brain";
 import { removeSmallPictures } from "../small-pictures";
 import { serviceClient } from "../supabase/service";
 import type { BookCard, BookMedia, BookSummary, VideoBook } from "./types";
+import { platformImageProvider } from "@/lib/platform-ai";
 
 /**
  * Teasers & videos (docs/video-books.md): private reference books. The creator's words go through their RLS-scoped
@@ -210,7 +211,8 @@ export async function startBookWrite(db: Db, creatorId: string, id: string): Pro
 
 /** What's connected, for honest notes on the page. */
 export async function videoBookReadiness(creatorId: string) {
-  return { writing: (await providerFor(creatorId)).provider.live, pictures: selectImageProvider().live };
+  const [writing, pictures] = await Promise.all([providerFor(creatorId), platformImageProvider()]);
+  return { writing: writing.provider.live, pictures: pictures.live };
 }
 
 // --- Cards --------------------------------------------------------------------------------------------------------
@@ -420,7 +422,7 @@ export async function deleteMedia(db: Db, creatorId: string, id: string): Promis
 
 /** Queue a picture for a card, from its prompt. Returns the work to run after the response. */
 export async function startPicture(db: Db, creatorId: string, itemId: string): Promise<{ mediaId: string; run: () => Promise<void> }> {
-  if (!selectImageProvider().live) throw new DomainError("provider_unavailable", "Image generation isn't connected.");
+  if (!(await platformImageProvider()).live) throw new DomainError("provider_unavailable", "Image generation isn't connected.");
   const { data: item, error } = await db.from("video_book_items").select("id, book_id, section, description, about").eq("id", itemId).maybeSingle();
   if (error) throw fromDbError(error);
   if (!item) throw missingCard();
@@ -458,7 +460,7 @@ async function runPicture(creatorId: string, bookId: string, itemId: string, med
     // The master pictures of who and what is in the shot keep faces and places the same; a card's own master does for itself.
     const wanted = [item, ...(item.section === "shot" ? usedItems(item.uses, items) : [])].map((i) => ({ label: i.name, object: master(i) })).filter((r): r is { label: string; object: string } => !!r.object).slice(0, 5);
     const references = (await Promise.all(wanted.map(async (r) => ({ label: r.label, image: await referenceImage(service, creatorId, r.object) })))).filter((r): r is { label: string; image: ImageReference } => !!r.image);
-    const provider = selectImageProvider();
+    const provider = await platformImageProvider();
     const words = { kind: book.kind, title: book.title, look: book.look, lookNotes: book.look_notes, language: book.language, aspect: book.aspect };
     const out = await makeBookPicture(provider, { model: resolveImageModel({ qualityIntent: "standard", purpose: "creation" }), section: item.section, aspect: book.aspect, prompt: itemPrompt(words, item, items), references });
     await keepPicture(service, creatorId, { bookId, itemId, bytes: out.image.bytes, name: item.name, origin: "generated", mediaId, provider: provider.name, model: out.model });

@@ -2,12 +2,12 @@ import { DomainError, isDomainError, log } from "@wonder/core";
 import { MAX_UPLOAD_BYTES } from "@wonder/core/server";
 import { suggestDejaVusFromText, suggestNewDejaVu } from "@wonder/creator-moments";
 import type { Db } from "@wonder/db";
-import { selectProvider } from "@wonder/creator-brain";
 import { dropIncoming, processIntake, receiveFile, receiveText, receiveUploadedObject, type IntakeDeps } from "@wonder/creator-send";
 import { after } from "next/server";
 import { z } from "zod";
 import { readForm, withApi } from "@/lib/api";
 import { providerFor } from "@/lib/brain";
+import { platformProvider } from "@/lib/platform-ai";
 import { serviceClient } from "@/lib/supabase/service";
 import { track } from "@/lib/telemetry";
 import { flagOn } from "@/lib/features";
@@ -80,7 +80,7 @@ export const POST = withApi(
 
     // Saving the original needs no model, so the creator's own key isn't looked up (1-2 round trips) before it: the
     // background work below resolves it once it's needed.
-    const deps: IntakeDeps = { db, service, creatorId, provider: selectProvider() };
+    const deps: IntakeDeps = { db, service, creatorId, provider: await platformProvider() };
     let intakeIds: string[] = [];
     let materialId: string | null = null;
     try {

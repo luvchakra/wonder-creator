@@ -15,7 +15,7 @@ export const POST = withApi<{ id: string }>(
       .object({ count: z.number().int().min(1).max(12), visualStyle: z.enum(["auto", "editorial", "atmospheric", "minimal"]).default("auto"), aspectRatio: z.enum(["1:1", "4:5", "16:9"]).default("4:5"), idempotencyKey: z.string().min(8).max(80).optional(), retry: z.boolean().optional() })
       .parse(await readJson(req));
     await checkBudget(`imagegen:${creatorId}:carousel`, 10);
-    const out = await startCarousel(imageDeps(db, creatorId), id, b);
+    const out = await startCarousel(await imageDeps(db, creatorId), id, b);
     if (out.kind === "generation" && out.jobGenerationId) runGenerationAfter(out.jobGenerationId);
     return { state: out.kind };
   },

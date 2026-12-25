@@ -1,16 +1,16 @@
-import { providerReadiness, selectProvider } from "@wonder/creator-brain";
 import { selectMalwareScanner } from "@wonder/core/server";
 import { selectMediaProvider } from "@wonder/creator-huddle/media";
 import { withApi } from "@/lib/api";
+import { platformProvider, platformReadiness } from "@/lib/platform-ai";
 import { serviceConfigured } from "@/lib/supabase/service";
 
 /** Provider readiness for the creator UI and admin tooling. Never pretends a provider is live. */
 export const GET = withApi(async () => {
   const media = selectMediaProvider();
-  const ai = selectProvider();
+  const ai = await platformProvider();
   const canTranscribe = ai.live && typeof ai.transcribe === "function";
   return {
-    ai: providerReadiness(),
+    ai: await platformReadiness(),
     media: { provider: media.name, configured: media.configured },
     backgroundJobs: { configured: serviceConfigured() },
     malwareScan: { provider: selectMalwareScanner().name, configured: selectMalwareScanner().configured },

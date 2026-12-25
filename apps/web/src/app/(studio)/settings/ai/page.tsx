@@ -1,7 +1,8 @@
-import { BYOK_PROVIDERS, providerReadiness } from "@wonder/creator-brain";
+import { BYOK_PROVIDERS } from "@wonder/creator-brain";
 import { PageTitle } from "@wonder/ui";
 import { providerFor } from "@/lib/brain";
 import { listKeys } from "@/lib/byok";
+import { platformReadiness } from "@/lib/platform-ai";
 import { requireSession } from "@/lib/session";
 import { serviceConfigured } from "@/lib/supabase/service";
 import { AiProviders } from "./ai-providers";
@@ -16,12 +17,12 @@ function sevenDaysAgo(): string {
 
 export default async function AiProvidersPage() {
   const { db, creator } = await requireSession();
-  const [keys, inUse, failures] = await Promise.all([
+  const [keys, inUse, platform, failures] = await Promise.all([
     listKeys(db),
     providerFor(creator.id),
+    platformReadiness(),
     db.from("ai_runs").select("failure_code, completed_at, provider").eq("status", "failed").in("failure_code", ["provider_unavailable", "provider_failed", "rate_limited"]).gte("started_at", sevenDaysAgo()).order("started_at", { ascending: false }).limit(1),
   ]);
-  const platform = providerReadiness();
   const lastFailure = failures.data?.[0] ?? null;
   return (
     <>

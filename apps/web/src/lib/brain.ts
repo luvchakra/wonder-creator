@@ -1,7 +1,8 @@
 import "server-only";
 import { log } from "@wonder/core";
-import { providerWithKey, selectProvider, type BrainDeps, type CreativeModelProvider } from "@wonder/creator-brain";
+import { providerWithKey, type BrainDeps, type CreativeModelProvider } from "@wonder/creator-brain";
 import type { Db } from "@wonder/db";
+import { platformProvider } from "./platform-ai";
 import { serviceClient, serviceConfigured } from "./supabase/service";
 
 const VISION_TYPES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
@@ -24,7 +25,7 @@ export async function providerFor(creatorId: string): Promise<{ provider: Creati
       log("warn", "byok.resolve_failed", { creatorId });
     }
   }
-  return { provider: selectProvider(), source: "platform", keyProvider: null };
+  return { provider: await platformProvider(), source: "platform", keyProvider: null };
 }
 
 /** CreatorBrain dependencies for one request, bound to the caller's RLS-scoped client. */

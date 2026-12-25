@@ -5,8 +5,6 @@ import {
   prepareTrendRun,
   resolveImageModel,
   runTrendThumbnails,
-  selectImageProvider,
-  selectProvider,
   selectTrendSources,
   selectVideoProvider,
   type CreativeModelProvider,
@@ -16,6 +14,7 @@ import { after } from "next/server";
 import sharp from "sharp";
 import { providerFor } from "./brain";
 import { ownOrigin } from "./own-origin";
+import { platformImageProvider, platformProvider } from "./platform-ai";
 import { platformEnv } from "./platform-connections";
 import { serviceClient } from "./supabase/service";
 
@@ -36,13 +35,13 @@ export async function toThumbnail(bytes: Uint8Array) {
 }
 
 /** Keys come from Settings › Platform connections, with the environment as the fallback (platform-connections.ts). */
-export async function trendDeps(model: CreativeModelProvider = selectProvider()): Promise<TrendDeps> {
+export async function trendDeps(model?: CreativeModelProvider): Promise<TrendDeps> {
   const env = await platformEnv();
   return {
     service: serviceClient(),
-    model,
+    model: model ?? (await platformProvider()),
     video: selectVideoProvider(env),
-    images: selectImageProvider(),
+    images: await platformImageProvider(),
     imageModel: resolveImageModel({ qualityIntent: "standard", purpose: "hero" }),
     sources: selectTrendSources(env),
     toThumbnail,
@@ -53,7 +52,7 @@ export async function trendDeps(model: CreativeModelProvider = selectProvider())
 export async function trendReadiness() {
   const env = await platformEnv();
   const sources = selectTrendSources(env);
-  return { youtube: !!sources.youtube, instagram: !!sources.instagram, video: selectVideoProvider(env).live, thumbnails: selectImageProvider().live };
+  return { youtube: !!sources.youtube, instagram: !!sources.instagram, video: selectVideoProvider(env).live, thumbnails: (await platformImageProvider()).live };
 }
 
 async function chain(runId?: string) {
@@ -76,7 +75,7 @@ async function chain(runId?: string) {
 /** One background pass for a run: prepare it (if new), make thumbnails (if queued), then advance its clips. */
 export async function trendPass(opts: { runId?: string; creatorId?: string; prepare?: boolean; thumbnails?: boolean }) {
   const deadlineAt = Date.now() + PASS_MS;
-  const model = opts.prepare && opts.creatorId ? (await providerFor(opts.creatorId)).provider : selectProvider();
+  const model = opts.prepare && opts.creatorId ? (await providerFor(opts.creatorId)).provider : undefined;
   const deps = await trendDeps(model);
   try {
     if (opts.prepare && opts.runId) await prepareTrendRun(deps, opts.runId);

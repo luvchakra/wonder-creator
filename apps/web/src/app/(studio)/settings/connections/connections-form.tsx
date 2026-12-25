@@ -3,10 +3,18 @@ import { Button, ConfirmDialog, Input } from "@wonder/ui";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 
-type Name = "youtube_api_key" | "instagram_access_token" | "instagram_user_id" | "video_model" | "video_api_key" | "smtp_host" | "smtp_port" | "smtp_user" | "smtp_pass" | "kindle_from_email";
+type Name = "gemini_api_key" | "gemini_image_api_key" | "youtube_api_key" | "instagram_access_token" | "instagram_user_id" | "video_model" | "video_api_key" | "smtp_host" | "smtp_port" | "smtp_user" | "smtp_pass" | "kindle_from_email";
 type View = { name: Name; secret: boolean; source: "settings" | "environment" | "none"; display: string | null; updatedAt: string | null };
 
 const GROUPS: { title: string; hint: string; items: { name: Name; label: string; placeholder: string; help: string }[] }[] = [
+  {
+    title: "Gemini",
+    hint: "Runs CreativeMind for everyone. Use a key whose Google project has billing on: without it, Google may use what creators send to improve its products, and people may read it.",
+    items: [
+      { name: "gemini_api_key", label: "API key", placeholder: "Paste the key", help: "For writing, transcription and search. Google AI Studio › API keys shows each key and its billing tier." },
+      { name: "gemini_image_api_key", label: "Pictures API key (optional)", placeholder: "Paste the key", help: "Only if pictures should use a different key. When not set, pictures use the key above." },
+    ],
+  },
   {
     title: "YouTube",
     hint: "Finds what's trending on YouTube.",
@@ -59,10 +67,10 @@ export function ConnectionsForm({ initial, adminEmail }: { initial: View[]; admi
     setErrors((e) => ({ ...e, [name]: undefined }));
     setLine(null);
     try {
-      const r = await api<{ connections: View[] }>("/api/v1/admin/platform-connections", { method: "POST", json: { name, value: drafts[name] ?? "" } });
+      const r = await api<{ connections: View[]; note?: string }>("/api/v1/admin/platform-connections", { method: "POST", json: { name, value: drafts[name] ?? "" } });
       setViews(r.connections);
       setDrafts((d) => ({ ...d, [name]: "" }));
-      setLine("Saved. It's used from the next request (within half a minute everywhere).");
+      setLine(r.note ?? "Saved. It's used from the next request (within half a minute everywhere).");
       return true;
     } catch (err) {
       setErrors((e) => ({ ...e, [name]: errorMessage(err) }));

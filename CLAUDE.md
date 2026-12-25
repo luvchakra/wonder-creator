@@ -40,7 +40,7 @@ Contracts live in `docs/`; read the linked one before changing an area. This fil
 5. Versions are immutable; restore creates a new version. Derivatives record lineage.
 6. Huddles are ephemeral: they dissolve at zero participants. Only explicitly preserved outcomes persist.
 7. No fake providers: unconfigured AI, media or transcription shows an honest "not connected" state.
-8. Models are provider-neutral (`packages/creator-brain/src/providers`). `WONDERCREATOR_AI_PROVIDER` is `gemini` (REST, default `gemini-3.8-flash`), `anthropic` (`@anthropic-ai/sdk`, default `claude-opus-5`) or `offline`. Key: `WONDERCREATOR_AI_API_KEY`. Optional: `WONDERCREATOR_AI_MODEL`.
+8. Models are provider-neutral (`packages/creator-brain/src/providers`). `WONDERCREATOR_AI_PROVIDER` is `gemini` (REST, default `gemini-3.8-flash`), `anthropic` (`@anthropic-ai/sdk`, default `claude-opus-5`) or `offline`. Key: `WONDERCREATOR_AI_API_KEY`. Optional: `WONDERCREATOR_AI_MODEL`. Gemini keys saved in Settings › Platform connections win over the environment, so app code gets the platform's providers from `apps/web/src/lib/platform-ai.ts`, never a bare `selectProvider()`. [25 Dec 2026]
 
 ## Conventions
 

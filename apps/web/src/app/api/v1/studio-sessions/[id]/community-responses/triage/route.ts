@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import { isDomainError, log } from "@wonder/core";
-import { selectProvider, triageReplies, type TriageGroup } from "@wonder/creator-brain";
+import { triageReplies, type TriageGroup } from "@wonder/creator-brain";
 import { communityResponses } from "@wonder/creator-studio";
 import { withApi } from "@/lib/api";
+import { platformProvider } from "@/lib/platform-ai";
 import { assertUuid } from "@/lib/studio";
 
 const cache = new Map<string, TriageGroup[]>();
@@ -16,7 +17,7 @@ export const GET = withApi<{ id: string }>(
   async ({ db, creatorId }, { id }) => {
     assertUuid(id);
     const { responses } = await communityResponses(db, id);
-    const provider = selectProvider();
+    const provider = await platformProvider();
     if (!provider.live || responses.length < 3) return { groups: [] };
     const key = createHash("sha256")
       .update(`${creatorId}:${responses.map((r) => r.id).sort().join(",")}`)

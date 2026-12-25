@@ -48,4 +48,11 @@ describe("Platform connections", () => {
     expect(expectOk(await admin.rpc("platform_connection_values")).find((v) => v.name === "youtube_api_key")).toBeUndefined();
     expect(expectOk(await admin.from("audit_logs").select("action").eq("actor_creator_id", a.creatorId).eq("action", "admin.platform_connection_cleared"))).toHaveLength(1);
   });
+
+  it("takes the app's own Gemini keys", async () => {
+    for (const name of ["gemini_api_key", "gemini_image_api_key"]) {
+      expectOk(await admin.rpc("platform_connection_store", { p_creator: a.creatorId, p_name: name, p_value: KEY, p_display: "••••wxyz" }));
+      expectOk(await admin.rpc("platform_connection_clear", { p_creator: a.creatorId, p_name: name }));
+    }
+  });
 });

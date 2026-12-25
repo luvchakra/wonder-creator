@@ -1,4 +1,4 @@
-import { carouselView, findingsOf, providerReadiness } from "@wonder/creator-brain";
+import { carouselView, findingsOf } from "@wonder/creator-brain";
 import { actionsFor, artifactType, audioSetOf, creationPath, deckOf, imageSetOf, storyboardOf, lookOf, ornamentOf, writingStyleOf } from "@wonder/creator-studio";
 import { signedUrlsFor } from "@wonder/creator-library";
 import { partContextFor, partTakes, partWords, type PlayAlong } from "@wonder/creator-projects";
@@ -7,6 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { PaletteScope } from "@/components/creative-palette";
 import { avatarUrls } from "@/lib/avatars";
 import { coverUrls } from "@/lib/covers";
+import { platformReadiness } from "@/lib/platform-ai";
 import { siteOrigin } from "@/lib/public-pages";
 import { requireSession } from "@/lib/session";
 import { serviceClient } from "@/lib/supabase/service";
@@ -35,7 +36,7 @@ export async function StudioScreen({ id, search, at }: { id: string; search: Stu
     return <ForwardTo href={q ? `${own}?${q}` : own} />;
   }
   // Stage two (performance.md: at most three dependent stages): everything about the Creation that needs only its row.
-  const [{ data: version }, { data: quality }, { data: pending }, { data: contributors }, covers, carousel, part, { data: pub }, { data: madeFrom }] = await Promise.all([
+  const [{ data: version }, { data: quality }, { data: pending }, { data: contributors }, covers, carousel, part, { data: pub }, { data: madeFrom }, ai] = await Promise.all([
     a.current_version_id ? db.from("artifact_versions").select("*").eq("id", a.current_version_id).maybeSingle() : Promise.resolve({ data: null }),
     db.from("quality_reports").select("*").eq("artifact_id", id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     db.from("ai_proposals").select("id, payload, created_at").eq("status", "pending").eq("action", "apply_revision").order("created_at", { ascending: false }).limit(10),
@@ -48,6 +49,7 @@ export async function StudioScreen({ id, search, at }: { id: string; search: Stu
     db.from("published_works").select("slug, visibility, unpublished_at, current_revision_id").eq("artifact_id", id).maybeSingle(),
     // Just made from another Creation (Change format): name it, so it's clear the original is untouched.
     from && /^[0-9a-f-]{36}$/i.test(from) && from !== id ? db.from("artifacts").select("id, title").eq("id", from).maybeSingle() : Promise.resolve({ data: null }),
+    platformReadiness(),
   ]);
   // The Images page (creation-pages.md, step 2): the pictures and what was done to them, from the current version.
   const imageSet = at === "image" ? imageSetOf(version?.structured_content) : null;
@@ -154,7 +156,7 @@ export async function StudioScreen({ id, search, at }: { id: string; search: Stu
               }
             : null
         }
-        offline={!providerReadiness().live}
+        offline={!ai.live}
         part={part}
         playAlong={playAlong}
       />

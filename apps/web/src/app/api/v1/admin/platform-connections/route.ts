@@ -5,8 +5,8 @@ import { requirePlatformAdmin } from "@/lib/platform-admin";
 import { clearPlatformConnection, isPlatformConnectionName, platformConnectionsView, savePlatformConnection } from "@/lib/platform-connections";
 
 /**
- * Platform connections (platform administrators only; anyone else is told there's nothing here): the keys behind Trend
- * Kit. A value goes in and is never sent back: reads return a mask for secrets. Saves and clears are audited in the
+ * Platform connections (platform administrators only; anyone else is told there's nothing here): the app's own
+ * Gemini keys, the keys behind Trend Kit and the mailbox. A value goes in and is never sent back: reads return a mask for secrets. Saves and clears are audited in the
  * database without the secret.
  */
 export const GET = withApi(async ({ db }) => {
@@ -24,7 +24,7 @@ export const POST = withApi(
     if (!isPlatformConnectionName(body.name)) throw new DomainError("validation", "Unknown connection.");
     const r = await savePlatformConnection(creatorId, body.name, body.value);
     if (!r.ok) throw new DomainError("validation", r.message);
-    return { connections: await platformConnectionsView() };
+    return { connections: await platformConnectionsView(), note: r.note };
   },
   { rateLimit: 20 },
 );
