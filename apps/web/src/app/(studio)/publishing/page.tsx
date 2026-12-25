@@ -1,4 +1,6 @@
 import { formatOutcome, getPublishingPreferences, publicationOutcomes, publishingOverview, UNCONNECTED_PLATFORMS } from "@wonder/creator-studio";
+import { notFound } from "next/navigation";
+import { flagOn } from "@/lib/features";
 import { requireSession } from "@/lib/session";
 import { serviceConfigured } from "@/lib/supabase/service";
 import { PublishingHub } from "./publishing-hub";
@@ -7,6 +9,7 @@ import { PaletteScope } from "@/components/creative-palette";
 export const metadata = { title: "Publishing" };
 
 export default async function PublishingPage() {
+  if (!(await flagOn("destinations_enabled"))) notFound();
   const { db, creator } = await requireSession();
   const [o, preferences] = await Promise.all([publishingOverview(db), getPublishingPreferences(db, creator.id)]);
   // Platform-reported outcomes for published work (P1-20): only what the destinations themselves sent.

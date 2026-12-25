@@ -4,6 +4,7 @@ import { PAGE_SECTION_LABEL, type PageSection } from "@wonder/creator-studio/pub
 import { Button, Input, Switch, Textarea, cn } from "@wonder/ui";
 import { ArrowDown, ArrowUp, ExternalLink, Plus, Star, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useFeature } from "@/components/features";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
@@ -37,6 +38,7 @@ interface Work {
  * layout. Nothing appears on the page unless it's chosen here.
  */
 export function CreatorPageEditor({ handle, initial, preview, works, dejavus, moments }: { handle: string | null; initial: PageState; preview: PublicCreatorPage | null; works: Work[]; dejavus: Array<{ id: string; name: string; count: number }>; moments: Array<{ id: string; body: string; createdAt: string }> }) {
+  const dejavuOn = useFeature("dejavu_enabled");
   const router = useRouter();
   const [p, setP] = useState(initial);
   const [featured, setFeatured] = useState(() => new Set(works.filter((w) => w.featured).map((w) => w.artifactId)));
@@ -127,7 +129,7 @@ export function CreatorPageEditor({ handle, initial, preview, works, dejavus, mo
       <section aria-label="Sections">
         {h("Sections", "On or off, in the order they appear.")}
         <ul className="divide-y divide-border-soft rounded-2xl border border-border-soft">
-          {p.sections.map((s, i) => (
+          {p.sections.map((s, i) => s.section === "dejavu" && !dejavuOn ? null : (
             <li key={s.section} className="flex min-h-12 items-center gap-1 pl-3 pr-1">
               <span className={cn("flex-1 text-[14px]", s.enabled ? "text-ink" : "text-ink-subtle")}>{PAGE_SECTION_LABEL[s.section]}</span>
               <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move ${PAGE_SECTION_LABEL[s.section]} up`} className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-black/5 disabled:opacity-30">
@@ -169,23 +171,25 @@ export function CreatorPageEditor({ handle, initial, preview, works, dejavus, mo
         )}
       </section>
 
-      <section aria-label="Public DejaVus">
-        {h("DejaVu", "A DejaVu page shows only your public works and the Moments you pick below — never private ones.")}
-        {dejavus.length ? (
-          <ul className="divide-y divide-border-soft rounded-2xl border border-border-soft">
-            {dejavus.map((d) => (
-              <li key={d.id}>
-                <label className="flex min-h-12 items-center justify-between gap-3 px-3 text-[14px] text-ink">
-                  {d.name}
-                  <Switch checked={p.publicDejaVuIds.includes(d.id)} onCheckedChange={() => change({ publicDejaVuIds: toggleIn(p.publicDejaVuIds, d.id) })} label={`Show ${d.name}`} />
-                </label>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-[13.5px] text-ink-muted">No DejaVus yet.</p>
-        )}
-      </section>
+      {dejavuOn ? (
+        <section aria-label="Public DejaVus">
+          {h("DejaVu", "A DejaVu page shows only your public works and the Moments you pick below — never private ones.")}
+          {dejavus.length ? (
+            <ul className="divide-y divide-border-soft rounded-2xl border border-border-soft">
+              {dejavus.map((d) => (
+                <li key={d.id}>
+                  <label className="flex min-h-12 items-center justify-between gap-3 px-3 text-[14px] text-ink">
+                    {d.name}
+                    <Switch checked={p.publicDejaVuIds.includes(d.id)} onCheckedChange={() => change({ publicDejaVuIds: toggleIn(p.publicDejaVuIds, d.id) })} label={`Show ${d.name}`} />
+                  </label>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-[13.5px] text-ink-muted">No DejaVus yet.</p>
+          )}
+        </section>
+      ) : null}
 
       <section aria-label="Public Moments">
         {h("Moments", "Glimpses between bigger works: public Scrapbook entries you choose.")}

@@ -5,6 +5,7 @@ import { previewPublication, savedPublishedWork } from "@wonder/creator-studio";
 import type { PublicRights, PublicationManifest, PublicationVisibility, PublishSettings, PublishedSnapshot } from "@wonder/creator-studio/publish";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { flags } from "./features";
 import { createClient } from "./supabase/server";
 
 /**
@@ -205,10 +206,16 @@ function toCreatorPage(raw: RawCreatorPage, testimonials: NonNullable<PublicCrea
   };
 }
 
+/** The page without the parts whose feature is switched off (docs/feature-flags.md); the creator's choices are kept. */
+async function whatIsOn(raw: RawCreatorPage, testimonials: NonNullable<PublicCreatorPage["testimonials"]>): Promise<PublicCreatorPage> {
+  const on = await flags();
+  return toCreatorPage(on.dejavu_enabled ? raw : { ...raw, dejavus: [] }, on.testimonials_enabled ? testimonials : []);
+}
+
 export async function loadCreatorPage(handle: string): Promise<PublicCreatorPage | null> {
   const db = await createClient();
   const [{ data }, { data: quotes }] = await Promise.all([db.rpc("public_creator_page", { p_handle: handle }), db.rpc("public_creator_page_testimonials", { p_handle: handle })]);
-  return data ? toCreatorPage(data as unknown as RawCreatorPage, (quotes ?? []).map((q) => ({ id: q.id, fromName: q.from_name, fromHandle: q.from_handle, body: q.body, createdAt: q.created_at }))) : null;
+  return data ? whatIsOn(data as unknown as RawCreatorPage, (quotes ?? []).map((q) => ({ id: q.id, fromName: q.from_name, fromHandle: q.from_handle, body: q.body, createdAt: q.created_at }))) : null;
 }
 
 /** The signed-in creator's own page exactly as the public would see it — published or not (the owner's preview). */
@@ -219,7 +226,7 @@ export async function loadCreatorPagePreview(): Promise<PublicCreatorPage | null
   const raw = data as unknown as RawCreatorPage;
   // The owner's preview shows the testimonials they chose for the page, published or not.
   const { data: quotes } = await db.rpc("testimonials_of", { p_creator: raw.creator.id });
-  return toCreatorPage(
+  return whatIsOn(
     raw,
     (quotes ?? []).filter((q) => q.status === "shown" && q.on_creator_page).map((q) => ({ id: q.id, fromName: q.from_name, fromHandle: q.from_handle, body: q.body, createdAt: q.created_at })),
   );
@@ -232,7 +239,7 @@ export interface PublicDejaVuPage {
 }
 
 export async function loadPublicDejaVu(handle: string, id: string): Promise<PublicDejaVuPage | null> {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !(await flags()).dejavu_enabled) return null;
   const db = await createClient();
   const { data } = await db.rpc("public_dejavu", { p_handle: handle, p_dejavu: id });
   if (!data) return null;

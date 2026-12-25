@@ -89,7 +89,7 @@ connection. Acceptance rate is not the only measure, and time on Home is not a s
 
 `lib/flags.ts` (names, stages) and `lib/features.ts` (resolution). `WONDERCREATOR_ROLLOUT_STAGE` = A…E (default **E**:
 everything shipped is on); any flag can be forced with `WONDERCREATOR_FLAG_<NAME>=on|off`. Routes declare
-`withApi(…, { feature })` and answer 404 while off; pages call `flagOn`; client entry points use `useFeature`.
+`withApi(…, { feature })` and answer 404 while off; pages call `await flagOn`; client entry points use `useFeature`. Optional features start off and are switched in Platform admin (`feature-flags.md`).
 
 | Stage | Flags |
 | --- | --- |

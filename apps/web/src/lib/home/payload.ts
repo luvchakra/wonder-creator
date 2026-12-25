@@ -163,7 +163,7 @@ const DECISION_KINDS = new Set(["proposal", "proposal_review", "license_request"
 
 export async function buildHomePayload(db: Db, creatorId: string, now = Date.now()): Promise<HomePayload> {
   // Rollout (Phase 05 §19): without orchestration, Home is its calm fallback — Continue, Quick Capture, recent work.
-  if (!flags().home_orchestration_enabled) return fallback(db, creatorId, now);
+  if (!(await flags()).home_orchestration_enabled) return fallback(db, creatorId, now);
   try {
     return await build(db, creatorId, now);
   } catch (e) {
@@ -175,7 +175,7 @@ export async function buildHomePayload(db: Db, creatorId: string, now = Date.now
 async function build(db: Db, creatorId: string, now: number): Promise<HomePayload> {
   // Everything that doesn't depend on the creator's own works starts now, in parallel with them (each is its own
   // round trip to the database; started one after another they were most of Home's wait — docs/performance.md).
-  const f = flags();
+  const f = await flags();
   const visitP = db.rpc("mark_home_visit").then((v) => (v.data as string | null) ?? null);
   const connectedP = Promise.all([
     f.semantic_connections_enabled ? safe("semantic-connection", () => foundConnection(db, now)) : null,
@@ -517,7 +517,7 @@ async function build(db: Db, creatorId: string, now: number): Promise<HomePayloa
     start,
     beginning: beginningNow ? { hasMaterials: (materialCount ?? 0) > 0, latest: latest ?? null } : undefined,
     journey,
-    quickCapture: { textEnabled: true, voiceEnabled: flags().quick_capture_voice_enabled },
+    quickCapture: { textEnabled: true, voiceEnabled: (await flags()).quick_capture_voice_enabled },
     whileAway: slots.has("whileAway") ? whileAway : undefined,
     worldConnecting: slots.has("worldConnecting") ? worldConnection! : undefined,
     dejavu: slots.has("dejavu") ? links!.dejavu! : undefined,
@@ -719,7 +719,7 @@ async function fallback(db: Db, creatorId: string, now: number): Promise<HomePay
         }
       : undefined,
     beginning: first ? undefined : { hasMaterials: true },
-    quickCapture: { textEnabled: true, voiceEnabled: flags().quick_capture_voice_enabled },
+    quickCapture: { textEnabled: true, voiceEnabled: (await flags()).quick_capture_voice_enabled },
     recent: rest.map((r) => ({ id: r.id, title: r.title, typeLabel: artifactType(r.artifact_type).label })),
     avatars: {},
     generatedAt: new Date(now).toISOString(),

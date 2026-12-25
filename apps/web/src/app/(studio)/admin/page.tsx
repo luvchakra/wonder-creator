@@ -1,12 +1,13 @@
 import { selectMediaProvider } from "@wonder/creator-huddle/media";
 import { paymentsConfigFromEnv, paymentsReadiness } from "@wonder/creator-payments";
 import { Badge, PageTitle } from "@wonder/ui";
-import { Briefcase, ChevronRight, FileLock2, Flag, Inbox, Plug, Scale, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Briefcase, ChevronRight, FileLock2, Flag, Inbox, Plug, Scale, TriangleAlert, ToggleRight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import { PaletteScope } from "@/components/creative-palette";
 import { openErrorCount } from "@/lib/app-errors/service";
 import { smtpConfig } from "@/lib/contact-mail";
+import { switchableFeatures } from "@/lib/features";
 import { newFeedbackCount } from "@/lib/feedback/service";
 import { openReportCount } from "@/lib/moderation/service";
 import { platformReadiness } from "@/lib/platform-ai";
@@ -24,7 +25,8 @@ export const metadata = { title: "Platform admin", robots: { index: false, follo
 export default async function PlatformAdminPage() {
   await requireAdminSession();
   const service = serviceClient();
-  const [reports, privacy, feedback, errors, ai, env] = await Promise.all([openReportCount(service), openPrivacyRequestCount(service), newFeedbackCount(service), openErrorCount(service), platformReadiness(), platformEnv()]);
+  const [reports, privacy, feedback, errors, ai, env, features] = await Promise.all([openReportCount(service), openPrivacyRequestCount(service), newFeedbackCount(service), openErrorCount(service), platformReadiness(), platformEnv(), switchableFeatures()]);
+  const off = features.filter((f) => !f.enabled).length;
   const payments = paymentsReadiness(paymentsConfigFromEnv());
   const media = selectMediaProvider().configured;
   const mail = !!smtpConfig(env);
@@ -46,6 +48,9 @@ export default async function PlatformAdminPage() {
             <Row href="/admin/privacy-requests" icon={FileLock2} name="Privacy requests" hint="Questions about personal data, each with a date to answer by" waiting={privacy ? `${privacy} waiting` : null} />
             <Row href="/admin/feedback" icon={Inbox} name="Feedback inbox" hint="What creators say about the app" waiting={feedback ? `${feedback} new` : null} />
             <Row href="/admin/errors" icon={TriangleAlert} name="App errors" hint="What broke for people" waiting={errors ? `${errors} open` : null} />
+          </Group>
+          <Group title="What’s in the app">
+            <Row href="/admin/features" icon={ToggleRight} name="Feature flags" hint="Switch whole features on or off for everyone" waiting={off ? `${off} off` : "All on"} />
           </Group>
           <Group title="Keys and connections">
             <Row href="/admin/connections" icon={Plug} name="Platform connections" hint="The app’s own Gemini, YouTube, Instagram, video and email details" />

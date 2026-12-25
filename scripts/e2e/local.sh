@@ -33,6 +33,7 @@ if [ -f apps/web/.env.local ]; then
   while IFS= read -r key; do export "$key="; done < <(grep -oE '^[[:space:]]*[A-Z0-9_]+[[:space:]]*=' apps/web/.env.local | tr -d ' =\t')
 fi
 export NEXT_PUBLIC_SUPABASE_URL="$api_url" NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$publishable" SUPABASE_SECRET_KEY="$secret"
+export WONDERCREATOR_OPTIONAL_FEATURES=on # every optional feature is tested (docs/feature-flags.md)
 export CRON_SECRET="local-e2e-cron-secret-000000000000" WONDERCREATOR_AI_PROVIDER=offline
 export WONDERCREATOR_PLATFORM_ADMIN_EMAILS="e2e-platform-admin@example.com" # a throwaway user (e2e/fixtures.ts)
 export STRIPE_SECRET_KEY="e2e-not-a-real-key" STRIPE_WEBHOOK_SECRET="e2e-webhook-secret"

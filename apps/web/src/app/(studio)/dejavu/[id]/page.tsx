@@ -13,7 +13,7 @@ export const metadata = { title: "DejaVu" };
  * owning domain, server-side).
  */
 export default async function DejaVuPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ filter?: string; from?: string; to?: string }> }) {
-  if (!flagOn("dejavu_enabled")) notFound();
+  if (!(await flagOn("dejavu_enabled"))) notFound();
   const { id } = await params;
   const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
