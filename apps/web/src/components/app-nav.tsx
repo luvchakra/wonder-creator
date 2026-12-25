@@ -2,9 +2,10 @@
 import { Avatar, ContextStrip, KIT, KitArt, Logo, cn, Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "@wonder/ui";
 import { Brain, FolderKanban, LifeBuoy, LogOut, Megaphone, MessageSquareHeart, ShieldCheck, Wallet, NotebookPen, Send, Settings } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useContextStrip } from "./creative-palette";
+import { FeedbackButton, useFeedbackHref } from "./feedback/feedback-entry";
 import { MessagesButton } from "./messages-button";
 import { forgetTrail } from "./nav-memory";
 import { NotificationsButton } from "./notifications";
@@ -17,7 +18,7 @@ import { clearBookCache } from "@/lib/books/local-cache";
  */
 export function AppNav({ me, admin }: { me: { name: string; handle: string | null; avatarUrl: string | null }; /** Shows the way to /admin; each page there checks for itself. */ admin: boolean }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const feedbackHref = useFeedbackHref();
   const [searchOpen, setSearchOpen] = useState(false);
   const strip = useContextStrip();
   const [signOutFailed, setSignOutFailed] = useState(false);
@@ -48,6 +49,7 @@ export function AppNav({ me, admin }: { me: { name: string; handle: string | nul
           <div className={cn("flex shrink-0 items-center gap-1.5", searchOpen && "min-w-0 flex-1 justify-end lg:flex-none")}>
             <NavSearch open={searchOpen} onOpenChange={setSearchOpen} />
             <span className={cn("contents", searchOpen && "hidden sm:contents")}>
+              <FeedbackButton />
               <MessagesButton />
               <NotificationsButton />
               <Menu>
@@ -69,6 +71,12 @@ export function AppNav({ me, admin }: { me: { name: string; handle: string | nul
                       <span className="block truncate text-[12px] text-ink-subtle">{me.handle ? `@${me.handle} · ` : ""}View profile</span>
                     </span>
                   </Link>
+                  {/* First and coloured on a phone, where the bar has no room for the Feedback button (docs/feedback.md). */}
+                  {feedbackHref ? (
+                    <MenuItem onSelect={() => router.push(feedbackHref)} className="mt-1 bg-accent-softer font-medium text-accent-ink md:hidden">
+                      <MessageSquareHeart className="size-4 text-accent" aria-hidden /> Give feedback
+                    </MenuItem>
+                  ) : null}
                   <MenuSeparator />
                   <MenuLabel>Yours</MenuLabel>
                   <MenuItem onSelect={() => router.push("/scrapbook")}>
@@ -101,10 +109,6 @@ export function AppNav({ me, admin }: { me: { name: string; handle: string | nul
                   ) : null}
                   <MenuItem onSelect={() => router.push("/help")}>
                     <LifeBuoy className="size-4 text-ink-subtle" aria-hidden /> Get help
-                  </MenuItem>
-                  {/* Carries the page they were on, so "this is confusing" says where (docs/feedback.md). */}
-                  <MenuItem onSelect={() => router.push(pathname === "/feedback" ? "/feedback" : `/feedback?from=${encodeURIComponent(pathname)}`)}>
-                    <MessageSquareHeart className="size-4 text-ink-subtle" aria-hidden /> Give feedback
                   </MenuItem>
                   {/* Always in view: on a short screen the rest of the menu scrolls behind it. */}
                   <div className="sticky -bottom-1.5 -mb-1.5 border-t border-border-soft bg-surface pb-1.5">
