@@ -11,7 +11,7 @@ import { serviceClient } from "./supabase/service";
 
 /**
  * Step-up authentication for high-impact actions (account deletion, ownership transfer, activating a commercial
- * license, refunds, a new password): the creator proves it's them again. `proof` is their password or, for someone who
+ * license, refunds, a new password or sign-in email): the creator proves it's them again. `proof` is their password or, for someone who
  * joined with Google and has none, the code we email them. Without a proof the answer is `step_up_required`, whose
  * details say which one to ask for; for a code, that first call is what sends it.
  */
