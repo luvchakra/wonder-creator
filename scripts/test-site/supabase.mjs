@@ -16,16 +16,17 @@ export function assertTestProject(ref) {
 }
 
 /** One call to a provider's API. In the cloud session the network adds the token; elsewhere it comes from `tokenEnv`. */
-export async function call(url, { method = "GET", body, tokenEnv } = {}) {
+export async function call(url, { method = "GET", body, raw, headers = {}, tokenEnv } = {}) {
   const token = tokenEnv ? process.env[tokenEnv] : undefined;
   const res = await fetch(url, {
     method,
-    headers: { ...(body ? { "content-type": "application/json" } : {}), ...(token ? { authorization: `Bearer ${token}` } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
+    headers: { ...(body ? { "content-type": "application/json" } : {}), ...(raw ? { "content-type": "application/octet-stream" } : {}), ...headers, ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: raw ?? (body ? JSON.stringify(body) : undefined),
   });
   const text = await res.text();
-  if (!res.ok) throw new Error(`${method} ${new URL(url).pathname}: ${res.status} ${text.slice(0, 600)}`);
-  return text ? JSON.parse(text) : null;
+  const json = text && res.headers.get("content-type")?.includes("json") ? JSON.parse(text) : null;
+  if (!res.ok) throw Object.assign(new Error(`${method} ${new URL(url).pathname}: ${res.status} ${text.slice(0, 600)}`), { body: json });
+  return json;
 }
 
 export function management(route, options = {}) {

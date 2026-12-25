@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PEOPLE } from "./seed.mjs";
 import { LIVE_REF, SUPABASE_URL, TEST_REF, assertTestProject, pendingMigrations } from "./supabase.mjs";
-import { siteEnv } from "./vercel.mjs";
+import { filesToSend, siteEnv } from "./vercel.mjs";
 
 describe("the test site's tools", () => {
   it("only ever write to the test database", () => {
@@ -21,6 +21,12 @@ describe("the test site's tools", () => {
     expect(env.NEXT_PUBLIC_SUPABASE_URL).toBe(SUPABASE_URL);
     expect(Object.keys(env).filter((k) => /SMTP|STRIPE|RAZORPAY|LIVEKIT|GOOGLE|API_KEY|VIDEO|IMAGE/.test(k))).toEqual([]);
     expect(JSON.stringify(env)).not.toContain(LIVE_REF);
+  });
+
+  it("send what the build needs, and no docs, tests or links", () => {
+    const blob = "a".repeat(40);
+    const tree = [`100644 blob ${blob}\tapps/web/a b.ts`, `100755 blob ${blob}\tapps/web/scripts/x.sh`, `120000 blob ${blob}\tlink`, `100644 blob ${blob}\tdocs/a.md`, `100644 blob ${blob}\te2e/a.spec.ts`, ""].join("\0");
+    expect(filesToSend(tree).map((f) => [f.file, f.mode])).toEqual([["apps/web/a b.ts", 0o100644], ["apps/web/scripts/x.sh", 0o100755]]);
   });
 
   it("only make up people whose email can't reach anyone", () => {

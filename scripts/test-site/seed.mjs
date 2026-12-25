@@ -2,7 +2,7 @@
 // app's own API, as each person, so it obeys the same rules as real use. example.com can't receive email (RFC 2606).
 import { randomBytes, randomUUID } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
-import { SITE, SUPABASE_URL, call, keys } from "./supabase.mjs";
+import { SITE, SUPABASE_URL, keys } from "./supabase.mjs";
 
 export const PEOPLE = {
   admin: { email: "test-admin@example.com", name: "Test Admin", handle: "test_admin", bio: "Runs the test site.", disciplines: ["Writing"] },

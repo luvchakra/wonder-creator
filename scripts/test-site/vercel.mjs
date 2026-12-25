@@ -1,11 +1,11 @@
 // The test site's own Vercel project (docs/test-site.md). It is not linked to the repository, so merges to `main` never
 // spend a build slot on it (docs/performance.md › Build slots): it changes only when `deploy` is run.
-import { randomBytes } from "node:crypto";
-import { SITE, SUPABASE_URL, call, keys } from "./supabase.mjs";
+import { execFileSync } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
+import { ROOT, SITE, SUPABASE_URL, call, keys } from "./supabase.mjs";
 
 const TEAM = "team_hlD8reKNZ47T9ZRZSv6whSyU";
 const PROJECT = "wonder-creator-test";
-const REPO_ID = 1389140247; // luvchakra/wonder-creator
 
 const vercel = (route, options = {}) => call(`https://api.vercel.com${route}${route.includes("?") ? "&" : "?"}teamId=${TEAM}`, { ...options, tokenEnv: "VERCEL_TOKEN" });
 
@@ -35,18 +35,61 @@ export async function configure(adminEmail) {
   console.log(`Vercel settings saved: ${Object.keys(env).join(", ")}`);
 }
 
-/** Builds one commit or branch from GitHub and puts it at SITE. Spends one of the team's 100 deployments a day. */
+const NOT_SERVED = /^(docs|e2e|tests|supabase|\.github)\//;
+const git = (...args) => execFileSync("git", args, { cwd: ROOT, maxBuffer: 512 * 1024 * 1024 });
+
+/** What a commit holds, from `git ls-tree -r -z` output: the files the build needs, never links or submodules. */
+export function filesToSend(tree) {
+  return tree
+    .split("\0")
+    .map((line) => /^(100644|100755) blob ([0-9a-f]{40})\t(.+)$/.exec(line))
+    .filter((m) => m && !NOT_SERVED.test(m[3]))
+    .map(([, mode, blob, file]) => ({ mode: parseInt(mode, 8), blob, file }));
+}
+
+/** Runs `work` over the items, a few at a time. */
+async function each(items, atOnce, work) {
+  const queue = [...items];
+  await Promise.all(Array.from({ length: atOnce }, async () => { for (let i = queue.shift(); i; i = queue.shift()) await work(i); }));
+}
+
+/**
+ * Builds one branch or commit and puts it at SITE. The files are sent from git (committed ones only), because Vercel
+ * clones a repository only for a project linked to it. Spends one of the team's 100 deployments a day.
+ */
 export async function deploy(ref = "main") {
-  const sha = /^[0-9a-f]{40}$/.test(ref) ? ref : undefined;
-  let d = await vercel("/v13/deployments?forceNew=1", {
-    method: "POST",
-    body: { name: PROJECT, project: PROJECT, target: "production", gitSource: { type: "github", repoId: REPO_ID, ref, ...(sha ? { sha } : {}) } },
+  const branch = !/^[0-9a-f]{7,40}$/.test(ref);
+  if (branch) git("fetch", "-q", "origin", ref);
+  const sha = git("rev-parse", branch ? "FETCH_HEAD" : `${ref}^{commit}`).toString().trim();
+  const files = filesToSend(git("ls-tree", "-r", "-z", sha).toString()).map((f) => {
+    const data = git("cat-file", "blob", f.blob);
+    return { ...f, data, sha: createHash("sha1").update(data).digest("hex") };
   });
-  console.log(`building ${ref}: ${d.id}`);
+  const create = () =>
+    vercel("/v13/deployments?forceNew=1", {
+      method: "POST",
+      body: {
+        name: PROJECT,
+        project: PROJECT,
+        target: "production",
+        files: files.map(({ file, mode, sha: digest, data }) => ({ file, mode, sha: digest, size: data.length })),
+        meta: { ref, commit: sha },
+      },
+    });
+  // Vercel answers a first try with the files it doesn't hold yet; only those are sent.
+  let d = await create().catch(async (e) => {
+    const missing = new Set(e.body?.error?.code === "missing_files" ? e.body.error.missing : []);
+    if (!missing.size) throw e;
+    const send = [...new Map(files.filter((f) => missing.has(f.sha)).map((f) => [f.sha, f])).values()];
+    console.log(`sending ${send.length} file(s)`);
+    await each(send, 12, (f) => vercel("/v2/files", { method: "POST", raw: f.data, headers: { "x-vercel-digest": f.sha } }));
+    return create();
+  });
+  console.log(`building ${ref} (${sha.slice(0, 7)}): ${d.id}`);
   while (!["READY", "ERROR", "CANCELED"].includes(d.readyState)) {
     await new Promise((r) => setTimeout(r, 5000));
     d = await vercel(`/v13/deployments/${d.id}`);
   }
-  if (d.readyState !== "READY") throw new Error(`The build ended as ${d.readyState}: ${d.errorMessage ?? d.inspectorUrl ?? d.id}`);
-  console.log(`live at ${SITE} (${d.meta?.githubCommitSha?.slice(0, 7) ?? ref})`);
+  if (d.readyState !== "READY") throw new Error(`The build ended as ${d.readyState}: ${d.errorMessage ?? d.errorCode ?? d.id}`);
+  console.log(`live at ${SITE}`);
 }
