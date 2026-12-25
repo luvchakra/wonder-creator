@@ -69,7 +69,7 @@ async function PulseFeed({ feed: feedP, filter }: { feed: Promise<Awaited<Return
   return (
     <>
         {feed.cards.length ? (
-        <ul className="space-y-2" aria-label={COMMUNITY_FILTER_LABEL[filter]}>
+        <ul className="space-y-2 [overflow-wrap:anywhere]" aria-label={COMMUNITY_FILTER_LABEL[filter]}>
           {feed.cards.map((c) => (
             <CommunityCardItem key={`${c.kind}:${c.kind === "conversation" ? c.conversation.id : c.kind === "huddle" ? c.huddle.huddleId : c.kind === "person" ? c.person.id : c.id}`} card={c} />
           ))}
