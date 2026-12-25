@@ -6,7 +6,7 @@ import type { Db } from "@wonder/db";
 import { after } from "next/server";
 import { z } from "zod";
 import { auditAdmin } from "../admin-audit";
-import { alertRecipients, mailFailed, sendAppMail, whereTo } from "../admin-mail";
+import { alertRecipients, FOR_ADMINS, mailFailed, sendAppMail } from "../admin-mail";
 import { checkBudget } from "../api";
 import { platformEnv } from "../platform-connections";
 
@@ -18,7 +18,7 @@ export type RequestStatus = keyof typeof REQUEST_STATUS_LABEL;
 
 const OPEN = ["received", "in_progress"];
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
-const PAGE = "/admin/privacy-requests";
+const OPEN_PAGE = { label: "Open Platform admin › Privacy requests", path: "/admin/privacy-requests" };
 
 /** Saves the request as its creator, then tells the administrators after the response. What they wrote stays in the app. */
 export async function filePrivacyRequestAndTell(db: Db, creatorId: string, raw: unknown) {
@@ -31,7 +31,7 @@ export async function filePrivacyRequestAndTell(db: Db, creatorId: string, raw: 
         env,
         alertRecipients(env),
         `Privacy request to answer by ${day(saved.due_at)}`,
-        ["Someone made a privacy request.", `What they asked: ${REQUEST_LABEL[saved.kind as PrivacyRequestKind]}`, `Answer by: ${day(saved.due_at)}`, "", whereTo(env, "Read it and answer it in Platform admin › Privacy requests", PAGE)],
+        { title: "Someone made a privacy request", facts: [["What they asked", REQUEST_LABEL[saved.kind as PrivacyRequestKind]], ["Answer by", day(saved.due_at)]], action: OPEN_PAGE, footer: FOR_ADMINS },
         mailFailed,
       );
     } catch (e) {
@@ -116,7 +116,7 @@ export async function answerPrivacyRequest(service: Db, adminCreatorId: string, 
     env,
     account.user?.email ? [account.user.email] : [],
     "Your privacy request has an answer",
-    ["We’ve answered your privacy request.", "", whereTo(env, "Sign in to read it in Settings › Privacy & Security", "/settings?section=privacy")],
+    { title: "We’ve answered your privacy request", lines: ["The answer is in Settings › Privacy & Security, where only you can read it."], action: { label: "Sign in to read it", path: "/settings?section=privacy" } },
     mailFailed,
   );
   return { status: v.status, emailed };
@@ -142,7 +142,13 @@ export async function remindOfDueRequests(service: Db, now = Date.now()): Promis
     env,
     alertRecipients(env),
     late ? "Privacy requests are late" : "Privacy requests are due soon",
-    [`Waiting for an answer: ${data.length} due within a week${late ? `, ${late} of them already late` : ""}.`, `The first is due ${day(data[0]!.due_at)}.`, "", whereTo(env, "Answer them in Platform admin › Privacy requests", PAGE), "You get this once a day until they’re answered."],
+    {
+      title: late ? "Privacy requests are late" : "Privacy requests are due soon",
+      lines: [`Waiting for an answer: ${data.length} due within a week${late ? `, ${late} of them already late` : ""}.`, `The first is due ${day(data[0]!.due_at)}.`],
+      action: OPEN_PAGE,
+      note: "You get this once a day until they’re answered.",
+      footer: FOR_ADMINS,
+    },
     mailFailed,
   );
   return data.length;

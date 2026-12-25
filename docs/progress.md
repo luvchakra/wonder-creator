@@ -322,6 +322,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Privacy notice and terms for launch | Done | 25 Dec 2026. Privacy notice and Terms rewritten; they say WonderApps, based in India. Registered name, Grievance Officer and a lawyer's review stay open under C-2 |
 | Every file goes with a deleted account | Done | 25 Dec 2026 (CREATOR-38), migration 117. Past 1,000 files, some used to stay in storage. A Community that stays keeps its picture. `docs/security.md` › Deleting an account. Tests: `tests/db/account-files.test.ts`, `e2e/account-deletion.spec.ts` |
 | The app's Gemini keys in the admin pages | Done | 25 Dec 2026, migration 118. Platform admin › Platform connections › Gemini. The owner enters the key; no live save has been tried yet |
+| Every email in one branded look | Done | 25 Dec 2026 (CREATOR-08). Logo, title, one button, and plain text beside it; the sign-in emails too. `docs/emails.md`. Tests: `apps/web/src/lib/mail-layout.test.ts` |
 | Platform admin apart from Settings | Done | 25 Dec 2026. `/admin` for administrators only, `/settings` for the creator's own; old links redirect |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)

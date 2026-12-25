@@ -92,7 +92,11 @@ async function deliverOne(service: Db, env: Record<string, string | undefined>, 
     env,
     [due.email],
     what,
-    [`${what}.`, "", `${n.open}: ${origin}${n.path}`, "", "--", `${n.kind === "messages" ? "Don't want emails about messages?" : "Don't want emails about invitations and licence requests?"} Turn them off: ${origin}/email-off?${query}`],
+    {
+      title: what,
+      action: { label: n.open, path: n.path },
+      footer: { text: n.kind === "messages" ? "Don’t want emails about messages?" : "Don’t want emails about invitations and licence requests?", link: { label: "Turn them off", path: `/email-off?${query}` } },
+    },
     mailFailed,
     // Mail apps show their own Unsubscribe button from these (RFC 8058).
     { "List-Unsubscribe": `<${origin}/api/v1/email-preferences/off?${query}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },

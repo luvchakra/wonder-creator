@@ -5,7 +5,7 @@ import { report, type ReportContext } from "@wonder/creator-huddle";
 import { after } from "next/server";
 import { z } from "zod";
 import { auditAdmin } from "../admin-audit";
-import { alertRecipients, mailFailed, sendAppMail, whereTo } from "../admin-mail";
+import { alertRecipients, FOR_ADMINS, mailFailed, sendAppMail } from "../admin-mail";
 import { checkBudget } from "../api";
 import { platformEnv } from "../platform-connections";
 import { REMOVABLE, REPORT_ABOUT, REPORT_ACTIONS, REPORT_REASON_LABEL, type ReportAction, type ReportStatus } from "./options";
@@ -29,7 +29,7 @@ export async function fileReport(db: Db, creatorId: string, contextType: ReportC
         env,
         alertRecipients(env),
         `New report: ${reason}`,
-        [`Someone reported a ${REPORT_ABOUT[contextType]}.`, `Reason: ${reason}`, "", whereTo(env, "Read it and act on it in Platform admin › Reports", "/admin/reports")],
+        { title: `Someone reported a ${REPORT_ABOUT[contextType]}`, facts: [["Reason", reason]], action: { label: "Open Platform admin › Reports", path: "/admin/reports" }, footer: FOR_ADMINS },
         mailFailed,
       );
     } catch (e) {

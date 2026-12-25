@@ -80,7 +80,12 @@ async function sendCode(userId: string, email: string, action: string) {
     env,
     [email],
     "Your confirmation code",
-    [`${code} is your code to ${action}.`, "", "It works once, for 10 minutes.", "", "If this wasn't you, don't share the code. Nothing happens without it, but someone may be using your account: set a new password with “Forgot your password?” on the sign-in page."],
+    {
+      title: `Your code to ${action}`,
+      code,
+      lines: ["Enter it in Wonder Creator. It works once, for 10 minutes."],
+      note: "If this wasn’t you, don’t share the code. Nothing happens without it, but someone may be using your account: set a new password with “Forgot your password?” on the sign-in page.",
+    },
     mailFailed,
   );
   if (sent) return;
