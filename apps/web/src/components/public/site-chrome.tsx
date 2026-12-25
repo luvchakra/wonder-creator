@@ -1,5 +1,7 @@
 import { Logo } from "@wonder/ui";
 import Link from "next/link";
+import { Suspense } from "react";
+import { careersOffered } from "@/lib/careers/wonderjobs";
 
 /**
  * The public site's header and footer (landing, About, Contact, legal pages, and Help for signed-in creators). Signed-out
@@ -53,6 +55,21 @@ const COLUMNS: Array<{ label: string; title: string; links: Array<[string, strin
   },
 ];
 
+function FooterLink({ href, label }: { href: string; label: string }) {
+  return (
+    <li>
+      <Link href={href} className="inline-flex min-h-9 items-center text-ink-muted hover:text-ink hover:underline">
+        {label}
+      </Link>
+    </li>
+  );
+}
+
+/** Only once jobs can be listed (docs/careers.md): until a key is saved, there is nothing behind the link. */
+async function CareersLink() {
+  return (await careersOffered()) ? <FooterLink href="/careers" label="Careers" /> : null;
+}
+
 export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <footer className="relative z-10 border-t border-border-soft/80 bg-cream">
@@ -65,13 +82,15 @@ export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
           <nav key={c.label} aria-label={c.label} className="text-[13px]">
             <p className="font-medium text-ink">{c.title}</p>
             <ul className="mt-1">
-              {c.links.map(([h, l]) => (signedIn && h === "/account-help" ? ["/help", "Help"] : [h, l])).map(([href, label]) => (
-                <li key={href}>
-                  <Link href={href} className="inline-flex min-h-9 items-center text-ink-muted hover:text-ink hover:underline">
-                    {label}
-                  </Link>
-                </li>
-              ))}
+              {c.links.map(([h, l]) => (signedIn && h === "/account-help" ? ["/help", "Help"] : [h, l])).map(([href, label]) =>
+                href === "/careers" ? (
+                  <Suspense key={href} fallback={null}>
+                    <CareersLink />
+                  </Suspense>
+                ) : (
+                  <FooterLink key={href} href={href} label={label} />
+                ),
+              )}
             </ul>
           </nav>
         ))}

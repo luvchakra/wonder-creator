@@ -190,17 +190,22 @@ export function DejaVuScene() {
   );
 }
 
-export function SourcesScene() {
+/** Calendar and Gmail appear only once creators can connect them here. */
+export function SourcesScene({ google = false }: { google?: boolean }) {
   const rows: Array<[typeof Mail, string, string]> = [
     [NotebookPen, "Notes", "3 worth a look"],
     [Images, "Photos", "A day you kept in photos"],
-    [CalendarDays, "Calendar", "Trip to Goa"],
-    [Mail, "Gmail", "Connect"],
+    ...(google
+      ? ([
+          [CalendarDays, "Calendar", "Trip to Goa"],
+          [Mail, "Gmail", "Connect"],
+        ] as Array<[typeof Mail, string, string]>)
+      : []),
   ];
   return (
-    <ul aria-hidden className="h-full divide-y divide-border-soft overflow-hidden rounded-[1.4rem] border border-border-soft bg-white/90">
+    <ul aria-hidden className="flex h-full flex-col divide-y divide-border-soft overflow-hidden rounded-[1.4rem] border border-border-soft bg-white/90">
       {rows.map(([Icon, name, note]) => (
-        <li key={name} className="flex items-center gap-2.5 px-3 py-2.5">
+        <li key={name} className="flex flex-1 items-center gap-2.5 px-3 py-2.5">
           <span className="grid size-7 place-items-center rounded-lg bg-surface-muted text-ink-muted">
             <Icon className="size-3.5" />
           </span>

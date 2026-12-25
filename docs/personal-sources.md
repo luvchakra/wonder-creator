@@ -46,7 +46,8 @@ source_connections → source_sync_jobs (bounded)   → context_candidates   →
   Moments, Scrapbook or CreatorPublish without a separate, explicit action.
 * **Disconnect** deletes the connection, its Vault secret, cursors, jobs, index and the suggestions built from it.
   Materials the creator brought in stay (they're the creator's).
-* **No fake providers.** Mail, calendar and photos show "Not set up yet" until their connector ships.
+* **No fake providers, no dead ends.** Gmail and Calendar are listed only once they can be connected here (25 Dec 2026);
+  until then the screens, the landing page and Help don't mention them. A source already connected always stays listed.
 
 ## Phases (spec §14)
 
@@ -101,7 +102,7 @@ Connector: `packages/creator-sources/src/connectors/gmail.ts` (OAuth helpers in 
    `https://<your-domain>/api/v1/personal-sources/google/callback` (and `http://localhost:3000/...` for local). The same
    URI serves Calendar.
 4. Vercel → Environment Variables: `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` (Production + Preview).
-   Until both are set, Gmail and Calendar show "Not set up yet".
+   Until both are set, Gmail and Calendar are hidden; then redeploy, and add them back to the Help topic.
 
 ## Calendar (phase C)
 

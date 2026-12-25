@@ -11,6 +11,7 @@ export default async function PublishingPage() {
   const [o, preferences] = await Promise.all([publishingOverview(db), getPublishingPreferences(db, creator.id)]);
   // Platform-reported outcomes for published work (P1-20): only what the destinations themselves sent.
   const outcomes = new Map((await publicationOutcomes(db, { publicationIds: o.history.filter((p) => p.status === "published").map((p) => p.id) })).map((x) => [x.publicationId, x]));
+  const scheduled = o.queue.filter((p) => p.status === "scheduled").length;
   const slim = (p: (typeof o.queue)[number]) => ({
     id: p.id,
     artifact: p.artifacts ? { id: p.artifacts.id, title: p.artifacts.title } : null,
@@ -38,7 +39,7 @@ export default async function PublishingPage() {
             ? { publishState: "failed" }
             : o.queue.some((p) => p.status === "publishing")
               ? { publishState: "publishing" }
-              : { label: o.queue.length ? `${o.queue.length} scheduled` : "Nothing scheduled" },
+              : { label: scheduled ? `${scheduled} scheduled` : "Nothing scheduled" },
         }}
       />
       <PublishingHub

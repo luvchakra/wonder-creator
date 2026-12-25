@@ -302,7 +302,7 @@ function SourceStatus({ s }: { s: SourceRow }) {
     return (
       <p className="text-[12.5px] text-ink-subtle">
         <span aria-hidden className="mr-1.5 inline-block size-2 rounded-full border border-ink-subtle align-middle" />
-        {s.available ? "Not connected" : "Not set up yet"}
+        Not connected
         <span className="block text-ink-subtle">{s.hint}</span>
       </p>
     );

@@ -5,7 +5,7 @@ import { inviteThreadsWaiting, myCrewInvites, unreadMessages } from "@wonder/cre
 import { log } from "@wonder/core";
 import type { Db } from "@wonder/db";
 
-export type NotificationKind = "proposal" | "join_request" | "huddle_invite" | "intake_failed" | "run_active" | "run_unfinished" | "license_request" | "license_response" | "shared_with_you" | "crew_invite" | "crew_question" | "proposal_review" | "proposal_decided" | "collaborator_added" | "rights_claim" | "message" | "testimonial" | "testimonial_shown" | "song_signoff" | "handed_over";
+export type NotificationKind = "proposal" | "join_request" | "huddle_invite" | "intake_failed" | "run_active" | "run_unfinished" | "license_request" | "license_response" | "shared_with_you" | "crew_invite" | "crew_question" | "proposal_review" | "proposal_decided" | "collaborator_added" | "rights_claim" | "message" | "testimonial" | "testimonial_shown" | "song_signoff" | "handed_over" | "publication_sent" | "publication_failed";
 
 export interface Notification {
   id: string;
@@ -27,10 +27,10 @@ const RUN_STALE_MS = 10 * 60 * 1000;
  * once it's resolved). Every query runs through the caller's RLS-scoped client.
  */
 export async function listNotifications(db: Db, creatorId: string): Promise<Notification[]> {
-  const feed = (await feedFromDatabase(db)) ?? (await feedFromQueries(db, creatorId));
+  const [feed, publications] = await Promise.all([feedFromDatabase(db).then((f) => f ?? feedFromQueries(db, creatorId)), publicationOutcomes(db, creatorId)]);
   const { proposals, requests, invites, cards, failed, runs, licenseAsks, licenseAnswers, shared, crewInvites, crewThreads, toReview, decided, addedAs, claims, unread, testimonials, songs, mine, handedOver } = feed;
   const since = new Date(Date.now() - FAILED_INTAKE_WINDOW_MS).toISOString();
-  const out: Notification[] = [];
+  const out: Notification[] = publicationNotices(publications);
   for (const p of proposals.data ?? []) {
     const label = TOOLS[p.action as keyof typeof TOOLS]?.label;
     out.push({
@@ -134,6 +134,30 @@ export async function listNotifications(db: Db, creatorId: string): Promise<Noti
     });
   }
   return out.sort((a, b) => b.at.localeCompare(a.at));
+}
+
+type PublicationOutcome = { id: string; artifact_id: string; title: string; destination_name: string; status: string; failure_reason: string | null; published_at: string | null; updated_at: string };
+
+/** This week's publications that didn't go through, and scheduled ones that went out while the creator was away. */
+async function publicationOutcomes(db: Db, creatorId: string): Promise<PublicationOutcome[]> {
+  const since = new Date(Date.now() - FAILED_INTAKE_WINDOW_MS).toISOString();
+  const { data, error } = await db
+    .from("publications")
+    .select("id, artifact_id, title, destination_name, status, failure_reason, published_at, updated_at")
+    .eq("creator_id", creatorId)
+    .or(`and(status.eq.failed,updated_at.gte.${since}),and(status.eq.published,scheduled_for.not.is.null,published_at.gte.${since})`)
+    .order("updated_at", { ascending: false })
+    .limit(10);
+  if (error) log("warn", "notifications.publications_unavailable", { code: error.code });
+  return data ?? [];
+}
+
+export function publicationNotices(rows: PublicationOutcome[]): Notification[] {
+  return rows.map((p) =>
+    p.status === "published"
+      ? { id: `publication-sent:${p.id}`, kind: "publication_sent", title: `“${p.title}” went out as scheduled`, detail: p.destination_name, href: `/creations/${p.artifact_id}/publish`, at: p.published_at ?? p.updated_at }
+      : { id: `publication-failed:${p.id}`, kind: "publication_failed", title: `“${p.title}” didn't go out to ${p.destination_name}`, detail: p.failure_reason, href: `/creations/${p.artifact_id}/publish`, at: p.updated_at },
+  );
 }
 
 /** The questions one at a time (the fallback when `notifications_feed` isn't there yet, e.g. mid-deploy). */
