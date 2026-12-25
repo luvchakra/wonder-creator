@@ -1,6 +1,6 @@
 "use client";
 import { PART_CREDITS, PART_CREDIT_LABEL, equalShares, type PartCredit, type SongAgreement } from "@wonder/creator-projects/parts-options";
-import { Button, Dialog, DialogContent, cn } from "@wonder/ui";
+import { DictatedTextarea, Button, Dialog, DialogContent, cn } from "@wonder/ui";
 import { Check, CircleDashed, MessageSquareWarning } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -229,7 +229,7 @@ function ProposeDialog({ projectId, parts, replacing, onClose, onDone }: { proje
           </fieldset>
           <label className="block text-[12.5px] font-medium text-ink">
             A note (optional)
-            <textarea rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className="mt-1 block w-full resize-none rounded-xl border border-border-soft bg-surface px-3 py-2 text-[14px] font-normal text-ink" />
+            <DictatedTextarea boxClassName="mt-1" rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className="block w-full resize-none rounded-xl border border-border-soft bg-surface px-3 py-2 text-[14px] font-normal text-ink" />
           </label>
           {error ? (
             <p role="alert" className="rounded-2xl bg-[#fdecec] px-3.5 py-2 text-[14px] text-danger">
@@ -255,7 +255,7 @@ function ObjectDialog({ busy, onClose, onSend }: { busy: boolean; onClose: () =>
   return (
     <Dialog open onOpenChange={(o) => (o ? null : onClose())}>
       <DialogContent title="What would you change?" description="The Room's owner sees it and can propose again.">
-        <textarea aria-label="What would you change?" rows={3} maxLength={500} autoFocus value={note} onChange={(e) => setNote(e.target.value)} className="block w-full resize-none rounded-xl border border-border-soft bg-surface px-3 py-2 text-[14px] text-ink" />
+        <DictatedTextarea aria-label="What would you change?" rows={3} maxLength={500} autoFocus value={note} onChange={(e) => setNote(e.target.value)} className="block w-full resize-none rounded-xl border border-border-soft bg-surface px-3 py-2 text-[14px] text-ink" />
         <div className="mt-3 flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
             Cancel

@@ -1,5 +1,5 @@
 "use client";
-import { Button, ConfirmDialog, Dialog, DialogContent, cn } from "@wonder/ui";
+import { Button, ConfirmDialog, Dialog, DialogContent, cn, useDictation } from "@wonder/ui";
 import { Check, Mic, PenLine, Square } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -11,7 +11,6 @@ import { PRIORITY } from "@/lib/context-strip/types";
 import { MAX_RECORD_SECONDS, sendKeptRecording, uploadRecording, useAudioRecorder } from "@/components/audio/use-recorder";
 import { useViewerId } from "@/components/viewer";
 import { forgetRecording, KEPT_EVENT, keptRecordings } from "@/lib/kept-recordings";
-import { useDictation } from "@/components/audio/use-dictation";
 import { autosaveLine, useAutosave } from "@/lib/use-autosave";
 import { NoteEditor } from "./note-editor";
 import { VoiceEditor } from "@/components/audio/voice-editor";

@@ -2,6 +2,7 @@
 import { Check, X } from "lucide-react";
 import * as React from "react";
 import { cn } from "../cn";
+import { DictatedTextarea, type DictatedTextareaProps } from "./dictated-textarea";
 
 const fieldBase =
   "w-full rounded-2xl border border-border bg-surface px-4 text-[15px] text-ink shadow-[0_2px_8px_-4px_rgb(107_91_149/0.10)] placeholder:text-ink-subtle/80 " +
@@ -11,8 +12,9 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
   return <input ref={ref} className={cn(fieldBase, "h-11", className)} {...props} />;
 });
 
-export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, ...props }, ref) {
-  return <textarea ref={ref} className={cn(fieldBase, "min-h-24 py-2.5 leading-relaxed", className)} {...props} />;
+/** A big text box. It always has the dictation mic: use this (or `DictatedTextarea` for an unstyled one), not a bare `<textarea>`. */
+export const Textarea = React.forwardRef<HTMLTextAreaElement, DictatedTextareaProps>(function Textarea({ className, ...props }, ref) {
+  return <DictatedTextarea ref={ref} className={cn(fieldBase, "min-h-24 py-2.5 leading-relaxed", className)} {...props} />;
 });
 
 export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(function Select({ className, children, ...props }, ref) {

@@ -122,7 +122,7 @@ function Composer({ attachable, onPosted }: { attachable: { materials: Option[];
         </div>
       </fieldset>
       <Field label="What's on your mind?" htmlFor="sb-body" className={writing ? "mt-3" : undefined} error={error}>
-        <Textarea id="sb-body" value={body} onChange={(e) => setBody(e.target.value)} onFocus={() => setWriting(true)} maxLength={5000} rows={writing ? 4 : 1} className={writing ? undefined : "min-h-11"} placeholder="A line, a question, a half-formed idea…" />
+        <Textarea id="sb-body" value={body} onChange={(e) => setBody(e.target.value)} onFocus={() => setWriting(true)} maxLength={5000} rows={writing ? 4 : 1} className={writing ? undefined : "min-h-11"} placeholder="A line, a question, an idea…" />
       </Field>
       {attachedTitles.length ? <p className="mt-2 text-sm text-ink-muted">Attached: {attachedTitles.join(", ")}</p> : null}
       <div hidden={!writing} className={cn("mt-3 grid gap-3 sm:grid-cols-2", !writing && "hidden")}>
