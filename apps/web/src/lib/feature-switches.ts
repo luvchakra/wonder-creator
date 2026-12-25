@@ -26,6 +26,7 @@ export const FEATURE_SWITCHES: FeatureSwitch[] = [
   { name: "destinations_enabled", title: "Publishing elsewhere", what: "Webhooks, scheduled posts, the Publishing page and “For a destination”.", note: "Still being finished. Other networks aren’t connected, and scheduled posts go out once a day." },
   { name: "licensing_enabled", title: "Licences and fees", what: "Offer, ask for and agree licences on a Creation, with fees.", note: "Fees can’t be paid online yet. Each Creation’s Rights record stays either way." },
   { name: "brand_work_enabled", title: "Brand work and business", what: "Campaigns with brands, and private records of income and payouts.", note: "For creators who already work with brands." },
+  { name: "feedback_enabled", title: "Give feedback", what: "Lets people tell you what they think, from the top bar, Home and the account menu.", note: "On to begin with. What people already sent stays in the Feedback inbox." },
 ];
 
 export const isSwitchable = (name: string): name is Flag => FEATURE_SWITCHES.some((s) => s.name === name);

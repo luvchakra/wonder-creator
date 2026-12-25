@@ -95,13 +95,13 @@ const SOURCE: HelpSection[] = [
         summary: "The top bar, the Palette in the corner, and how Back works.",
         keywords: ["navigation", "menu", "palette", "where is", "back", "top bar", "search", "home", "account menu", "move", "drag", "corner", "shortcut"],
         body: [
-          "There are no rows of tabs. The top bar holds the logo (it takes you Home), search, messages, notifications and your account menu.",
+          "There are no rows of tabs. The top bar holds the logo (it takes you Home), search, [[feedback_enabled:Feedback, ]]messages, notifications and your account menu.[[feedback_enabled: On a phone, Give feedback is on Home and first in your account menu instead.]]",
           "Home is a short menu under the greeting. The first card holds My captures, My Scrapbook, My Creations and My Communities; the second holds [[books_enabled:Books, ]][[video_books_enabled:Teasers & videos, ]][[trends_enabled:Trending, ]]Creative Rooms and Pulse. Each opens its own page.",
           "The Palette is the painted button in the corner. Open it to see what you can do next on the page you’re on, then More… for the rest or Go to… for other places. Away from Home, the places include Home, Create, Materials, Explore and Me.",
           "Drag the Palette to either side and it stays where you leave it on this device. From the keyboard, hold Shift and use the arrow keys to move it.",
           "Back arrows return you to the page you came from, even after a few steps, rather than to a fixed parent page.",
           "Explore opens onto Ideas, Materials, People, Pulse and Huddles.",
-          "Your account menu (your picture, top right) holds your profile, Scrapbook, Creative Memory, Creative Rooms, [[destinations_enabled:Publishing, ]][[brand_work_enabled:Campaigns, Business, ]]Settings, Get help, Give feedback and Sign out.",
+          "Your account menu (your picture, top right) holds your profile, Scrapbook, Creative Memory, Creative Rooms, [[destinations_enabled:Publishing, ]][[brand_work_enabled:Campaigns, Business, ]]Settings, Get help and Sign out.",
         ],
         notes: [
           "Search looks across your own world — your Materials, Creations, Creative Rooms (yours and the ones you’re on the crew of), Collections and references — and the conversations and people you can already see. Someone else’s private work never appears in your results.",
@@ -273,12 +273,14 @@ const SOURCE: HelpSection[] = [
         slug: "scrapbook",
         title: "Scrapbook",
         summary: "A place for thoughts, reflections, sketches and fragments, in the order they happened.",
-        keywords: ["scrapbook", "post", "thought", "reflection", "sketch", "fragment", "share", "replies", "attach"],
+        keywords: ["scrapbook", "post", "thought", "reflection", "sketch", "fragment", "share", "replies", "attach", "draft", "write", "mine"],
         steps: [
           "Open Scrapbook from your account menu, or choose My Scrapbook on Home, under the greeting.",
-          "Tap the box under “What’s on your mind?” and write. The rest opens as you do: choose whether it’s a thought, reflection, sketch or fragment.",
-          "Choose Who can see it: people who can see your profile, or only you. Choose Who can reply.",
-          "Attach one of your own Materials or Creations if you like, then choose Share.",
+          "Tap the box and write. It grows with your words, and an unfinished draft is kept on the device you’re writing on until you share it or clear it.",
+          "Beside Share you can see who it’s for: On your profile (people who can see your profile) or Only you. Tap that to change it, to choose who can reply, or to call it a thought, reflection, sketch or fragment.",
+          "Attach one of your own Materials or Creations if you like, then choose Share. When it’s only for you, the button says Keep.",
+          "Choose Mine to see only what you wrote.",
+          "Choose Keep writing on something of yours to start a Writing with those words. The new Creation is private, and the post stays as it is.",
         ],
         notes: [
           "Attaching shares its title, a short excerpt and its file with whoever can see the post. Nothing else from your Materials is shared.",
@@ -1242,7 +1244,7 @@ const SOURCE: HelpSection[] = [
         summary: "Send a message, make a privacy request, or report a security problem.",
         keywords: ["contact", "support", "message", "email", "feedback", "idea", "founder", "team", "report a bug", "security report", "vulnerability", "privacy contact"],
         steps: [
-          "To tell us about a feature, how something works, an idea or an issue, use Give feedback in your account menu.",
+          "To tell us about a feature, how something works, an idea or an issue, use Feedback at the top of any page. On a phone, it’s on Home and in your account menu.",
           "For a question, or if you can’t sign in, open Contact and use Send us a message. Choose what it’s about — A question, Help with my account, Feedback or an idea, Working together, My data and privacy, or A security issue. Add your name, your email and your message. We’ll reply to the email you give.",
           "For your data, signed in, use Settings › Privacy & Security › Make a privacy request. The page shows the date it will be answered by.",
           "To report a vulnerability, please tell us privately before sharing it anywhere else. How we handle reports is on the Security page.",
@@ -1257,11 +1259,12 @@ const SOURCE: HelpSection[] = [
       },
       {
         slug: "give-feedback",
+        feature: "feedback_enabled",
         title: "Giving feedback on Wonder Creator",
         summary: "Tell us about a feature, how something works, an idea, an issue, or anything else.",
         keywords: ["feedback", "suggestion", "suggest", "feature request", "idea", "bug", "issue", "problem", "comment", "complaint", "improve"],
         steps: [
-          "Open your account menu (your picture, top right) and choose Give feedback.",
+          "Choose Feedback at the top of any page. On a phone, choose Give feedback on Home, or in your account menu (your picture, top right).",
           "Choose what it’s about: A feature, How something works, An idea, An issue or A comment.",
           "Say it in your own words and choose Send feedback. If you came from another page, we note which one, and the form says so.",
         ],

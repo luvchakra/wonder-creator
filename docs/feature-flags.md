@@ -22,7 +22,7 @@ what it does and why it starts on or off. A switch applies to everyone, within a
 | Brand work and business | `brand_work_enabled` | For creators who already work with brands |
 
 **Teasers & videos** (`video_books_enabled`) and **Trending** (`trends_enabled`) can be switched too, and start on: Kunal
-is having them merged into one feature (25 Dec 2026).
+is having them merged into one feature (25 Dec 2026). **Give feedback** (`feedback_enabled`) starts on too (`feedback.md`).
 
 Everything else is on: Home, capture, Materials, the six formats, CreativeMind, versions, sharing, publishing to a page,
 Creator Page, Profile, Scrapbook, Creative Rooms, Communities, Pulse, Huddles, People, Messages, notifications, Creative

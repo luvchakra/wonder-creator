@@ -10,20 +10,23 @@ test.describe("Scrapbook", () => {
     await a.getByRole("button", { name: "Your account" }).click();
     await a.getByRole("menuitem", { name: "Scrapbook" }).click();
     await expect(a).toHaveURL(/\/scrapbook$/);
-    await expect(a.getByText("Newest first. Nothing here is ranked or counted.")).toBeVisible();
+    await expect(a.getByText("Newest first, no likes, no rankings.")).toBeVisible();
     const composer = a.getByRole("form", { name: "Share to your Scrapbook" });
-    // One line until you write in it; then what it is and who can see it, before Share.
+    // One line until you write in it; then who can see it is said beside Share, and opens to change it.
     await expect(composer.getByRole("button", { name: "Share" })).toBeHidden();
     await composer.getByLabel("What's on your mind?").fill(thought);
-    await expect(composer.getByLabel("Who can see it")).toBeVisible();
-    await composer.getByRole("button", { name: "Reflection" }).click();
+    await expect(composer.getByLabel("Who can see it")).toBeHidden();
+    await composer.getByRole("button", { name: "On your profile" }).click();
+    await composer.getByLabel("What it is").selectOption("reflection");
     await composer.getByRole("button", { name: "Share" }).click();
     const posts = a.getByRole("list", { name: "Posts" });
     await expect(posts.getByRole("article").first()).toContainText(thought);
     await composer.getByLabel("What's on your mind?").fill(secret);
+    await composer.getByRole("button", { name: "On your profile" }).click();
     await composer.getByLabel("Who can see it").selectOption("private");
     await expect(composer.getByLabel("Who can reply")).toBeDisabled();
-    await composer.getByRole("button", { name: "Share" }).click();
+    await expect(composer.getByRole("button", { name: "Only you" })).toBeVisible();
+    await composer.getByRole("button", { name: "Keep", exact: true }).click();
     await expect(posts.getByRole("article").first()).toContainText(secret);
     await expect(posts.getByRole("article").first()).toContainText("Only you");
 
@@ -66,5 +69,41 @@ test.describe("Scrapbook", () => {
     await expect(a).toHaveURL(/\/scrapbook$/);
     await b.goto("/scrapbook");
     await expect(b.getByText(thought)).toHaveCount(0);
+  });
+
+  test("a writer's draft survives leaving, Mine holds only their own, and a scrap goes on as a Writing", async ({ page: a, creator: _creator, openContext }) => {
+    test.setTimeout(120_000);
+    const { page: b } = await openContext("B");
+    await newCreator(b, { name: `Ravi ${uid()}` });
+    const theirs = `Someone else's line ${uid()}`;
+    expect((await b.request.post("/api/v1/scrapbook", { data: { body: theirs } })).ok()).toBe(true);
+
+    const line = `The harbour kept its lamps on ${uid()}`;
+    await a.goto("/scrapbook");
+    await expect(a.getByText(theirs)).toBeVisible();
+    const box = a.getByLabel("What's on your mind?");
+    await box.fill(line);
+    await expect(a.getByText("Draft kept on this device")).toBeVisible();
+
+    // Leaving and coming back finds the words; so does moving to Mine, which shows nobody else's.
+    await a.goto("/materials");
+    await a.goto("/scrapbook");
+    await expect(box).toHaveValue(line);
+    await a.getByRole("navigation", { name: "Scrapbook feeds" }).getByRole("link", { name: "Mine" }).click();
+    await expect(a).toHaveURL(/tab=mine/);
+    await expect(a.getByText(theirs)).toHaveCount(0);
+    await expect(box).toHaveValue(line);
+
+    // Shared: the draft is gone, the post is there.
+    await a.getByRole("button", { name: "Share", exact: true }).click();
+    const card = a.getByRole("article").filter({ hasText: line });
+    await expect(card).toBeVisible();
+    await a.reload();
+    await expect(card).toBeVisible();
+    await expect(box).toHaveValue("");
+
+    await card.getByRole("button", { name: "Keep writing" }).click();
+    await expect(a).toHaveURL(/\/creations\/[0-9a-f-]{36}/);
+    await expect(a.getByText(line).or(a.locator("textarea").filter({ hasText: line })).first()).toBeVisible();
   });
 });

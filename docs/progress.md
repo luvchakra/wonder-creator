@@ -306,6 +306,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Home: a menu of plain rows | Done | 12 Dec 2026. Replaces the 21 Oct 2026 doors |
 | Teasers & videos | Done (provider-gated) | 23 Dec 2026. Not yet tried with live AI |
 | Give feedback, and its inbox | Done | 23 Dec 2026 |
+| Give feedback easy to find, with an off switch for administrators | Done | 25 Dec 2026. A Feedback button in the top bar; on phones, a row on Home and the account menu's first item. The switch is in Platform admin › Feature flags |
 | Emails about messages, invitations and licence requests | Done | 25 Dec 2026, migration 116. Two switches in Settings, and a link in each email. Not yet seen to arrive on live. `docs/people-emails.md` |
 | Hostile tests across the whole app | Done | 23 Dec 2026 |
 | App errors reach the administrators | Done | 24 Dec 2026, with a test alert |
@@ -329,6 +330,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Email library update (nodemailer 10.6.11) | Done | 25 Dec 2026. Closes three moderate address-parsing advisories (fixed from 10.1.4). Every kind of email, and a 6 MB book to a Kindle in each format, went to a local mail server from the old and new versions: identical |
 | Sign out always in reach, and tested | Done | 25 Dec 2026. On short screens (a phone on its side, a small phone) the account menu ran past the bottom edge and Sign out couldn't be reached; every menu now scrolls and Sign out stays in view. Signing out offline says you're still signed in. Tests: `e2e/sign-out.spec.ts`, `e2e/account-security.spec.ts` |
 | Feature flags in Platform admin: optional features off by default (owner, 25 Dec 2026) | Done | 25 Dec 2026. 9 features start off for everyone (Books, CreativeRadio, DejaVu, Personal sources, Photo album, Testimonials, Publishing elsewhere, Licences and fees, Brand work and business), each with a switch in Platform admin › Feature flags, as have Teasers & videos and Trending, which start on; nothing made with them is deleted. My Testimonials left Home for good. `docs/feature-flags.md` |
+| Scrapbook for writers | Done | 25 Dec 2026. Words first on a page that grows, a draft kept on the device, a Mine tab, and Keep writing into a private Writing. The tabs now change the posts (before, People you follow kept showing everyone’s until a reload). `e2e/scrapbook.spec.ts` |
 | My captures as a list or a grid | Done | 25 Dec 2026. One button at the end of the filters; remembered on the device. `docs/home-quick-capture.md`. Test: `e2e/home-capture.spec.ts` |
 | Quick note: full screen on larger screens | Done | 25 Dec 2026. A Full screen button beside Close makes the note fill the window, and back (Escape too); phones already open it full screen. Test: `e2e/home-capture.spec.ts` |
 
@@ -495,6 +497,10 @@ application". Account menu › Give feedback (`/feedback`): what it's about, the
 and where it stands. Platform administrators read and answer it in Platform admin › Feedback inbox. One new table,
 `app_feedback` (migration …103). docs/feedback.md.
 
+Owner, 25 Dec 2026: "make the feedback option prominent so users can give their feedback. make disable possible in
+platform admin". It moved out of the account menu's end into the top bar (768px and up), and on phones onto Home and to
+the top of the account menu. `feedback_enabled` turns off every way in, the page and the API; the inbox stays.
+
 ## App errors: hearing about failures (24 Dec 2026)
 
 Kunal asked what to fix before new features, and said to go ahead with error alerts. What breaks on the server is counted
@@ -582,3 +588,9 @@ length is missing), and a topic anyone searched in the last 24 hours uses none. 
 YouTube's video details are deleted from a topic after 30 calendar days (first on 11 January 2027); scripts, captions,
 thumbnails and everything a creator made stay. Results show YouTube's icon and are ordered by its own view count. A saved
 YouTube video plays in the app only when YouTube says it isn't made for children; otherwise it opens on YouTube. Migration 121.
+
+## Scrapbook for writers (Kunal, 25 Dec 2026)
+The box is a sheet to write on: nothing to choose before the first word, larger type, and it grows with the text. Who will see
+it is said beside Share; kind, audience and replies open from there. An unfinished draft is kept on the device (per creator)
+until shared. A Mine tab shows only your own. Long posts show their opening with Read on. Keep writing, on your own posts,
+starts a private Writing with those words. No migration.

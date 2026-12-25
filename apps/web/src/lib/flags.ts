@@ -28,6 +28,7 @@ export const FLAG_STAGE = {
   photo_album_enabled: "B",
   books_enabled: "B",
   video_books_enabled: "B",
+  feedback_enabled: "A",
   semantic_connections_enabled: "D",
   dejavu_ai_suggestions_enabled: "D",
   conversation_summaries_enabled: "D",
@@ -76,6 +77,7 @@ export function flagsForStage(stage: RolloutStage, overrides: Partial<Record<Fla
 /** The app's addresses that belong to a switchable feature: links to them are left out while it is off. */
 const PAGES: Array<[RegExp, Flag]> = [
   [/^\/trends(?=[/?#]|$)/, "trends_enabled"],
+  [/^\/feedback(?=[/?#]|$)/, "feedback_enabled"],
   [/^\/video-books(?=[/?#]|$)/, "video_books_enabled"],
   [/^\/books(?=[/?#]|$)/, "books_enabled"],
   [/^\/settings\?section=kindle/, "books_enabled"],

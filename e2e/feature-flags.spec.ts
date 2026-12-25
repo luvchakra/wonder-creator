@@ -34,3 +34,23 @@ test("an administrator switches a feature off for everyone, and on again with no
   expect((await page.request.post("/api/v1/admin/features", { data: { name: "community_enabled", enabled: false } })).status()).toBe(422);
   await other.context().close();
 });
+
+test("Give feedback can be switched off, while its inbox stays", async ({ page, consoleGuard }) => {
+  consoleGuard.allow(/404/);
+  await newCreator(page, { name: "Platform Admin", email: PLATFORM_ADMIN_EMAIL });
+  const send = (enabled: boolean) => page.request.post("/api/v1/admin/features", { data: { name: "feedback_enabled", enabled } });
+  const entry = page.getByRole("banner").getByRole("link", { name: /feedback/i });
+  await expect(entry).toBeVisible();
+  try {
+    expect((await send(false)).status()).toBe(200);
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Your account" })).toBeVisible();
+    await expect(entry).toHaveCount(0);
+    await page.goto("/admin/feedback");
+    await expect(page.getByRole("heading", { level: 1, name: "Feedback inbox" })).toBeVisible();
+  } finally {
+    await send(true);
+  }
+  await page.goto("/");
+  await expect(entry).toBeVisible();
+});

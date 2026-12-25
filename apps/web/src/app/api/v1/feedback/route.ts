@@ -1,6 +1,7 @@
 import { log } from "@wonder/core";
 import { after } from "next/server";
 import { checkBudget, readJson, withApi } from "@/lib/api";
+import { flagOn, requireFeature } from "@/lib/features";
 import { mailContactMessage } from "@/lib/contact-mail";
 import { FEEDBACK_KIND } from "@/lib/feedback/options";
 import { feedbackSchema, saveFeedback } from "@/lib/feedback/service";
@@ -14,6 +15,7 @@ import { serviceClient, serviceConfigured } from "@/lib/supabase/service";
  */
 export const POST = withApi(
   async ({ db, creatorId, req, requestId }) => {
+    requireFeature(await flagOn("feedback_enabled"));
     const f = feedbackSchema.parse(await readJson(req, 40_000));
     await checkBudget(`feedback:${creatorId}`, 20);
     const { item, created } = await saveFeedback(db, creatorId, f);

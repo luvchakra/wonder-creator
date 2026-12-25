@@ -4,6 +4,7 @@ import type { Db } from "@wonder/db";
 import { Suspense } from "react";
 import { after } from "next/server";
 import { PaletteScope } from "@/components/creative-palette";
+import { HomeFeedback } from "@/components/feedback/feedback-entry";
 import { HomeDoors, HomeMenu } from "@/components/home/home-doors";
 import { QuickCapture } from "@/components/home/quick-capture";
 import { preloadWatercolor } from "@/lib/brand-preload";
@@ -55,6 +56,7 @@ export default async function HomePage() {
           first four"): two cards of plain rows, each one opening its own page. No previews, sub-lists or cards of what's
           new; those live behind the rows and in notifications. */}
       <HomeDoors />
+      <HomeFeedback />
       <HomeMenu flags={on} />
     </div>
   );
