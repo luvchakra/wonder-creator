@@ -83,4 +83,20 @@ test.describe("rights detail & history", () => {
     await expect(history.getByRole("listitem")).toHaveCount(1);
     await expect(history).toContainText("Sharing changed");
   });
+
+  test("a license past its end date says ended, and can't be revoked or activated", async ({ page, creator }) => {
+    void creator;
+    const id = await newPiece(page, `Ferry ${uid()}`);
+    for (const [licenseeName, endsOn] of [["Old Gazette", "2026-01-31"], ["Harbour Times", "2099-12-31"]]) {
+      expect((await page.request.post(`/api/v1/artifacts/${id}/licenses`, { data: { licenseType: "editorial", licenseeName, endsOn, status: "active" } })).ok()).toBe(true);
+    }
+    await page.goto(`/creations/${id}?tab=rights`);
+    const row = (name: string) => page.getByRole("listitem").filter({ hasText: `${name} · Worldwide` });
+    await expect(row("Old Gazette")).toContainText("ended 2026-01-31");
+    await expect(row("Old Gazette").getByText("ended", { exact: true })).toBeVisible();
+    await expect(row("Old Gazette").getByRole("button")).toHaveCount(0);
+    await expect(row("Harbour Times")).toContainText("until 2099-12-31");
+    await expect(row("Harbour Times").getByText("active", { exact: true })).toBeVisible();
+    await expect(row("Harbour Times").getByRole("button", { name: "Revoke" })).toBeVisible();
+  });
 });

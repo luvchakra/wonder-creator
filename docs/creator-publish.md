@@ -35,7 +35,9 @@ The in-app Profile (`/creators/<handle>`) stays separate and signed-in (§39).
   - *Keep it on the page* (`pages=keep`): the Material goes; its file stays, marked `storage_objects.kept_for_pages_at`,
     until no live page names it. Updating a page, taking it down or deleting its Creation lets go of files nothing shows.
   - *Take it off the page too* (`pages=remove`): each page gets a new revision without it (`withoutObjects`), Carousel
-    slides' copies included. A page left with nothing comes down. The file is deleted.
+    slides' copies included. A page left with nothing comes down. The file is deleted. Those Carousels lose their own
+    copies too (`takeMaterialOffCarousels`), so updating the page can't bring it back: the slide stays, with its words.
+    A slide with neither a picture nor words isn't published. A Carousel whose page doesn't show it keeps its copy.
   - Moments on the Creator Page read the Material live: they keep their words, and the dialog says so.
 - Visibility is not reuse: a public work still carries its rights.
 

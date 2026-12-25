@@ -1,4 +1,4 @@
-import { channelLabels, LICENSE_USES } from "./licensing-options";
+import { channelLabels, LICENSE_USES, licenseState } from "./licensing-options";
 
 /**
  * Commercial rights preparation (P1-17). Client-safe. Wonder Creator never concludes that something is "cleared" for
@@ -62,8 +62,7 @@ export function commercialReadiness(i: ReadinessInput): ReadinessItem[] {
   }
   if (i.derivedFrom) items.push({ key: "derived", state: "check", label: "Made from another Creation", detail: `“${i.derivedFrom}” — its rights and licenses apply too.` });
 
-  const today = i.today ?? new Date().toISOString().slice(0, 10);
-  const exclusive = i.licenses.filter((l) => l.status === "active" && l.exclusive && (!l.ends_on || l.ends_on >= today));
+  const exclusive = i.licenses.filter((l) => l.exclusive && licenseState(l, i.today) === "active");
   for (const l of exclusive.slice(0, 3)) {
     const use = LICENSE_USES.find((u) => u.value === l.license_type)?.label ?? l.license_type;
     const channels = l.usage_channels?.length ? ` · ${channelLabels(l.usage_channels).join(", ")}` : "";
