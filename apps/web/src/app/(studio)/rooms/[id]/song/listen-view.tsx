@@ -1,7 +1,7 @@
 "use client";
 import { MIX_GAIN, heardEarlier, mixTrackOf, offsetLabel, type ListenTrack, type Mix, type MixNote, type MixTrack, type PartKind, type PartStatus } from "@wonder/creator-projects/parts-options";
 import { clockOf } from "@wonder/creator-studio/audio";
-import { Button, Dialog, DialogContent, KIT, KitArt, Menu, MenuContent, MenuItem, MenuTrigger, buttonClasses, cn } from "@wonder/ui";
+import { DictatedTextarea, Button, Dialog, DialogContent, KIT, KitArt, Menu, MenuContent, MenuItem, MenuTrigger, buttonClasses, cn } from "@wonder/ui";
 import { Download, ExternalLink, MessageSquarePlus, Minus, MoreHorizontal, Pause, Play, Plus, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -202,7 +202,8 @@ export function ListenView({
               >
                 <label className="block text-[12.5px] font-medium text-ink">
                   At {clockOf(draft.atMs / 1000)}
-                  <textarea
+                  <DictatedTextarea
+                    boxClassName="mt-1"
                     autoFocus
                     required
                     maxLength={1000}
@@ -210,7 +211,7 @@ export function ListenView({
                     value={draft.body}
                     onChange={(e) => setDraft({ ...draft, body: e.target.value })}
                     placeholder="The voice comes in a little early here…"
-                    className="mt-1 block w-full resize-none rounded-xl border border-border-soft bg-surface px-3 py-2 text-[14px] font-normal text-ink outline-none focus:border-accent"
+                    className="block w-full resize-none rounded-xl border border-border-soft bg-surface px-3 py-2 text-[14px] font-normal text-ink outline-none focus:border-accent"
                   />
                 </label>
                 <div className="flex flex-wrap items-center gap-2">

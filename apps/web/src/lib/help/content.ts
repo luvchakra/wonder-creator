@@ -282,6 +282,21 @@ export const HELP_SECTIONS: HelpSection[] = [
         links: [{ label: "Scrapbook", href: "/scrapbook" }],
       },
       {
+        slug: "dictation",
+        title: "Speaking instead of typing",
+        summary: "Every big text box has a small mic: tap it and say it.",
+        keywords: ["dictate", "dictation", "microphone", "mic", "speech to text", "speak", "talk", "voice typing", "text box", "listening"],
+        steps: [
+          "Tap the mic in the top corner of a big text box. The first time, your browser asks to use your microphone.",
+          "Speak. The words go in where your cursor is, or at the end if you weren’t writing in that box.",
+          "Tap the mic again to stop. Typing, or going to another box, stops it too, and you can mix both.",
+        ],
+        notes: [
+          "It uses your browser’s own speech-to-text, so it works only in browsers that offer it (some do it on their maker’s service). Where it isn’t available, the box says so. Wonder Creator keeps the words, not a recording.",
+          "It listens in the language your browser is set to.",
+        ],
+      },
+      {
         slug: "personal-sources",
         title: "Connecting your own sources",
         summary: "Let Wonder Creator look at the notes and photos you point it to — and bring in only what you choose.",
