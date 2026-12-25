@@ -32,13 +32,13 @@ export function HomeDoors() {
  * The rest of Home, in the same rows (owner, 12 Dec 2026: "my creations, my communities, etc. should follow the same
  * structure as the first four… no sub menus or any sub information"). A second card of the same style, after the
  * creator's own work and people. Each row opens that place's page; nothing about what's inside is shown here.
- * Teasers & videos joined on 23 Dec 2026 (docs/video-books.md).
+ * Teasers & videos joined on 23 Dec 2026 (docs/video-books.md), and took Trending in on 25 Dec 2026 (owner: "merge these
+ * two features into one").
  */
 const PLACES = [
   { href: "/books", title: "Books", hint: "Your shelf and Kindle", art: KIT.iconChip.book },
   { href: "/rooms", title: "Creative Rooms", hint: "Make something with others", art: KIT.iconChip.home },
-  { href: "/video-books", title: "Teasers & videos", hint: "Plan one from your story and characters", art: KIT.iconChip.camera },
-  { href: "/trends", title: "Trending", hint: "Reels from a topic", art: KIT.iconChip.video },
+  { href: "/video-books", title: "Teasers & videos", hint: "From your story, or what’s trending", art: KIT.iconChip.camera },
   { href: "/pulse", title: "Pulse", hint: "Conversations, asks and people", art: KIT.iconChip.message },
 ] as const;
 

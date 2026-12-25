@@ -267,12 +267,12 @@ describe("searchHelp", () => {
 });
 
 describe("features that are switched off (docs/feature-flags.md)", () => {
-  const off = flagsForStage("E", { trends_enabled: false, video_books_enabled: false });
+  const off = flagsForStage("E", { video_books_enabled: false });
   const sections = helpFor(off);
   const all = allTopics(sections).map(({ topic }) => text(topic)).join("\n");
 
   it("aren't mentioned, listed or linked", () => {
-    expect(all).not.toMatch(/dejavu|creativeradio|teasers|make from what’s trending|kindle|webhook|testimonial|\balbum\b|campaign|connect your world|for a destination|licen[cs]es you can offer/i);
+    expect(all).not.toMatch(/dejavu|creativeradio|teasers|what’s trending|kindle|webhook|testimonial|\balbum\b|campaign|connect your world|for a destination|licen[cs]es you can offer/i);
     for (const { topic } of allTopics(sections)) for (const l of topic.links ?? []) expect(linkOn(off, l.href), `${topic.slug}: ${l.href}`).toBe(true);
     expect(sections.map((s) => s.id)).not.toContain("business");
   });

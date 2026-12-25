@@ -3,13 +3,16 @@ import { adminInsert, adminPatch, adminRpc, adminSelect, creatorIdOf, expect, te
 /** Trend Kit (docs/trend-kit.md): the search is free and stops; scripts are a separate step. The offline model writes them here. */
 const trend = (n: number) => ({ platform: "youtube", id: `video${n}abc`, url: `https://www.youtube.com/shorts/video${n}abc`, title: `Tea in ${n}0 seconds`, channel: "Chai", format: "short", views: 1000 * n, durationS: 10 * n, publishedAt: null, thumbnailUrl: null, tags: [], description: "" });
 
-test.describe("Make from what's trending", () => {
+test.describe("Teasers & videos, from what's trending", () => {
   test("shows the trends, writes scripts only when asked, and gives the captions without another step", async ({ page, creator }) => {
     const creatorId = await creatorIdOf(creator.id);
     const topic = `Morning tea ${uid()}`;
     await adminInsert("trend_runs", [{ creator_id: creatorId, topic, status: "found", source_status: { youtube: "ok", instagram: "not_connected" }, trends: [trend(1), trend(2)] }]);
 
+    // The old address leads to the way in on Teasers & videos.
     await page.goto("/trends");
+    await expect(page).toHaveURL(/\/video-books\?start=trending$/);
+    await expect(page.getByRole("radio", { name: /From what’s trending/ })).toBeChecked();
     await expect(page.getByText(/Finding trends is free/)).toBeVisible();
     await page.getByRole("link", { name: new RegExp(topic) }).click();
     await expect(page.getByRole("heading", { name: topic })).toBeVisible();
@@ -24,6 +27,21 @@ test.describe("Make from what's trending", () => {
     await expect(page.getByRole("article")).toHaveCount(4);
     await expect(page.getByRole("button", { name: "Copy caption" })).toHaveCount(3);
     await expect(page.getByRole("button", { name: /Make/ })).toHaveCount(0); // nothing else is connected to make
+
+    // A script becomes the story of a reference book: filled in, and nothing made until the creator says so.
+    const title = (await page.getByRole("article").first().getByRole("heading", { level: 2 }).textContent())!.trim();
+    await page.getByRole("link", { name: /^Plan it as a reference book/ }).first().click();
+    await expect(page).toHaveURL(/\/video-books\?script=/);
+    await expect(page.getByLabel("Title")).toHaveValue(title);
+    await expect(page.getByLabel("The story")).toHaveValue(/Scene 1: /);
+    await expect(page.getByRole("radio", { name: /^Reel or Short/ })).toBeChecked();
+    expect(await adminSelect("video_books", `creator_id=eq.${creatorId}&select=id`)).toEqual([]);
+    await page.getByRole("button", { name: "Make my reference book" }).click();
+    await expect(page).toHaveURL(/\/video-books\/[0-9a-f-]{36}$/);
+
+    // Books and topics are in one list.
+    await page.goto("/video-books");
+    await expect(page.getByRole("list", { name: "Your teasers and videos" }).getByRole("link")).toHaveCount(2);
   });
 
   test("says the scripts are paid, what they cost and who is billed, before anything is pressed", async ({ page, creator }) => {
@@ -67,7 +85,7 @@ test.describe("Make from what's trending", () => {
     await page.reload();
     await expect(page.getByText("These video details were removed")).toBeVisible();
     await expect(page.getByRole("link", { name: /Tea in/ })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Search again" })).toHaveAttribute("href", "/trends");
+    await expect(page.getByRole("link", { name: "Search again" })).toHaveAttribute("href", "/video-books?start=trending");
   });
 
   test("a saved YouTube video that can't be checked opens on YouTube instead of playing here", async ({ page, creator }) => {

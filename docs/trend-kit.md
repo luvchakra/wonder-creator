@@ -1,5 +1,8 @@
 # Trend Kit — "Make from what's trending"
 
+Since 25 Dec 2026 this is one of the two ways to start in **Teasers & videos** (`docs/video-books.md` › Two ways to start),
+not a feature of its own.
+
 A creator gives a topic. Wonder Creator finds the videos trending on that topic on YouTube and Instagram: **that is free
 and stops there** (owner, 25 Dec 2026). If the creator then asks for it, a separate step clearly marked as paid learns how
 they are made, writes three Reels and one YouTube video in that style and makes the first Reel. The rest is made only
@@ -7,7 +10,7 @@ after the creator confirms. Everything is kept as a **run** for the topic. The c
 and uploads them by hand; nothing is posted for them.
 
 Code: `packages/creator-brain/src/trends/` (discovery, scripts, video, service) · `apps/web/src/lib/trends.ts` ·
-`/api/v1/trend-runs`, `/api/v1/trend-outputs` · pages `/trends`, `/trends/[id]` · migration `20261205000098`.
+`/api/v1/trend-runs`, `/api/v1/trend-outputs` · pages `/video-books?start=trending` (`/trends` redirects there), `/trends/[id]` · migration `20261205000098`.
 
 ## Flow
 

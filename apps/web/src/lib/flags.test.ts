@@ -24,7 +24,7 @@ describe("optional features (docs/feature-flags.md)", () => {
 
   it("are off until switched on, while everything else stays on", () => {
     for (const f of OPTIONAL_FLAGS) expect(off[f], f).toBe(false);
-    for (const f of ["home_orchestration_enabled", "quick_capture_voice_enabled", "community_enabled", "communities_enabled", "moments_enabled", "video_books_enabled", "trends_enabled"] as const) expect(off[f], f).toBe(true);
+    for (const f of ["home_orchestration_enabled", "quick_capture_voice_enabled", "community_enabled", "communities_enabled", "moments_enabled", "video_books_enabled"] as const) expect(off[f], f).toBe(true);
     expect(flagsForStage("E", { books_enabled: true }).books_enabled).toBe(true);
   });
 
@@ -40,7 +40,7 @@ describe("optional features (docs/feature-flags.md)", () => {
   });
 
   it("links to them only while they are on", () => {
-    const off = flagsForStage("E", { trends_enabled: false, video_books_enabled: false });
+    const off = flagsForStage("E", { video_books_enabled: false });
     for (const href of ["/trends", "/trends/1", "/video-books", "/books?open=1", "/settings?section=kindle", "/dejavu/1", "/sources", "/creators/ana/album", "/publishing", "/creations/1/derivatives", "/campaigns", "/business"]) {
       expect(linkOn(off, href), href).toBe(false);
       expect(linkOn(on, href), href).toBe(true);
@@ -49,7 +49,7 @@ describe("optional features (docs/feature-flags.md)", () => {
   });
 
   it("closes their addresses in the API, but never a payment report or cancelling a post", () => {
-    expect(apiFeature("/api/v1/trend-runs", "POST")).toBe("trends_enabled");
+    expect(apiFeature("/api/v1/trend-runs", "POST")).toBe("video_books_enabled");
     expect(apiFeature("/api/v1/campaigns/1", "GET")).toBe("brand_work_enabled");
     expect(apiFeature("/api/v1/artifacts/1/publications", "POST")).toBe("destinations_enabled");
     expect(apiFeature("/api/v1/artifacts/1/licenses", "GET")).toBe("licensing_enabled");

@@ -95,7 +95,7 @@ test.describe("Back navigation", () => {
       ["/feedback", "Home", "/"], ["/huddles", "Home", "/"], ["/materials", "Home", "/"], ["/materials?tab=ideas", "Home", "/"], ["/materials/references", "Materials", "/materials?tab=ideas"],
       ["/memory", "Settings", "/settings"], ["/messages", "Home", "/"], ["/people", "Home", "/"], ["/publishing", "Home", "/"], ["/pulse", "Home", "/"],
       ["/pulse?filter=communities", "Home", "/"], ["/rooms", "Home", "/"], ["/scrapbook", "Home", "/"], ["/send", "Materials", "/materials?tab=ideas"], ["/settings", "Home", "/"],
-      ["/shared", "Home", "/"], ["/sources", "Home", "/"], ["/trends", "Home", "/"], ["/video-books", "Home", "/"], [`/creators/${creator.handle}`, "Home", "/"],
+      ["/shared", "Home", "/"], ["/sources", "Home", "/"], ["/video-books", "Home", "/"], [`/creators/${creator.handle}`, "Home", "/"],
       ["/help", "Home", "/"], ["/about", "Home", "/"], ["/contact", "Home", "/"], ["/legal/privacy", "Home", "/"], ["/legal/terms", "Home", "/"],
     ];
     test.setTimeout(180_000);
