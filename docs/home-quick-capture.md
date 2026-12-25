@@ -100,6 +100,8 @@ Home shows one calm glance — never a feed (`homeCommunityGlance`, `components/
 
 **Sheet.** `components/home/quick-capture.tsx` is one "Quick Capture" sheet with Text | Voice tabs (board 2).
 * **Text**: focused at once, with Cancel / "Save note →". No title, Project, tags or DejaVu are required.
+  * On a phone the note is the whole screen. From 640px it is a card with **Full screen** beside Close (owner, 25 Dec
+    2026): it fills the window with the words in a readable column. The same control, or Escape, returns to the card.
 * **Voice**: recording starts on open, with a timer and a live level; Stop leads to "Voice note · 0:42", Play and
   Save.
   * The upload shows its progress. A failed or offline save keeps the recording (below).
