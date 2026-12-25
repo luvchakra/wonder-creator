@@ -326,6 +326,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Platform admin apart from Settings | Done | 25 Dec 2026. `/admin` for administrators only, `/settings` for the creator's own; old links redirect |
 | A lasting test site | Done | 25 Dec 2026 (CREATOR-01). https://wonder-creator-test.vercel.app with its own database of made-up people, free offline AI and no email; updated by `npm run test-site` (`docs/test-site.md`). Changes still go straight to live until Kunal starts testing first |
 | Grievance Officer set in the admin pages | Done | 25 Dec 2026 (CREATOR-34), migration 119. Platform admin › Legal details. The privacy notice and Contact page name nobody until the owner enters one; creators aren't asked to agree again |
+| Email library update (nodemailer 10.6.11) | Done | 25 Dec 2026. Closes three moderate address-parsing advisories (fixed from 10.1.4). Every kind of email, and a 6 MB book to a Kindle in each format, went to a local mail server from the old and new versions: identical |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)
 Done: `robots.txt` (AI crawlers refused), noindex/noai on signed-in pages and `/api/*`, source maps explicitly off,
