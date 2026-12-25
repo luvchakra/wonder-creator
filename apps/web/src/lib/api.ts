@@ -12,7 +12,7 @@ import { forgetNotifications } from "./notifications";
 import { routePattern } from "./app-errors/describe";
 import { noteUserCall } from "./abuse-watch";
 import { clientIp } from "./request-ip";
-import type { Flag } from "./flags";
+import { apiFeature, type Flag } from "./flags";
 import { createClient } from "./supabase/server";
 import { serviceClient, serviceConfigured } from "./supabase/service";
 import { platformProvider } from "./platform-ai";
@@ -86,7 +86,7 @@ export interface ApiOptions {
   public?: boolean;
   /** After a successful response, refresh semantic-search embeddings for the caller's changed content. */
   reindex?: boolean;
-  /** A rollout flag (Phase 05 §19): while it's off, the route answers as if it didn't exist. */
+  /** A feature flag: while it's off, the route answers as if it didn't exist. Some are found by address (`apiFeature`). */
   feature?: Flag;
   /** Allow a session that still owes two-step verification (only for recording the sign-in itself). */
   allowPendingMfa?: boolean;
@@ -121,7 +121,8 @@ export function withApi<P = Record<string, string>>(
     const requestId = req.headers.get("x-request-id")?.slice(0, 64) || randomUUID();
     const started = Date.now();
     try {
-      if (opts.feature) requireFeature(flagOn(opts.feature));
+      const feature = opts.feature ?? apiFeature(req.nextUrl.pathname, req.method);
+      if (feature) requireFeature(await flagOn(feature));
       // Cross-site request protection for cookie-authenticated mutations: a foreign Origin, or a browser saying the
       // request came from another site (Fetch Metadata), is refused. Server-to-server callers (webhooks) send neither.
       if (req.method !== "GET" && req.method !== "HEAD") {

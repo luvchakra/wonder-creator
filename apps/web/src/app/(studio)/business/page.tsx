@@ -1,5 +1,7 @@
 import { paymentsConfigFromEnv, paymentsReadiness } from "@wonder/creator-payments";
 import { listBusinessRecords } from "@wonder/creator-studio";
+import { notFound } from "next/navigation";
+import { flagOn } from "@/lib/features";
 import { requireSession } from "@/lib/session";
 import { Ledger } from "./ledger";
 
@@ -7,6 +9,7 @@ export const metadata = { title: "Business" };
 
 /** CreatorBusiness (P1-19): what the creator's work has earned and cost. Licence fees paid online settle here automatically while a payment service is connected; everything else is recorded by the creator. */
 export default async function BusinessPage() {
+  if (!(await flagOn("brand_work_enabled"))) notFound();
   const { db } = await requireSession();
   const records = await listBusinessRecords(db);
   const titles = new Map<string, string>();

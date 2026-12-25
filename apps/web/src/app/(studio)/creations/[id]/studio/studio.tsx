@@ -153,6 +153,8 @@ export function Studio({
   const [respKey, setRespKey] = useState(0);
   const communityOn = useFeature("community_to_studio_enabled");
   const askOn = useFeature("ask_community_enabled");
+  const destinationsOn = useFeature("destinations_enabled");
+  const licensingOn = useFeature("licensing_enabled");
   const [responses] = useCommunityResponses(communityOn ? (set?.sessionId ?? null) : null, respKey);
   const change = useCallback(
     async (row: WorkingSource, body: { state?: WorkingSource["state"] } | "remove") => {
@@ -1585,8 +1587,8 @@ export function Studio({
               { label: "View version history", hint: `v${base?.number ?? 1} is current`, act: () => router.push(`/creations/${artifact.id}?tab=versions`) },
               { label: "Transform / Derive", hint: "Make a carousel, video, etc.", act: () => setSheet("format") },
               { label: "Share (private link)", hint: "Only people with the link", act: () => router.push(`/creations/${artifact.id}/share`) },
-              { label: "Publish", hint: "To profile, social, webhook", act: () => router.push(`/creations/${artifact.id}/publish`) },
-              { label: "Rights & license", hint: "Set commercial rights", act: () => router.push(`/creations/${artifact.id}?tab=rights`) },
+              { label: "Publish", hint: destinationsOn ? "To profile, social, webhook" : "A page of its own, or on your Creator Page", act: () => router.push(`/creations/${artifact.id}/publish`) },
+              { label: licensingOn ? "Rights & license" : "Rights", hint: licensingOn ? "Set commercial rights" : "Who owns it, and how it is credited", act: () => router.push(`/creations/${artifact.id}?tab=rights`) },
             ]).map((row) => (
               <li key={row.label}>
                 <button type="button" onClick={row.act} className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left hover:bg-black/[0.02]">

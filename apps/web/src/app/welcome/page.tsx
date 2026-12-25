@@ -18,11 +18,9 @@ import {
   StudioScene,
 } from "@/components/landing/scenes";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
+import { flags } from "@/lib/features";
 import { FREE_AFTER, FREE_TITLE, freePeriodOn } from "@/lib/free-period";
 import { googleSourcesOffered } from "@/lib/sources";
-
-/** Rebuilt at most hourly, so the free-period notice goes when the period ends rather than at the next deployment. */
-export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: { absolute: "Wonder Creator — Everything begins with a little wonder" },
@@ -58,7 +56,15 @@ const eyebrow = "text-[12px] font-semibold uppercase tracking-[0.18em] text-acce
 const h2 = "font-display text-[34px] leading-[1.05] tracking-[-0.01em] text-ink [text-wrap:balance] sm:text-[48px] lg:text-[56px]";
 const lede = "mt-3 max-w-[34rem] text-[16px] leading-relaxed text-ink-muted sm:text-[18px]";
 
-export default function WelcomePage() {
+/** Rebuilt in the background at most every five minutes, so it follows Platform admin › Feature flags and the end of the free period. */
+export const revalidate = 300;
+
+export default async function WelcomePage() {
+  // Only what a creator will find inside (docs/feature-flags.md).
+  const on = await flags();
+  const world = WORLD.filter((w) => (w.key !== "dejavu" || on.dejavu_enabled) && (w.key !== "sources" || on.personal_sources_enabled));
+  // Every row is full: with three cards they share one, with four the last is wide.
+  const span = (i: number) => (world.length === 3 ? "lg:col-span-1" : world.length === 4 && i === 3 ? "lg:col-span-2" : world[i]!.span);
   return (
     <div className="relative min-h-dvh overflow-x-clip bg-cream text-ink">
       <KitArt art={KIT.texture.texturePaper} priority className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[140vh] w-full object-cover opacity-[0.35]" />
@@ -86,11 +92,11 @@ export default function WelcomePage() {
             </div>
             {freePeriodOn() ? (
               <p className="mt-5 max-w-[30rem] text-[15px] leading-relaxed text-ink-muted">
-                <strong className="font-semibold text-ink">{FREE_TITLE}.</strong> {FREE_AFTER} Until then, enjoy it and tell us what you think.
+                <strong className="font-semibold text-ink">{FREE_TITLE}.</strong> {FREE_AFTER} Until then, enjoy it{on.feedback_enabled ? " and tell us what you think" : ""}.
               </p>
             ) : null}
           </div>
-          <HeroScene />
+          <HeroScene dejavu={on.dejavu_enabled} />
         </section>
 
         {/* 2 · Your world */}
@@ -105,8 +111,8 @@ export default function WelcomePage() {
               <p className={lede}>Ordinary days hold more than they seem. Wonder Creator keeps the pieces, and helps you see them together.</p>
             </div>
             <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {WORLD.map(({ key, title, line, Scene, span }) => (
-                <li key={key} className={cn("flex flex-col gap-3 rounded-[1.8rem] border border-white/80 bg-white/55 p-3 shadow-[0_24px_50px_-36px_rgb(76_60_120/0.45)] backdrop-blur-sm", span)}>
+              {world.map(({ key, title, line, Scene }, i) => (
+                <li key={key} className={cn("flex flex-col gap-3 rounded-[1.8rem] border border-white/80 bg-white/55 p-3 shadow-[0_24px_50px_-36px_rgb(76_60_120/0.45)] backdrop-blur-sm", span(i))}>
                   <div className="h-48 sm:h-52">
                     <Scene />
                   </div>

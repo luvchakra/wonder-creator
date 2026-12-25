@@ -12,7 +12,7 @@ const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { d
 
 /** Every recurring thread, most recently used first (docs/moments-dejavu.md). One list, no dashboard. */
 export default async function DejaVusPage() {
-  if (!flagOn("dejavu_enabled")) notFound();
+  if (!(await flagOn("dejavu_enabled"))) notFound();
   const { db } = await requireSession();
   const all = await listDejaVus(db);
   return (

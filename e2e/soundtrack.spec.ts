@@ -130,7 +130,7 @@ test.describe("CreativeRadio", () => {
     }
     // Home is a menu with no primary button (owner, 12 Dec 2026): carry the music to Creative Rooms, whose empty state
     // has one (New Creative Room), through Home's own row.
-    await page.getByRole("navigation", { name: "Books, Rooms, Videos, Trending and Pulse" }).getByRole("link", { name: /Creative Rooms/ }).click();
+    await page.getByRole("navigation", { name: "More places" }).getByRole("link", { name: /Creative Rooms/ }).click();
     await expect(page).toHaveURL(/\/rooms$/);
     // The page's primary action (in its header and in the empty state).
     const ctas = page.getByRole("main").getByRole("button", { name: "New Creative Room" });

@@ -31,7 +31,7 @@ function Wave({ bars = 18, className }: { bars?: number; className?: string }) {
 /* --------------------------------------------------------------------------------------------- Hero composition */
 
 /** A note, a photograph, a voice memo and a memory drifting toward one finished Creation. */
-export function HeroScene() {
+export function HeroScene({ dejavu }: { dejavu: boolean }) {
   return (
     <div aria-hidden className="relative mx-auto aspect-[10/11] w-full max-w-[34rem] select-none sm:aspect-[1/1]">
       <KitArt art={KIT.wash.washLavender} priority className="absolute -left-[8%] top-[4%] w-[70%] opacity-70" />
@@ -77,9 +77,9 @@ export function HeroScene() {
       <Drift tilt={2} delay={-6} className="right-[-2%] top-[40%] w-[38%]">
         <div className={cn(card, "px-2.5 py-2")}>
           <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#b4533f]">
-            <Sparkles className="size-3" /> DejaVu
+            <Sparkles className="size-3" /> {dejavu ? "DejaVu" : "CreativeMind"}
           </p>
-          <p className="mt-0.5 text-[11px] leading-snug text-ink">Harbours · a thread through 6 Moments</p>
+          <p className="mt-0.5 text-[11px] leading-snug text-ink">{dejavu ? "Harbours · a thread through 6 Moments" : "Harbours · 6 pieces that belong together"}</p>
         </div>
       </Drift>
 

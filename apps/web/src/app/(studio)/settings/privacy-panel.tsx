@@ -4,7 +4,8 @@ import { Button, Field, Switch, Textarea } from "@wonder/ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
-import { PEOPLE_MAIL_HINT, PEOPLE_MAIL_KINDS, PEOPLE_MAIL_LABEL, type PeopleMailKind } from "@/lib/people-mail-options";
+import { useFeature } from "@/components/features";
+import { PEOPLE_MAIL_KINDS, peopleMailWords, type PeopleMailKind } from "@/lib/people-mail-options";
 
 type Optional = "product_analytics" | "product_emails";
 type Request = { id: string; kind: PrivacyRequestKind; status: keyof typeof REQUEST_STATUS_LABEL; response: string | null; due_at: string; created_at: string; closed_at: string | null };
@@ -16,6 +17,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 
  * answer within 30 days — each one tracked here with its status and due date.
  */
 export function PrivacyPanel() {
+  const licensing = useFeature("licensing_enabled");
   const [choices, setChoices] = useState<Record<Optional, boolean> | null>(null);
   const [mail, setMail] = useState<{ preferences: Record<PeopleMailKind, boolean>; connected: boolean } | null>(null);
   const [requests, setRequests] = useState<Request[] | null>(null);
@@ -58,6 +60,7 @@ export function PrivacyPanel() {
     }
   }
 
+  const words = (k: PeopleMailKind) => peopleMailWords(k, licensing);
   return (
     <section aria-labelledby="data-rights" className="space-y-3">
       <h3 id="data-rights" className="text-sm font-medium text-ink">
@@ -67,13 +70,13 @@ export function PrivacyPanel() {
         {PEOPLE_MAIL_KINDS.map((k) => (
           <li key={k} className="flex min-h-11 items-center justify-between gap-3 px-3 py-2">
             <span className="min-w-0 text-sm">
-              <span className="block text-ink">{PEOPLE_MAIL_LABEL[k]}</span>
+              <span className="block text-ink">{words(k).label}</span>
               <span className="text-[13px] text-ink-muted">
-                {PEOPLE_MAIL_HINT[k]}
+                {words(k).hint}
                 {mail && !mail.connected ? " Email isn't connected yet, so nothing is sent." : null}
               </span>
             </span>
-            {mail ? <Switch checked={mail.preferences[k]} onCheckedChange={(v) => void chooseMail(k, v)} label={PEOPLE_MAIL_LABEL[k]} /> : null}
+            {mail ? <Switch checked={mail.preferences[k]} onCheckedChange={(v) => void chooseMail(k, v)} label={words(k).label} /> : null}
           </li>
         ))}
         {(["product_analytics", "product_emails"] as const).map((p) => (

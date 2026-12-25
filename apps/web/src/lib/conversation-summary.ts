@@ -24,7 +24,7 @@ export interface ConversationSummaryView {
 }
 
 export async function readSummary(db: Db, conversationId: string, replyCount: number): Promise<ConversationSummaryView | null> {
-  if (!flags().conversation_summaries_enabled) return null;
+  if (!(await flags()).conversation_summaries_enabled) return null;
   const { data } = await db.from("open_conversation_summaries").select("points, reply_count_at, generated_at").eq("conversation_id", conversationId).maybeSingle();
   if (!data) return null;
   const newer = Math.max(0, replyCount - data.reply_count_at);
@@ -34,8 +34,8 @@ export async function readSummary(db: Db, conversationId: string, replyCount: nu
 const inFlight = new Set<string>();
 
 /** Write a fresh summary after the response when the conversation is long enough and the stored one is behind. */
-export function refreshSummaryLater(conversationId: string, replyCount: number, current: ConversationSummaryView | null) {
-  if (!flags().conversation_summaries_enabled || !serviceConfigured() || replyCount < SUMMARY_MIN_REPLIES) return;
+export async function refreshSummaryLater(conversationId: string, replyCount: number, current: ConversationSummaryView | null): Promise<void> {
+  if (!(await flags()).conversation_summaries_enabled || !serviceConfigured() || replyCount < SUMMARY_MIN_REPLIES) return;
   if (current && !current.stale) return;
   if (inFlight.has(conversationId)) return;
   inFlight.add(conversationId);
