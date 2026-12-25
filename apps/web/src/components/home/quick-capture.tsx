@@ -321,7 +321,7 @@ export function QuickCapture() {
             }, 1200);
         }}
       >
-        <DialogContent full title={tab === "text" ? "Quick note" : "Voice note"}>
+        <DialogContent full expandable={tab === "text"} title={tab === "text" ? "Quick note" : "Voice note"}>
           {!open ? null : (
             <div className="flex min-h-0 flex-1 flex-col gap-3">
               {tab === "text" ? (
