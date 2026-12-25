@@ -19,14 +19,17 @@ export function AppNav({ me, admin }: { me: { name: string; handle: string | nul
   const pathname = usePathname();
   const [searchOpen, setSearchOpen] = useState(false);
   const strip = useContextStrip();
+  const [signOutFailed, setSignOutFailed] = useState(false);
 
   async function signOut() {
     // Books kept on this device for fast opening go with the session. Unsaved recordings stay, for this account only
     // (lib/kept-recordings.ts): this device has the one copy.
+    setSignOutFailed(false);
     await clearBookCache();
-    await fetch("/auth/sign-out", { method: "POST" });
-    router.replace("/sign-in");
-    router.refresh();
+    const res = await fetch("/auth/sign-out", { method: "POST" }).catch(() => null);
+    if (!res?.ok) return setSignOutFailed(true);
+    // A full load, not a route change: nothing this account had in memory is left for the next person on this device.
+    window.location.replace("/sign-in");
   }
 
   return (
@@ -55,7 +58,7 @@ export function AppNav({ me, admin }: { me: { name: string; handle: string | nul
                 </MenuTrigger>
                 {/* Your account (owner, 3 Oct 2026: match the rest of the app): who you are, then what's yours, then your work, then the
                     account itself. Destinations the Palette already offers (Home, Create, Materials, Huddles, Explore, Me) aren't repeated. */}
-                <MenuContent className="w-64">
+                <MenuContent className="w-64 scroll-pb-14">
                   <Link href={me.handle ? `/creators/${me.handle}` : "/me"} className="relative isolate flex items-center gap-2.5 overflow-hidden rounded-xl px-2.5 py-2 hover:bg-surface-muted focus-visible:outline-2">
                     <KitArt art={KIT.painted.leafSprigSage} sizes="4rem" className="pointer-events-none absolute -right-2 -top-3 -z-10 h-12 w-auto opacity-50" />
                     <Avatar name={me.name} src={me.avatarUrl} size={36} />
@@ -101,16 +104,23 @@ export function AppNav({ me, admin }: { me: { name: string; handle: string | nul
                   <MenuItem onSelect={() => router.push(pathname === "/feedback" ? "/feedback" : `/feedback?from=${encodeURIComponent(pathname)}`)}>
                     <MessageSquareHeart className="size-4 text-ink-subtle" aria-hidden /> Give feedback
                   </MenuItem>
-                  <MenuItem onSelect={signOut}>
-                    <LogOut className="size-4 text-ink-subtle" aria-hidden /> Sign out
-                  </MenuItem>
+                  {/* Always in view: on a short screen the rest of the menu scrolls behind it. */}
+                  <div className="sticky -bottom-1.5 -mb-1.5 border-t border-border-soft bg-surface pb-1.5">
+                    <MenuItem onSelect={signOut}>
+                      <LogOut className="size-4 text-ink-subtle" aria-hidden /> Sign out
+                    </MenuItem>
+                  </div>
                 </MenuContent>
               </Menu>
             </span>
           </div>
         </div>
+        {signOutFailed ? (
+          <p role="alert" className="border-t border-border-soft bg-surface px-4 py-2 text-center text-[13px] text-danger">
+            You&rsquo;re still signed in. Check your connection and try signing out again.
+          </p>
+        ) : null}
       </header>
-
     </>
   );
 }

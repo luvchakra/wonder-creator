@@ -41,6 +41,12 @@ test.describe("Account security", () => {
     expect((await page.request.get("/api/v1/creators/me")).status()).toBe(401);
     await page.goto("/");
     await expect(page).toHaveURL(/\/sign-in\/verify$/);
+    // The way out at this step really signs out: the next visit starts from the password again, not from the code.
+    await page.getByRole("button", { name: "Use a different account" }).click();
+    await expect(page).toHaveURL(/\/sign-in$/);
+    await page.goto("/settings");
+    await expect(page).toHaveURL(/\/sign-in$/);
+    await signInViaUi(page, creator, /\/sign-in\/verify$/);
     await page.getByLabel("Code").fill("000000");
     await page.getByRole("button", { name: "Verify" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "isn't right" })).toBeVisible();
