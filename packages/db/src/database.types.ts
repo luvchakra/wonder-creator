@@ -4606,6 +4606,11 @@ isOneToOne: false
 "account_allow_password_change":
 { Args: { "p_user": string }; Returns: undefined
                            },
+"account_files":
+{ Args: { "p_creator": string,"p_limit"?: number }; Returns: {
+              "bucket": string,"path": string
+            }[]
+                           },
 "account_hand_over_spaces":
 { Args: { "p_choices": Json,"p_creator": string }; Returns: number
                            },

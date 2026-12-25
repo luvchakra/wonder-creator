@@ -1,7 +1,7 @@
 import type { Db } from "@wonder/db";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { canShrink, removeAllSmallPictures, removeSmallPictures, shrink, smallPictureUrl, type StoredPicture } from "./small-pictures";
+import { canShrink, removeSmallPictures, shrink, smallPictureUrl, type StoredPicture } from "./small-pictures";
 
 const photo = (width: number, height: number, orientation?: number) => {
   const img = sharp({ create: { width, height, channels: 3, background: "#c98", noise: { type: "gaussian", mean: 128, sigma: 20 } } }).jpeg({ quality: 90 });
@@ -62,12 +62,10 @@ describe("smallPictureUrl", () => {
 });
 
 describe("deleting", () => {
-  it("takes the small versions of the files named, or all of a creator's", async () => {
+  it("takes the small versions of the files named", async () => {
     const files = new Map(["_small/me/a-240.webp", "_small/me/a-640.webp", "_small/me/b-240.webp", "_small/you/c-240.webp"].map((k) => [k, new Uint8Array()] as const));
     const { service } = storage(files);
     await removeSmallPictures(service, "me", ["a"]);
     expect([...files.keys()]).toEqual(["_small/me/b-240.webp", "_small/you/c-240.webp"]);
-    await removeAllSmallPictures(service, "me");
-    expect([...files.keys()]).toEqual(["_small/you/c-240.webp"]);
   });
 });

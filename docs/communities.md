@@ -51,7 +51,8 @@ conversations, asks and people (`/pulse`, the `creator-community` package) is ca
 * **Profile picture** (owner, 2 Oct 2026). Every community has a face: the picture its owner or a moderator chose
   (migration 080, `community_set_avatar`; it must be the setter's own clean image, made a 512px square WebP with
   metadata stripped), or a painted monogram. It shows on the community page (hosts change it from the camera on the
-  picture), in community lists and beside "In ‹community›" on topics, and can be chosen when starting a community.
+  picture), in community lists and beside "In ‹community›" on topics, and can be chosen when starting a community. It
+  belongs to the Community: when the owner or moderator who chose it deletes their account, it passes to the owner.
 * **No popularity.** Lists are ordered by latest activity. No likes, follower counts, trending or ranking.
 
 ## Where it lives

@@ -319,6 +319,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Deleting something a published page shows | Done | 24 Dec 2026, migration 111. The creator chooses: keep it on the page, or take it off the page too. Since 25 Dec 2026, taking it off also clears it from the Carousel's own slides, so updating the page can't bring it back |
 | Old links after a handle change | Done | 25 Dec 2026, migration 112. Links under an earlier handle open the current one, on public pages and in the app. Nobody else can take a handle someone gave up while that account exists; its owner can take it back. The ten latest are kept. `docs/creator-publish.md` › When a handle changes |
 | Privacy notice and terms for launch | Done | 25 Dec 2026. Privacy notice and Terms rewritten; they say WonderApps, based in India. Registered name, Grievance Officer and a lawyer's review stay open under C-2 |
+| Every file goes with a deleted account | Done | 25 Dec 2026 (CREATOR-38), migration 117. Past 1,000 files, some used to stay in storage. A Community that stays keeps its picture. `docs/security.md` › Deleting an account. Tests: `tests/db/account-files.test.ts`, `e2e/account-deletion.spec.ts` |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)
 Done: `robots.txt` (AI crawlers refused), noindex/noai on signed-in pages and `/api/*`, source maps explicitly off,
