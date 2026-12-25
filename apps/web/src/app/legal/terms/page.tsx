@@ -169,7 +169,7 @@ export default function TermsPage() {
       title: "Suspension and ending",
       body: (
         <ul>
-          <li>You can stop at any time and delete your account in Settings. Export your data first if you want a copy.</li>
+          <li>You can stop at any time and delete your account in Settings. Export your data first if you want a copy. If other people are in a Creative Room or Community you own, you choose who takes it over, or that it&rsquo;s deleted for everyone.</li>
           <li>We may remove content, or suspend or close an account, if it breaks these terms or the law, or puts people or the service at risk. We&rsquo;ll tell you why, and you can ask us to look again, unless the law prevents it.</li>
           <li>If we end Wonder Creator, we&rsquo;ll give reasonable notice and a chance to export your work.</li>
           <li>Terms that by their nature should continue, such as those on licences already given, liability and disputes, do.</li>

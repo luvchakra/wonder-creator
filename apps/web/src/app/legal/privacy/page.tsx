@@ -51,7 +51,7 @@ export default function PrivacyNoticePage() {
                   <tr><td>Usage measures (counts and timings, never content)</td><td>Improving the product — only if you turn it on</td><td>Consent (GDPR 6(1)(a); DPDP §6)</td></tr>
                   <tr><td>Product emails</td><td>News about features — only if you turn it on</td><td>Consent</td></tr>
                   <tr><td>A message you send us from the Contact page: your name, email address, what it&rsquo;s about, your words, and the page and browser you sent it from</td><td>Answering you</td><td>Legitimate interests (GDPR 6(1)(f)); DPDP §7(i)</td></tr>
-                  <tr><td>Feedback you send from inside the app, and reports you make about content or people</td><td>Improving the product; keeping people safe</td><td>Legitimate interests; DPDP §7(i)</td></tr>
+                  <tr><td>Feedback you send from inside the app, and reports you make about content or people, which our administrators read together with the item reported</td><td>Improving the product; keeping people safe</td><td>Legitimate interests; DPDP §7(i)</td></tr>
                   <tr><td>What a source you connect lets us read (see &ldquo;Connected accounts and Google data&rdquo;)</td><td>Suggesting what you could bring in</td><td>Consent</td></tr>
                   <tr><td>Books you add, your place in them, and your Kindle address if you give one</td><td>Your private shelf, reader and sending to Kindle</td><td>Contract</td></tr>
                   <tr><td>A job application you send from our Careers pages</td><td>Passed to WonderJobs, which runs hiring for us; this app keeps no copy</td><td>Steps you ask for before a contract; consent</td></tr>
@@ -126,7 +126,8 @@ export default function PrivacyNoticePage() {
       body: (
         <>
             <ul>
-              <li>Your account and work: until you delete them or your account. Deleting your account erases it immediately; backups roll off within 30 days.</li>
+              <li>Your account and work: until you delete them or your account. Deleting your account erases them; backups roll off within 30 days. Spaces you share with others are handed to someone you choose, or deleted, as you decide.</li>
+              <li>Something you delete that a page you published still shows: you choose whether it comes off the page too. If you keep it there, it stays until you update the page or take it down.</li>
               <li>Expired share links, deleted replies, finished background jobs: purged 30 days after they stop being needed. Capture receipts: 90 days. AI proposals you didn&rsquo;t act on: 90 days.</li>
               <li>Payment and accounting records: as long as tax and company law require (typically 8 years in India, up to 10 in the EU), then deleted.</li>
               <li>Security and audit records: kept as evidence of what happened and can&rsquo;t be edited; once your account is deleted they no longer link to your name, email or profile.</li>
@@ -143,7 +144,7 @@ export default function PrivacyNoticePage() {
       body: (
         <>
             <ul>
-              <li><strong>Access and portability</strong> — download everything we hold about you in one file: Settings › Privacy &amp; Security › Export my data.</li>
+              <li><strong>Access and portability</strong> — download your data in one file: Settings › Privacy &amp; Security › Export my data. It lists your files but doesn&rsquo;t contain them, and a very large account may not fit in full; ask us for anything that&rsquo;s missing.</li>
               <li><strong>Correction</strong> — edit your profile directly, or ask us to correct anything else.</li>
               <li><strong>Erasure</strong> — delete individual work at any time, or your whole account from Settings.</li>
               <li><strong>Withdraw consent</strong> — turn usage measures or emails off in Settings, as easily as you turned them on. Withdrawal doesn&rsquo;t affect what happened before it.</li>
@@ -182,7 +183,7 @@ export default function PrivacyNoticePage() {
       body: (
         <>
             <p>
-              We use only the cookies needed to keep you signed in securely. There are no advertising or cross-site tracking cookies, so there&rsquo;s no cookie banner. We also keep a few things in your browser, such as unsent drafts, your
+              We use only the cookies needed to keep you signed in securely. There are no advertising or cross-site tracking cookies, so there&rsquo;s no cookie banner. We also keep a few things in your browser, such as unsent notes, a recording that hasn&rsquo;t saved yet, your
               reading settings and where you put the player. Clearing your browser&rsquo;s data removes them.
             </p>
         </>
@@ -215,7 +216,7 @@ export default function PrivacyNoticePage() {
     <LegalDocument
       title="Privacy notice"
       intro="Wonder Creator is a place to make things. What you make, and what you bring in to make it, belongs to you. This notice explains what personal data we process, why, for how long, who receives it, and the rights you have under the EU/UK General Data Protection Regulation (GDPR) and India’s Digital Personal Data Protection Act, 2023 (DPDP)."
-      changed="This version says who runs Wonder Creator, and adds connected Google accounts, books and Kindle, job applications, and what is kept in your browser."
+      changed="This version says who runs Wonder Creator, and adds what happens to shared spaces and published pages when you delete, connected Google accounts, books and Kindle, job applications, and what is kept in your browser."
       sections={sections}
     />
   );

@@ -15,6 +15,7 @@ reviewed by counsel before launch, and the controller details below must be comp
   counsel should confirm: the law and courts of India; liability capped at the greater of 12 months' payments and ₹10,000;
   the indemnity; and the time limits for complaints under India's IT Rules as amended in 2026 (the terms say only "within
   the time the law sets").
+- The terms promise that someone whose post is removed is told why: the app doesn't do it, so the administrator writes to them.
 - Confirm that the plan bought from each AI provider bars training on what is sent: the notice and terms promise it.
 - Before Gmail or Calendar opens to the public: Google's verification, which reads the notice's Google section.
 

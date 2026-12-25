@@ -3,7 +3,7 @@
  * docs/compliance/privacy.md. Bump NOTICE_VERSION whenever the Terms or Privacy notice change materially: every
  * creator is then asked again before continuing.
  */
-export const NOTICE_VERSION = "2026-12-24";
+export const NOTICE_VERSION = "2026-12-25";
 
 export const CONSENT_PURPOSES = ["terms", "privacy_notice", "age_confirmation", "product_analytics", "product_emails"] as const;
 export type ConsentPurpose = (typeof CONSENT_PURPOSES)[number];
