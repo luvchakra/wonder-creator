@@ -26,7 +26,8 @@ export function siteEnv({ publishable, secret, adminEmail, cronSecret }) {
 const SECRETS = new Set(["SUPABASE_SECRET_KEY", "CRON_SECRET"]);
 
 export async function configure(adminEmail) {
-  await vercel(`/v9/projects/${PROJECT}`, { method: "PATCH", body: { nodeVersion: "22.x" } });
+  // Mumbai, beside the database: an upload doesn't take the region from vercel.json.
+  await vercel(`/v9/projects/${PROJECT}`, { method: "PATCH", body: { nodeVersion: "22.x", serverlessFunctionRegion: "bom1" } });
   const env = siteEnv({ ...(await keys()), adminEmail, cronSecret: randomBytes(32).toString("hex") });
   await vercel(`/v10/projects/${PROJECT}/env?upsert=true`, {
     method: "POST",
