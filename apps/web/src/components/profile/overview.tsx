@@ -29,7 +29,7 @@ export function OverviewTab({ base, isMe, about, brand, collab, series, glimpses
       {hasAbout || isMe ? (
         <section aria-label="About" className={cn(surface, "relative min-h-[92px] overflow-hidden px-3 py-2.5")}>
           <KitArt art={KIT.painted.leafSprigSage} sizes="5rem" className="pointer-events-none absolute -bottom-4 right-1 h-[4.5rem] w-auto opacity-75" />
-          <SectionHead icon={<UserRound aria-hidden />} title="About" href={isMe ? "/settings" : undefined} linkLabel="Edit" />
+          <SectionHead icon={<UserRound aria-hidden />} title="About" />
           <div className="relative pl-[38px] pr-16">
             {about.lines.map((l) => (
               <p key={l} className="text-[13px] leading-snug text-ink-muted">

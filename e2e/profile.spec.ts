@@ -45,9 +45,9 @@ test.describe("creator identity & profile", () => {
     await expect(page.getByText("Colour grading", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Edit profile" })).toHaveAttribute("href", "/settings");
 
-    // The old handle no longer resolves.
+    // The old handle still leads here (#266; handle-change.spec.ts covers the public addresses).
     await page.goto(`/creators/${creator.handle}`);
-    await expect(page.getByRole("heading", { name: "We couldn't find that" })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/creators/${newHandle}$`));
   });
 
   test("another creator sees the public profile without edit controls", async ({ page, creator, openContext }) => {

@@ -14,14 +14,15 @@ engagement ranking or infinite scroll.
 
 ## Where it lives
 
-* **Explore** has four doors (`components/explore-nav.tsx`): Ideas (`/explore`), Materials (`/explore?type=material`),
-  People (`/people`) and **Community** (`/pulse`). The Palette's Explore stays one destination.
-* **Community** (`/pulse`) has four views:
+* **Explore** has four doors (`components/explore-nav.tsx`): Ideas (`/explore`), People (`/people`), **Community**
+  (`/pulse`) and Huddles (`/huddles`). Materials is a chip once you search, not a door (25 Dec 2026). The Palette's Explore stays one destination.
+* **Community** (`/pulse`) has three views, and Communities beside them:
   * **For you**: a fixed mix of conversations, a Scrapbook thought, a live Huddle, help requests, a public Creation and
     people.
   * **Conversations**: live Huddles, then conversations.
   * **Help**: Ask, Critique and Looking for requests that are still open.
-  * **People**: people you know first, via `find_collaborators`, plus their Open to….
+  * **People** moved to Explore › People, where they show before you search (25 Dec 2026; `?filter=people` forwards
+    there): people you know first, via `find_collaborators`, plus their Open to….
   * Order is by time within each kind, never by popularity. Conversations and Help page with "Show more"; there is no
     infinite scroll.
 * **Home** (Phase 02 slots):

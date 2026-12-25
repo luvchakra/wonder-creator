@@ -4,6 +4,7 @@ import { Avatar, AvatarStack, EmptyState, KIT, KitArt, cn } from "@wonder/ui";
 import { AudioLines, ChevronRight, FileText, Globe, Link2, Lock } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BackLink } from "@/components/back-link";
 import { RelativeTime } from "@/components/client-time";
 import { CommunityArt, CommunityAvatar } from "@/components/community/community-art";
 import { CommunityAvatarButton } from "@/components/community/community-avatar-button";
@@ -57,9 +58,7 @@ export default async function CommunityPage({ params, searchParams }: { params: 
     <>
       <PaletteScope context={{ page: "community", ids: { projectId: id }, facts: { member: community.isMember, host: community.isHost }, strip: { label: `${community.title} · Community` } }} />
       <div className="mx-auto max-w-2xl space-y-4">
-        <Link href="/pulse?filter=communities" className="inline-flex min-h-11 items-center gap-1 text-[13.5px] text-ink-muted hover:text-ink">
-          <ChevronRight className="size-4 rotate-180" aria-hidden /> Communities
-        </Link>
+        <BackLink home="/pulse?filter=communities" homeLabel="Communities" className="-mb-2" />
 
         <header className="relative overflow-hidden rounded-3xl shadow-[var(--shadow-lift)]">
           <CommunityArt id={id} coverUrl={coverUrl} className="h-[200px] w-full sm:h-[240px]" />
@@ -70,9 +69,14 @@ export default async function CommunityPage({ params, searchParams }: { params: 
               {community.isHost ? <CommunityAvatarButton communityId={id} className="absolute -bottom-2 -right-2" /> : null}
             </span>
             <div className="min-w-0 space-y-1">
-              <p className="flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.14em] text-white/80">
-                <PrivacyIcon className="size-3.5" aria-hidden /> {PRIVACY_LABEL[community.privacy].label} community
-              </p>
+              {/* Who can find it, said once: for its owner this line is also how it's changed. */}
+              {community.isOwner ? (
+                <CommunityPrivacyButton id={id} privacy={community.privacy} />
+              ) : (
+                <p className="flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.14em] text-white/80">
+                  <PrivacyIcon className="size-3.5" aria-hidden /> {PRIVACY_LABEL[community.privacy].label} community
+                </p>
+              )}
               <h1 className="break-words font-display text-[28px] leading-[1.1] [text-wrap:balance] sm:text-[38px]">{community.title}</h1>
             </div>
           </div>
@@ -94,7 +98,6 @@ export default async function CommunityPage({ params, searchParams }: { params: 
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {community.isMember ? <StartTopicButton communityId={id} title={community.title} /> : <JoinCommunityButton id={id} joined={false} invited={community.invited} />}
-            {community.isOwner ? <CommunityPrivacyButton id={id} privacy={community.privacy} /> : null}
           </div>
           {!community.isMember ? <p className="text-[12.5px] text-ink-subtle">{community.invited ? "You're invited. Join to read along and post." : "Join to start topics and post."}</p> : null}
         </section>
@@ -120,7 +123,7 @@ export default async function CommunityPage({ params, searchParams }: { params: 
                         {t.closed ? " · Closed" : ""}
                       </span>
                     </span>
-                    <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />
+                    {community.isHost ? null : <ChevronRight className="size-4 shrink-0 text-ink-subtle" aria-hidden />}
                   </Link>
                   {community.isHost ? <RemoveTopicButton communityId={id} topicId={t.id} topicTitle={t.title} /> : null}
                 </li>
@@ -131,7 +134,6 @@ export default async function CommunityPage({ params, searchParams }: { params: 
               art={KIT.painted.lavenderSprig}
               title="No topics yet"
               body={community.isMember ? "Start the first one: a question, a thought, something to read together." : "Members start topics. Join to start the first one."}
-              action={community.isMember ? <StartTopicButton communityId={id} title={community.title} /> : undefined}
             />
           )
         ) : null}

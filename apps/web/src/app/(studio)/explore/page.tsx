@@ -1,7 +1,7 @@
 import { signedUrlsFor } from "@wonder/creator-library";
 import { artifactType } from "@wonder/creator-studio/types";
 import { BACKGROUNDS, EmptyState, Input, LiveBadge, PageTitle, buttonClasses, cn, KIT, chipBase } from "@wonder/ui";
-import { BookMarked, Layers, MessageCircle, Search, Sparkles, UserRound, UsersRound } from "lucide-react";
+import { BookMarked, ChevronRight, Layers, MessageCircle, Search, SlidersHorizontal, Sparkles, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { MaterialCard } from "@/components/cards";
 import { EMPTY_RESULTS, isSearchable, MATERIAL_KINDS, parseSearch, SEARCH_WHEN, topTags, unifiedSearch, type SearchTab, type SearchWhen } from "@/lib/search";
@@ -43,14 +43,27 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   };
   const chip = (active: boolean) =>
     cn(chipBase, "gap-1.5 border", active ? "border-accent bg-accent-soft text-accent-ink" : "border-border text-ink-muted hover:border-[#cfd0ff]");
+  const chipRow = "-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&>a]:shrink-0";
+  // Filters in force, named on the closed Filters row.
+  const active = [s.when !== "any" ? WHEN_LABEL[s.when] : null, s.kind ? KIND_LABEL[s.kind] : null, s.tag ? `#${s.tag}` : null].filter((x): x is string => !!x);
+  const narrowing = searchable || s.tab !== "all" || active.length > 0;
+  const tagNav = tags.length ? (
+    <nav aria-label="Tags" className={chipRow}>
+      {tags.map((t) => (
+        <Link key={t} href={href({ tag: s.tag === t ? null : t })} aria-current={s.tag === t ? "true" : undefined} className={chip(s.tag === t)}>
+          #{t}
+        </Link>
+      ))}
+    </nav>
+  ) : null;
   const askIds = res.materials.filter((m) => !m.related).slice(0, 12).map((m) => m.id);
 
   return (
     <>
       <PaletteScope context={{ page: "search", strip: searchable ? { count: [total, "result", "results"] } : undefined }} />
       <div>
-        <ExploreNav current={s.tab === "material" ? "materials" : "ideas"} />
-        <PageTitle art={KIT.painted.blossomSprig} title="Search" subtitle="Your material, creations, Creative Rooms, collections and conversations — and creators and Huddles you can see." />
+        <ExploreNav current="ideas" />
+        <PageTitle art={KIT.painted.blossomSprig} title="Search" className="mt-3" />
 
         <form action="/explore" role="search" className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
@@ -64,7 +77,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           {s.tag ? <input type="hidden" name="tag" value={s.tag} /> : null}
         </form>
 
-        <nav aria-label="Search in" className="-mx-1 mt-4 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+        {/* What to search in, and the filters, wait until there's a search to narrow. */}
+        {narrowing ? (
+        <nav aria-label="Search in" className="-mx-1 mt-2 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
           {(Object.keys(TAB_LABEL) as SearchTab[]).map((t) => (
             <Link
               key={t}
@@ -77,47 +92,47 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           ))}
         </nav>
 
-        {s.tab === "creators" ? (
-          <p className="mt-3 text-sm text-ink-muted">
-            Looking for someone to work with?{" "}
-            <Link href="/people" className="font-medium text-accent-ink hover:underline">
-              Find collaborators by discipline, skills and who you know
-            </Link>
-          </p>
         ) : null}
 
-        <div className="mt-3 space-y-2">
-          <nav aria-label="When" className="flex flex-wrap gap-2">
-            {(Object.keys(SEARCH_WHEN) as SearchWhen[]).map((w) => (
-              <Link key={w} href={href({ when: w === "any" ? null : w })} aria-current={w === s.when ? "true" : undefined} className={chip(w === s.when)}>
-                {WHEN_LABEL[w]}
-              </Link>
-            ))}
-          </nav>
-          {materialFilters ? (
-            <nav aria-label="Kind of material" className="flex flex-wrap gap-2">
-              {Object.keys(MATERIAL_KINDS).map((k) => (
-                <Link key={k} href={href({ kind: s.kind === k ? null : k })} aria-current={s.kind === k ? "true" : undefined} className={chip(s.kind === k)}>
-                  {KIND_LABEL[k]}
-                </Link>
-              ))}
-            </nav>
-          ) : null}
-          {materialFilters && tags.length ? (
-            <nav aria-label="Tags" className="flex flex-wrap gap-2">
-              {tags.map((t) => (
-                <Link key={t} href={href({ tag: s.tag === t ? null : t })} aria-current={s.tag === t ? "true" : undefined} className={chip(s.tag === t)}>
-                  #{t}
-                </Link>
-              ))}
-            </nav>
-          ) : null}
-          {s.kind || s.tag ? <p className="text-sm text-ink-subtle">Kind and tag filters narrow the search to your material and references.</p> : null}
-        </div>
+        {narrowing ? (
+          <details key={`${s.when}:${s.kind}:${s.tag}`} open={active.length > 0} className="group">
+            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-[13.5px] font-medium text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+              <SlidersHorizontal className="size-4" aria-hidden /> Filters
+              {active.length ? <span className="font-normal text-accent-ink">{active.join(" · ")}</span> : null}
+            </summary>
+            <div className="space-y-1">
+              <nav aria-label="When" className={chipRow}>
+                {(Object.keys(SEARCH_WHEN) as SearchWhen[]).map((w) => (
+                  <Link key={w} href={href({ when: w === "any" ? null : w })} aria-current={w === s.when ? "true" : undefined} className={chip(w === s.when)}>
+                    {WHEN_LABEL[w]}
+                  </Link>
+                ))}
+              </nav>
+              {materialFilters ? (
+                <nav aria-label="Kind of material" className={chipRow}>
+                  {Object.keys(MATERIAL_KINDS).map((k) => (
+                    <Link key={k} href={href({ kind: s.kind === k ? null : k })} aria-current={s.kind === k ? "true" : undefined} className={chip(s.kind === k)}>
+                      {KIND_LABEL[k]}
+                    </Link>
+                  ))}
+                </nav>
+              ) : null}
+              {materialFilters ? tagNav : null}
+              {s.kind || s.tag ? <p className="text-[13px] text-ink-subtle">Kind and tag filters narrow the search to your material and references.</p> : null}
+            </div>
+          </details>
+        ) : null}
 
-        <div className="mt-6">
+        <div className={narrowing ? "mt-3" : "mt-4"}>
           {!searchable ? (
-            <EmptyState image={BACKGROUNDS.studioDesk} title="Search your creative world" body="Type at least two letters, or pick a tag. Only what you're allowed to see ever shows up here." />
+            <div className="space-y-3">
+              {narrowing ? null : tagNav}
+              <EmptyState
+                image={BACKGROUNDS.studioDesk}
+                title="Search your creative world"
+                body={`Your material, Creations, Creative Rooms and conversations, and the creators and Huddles you can see. Type at least two letters${tags.length ? ", or pick a tag" : ""}.`}
+              />
+            </div>
           ) : total === 0 ? (
             <EmptyState
               image={BACKGROUNDS.studioDesk}
@@ -220,16 +235,16 @@ function GroupHeader({ id, title, more, children }: { id: string; title: string;
   return (
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
       <h2 id={id} className="text-sm font-semibold uppercase tracking-wide text-ink-subtle">
-        {title}
-      </h2>
-      <div className="flex flex-wrap items-center gap-2">
-        {children}
+        {/* A section's title is its link (interaction-minimalism.md › Fewer buttons). */}
         {more ? (
-          <Link href={more} className="inline-flex min-h-11 items-center text-sm text-accent-ink hover:underline">
-            See all
+          <Link href={more} className="inline-flex min-h-11 items-center gap-0.5 hover:text-ink">
+            {title} <ChevronRight className="size-4" aria-hidden />
           </Link>
-        ) : null}
-      </div>
+        ) : (
+          title
+        )}
+      </h2>
+      {children}
     </div>
   );
 }

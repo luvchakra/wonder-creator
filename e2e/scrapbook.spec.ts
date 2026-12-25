@@ -12,8 +12,11 @@ test.describe("Scrapbook", () => {
     await expect(a).toHaveURL(/\/scrapbook$/);
     await expect(a.getByText("Newest first. Nothing here is ranked or counted.")).toBeVisible();
     const composer = a.getByRole("form", { name: "Share to your Scrapbook" });
-    await composer.getByRole("button", { name: "Reflection" }).click();
+    // One line until you write in it; then what it is and who can see it, before Share.
+    await expect(composer.getByRole("button", { name: "Share" })).toBeHidden();
     await composer.getByLabel("What's on your mind?").fill(thought);
+    await expect(composer.getByLabel("Who can see it")).toBeVisible();
+    await composer.getByRole("button", { name: "Reflection" }).click();
     await composer.getByRole("button", { name: "Share" }).click();
     const posts = a.getByRole("list", { name: "Posts" });
     await expect(posts.getByRole("article").first()).toContainText(thought);

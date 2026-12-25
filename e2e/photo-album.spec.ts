@@ -59,7 +59,7 @@ test.describe("Photo album", () => {
     await b.goto(`/creators/${creator.handle}`);
     const preview = b.getByRole("region", { name: "Album" });
     await expect(preview.locator("img")).toHaveCount(3);
-    await preview.getByRole("link", { name: "See all" }).click();
+    await preview.getByRole("link", { name: /^Album/ }).click();
     await expect(b.getByRole("button", { name: "Add photos" })).toHaveCount(0);
     await b.getByRole("button", { name: /View “Nets drying on the seawall”/ }).click();
     await expect(b.getByRole("dialog").getByRole("button", { name: "Remove" })).toHaveCount(0);

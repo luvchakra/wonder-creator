@@ -12,7 +12,7 @@ test.describe("Community", () => {
     await page.goto("/explore");
     await page.getByRole("navigation", { name: "Explore" }).getByRole("link", { name: "Pulse" }).click();
     await expect(page).toHaveURL(/\/pulse$/);
-    await expect(page.getByRole("navigation", { name: "Pulse" }).getByRole("link")).toHaveText(["For you", "Communities", "Conversations", "Help", "People"]);
+    await expect(page.getByRole("navigation", { name: "Pulse" }).getByRole("link")).toHaveText(["For you", "Communities", "Conversations", "Help"]);
     await page.getByRole("button", { name: "Start a conversation" }).first().click();
     const sheet = page.getByRole("dialog", { name: "Start a conversation" });
     await sheet.getByRole("radio", { name: "Critique" }).click();
@@ -29,7 +29,8 @@ test.describe("Community", () => {
     await other.goto("/pulse?filter=help");
     const card = other.getByRole("list", { name: "Help" }).getByRole("listitem").filter({ hasText: title });
     await expect(card).toContainText("would like feedback");
-    await card.getByRole("link", { name: "Give feedback" }).click();
+    // The card is one link: it opens the conversation, where the reply box is.
+    await card.getByRole("link", { name: title }).click();
     await other.getByLabel("Your reply").fill("It reads as a caption — let the image do the work.");
     await other.getByRole("button", { name: "Reply" }).click();
     await expect(other.getByRole("region", { name: "Replies" })).toContainText("let the image do the work");

@@ -67,7 +67,7 @@ export default async function MessagesPage() {
       {rows.length ? (
         <MessagesList rows={rows} />
       ) : (
-        <EmptyState art={KIT.mark.birds} title="No conversations yet" body="Open someone's profile and choose Message. Crew chats appear here once you're in a Creative Room's crew." action={<Link href="/people" className={buttonClasses({ size: "md" })}>Find people</Link>} />
+        <EmptyState art={KIT.mark.birds} title="No conversations yet" body="Open someone's profile and choose Message. Crew chats appear here once you're in a Creative Room's crew." />
       )}
     </div>
   );

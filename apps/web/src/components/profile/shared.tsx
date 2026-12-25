@@ -6,17 +6,21 @@ import type { ReactNode } from "react";
 /** One flat Profile surface (compact-density §5): 10–12px padding, no card-inside-card. */
 export const surface = "rounded-2xl border border-border-soft bg-surface shadow-[var(--shadow-card)]";
 
-export function SectionHead({ icon, tone = "violet", title, href, linkLabel = "See all" }: { icon?: ReactNode; tone?: keyof typeof TILE; title: string; href?: string; linkLabel?: string }) {
+export function SectionHead({ icon, tone = "violet", title, href }: { icon?: ReactNode; tone?: keyof typeof TILE; title: string; href?: string }) {
   return (
     <div className="flex min-h-9 items-center gap-2.5">
       {icon ? <IconTile tone={tone}>{icon}</IconTile> : null}
-      <h2 className="flex-1 text-[15px] font-semibold text-ink">{title}</h2>
-      {href ? (
-        <Link href={href} className="relative inline-flex items-center gap-0.5 text-[12.5px] font-medium text-accent-ink before:absolute before:-inset-3 before:content-[''] hover:underline">
-          {linkLabel} <ChevronRight className="size-3.5" aria-hidden />
-        </Link>
-      ) : null}
+      <h2 className="flex-1 text-[15px] font-semibold text-ink">{href ? <TitleLink href={href}>{title}</TitleLink> : title}</h2>
     </div>
+  );
+}
+
+/** A section's title is its link (interaction-minimalism.md › Fewer buttons): no "See all" beside it. */
+export function TitleLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="relative inline-flex items-center gap-0.5 before:absolute before:-inset-x-2 before:-inset-y-3 before:content-[''] hover:underline">
+      {children} <ChevronRight className="size-4 text-ink-subtle" aria-hidden />
+    </Link>
   );
 }
 

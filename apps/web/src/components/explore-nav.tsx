@@ -3,14 +3,14 @@ import Link from "next/link";
 import { flagOn } from "@/lib/features";
 
 /**
- * Explore's doors (Phase 03 §2): Ideas · Materials · People · Pulse · Huddles (owner, 4 Oct 2026: fewer Palette options —
- * Huddles moved here from the global Palette). Pulse (the open space for conversations, asks
+ * Explore's doors (Phase 03 §2): Ideas · People · Pulse · Huddles (owner, 4 Oct 2026: fewer Palette options — Huddles
+ * moved here from the global Palette). Materials isn't a door of its own: it's a place in the Palette, and a chip once
+ * you search. Pulse (the open space for conversations, asks
  * and people; key "community" in code) lives here rather than as a new permanent destination; the Palette's Explore opens
  * this set. "Community" now names the Orkut-style communities (docs/communities.md).
  */
 const DOORS = [
   { key: "ideas", label: "Ideas", href: "/explore" },
-  { key: "materials", label: "Materials", href: "/explore?type=material" },
   { key: "people", label: "People", href: "/people" },
   { key: "community", label: "Pulse", href: "/pulse" },
   { key: "huddles", label: "Huddles", href: "/huddles" },

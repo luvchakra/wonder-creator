@@ -268,7 +268,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         keywords: ["scrapbook", "post", "thought", "reflection", "sketch", "fragment", "share", "replies", "attach"],
         steps: [
           "Open Scrapbook from your account menu, or choose My Scrapbook on Home, under the greeting.",
-          "Choose what you’re sharing — a thought, reflection, sketch or fragment — and write it under “What’s on your mind?”.",
+          "Tap the box under “What’s on your mind?” and write. The rest opens as you do: choose whether it’s a thought, reflection, sketch or fragment.",
           "Choose Who can see it: people who can see your profile, or only you. Choose Who can reply.",
           "Attach one of your own Materials or Creations if you like, then choose Share.",
         ],
@@ -684,7 +684,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         summary: "An open square to ask, offer a thought, and discover someone’s work — with no likes or ranking.",
         keywords: ["pulse", "conversation", "ask", "critique", "feedback", "help", "looking for", "share knowledge", "explore together", "people", "open to"],
         steps: [
-          "Open Explore, then Pulse. The views are For you, Communities, Conversations, Help and People.",
+          "Open Explore, then Pulse. The views are For you, Communities, Conversations and Help.",
           "Start a conversation and choose what it is: Discuss, Ask, Critique, Share knowledge, Looking for or Explore together. Choose who can see it: Signed-in creators, Public (anyone who can see your profile) or Limited (only the people you add).",
           "Offer a thought on someone else’s ask. Asks, critiques and “looking for” requests also appear under Help.",
           "To ask about a part of your own work, select the text in the Studio and choose More › Ask Pulse. Only that part is shared.",
@@ -718,7 +718,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         summary: "A small, temporary conversation. It ends when the last person leaves, and nothing is kept unless someone saves it.",
         keywords: ["huddle", "huddles", "live", "talk", "voice", "video", "chat", "join", "invite", "discoverable", "topic"],
         steps: [
-          "Open Explore, then Huddles. Live Huddles you can join are shown; you can also start your own.",
+          "Open Explore, then Huddles. Live Huddles you can join come first, then the ones you were in lately; you can also start your own.",
           "Choose Start a Huddle. Say what you’re talking about, whether it’s discoverable, and invite creators if you like.",
           "In the room you can chat in text, invite more people, leave, or — as host — end it for everyone.",
           "If someone is disruptive, the host can open More and choose Remove someone. They leave at once and can only come back if the host accepts them. If the host declines, they can’t ask that Huddle again.",
@@ -773,9 +773,10 @@ export const HELP_SECTIONS: HelpSection[] = [
         keywords: ["people", "find collaborators", "discover", "search people", "shortlist", "discipline", "skills", "availability", "location", "network"],
         steps: [
           "Open Explore, then People.",
-          "Under Who are you looking for?, search by disciplines or skills. Filter by availability, location or interest if you like.",
+          "Creators you can see are shown first, people you’ve worked with at the top. Choose a name to open their profile.",
+          "To search, open Filters: disciplines or skills, interest, location, availability, or only people you know.",
           "Each person shows why they’re here. Choose Shortlist to keep them in mind; your shortlist is private to you.",
-          "Ask CreativeMind for ideas about who might fit. Its suggestions are only suggestions.",
+          "Or say who you’re looking for in your own words and choose Suggest people. CreativeMind’s suggestions are only suggestions.",
         ],
         notes: ["Only people whose profiles you can already see appear. Nothing is ranked by popularity."],
         links: [{ label: "People", href: "/people" }],
