@@ -674,7 +674,7 @@ export const HELP_SECTIONS: HelpSection[] = [
   /* -------------------------------------------------------------------------------------------------------- Together */
   {
     id: "together",
-    updated: "2026-10-16",
+    updated: "2026-12-25",
     title: "Together",
     blurb: "Feedback, conversation and making things with other people.",
     topics: [
@@ -784,15 +784,16 @@ export const HELP_SECTIONS: HelpSection[] = [
         slug: "messages",
         title: "Messages and notifications",
         summary: "Write to someone directly, and see what’s waiting for you.",
-        keywords: ["messages", "message", "direct message", "dm", "inbox", "notifications", "bell", "write to", "draft with creativemind"],
+        keywords: ["messages", "message", "direct message", "dm", "inbox", "notifications", "bell", "write to", "draft with creativemind", "email notifications", "unsubscribe", "stop emails"],
         steps: [
           "Open Messages from the top bar to see your conversations.",
           "To start one, open someone’s profile and choose Message. It’s there when they’re open to collaborating, or when you already work together — a shared crew, a Creation you’ve made together, or someone you’re connected with.",
           "In a message, Draft with CreativeMind writes a draft for you to change or delete. Nothing is sent until you send it, and a message you send from a draft shows Drafted with CreativeMind.",
           "The bell in the top bar shows what’s waiting for you, such as a request to join your Huddle.",
+          "We also email you when someone writes to you and you haven’t read it, invites you, adds you to a Creation, or asks for or answers a licence. The email says who, never what they wrote. To stop these, use the link at the end of the email, or Settings › Privacy & Security › Your data & choices.",
         ],
         notes: ["You can’t message someone who has blocked you or whom you’ve blocked."],
-        links: [{ label: "Messages", href: "/messages" }],
+        links: [{ label: "Messages", href: "/messages" }, { label: "Email choices", href: "/settings?section=privacy" }],
       },
       {
         slug: "books",
@@ -986,7 +987,7 @@ export const HELP_SECTIONS: HelpSection[] = [
   /* ------------------------------------------------------------------------------------- Your data and your privacy */
   {
     id: "privacy",
-    updated: "2026-10-16",
+    updated: "2026-12-25",
     title: "Your data and privacy",
     blurb: "What you control, and where to find it.",
     topics: [
@@ -1027,7 +1028,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Open Settings › Privacy & Security and find Make a privacy request.",
           "Choose what you’d like: a copy of your data and how it’s used, correct or complete your data, erase specific data, move your data elsewhere, object to or restrict a use, withdraw a consent, nominate someone to act for you, or raise a grievance. Add details and send.",
           "The page shows the date by which the request will be answered, and keeps a list of your requests with their status and our answer.",
-          "Your optional choices — usage measures, and occasional emails about new features — are listed there too, and you can change them any time.",
+          "Your choices — emails about messages and invitations, usage measures, and occasional emails about new features — are listed there too, and you can change them any time.",
         ],
         notes: [
           "Usage measures are counts of what is used and how long things take — never your content.",

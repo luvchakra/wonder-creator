@@ -1906,6 +1906,44 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"email_notices": {
+                  Row: {
+                    "creator_id": string,"sent_at": string,"subject": string
+                  }
+                  Insert: {
+                    "creator_id": string,"sent_at"?: string,"subject": string
+                  }
+                  Update: {
+                    "creator_id"?: string,"sent_at"?: string,"subject"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_notices_creator_id_fkey"
+      columns: ["creator_id"]
+isOneToOne: false
+      referencedRelation: "creators"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"email_preferences": {
+                  Row: {
+                    "creator_id": string,"invitations": boolean,"messages": boolean,"updated_at": string
+                  }
+                  Insert: {
+                    "creator_id": string,"invitations"?: boolean,"messages"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "creator_id"?: string,"invitations"?: boolean,"messages"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_preferences_creator_id_fkey"
+      columns: ["creator_id"]
+isOneToOne: true
+      referencedRelation: "creators"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"event_consumptions": {
                   Row: {
                     "consumer": string,"event_id": string,"processed_at": string
@@ -4922,6 +4960,11 @@ isOneToOne: false
                            },
 "derivative_permission":
 { Args: { "p_artifact": string }; Returns: string
+                           },
+"email_notice_claim":
+{ Args: { "p_from": string,"p_kind": string,"p_subject": string,"p_to": string }; Returns: {
+              "email": string,"sender": string
+            }[]
                            },
 "find_collaborators":
 { Args: { "p_availability"?: (string)[],"p_interest"?: string,"p_limit"?: number,"p_location"?: string,"p_network_only"?: boolean,"p_project"?: string,"p_terms"?: (string)[] }; Returns: {

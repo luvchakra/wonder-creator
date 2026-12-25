@@ -58,6 +58,7 @@ reviewed by counsel before launch, and the controller details below must be comp
 | Privacy requests | Creators | Request kind, details, outcome | Rights handling | Legal obligation | — | 3 years after closure |
 | Contact messages | Anyone who writes from /contact | Name, email, topic, message, page, browser | Answering them | Legitimate interests / §7(i) | Supabase, the operator's mailbox (GoDaddy, when connected) | 12 months |
 | Feedback on the app (`app_feedback`) | Creators | What it's about, message, the page they came from (path only), its status | Improving the product, answering them | Legitimate interests / §7(i) | Supabase, the operator's mailbox (when connected) | Until the account is deleted |
+| Emails about messages, invitations and licence requests (`email_preferences`, `email_notices`) | Creators | Email address, the other person's name, which item it was about; never what was written | Telling people something is waiting for them; each kind can be turned off in Settings or from the email | Legitimate interests / §7(a) | Supabase, the operator's mailbox (when connected) | Switches: life of account. Notices: 30 days |
 
 ## Retention schedule (`app.run_retention`)
 
@@ -73,6 +74,7 @@ reviewed by counsel before launch, and the controller details below must be comp
 | Rate-limit counters | 1 day |
 | Privacy requests | 3 years after closure |
 | Contact messages (`contact_messages`) | 12 months after creation |
+| Which item an email was about (`email_notices`; `purgeEmailNotices` in the daily job) | 30 days after it was sent |
 | App errors (`app_errors`: the kind of failure, where, how often; no creator, no content) | 90 days after last seen |
 | Payment/ledger records | Statutory period (handled by the financial controls, not this job) |
 | Backups (hosted) | Rolling, per Supabase plan (≤30 days) |

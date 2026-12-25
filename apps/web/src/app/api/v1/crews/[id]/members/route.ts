@@ -1,11 +1,15 @@
 import { inviteToCrew, removeFromCrew, setCrewRole } from "@wonder/creator-projects";
 import { z } from "zod";
 import { readJson, requireUuid, withApi } from "@/lib/api";
+import { emailPeople } from "@/lib/people-mail";
 
 /** Invite a creator ({ creatorId, access, roleTitle, note }). Owner or admins; admins invite members only. */
 export const POST = withApi<{ id: string }>(
-  async ({ db, req }, { id }) => {
-    await inviteToCrew(db, requireUuid(id, "crew"), await readJson(req));
+  async ({ db, creatorId, req }, { id }) => {
+    const crew = requireUuid(id, "crew");
+    const body = await readJson(req);
+    await inviteToCrew(db, crew, body);
+    emailPeople({ to: [(body as { creatorId: string }).creatorId], from: creatorId, kind: "invitations", subject: `crew:${crew}`, did: "invited you to work together", open: "See the invitation", path: `/crews/${crew}` });
     return { ok: true };
   },
   { rateLimit: 30 },

@@ -1,6 +1,7 @@
 import { createConversation } from "@wonder/creator-community";
 import { z } from "zod";
 import { checkBudget, readJson, withApi } from "@/lib/api";
+import { emailConversationInvites } from "@/lib/people-mail";
 
 /**
  * POST /api/v1/open-conversations — start an Open Conversation (a sheet in Community). Limited conversations may name
@@ -16,7 +17,9 @@ export const POST = withApi(
       const { data } = await db.from("creators").select("id").in("handle", handles.map((h) => h.toLowerCase()));
       invite = [...new Set([...invite, ...(data ?? []).map((c) => c.id)])].filter((id) => id !== creatorId);
     }
-    return { conversation: await createConversation(db, creatorId, { ...body, invite }) };
+    const conversation = await createConversation(db, creatorId, { ...body, invite });
+    if (conversation.visibility === "limited") emailConversationInvites(creatorId, conversation.id, invite);
+    return { conversation };
   },
   { feature: "open_conversations_enabled", rateLimit: 6 },
 );

@@ -4,6 +4,7 @@ import { Button, Field, Switch, Textarea } from "@wonder/ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
+import { PEOPLE_MAIL_HINT, PEOPLE_MAIL_KINDS, PEOPLE_MAIL_LABEL, type PeopleMailKind } from "@/lib/people-mail-options";
 
 type Optional = "product_analytics" | "product_emails";
 type Request = { id: string; kind: PrivacyRequestKind; status: keyof typeof REQUEST_STATUS_LABEL; response: string | null; due_at: string; created_at: string; closed_at: string | null };
@@ -16,6 +17,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 
  */
 export function PrivacyPanel() {
   const [choices, setChoices] = useState<Record<Optional, boolean> | null>(null);
+  const [mail, setMail] = useState<{ preferences: Record<PeopleMailKind, boolean>; connected: boolean } | null>(null);
   const [requests, setRequests] = useState<Request[] | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -26,6 +28,7 @@ export function PrivacyPanel() {
       const on = (p: Optional) => r.consents.some((c) => c.purpose === p && c.granted);
       setChoices({ product_analytics: on("product_analytics"), product_emails: on("product_emails") });
     }).catch(() => live && setChoices({ product_analytics: false, product_emails: false }));
+    void api<NonNullable<typeof mail>>("/api/v1/email-preferences").then((r) => live && setMail(r)).catch((e) => live && setMsg(errorMessage(e)));
     void api<{ requests: Request[] }>("/api/v1/privacy/requests").then((r) => live && setRequests(r.requests)).catch(() => live && setRequests([]));
     return () => {
       live = false;
@@ -43,12 +46,36 @@ export function PrivacyPanel() {
     }
   }
 
+  async function chooseMail(k: PeopleMailKind, on: boolean) {
+    const show = (v: boolean) => setMail((m) => (m ? { ...m, preferences: { ...m.preferences, [k]: v } } : m));
+    show(on);
+    try {
+      await api("/api/v1/email-preferences", { method: "PATCH", json: { [k]: on } });
+      setMsg(on ? "Turned on." : "Turned off.");
+    } catch (e) {
+      show(!on);
+      setMsg(errorMessage(e));
+    }
+  }
+
   return (
     <section aria-labelledby="data-rights" className="space-y-3">
       <h3 id="data-rights" className="text-sm font-medium text-ink">
         Your data & choices
       </h3>
       <ul className="divide-y divide-border-soft rounded-xl border border-border-soft">
+        {PEOPLE_MAIL_KINDS.map((k) => (
+          <li key={k} className="flex min-h-11 items-center justify-between gap-3 px-3 py-2">
+            <span className="min-w-0 text-sm">
+              <span className="block text-ink">{PEOPLE_MAIL_LABEL[k]}</span>
+              <span className="text-[13px] text-ink-muted">
+                {PEOPLE_MAIL_HINT[k]}
+                {mail && !mail.connected ? " Email isn't connected yet, so nothing is sent." : null}
+              </span>
+            </span>
+            {mail ? <Switch checked={mail.preferences[k]} onCheckedChange={(v) => void chooseMail(k, v)} label={PEOPLE_MAIL_LABEL[k]} /> : null}
+          </li>
+        ))}
         {(["product_analytics", "product_emails"] as const).map((p) => (
           <li key={p} className="flex min-h-11 items-center justify-between gap-3 px-3 py-2">
             <span className="min-w-0 text-sm">

@@ -3,6 +3,7 @@ import { canAddToConversation, getConversation, huddleContext, topicCommunities 
 import { startHuddle } from "@wonder/creator-huddle";
 import { z } from "zod";
 import { readJson, requireUuid, withApi } from "@/lib/api";
+import { emailHuddleInvite } from "@/lib/people-mail";
 import { track } from "@/lib/telemetry";
 
 /**
@@ -25,6 +26,7 @@ export const POST = withApi<{ id: string }>(
     const people = closedCommunity ? d.replies.map((r) => r.creatorId) : d.invited.map((p) => p.id);
     const invite = limited ? [...new Set([d.conversation.creatorId, ...people])].filter((x) => x !== creatorId).slice(0, 20) : [];
     const huddleId = await startHuddle(db, { topic: ctx.topic, description: ctx.description || undefined, discoverability: limited ? "invite_only" : "public", invite });
+    emailHuddleInvite(creatorId, huddleId, invite);
     const { error } = await db.rpc("open_conversation_link", { p_conversation: cid, p_kind: "huddle", p_target: huddleId });
     if (error) throw new DomainError("internal", "The Huddle started, but we couldn't link it to the conversation.", { cause: error });
     track(db, "huddle_from_conversation", creatorId);

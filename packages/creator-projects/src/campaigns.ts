@@ -98,8 +98,8 @@ const rpc = async (db: Db, fn: string, args: Record<string, unknown>) => {
   return data;
 };
 
-/** Invite by @handle (or id) — only creators who opted into brand work (the database checks). */
-export async function inviteToCampaign(db: Db, campaignId: string, raw: unknown) {
+/** Invite by @handle (or id) — only creators who opted into brand work (the database checks). Answers with who was invited. */
+export async function inviteToCampaign(db: Db, campaignId: string, raw: unknown): Promise<string> {
   const i = z
     .object({ handle: z.string().trim().min(1).max(40).transform((h) => h.replace(/^@/, "")).optional(), creatorId: z.string().uuid().optional(), note: z.string().trim().max(1000).optional() })
     .refine((x) => x.handle || x.creatorId, "Say who to invite.")
@@ -111,6 +111,7 @@ export async function inviteToCampaign(db: Db, campaignId: string, raw: unknown)
     id = who.id;
   }
   await rpc(db, "campaign_invite", { p_campaign: campaignId, p_creator: id, p_note: i.note ?? null });
+  return id;
 }
 export const withdrawInvite = (db: Db, campaignId: string, creatorId: string) => rpc(db, "campaign_withdraw_invite", { p_campaign: campaignId, p_creator: creatorId });
 export const respondToCampaign = (db: Db, campaignId: string, accept: boolean, note?: string) => rpc(db, "campaign_respond", { p_campaign: campaignId, p_accept: accept, p_note: note ?? null });
