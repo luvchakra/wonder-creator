@@ -61,6 +61,7 @@ export async function myPrivacyRequests(db: Db) {
  * table with a `creator_id` column is either here or in EXPORT_EXCLUDED with a reason, so new tables can't be missed.
  */
 export const EXPORT_TABLES = [
+  "creator_past_handles",
   "creators", "creator_disciplines", "creator_skills", "creator_languages", "creator_interests", "creator_voice_profiles", "creator_boundaries",
   "creator_autonomy_policies", "creator_open_to", "creator_pages", "creator_visits", "creator_album_photos", "creator_books", "creator_kindle_settings", "brand_profiles", "collaboration_profiles", "collaborator_shortlist",
   "consent_records", "privacy_requests",
@@ -107,7 +108,6 @@ const OTHER_OWNER_COLUMNS: Array<[string, string]> = [
   // their writer only — RLS shows the receiver nothing withdrawn).
   ["creator_testimonials", "from_creator_id"],
   ["creator_testimonials", "to_creator_id"],
-  ["creator_past_handles", "creator_id"],
 ];
 
 export async function exportPersonalData(db: Db, creatorId: string): Promise<Record<string, unknown>> {
