@@ -92,7 +92,7 @@ test.describe("Books", () => {
     await expect(page.getByRole("list").filter({ has: page.getByRole("link", { name: /^Read / }) }).getByRole("listitem")).toHaveCount(2);
   });
 
-  test("a shelf is private, and a Kindle address is set once in Settings", async ({ page, creator: _creator, openContext, consoleGuard }) => {
+  test("a shelf is private, Send to Kindle needs no setup, and emailing is set once in Settings", async ({ page, creator: _creator, openContext, consoleGuard }) => {
     consoleGuard.allow(/40[34] \(|503 \(/); // the other person's refused requests; sending with no mailbox
     await page.goto("/books");
     await add(page, [{ name: "harbour.epub", buffer: Buffer.from(makeEpub()) }]);
@@ -107,10 +107,21 @@ test.describe("Books", () => {
     await expect(other.page.getByRole("heading", { name: "We couldn't find that" })).toBeVisible();
     expect((await other.page.request.patch(`/api/v1${href}`, { data: { title: "Mine now" } })).status()).toBe(404);
     expect((await other.page.request.post(`/api/v1${href}/kindle`)).status()).toBeGreaterThanOrEqual(400);
+    expect((await other.page.request.get(`/api/v1${href}/file`)).status()).toBe(404);
 
-    // The Kindle address lives in Settings; only a real one is taken.
-    await page.getByRole("link", { name: /Send new books to your Kindle/ }).click();
-    await expect(page).toHaveURL(/\/settings\?section=kindle/);
+    // Send to Kindle works for everyone with nothing to set up: on a computer, download and Amazon's own page.
+    await page.getByRole("button", { name: /More for The Harbour/ }).click();
+    await page.getByRole("menuitem", { name: "Send to Kindle" }).click();
+    const sheet = page.getByRole("dialog", { name: "Send to Kindle" });
+    await expect(sheet.getByRole("button", { name: "Download and open Amazon" })).toBeVisible();
+    await expect(sheet.getByRole("button", { name: /Or email it/ })).toHaveCount(0);
+    expect((await page.request.get(`/api/v1${href}/file`)).ok()).toBe(true);
+    await page.keyboard.press("Escape");
+    // No setup invitation on the shelf: emailing is an option that lives in Settings.
+    await expect(page.getByRole("link", { name: /Kindle settings/ })).toHaveCount(0);
+
+    // The Kindle address for emailing lives in Settings; only a real one is taken.
+    await page.goto("/settings?section=kindle");
     await page.getByLabel("Your Kindle address").fill("reader@gmail.com");
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "doesn't look like a Kindle address" })).toBeVisible();
@@ -122,14 +133,34 @@ test.describe("Books", () => {
 
     await page.goto("/books");
     await expect(page.getByRole("link", { name: /Kindle settings/ })).toContainText("reader_1@kindle.com");
-    // Sending without a mailbox fails honestly and offers another try.
+    // With an address but no mailbox, the sheet still offers Amazon's own way and doesn't offer email.
     await page.getByRole("button", { name: /More for The Harbour/ }).click();
     await page.getByRole("menuitem", { name: "Send to Kindle" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "Sending to Kindle isn't connected" })).toBeVisible();
-    // After a reload the cover says why, without Try again, until a mailbox is connected (docs/books.md).
-    await page.reload();
-    const harbour = page.getByRole("listitem").filter({ hasText: "The Harbour" });
-    await expect(harbour.getByText("Sending to Kindle isn't connected.")).toBeVisible();
-    await expect(page.getByRole("button", { name: /Try again/ })).toHaveCount(0);
+    await expect(page.getByRole("dialog", { name: "Send to Kindle" }).getByRole("button", { name: "Download and open Amazon" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Or email it/ })).toHaveCount(0);
+  });
+});
+
+test.describe("Books on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("Send to Kindle opens the share menu with the book attached", async ({ page, creator: _creator }) => {
+    // A phone browser's share menu, faked: it records what it was handed.
+    await page.addInitScript(() => {
+      const w = window as unknown as { shared?: { name: string; type: string; size: number }[] };
+      Object.defineProperty(navigator, "canShare", { configurable: true, value: (d: { files?: File[] }) => !!d.files?.length });
+      Object.defineProperty(navigator, "share", { configurable: true, value: async (d: { files: File[] }) => void (w.shared = d.files.map((f) => ({ name: f.name, type: f.type, size: f.size }))) });
+    });
+    await page.goto("/books");
+    await add(page, [{ name: "harbour.epub", buffer: Buffer.from(makeEpub()) }]);
+    await expect(page.getByRole("link", { name: /Read The Harbour at First Light/ })).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("button", { name: /More for The Harbour/ }).click();
+    await page.getByRole("menuitem", { name: "Send to Kindle" }).click();
+    const sheet = page.getByRole("dialog", { name: "Send to Kindle" });
+    await sheet.getByRole("button", { name: "Open the share menu" }).click();
+    await expect(sheet.getByText(/If you chose Kindle and tapped Send/)).toBeVisible();
+    const shared = await page.evaluate(() => (window as unknown as { shared?: { name: string; type: string; size: number }[] }).shared);
+    expect(shared).toEqual([expect.objectContaining({ name: "The Harbour at First Light.epub", type: "application/epub+zip" })]);
+    expect(shared![0].size).toBeGreaterThan(0);
   });
 });

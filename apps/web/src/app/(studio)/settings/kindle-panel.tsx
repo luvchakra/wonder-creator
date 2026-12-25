@@ -44,7 +44,7 @@ export function KindlePanel({ initial }: { initial: KindleSettings }) {
       <div>
         <h2 className="text-[17px] font-semibold text-ink">Books &amp; Kindle</h2>
         <p className="mt-0.5 text-[13px] text-ink-muted">
-          Books you add to <Link href="/books" className="font-medium text-accent-ink hover:underline">your shelf</Link> can be emailed to your Kindle, where they appear in your library.
+          Send to Kindle works from any book&rsquo;s menu on <Link href="/books" className="font-medium text-accent-ink hover:underline">your shelf</Link>, with nothing to set up. Optional: have books emailed to your Kindle instead, including each new book as it&rsquo;s added. That needs one step in your Amazon account.
         </p>
       </div>
 
