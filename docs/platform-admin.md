@@ -14,7 +14,8 @@ Two places, two permissions (Kunal, 25 Dec 2026: "two different pages, different
   Privacy & Security (with Security & activity), Books & Kindle, Creative Memory, Your AI keys (`/settings/ai`), Personal
   sources, Connected apps.
 - Platform admin: Reports, Privacy requests, Feedback inbox, App errors, Platform connections (the app's own Gemini,
-  YouTube, Instagram, video and email details), Careers, and what's connected (AI, email, Huddle voice and video, licence payments).
+  YouTube, Instagram, video and email details), Careers, Legal details (the Grievance Officer named on the privacy
+  notice and Contact page), and what's connected (AI, email, Huddle voice and video, licence payments).
 
 **Your AI keys** says which key CreativeMind uses for that creator. The app's own key, provider and model are never shown there:
 it reads "The AI included with Wonder Creator", or "Not connected".
