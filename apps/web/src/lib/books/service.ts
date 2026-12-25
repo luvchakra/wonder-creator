@@ -8,7 +8,7 @@ import sharp from "sharp";
 import { z } from "zod";
 import { removeSmallPictures } from "../small-pictures";
 import { serviceClient } from "../supabase/service";
-import { BOOK_MAX_BYTES, BOOKS_PER_UPLOAD, effectiveKindleStatus, kindleAddress, kindleMaxBytes, SENDING_STALE_MS, type BookFormat, type KindleError, type KindleStatus } from "./formats";
+import { attachmentName, BOOK_MAX_BYTES, BOOKS_PER_UPLOAD, FORMAT_MIME, effectiveKindleStatus, kindleAddress, kindleMaxBytes, SENDING_STALE_MS, type BookFormat, type KindleError, type KindleStatus } from "./formats";
 import { inspectBook } from "./inspect";
 import { kindleSender, sendToKindle } from "./kindle-mail";
 import { platformEnv } from "../platform-connections";
@@ -100,6 +100,23 @@ export async function bookForReading(db: Db, id: string): Promise<{ book: Book; 
   const { data: obj } = await service.from("storage_objects").select("bucket, path").eq("id", data.object_id).eq("creator_id", data.creator_id).maybeSingle();
   const signed = obj ? await service.storage.from(obj.bucket).createSignedUrl(obj.path, 3600) : null;
   return { book: toBook(data as unknown as Row), fileUrl: signed?.data?.signedUrl ?? null };
+}
+
+/**
+ * A short-lived link that downloads one of the caller's books under its title, for Send to Kindle by the creator's own
+ * Amazon account (the phone's share menu → Kindle app, or Amazon's Send to Kindle page). Null when it isn't theirs.
+ */
+export async function bookDownload(db: Db, id: string): Promise<{ url: string; name: string; mime: string; format: BookFormat } | null> {
+  const { data, error } = await db.from("creator_books").select("title, format, creator_id, object_id").eq("id", id).maybeSingle();
+  if (error) throw fromDbError(error);
+  if (!data) return null;
+  const service = serviceClient();
+  const { data: obj } = await service.from("storage_objects").select("bucket, path").eq("id", data.object_id).eq("creator_id", data.creator_id).maybeSingle();
+  if (!obj) return null;
+  const format = data.format as BookFormat;
+  const name = attachmentName(data.title, format);
+  const signed = await service.storage.from(obj.bucket).createSignedUrl(obj.path, 600, { download: name });
+  return signed.data?.signedUrl ? { url: signed.data.signedUrl, name, mime: FORMAT_MIME[format], format } : null;
 }
 
 export const uploadsSchema = z.object({ files: z.array(z.object({ name: z.string().max(300), size: z.number().int().positive() })).min(1).max(BOOKS_PER_UPLOAD) });

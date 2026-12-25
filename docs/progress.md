@@ -38,7 +38,7 @@ the gap listed) · **In progress** (being built, or waiting to merge) · **Not s
 | 24 | Domain events | Done | Immutable `domain_events`, reserved lifecycle events emitted only by the database, idempotent consumer table |
 
 ## Asset dependencies (owner action)
-- Send to Kindle: the outgoing mailbox works since 24 Dec 2026. Still to do: add its address to Amazon's Approved Personal Document E-mail List.
+- Send to Kindle: since 25 Dec 2026 anyone sends from a book's menu by their own Amazon account (share menu → Kindle app, or Amazon's Send to Kindle page), with nothing to approve. Still to do: one real send from a phone and a computer. Emailing stays optional in Settings and still needs the sender approved in Amazon.
 - Official vector logo files and a dark-background logo variant (current logo files are raster crops of the board).
 - Full-resolution originals of the background set.
 
@@ -300,7 +300,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Books: Find a book | Done | 10 Dec 2026 |
 | Scheduling, calendar and Careers gaps | Done | 25 Dec 2026. The daily run sends every scheduled post that is due, first, and rescues interrupted ones; the creator sees when a post will really go out and is told how it went. Gmail and Google Calendar are hidden until the Google client is set, and the Careers link until a career-site key is saved. Tests: `tests/db/publishing.test.ts`, `publishing-run.test.ts`, `e2e/publishing.spec.ts` |
 | Deleting an account: hand over shared spaces, and confirm without a password | Done | 24 Dec 2026, migration 110. The owner chooses, for each Creative Room or Community other people are in, who takes it over or that it is deleted. Someone who joined with Google confirms with an emailed code wherever a password was demanded (deletion, licences, ownership, refunds, setting a password). `docs/security.md`. Tests: `tests/db/account-deletion.test.ts`, `apps/web/src/lib/step-up.test.ts`, `e2e/account-deletion.spec.ts` |
-| Books: Send to Kindle | Partial | Built 6 Dec 2026. All four live sends failed before the mailbox worked; none has been confirmed since. Amazon approval is the owner's step |
+| Books: Send to Kindle | Partial | Built 6 Dec 2026. 25 Dec 2026: Send to Kindle for everyone with no setup (phone share menu → Kindle app; computer: download + Amazon's Send to Kindle page). Not yet tried on a real phone or computer with a Kindle. Emailing stays optional in Settings |
 | Next.js security upgrade | Done | 6 Dec 2026 |
 | Trend Kit: scripts and videos from what's trending | Partial | Built 6 Dec 2026. All three live runs failed to write scripts; the cause was fixed on 24 Dec 2026, and a live run has still to confirm it |
 | Home: a menu of plain rows | Done | 12 Dec 2026. Replaces the 21 Oct 2026 doors |

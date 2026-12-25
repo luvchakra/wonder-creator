@@ -15,6 +15,7 @@ import { BookCover } from "./cover";
 
 // The search sheet and its reader load only when Find a book is opened (docs/performance.md).
 const FindBooks = dynamic(() => import("./find-books").then((m) => m.FindBooks), { ssr: false });
+const SendToKindle = dynamic(() => import("./send-to-kindle").then((m) => m.SendToKindle), { ssr: false });
 
 /**
  * The shelf (docs/books.md): a creator's own books as a catalogue of covers. One dominant action, Add books: on a phone
@@ -42,6 +43,7 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
   const [busy, setBusy] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const [finding, setFinding] = useState(false);
+  const [sendingBook, setSendingBook] = useState<Book | null>(null);
   const [findOpened, setFindOpened] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const depth = useRef(0);
@@ -178,18 +180,17 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
           >
             <Search className="size-4" aria-hidden /> Find a book
           </Button>
-          <Link href="/settings?section=kindle" className="relative inline-flex min-h-11 items-center gap-1.5 text-[13px] text-ink-muted hover:text-accent-ink">
-            <Send className="size-3.5 shrink-0" aria-hidden />
-            {kindle.email ? (
+          {kindle.email ? (
+            // Only for creators who set up emailing; everyone else sends from a book's menu with nothing to set up.
+            <Link href="/settings?section=kindle" className="relative inline-flex min-h-11 items-center gap-1.5 text-[13px] text-ink-muted hover:text-accent-ink">
+              <Send className="size-3.5 shrink-0" aria-hidden />
               <span>
                 <span className="sr-only">Kindle settings: </span>
                 {kindle.autoSend ? "New books go to " : "Kindle: "}
                 <span className="font-medium text-ink">{kindle.email}</span>
               </span>
-            ) : (
-              <span className="underline decoration-border underline-offset-4">Send new books to your Kindle</span>
-            )}
-          </Link>
+            </Link>
+          ) : null}
         </div>
         <BookPicker ref={input} onFiles={(f) => void add(f)} />
       </header>
@@ -236,7 +237,7 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
             </li>
           ))}
           {books.map((b, i) => (
-            <BookCard key={b.id} book={b} priority={i < 6} kindle={kindle} onSend={() => void send(b)} onEdit={() => setEditing(b)} onRemove={() => setRemoving(b)} />
+            <BookCard key={b.id} book={b} priority={i < 6} kindle={kindle} onSend={() => setSendingBook(b)} onRetry={() => void send(b)} onEdit={() => setEditing(b)} onRemove={() => setRemoving(b)} />
           ))}
         </ul>
       )}
@@ -255,6 +256,7 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
         </div>
       ) : null}
 
+      {sendingBook ? <SendToKindle key={sendingBook.id} book={sendingBook} kindle={kindle} onClose={() => setSendingBook(null)} onEmail={(b) => void send(b)} /> : null}
       {findOpened ? <FindBooks open={finding} onOpenChange={setFinding} onAdded={(book) => setBooks((all) => [book, ...all.filter((b) => b.id !== book.id)])} /> : null}
       <AddBooks open={choosing} onOpenChange={setChoosing} dragging={dragging} onFiles={(f) => void add(f)} />
       <EditBook
@@ -303,7 +305,9 @@ function ContinueReading({ book }: { book: Book }) {
   );
 }
 
-function BookCard({ book, priority, kindle, onSend, onEdit, onRemove }: { book: Book; priority: boolean; kindle: KindleSettings; onSend: () => void; onEdit: () => void; onRemove: () => void }) {
+function BookCard({ book, priority, kindle, onSend, onRetry, onEdit, onRemove }: { book: Book; priority: boolean; kindle: KindleSettings; onSend: () => void; onRetry: () => void; onEdit: () => void; onRemove: () => void }) {
+  // The emailed state (Sending, Sent, Not sent) only means something to a creator who set up emailing.
+  const emailing = !!(kindle.email && kindle.sender);
   const k = book.kindle;
   const readable = READABLE.includes(book.format);
   const name = `${book.title}${book.author ? `, by ${book.author}` : ""}`;
@@ -346,13 +350,8 @@ function BookCard({ book, priority, kindle, onSend, onEdit, onRemove }: { book: 
           <>
             <Loader2 className="size-3.5 shrink-0 motion-safe:animate-spin" aria-hidden /> <span role="status">Sending to Kindle…</span>
           </>
-        ) : k.status === "failed" && k.error === "not_connected" && !kindle.sender ? (
-          // Trying again can't help until a mailbox is connected, so say why instead of offering it.
-          <>
-            <CircleAlert className="size-3.5 shrink-0 text-danger" aria-hidden /> <span className="text-danger">{kindleErrorMessage("not_connected")}</span>
-          </>
-        ) : k.status === "failed" ? (
-          <button type="button" onClick={onSend} title={kindleErrorMessage(k.error, kindle.maxBytes)} className="relative inline-flex items-center gap-1 text-left text-danger before:absolute before:-inset-x-1 before:-inset-y-3 before:content-[''] hover:underline">
+        ) : k.status === "failed" && emailing ? (
+          <button type="button" onClick={onRetry} title={kindleErrorMessage(k.error, kindle.maxBytes)} className="relative inline-flex items-center gap-1 text-left text-danger before:absolute before:-inset-x-1 before:-inset-y-3 before:content-[''] hover:underline">
             <CircleAlert className="size-3.5 shrink-0" aria-hidden />
             <span>
               Not sent · <span className="font-medium">Try again</span>
@@ -378,7 +377,7 @@ function BookCard({ book, priority, kindle, onSend, onEdit, onRemove }: { book: 
         <MenuContent>
           {k.status !== "sending" ? (
             <MenuItem onSelect={onSend}>
-              <Send className="size-4" aria-hidden /> {k.status === "none" ? "Send to Kindle" : "Send to Kindle again"}
+              <Send className="size-4" aria-hidden /> {k.status === "sent" ? "Send to Kindle again" : "Send to Kindle"}
             </MenuItem>
           ) : null}
           <MenuItem onSelect={onEdit}>

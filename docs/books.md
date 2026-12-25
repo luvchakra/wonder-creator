@@ -17,8 +17,8 @@ to their Kindle. It is private. Nobody else ever sees a book, its cover, or that
 * **Find a book** (owner, 10 Dec 2026: "add easy option to search pdf on internet, try it and save it if found good …
   use ai to search right pdf books") — the shelf's second action, beside Add books. See *Find a free book* below.
 * `/books/{id}` — the reader, full screen over the app chrome (music keeps playing).
-* Settings › **Books & Kindle** — the Kindle address, the sender to approve in Amazon, and automatic sending. A quiet
-  line on the shelf links there; the setup itself lives in Settings.
+* Settings › **Books & Kindle** — optional emailing: the Kindle address, the sender to approve in Amazon, and automatic
+  sending. Once an address is saved, a quiet line on the shelf links there.
 * Reached from a door on Home (owner, 10 Dec 2026) and from the Palette on Materials and on Me (`Books`). It is not a fifth global destination.
 
 ## Files
@@ -164,6 +164,25 @@ on the margin like page 1; Escape toggles the controls. The page-turn zones are 
 
 ## Send to Kindle
 
+**By the creator's own Amazon account (everyone, nothing to set up)** — owner, 25 Dec 2026: "how will this feature
+work for other users? do they need to approve in amazon … think of another way" and "show the send to kindle button
+to all, then setting it up should be few clicks (preferably one)".
+
+* ⋯ › **Send to Kindle** on any cover opens a small sheet (`components/books/send-to-kindle.tsx`). It asks
+  `GET /api/v1/books/{id}/file` for a ten-minute signed link that downloads the book under its title (RLS read first).
+* **Phone** (coarse pointer and `navigator.canShare({files})`: iPhone Safari, Android Chrome): the file is fetched
+  while the sheet opens, so **Open the share menu** calls `navigator.share` straight from the tap. The creator picks
+  the Kindle app and taps Send. Books over 60 MB, or a failed share, fall back to the computer way.
+* **Computer** (and any browser without file sharing): **Download and open Amazon** downloads the book and opens
+  `https://www.amazon.com/sendtokindle` in a new tab; the creator drops the file in, signed in to Amazon.
+* Amazon takes EPUB, PDF, RTF and text this way, up to 200 MB. Word files and bigger books get Download only, with
+  the reason. Nothing is recorded: the app can't know whether the book arrived, so it claims nothing.
+* No Amazon approval step: the book travels under the creator's own Amazon sign-in.
+
+**By email (optional, for creators who set it up in Settings)** — the earlier way, kept. Only creators with a saved
+Kindle address and a connected mailbox see its states under covers, automatic sending, and "Or email it to …" in the
+sheet. The shelf no longer invites setup; Settings › Books & Kindle does.
+
 * The creator saves their **Send to Kindle address** once (`@kindle.com`, `@free.kindle.com`, `@kindle.cn`; checked in
   the app and by a database constraint). They can remove it, or turn off automatic sending.
 * **Approved sender.** Amazon only accepts documents from addresses on the account's *Approved Personal Document
@@ -186,7 +205,7 @@ on the margin like page 1; Escape toggles the controls. The page-turn zones are 
 * **Size.** Amazon's limit is 50 MB. If the mailbox provider takes less per message, set
   `KINDLE_MAX_ATTACHMENT_MB`; larger books then say "too large to email" instead of failing at the mail server.
 * **Not connected.** Without a mailbox, Settings says "Sending to Kindle isn't connected" and a send fails with that
-  reason. The shelf says so under the cover, without Try again, until a mailbox is connected. The shelf and the reader work regardless (invariant 7).
+  reason. The shelf shows no email states then; Send to Kindle by Amazon's own way still works (invariant 7).
 * Logs never contain a title, a file name or a Kindle address.
 
 ## Rules
