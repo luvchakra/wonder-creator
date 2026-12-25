@@ -14,7 +14,7 @@ each width, all in `components/feedback/feedback-entry.tsx`, all carrying the pa
 
 Not in the Palette and not on content pages (nothing appears twice).
 
-**Switching it off.** The `feedback_enabled` flag, on by default. While it's off every way in is gone, `/feedback` is not
+**Switching it off.** Platform admin › Feature flags › Give feedback (`feedback_enabled`), on by default. While it's off every way in is gone, `/feedback` is not
 found and the API refuses. Nothing sent is lost: the inbox below stays.
 
 - **What it's about** (one, never preselected): A feature · How something works · An idea · An issue · A comment.

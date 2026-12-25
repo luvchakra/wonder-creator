@@ -138,7 +138,7 @@ export const POST = withApi(
         const text = [m?.text_content, m?.extracted_text].filter(Boolean).join("\n");
         if (moment && text) await suggestDejaVusFromText(service, creatorId, moment.id, text);
         // A recurring human theme that isn't a DejaVu yet (Phase 05 §6) — suggested, never created on its own.
-        if (moment && flagOn("dejavu_ai_suggestions_enabled")) await suggestNewDejaVu(service, creatorId, moment.id, materialId);
+        if (moment && (await flagOn("dejavu_ai_suggestions_enabled"))) await suggestNewDejaVu(service, creatorId, moment.id, materialId);
       } catch (e) {
         log("warn", "capture.suggest_failed", { code: isDomainError(e) ? e.code : "internal" });
       }

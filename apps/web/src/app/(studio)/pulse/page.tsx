@@ -31,9 +31,9 @@ const EMPTY: Record<PulseFilter, { title: string; body: string }> = {
  * endless scroll. Muted and blocked creators never appear.
  */
 export default async function CommunityPage({ searchParams }: { searchParams: Promise<{ filter?: string; before?: string; q?: string }> }) {
-  if (!flagOn("community_enabled")) notFound();
+  if (!(await flagOn("community_enabled"))) notFound();
   const sp = await searchParams;
-  const communitiesOn = flagOn("communities_enabled");
+  const communitiesOn = await flagOn("communities_enabled");
   // The lasting places people join around an interest are Creative Rooms (docs/communities.md); older links lead there.
   if (sp.filter === "communities") redirect(sp.q ? `/rooms?q=${encodeURIComponent(sp.q)}` : "/rooms");
   if (sp.filter === "people") redirect("/people");

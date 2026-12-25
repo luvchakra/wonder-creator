@@ -9,6 +9,7 @@ import { ContributionsPanel } from "./contributions-panel";
 import { RightsPanel } from "./rights-panel";
 import { TasksPanel } from "./tasks-panel";
 import { PartsPanel, type PartsData } from "./parts-panel";
+import { useFeature } from "@/components/features";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -131,6 +132,7 @@ export function ProjectView({
   contributions: Omit<React.ComponentProps<typeof ContributionsPanel>, "projectId"> | null;
   rights: Omit<React.ComponentProps<typeof RightsPanel>, "projectId" | "viewerId" | "isOwner"> | null;
 }) {
+  const destinationsOn = useFeature("destinations_enabled");
   // Your own links here; work others shared with the crew is listed separately (and opened read-only).
   const items = allItems.filter((i) => i.linkedBy === viewerId && (canEdit || i.available));
   const fromCrew = shared.filter((x) => !x.mine);
@@ -265,7 +267,7 @@ export function ProjectView({
                 <MenuContent>
                   <MenuItem onSelect={() => setEditing(true)}>Edit details</MenuItem>
                   <MenuItem onSelect={() => router.push(`/people?project=${project.id}`)}>Find collaborators</MenuItem>
-                  <MenuItem onSelect={() => router.push("/publishing")}>Publishing</MenuItem>
+                  {destinationsOn ? <MenuItem onSelect={() => router.push("/publishing")}>Publishing</MenuItem> : null}
                   <MenuItem onSelect={() => router.push(`/rooms/${project.id}/complete`)}>{closed ? "Reopen or review completion" : crew ? "Complete, archive or dissolve crew…" : "Complete or archive…"}</MenuItem>
                   <MenuItem destructive onSelect={() => setDeleting(true)}>
                     Delete Creative Room

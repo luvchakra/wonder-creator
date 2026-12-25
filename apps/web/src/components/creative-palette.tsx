@@ -3,6 +3,7 @@ import { CanvasAtmosphere, type AtmosphereMood, KitCameraIcon, KitHomeIcon, KitI
 import { ArrowLeft, Compass, CornerUpRight, MoreHorizontal, Music2, UserRound } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
+import { useFeatures } from "./features";
 import { useSoundtrack } from "./soundtrack/audio-provider";
 import { MOOD_LABEL } from "@wonder/creator-soundtrack";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -199,7 +200,8 @@ function CreativePalette({ context, onMeTalk, onCreate }: { context: PaletteCont
     if (!o) setView("main");
   };
 
-  const main: PaletteModel = context ? resolvePalette({ ...context, pathname }) : globalPalette(pathname);
+  const flags = useFeatures();
+  const main: PaletteModel = context ? resolvePalette({ ...context, flags, pathname }) : globalPalette(pathname);
   const model = view === "more" ? { ...main, primary: main.more, title: main.title ? `More for ${main.title.replace(/^This /, "this ")}` : "More" } : view === "global" ? globalPalette(pathname) : main;
 
   const leaf = (x: PaletteItem): LeafItem => {

@@ -9,7 +9,7 @@ export const metadata = { title: "Books" };
 
 /** The creator's own shelf (docs/books.md): private, a catalogue of covers, each opening full screen in the reader. */
 export default async function BooksPage() {
-  if (!flagOn("books_enabled")) notFound();
+  if (!(await flagOn("books_enabled"))) notFound();
   const { db, creator } = await requireSession();
   // Everything needs only the viewer: one stage after the session.
   const [shelf, reading, kindle] = await Promise.all([listBooks(db, creator.id), continueReading(db, creator.id), getKindleSettings(db, creator.id)]);

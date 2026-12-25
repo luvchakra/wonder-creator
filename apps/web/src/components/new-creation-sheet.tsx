@@ -5,6 +5,7 @@ import { Dialog, DialogContent, KIT, KitArt } from "@wonder/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useFeatures } from "@/components/features";
 import { api, errorMessage } from "@/lib/client";
 
 const MODE_CHIP: Record<OutputMode, keyof typeof KIT.iconChip> = {
@@ -52,6 +53,7 @@ export function NewCreationSheet({ open, onOpenChange, from }: { open: boolean; 
 
 function Body({ onDone, from, words }: { onDone: () => void; from: CreationSource | null; words: string }) {
   const router = useRouter();
+  const features = useFeatures();
   const [busy, setBusy] = useState<OutputMode | null>(null);
   const [error, setError] = useState<string | null>(null);
   async function start(mode: OutputMode) {
@@ -111,7 +113,7 @@ function Body({ onDone, from, words }: { onDone: () => void; from: CreationSourc
         </Link>
       )}
       {/* Teasers & videos (docs/video-books.md): a story and its characters in, a reference book out. */}
-      {from ? null : (
+      {from || !features.video_books_enabled ? null : (
         <Link
           href="/video-books"
           onClick={onDone}
@@ -125,7 +127,7 @@ function Body({ onDone, from, words }: { onDone: () => void; from: CreationSourc
         </Link>
       )}
       {/* Trend Kit (docs/trend-kit.md): a free search, then paid scripts and videos. */}
-      {from ? null : (
+      {from || !features.trends_enabled ? null : (
         <Link
           href="/trends"
           onClick={onDone}

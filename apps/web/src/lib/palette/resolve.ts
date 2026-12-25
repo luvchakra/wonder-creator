@@ -1,3 +1,4 @@
+import { linkOn } from "../flags";
 import { GLOBAL_ITEMS, rulesFor } from "./rules";
 import type { PaletteContext, PaletteModel } from "./types";
 
@@ -5,12 +6,14 @@ import type { PaletteContext, PaletteModel } from "./types";
 export const MAX_PRIMARY = 3;
 
 /**
- * resolvePalette (§17): page rules → entity / lifecycle rules (inside the page rules) → permissions → no dangerous
+ * resolvePalette (§17): page rules → switched-on features → entity / lifecycle rules (inside the page rules) → permissions → no dangerous
  * actions at the first level → de-duplicate → rank → first three; the rest go under More…. Deterministic, no AI.
  */
 export function resolvePalette(ctx: PaletteContext): PaletteModel {
   const { title, items } = rulesFor(ctx);
-  const allowed = items.filter((x) => !x.requires || (ctx.permissions ?? []).includes(x.requires));
+  const { flags } = ctx;
+  const on = (x: (typeof items)[number]) => !flags || ((!x.feature || flags[x.feature]) && (x.target.kind !== "route" || linkOn(flags, x.target.href)));
+  const allowed = items.filter((x) => (!x.requires || (ctx.permissions ?? []).includes(x.requires)) && on(x));
   const seen = new Set<string>();
   const unique = allowed.filter((x) => (seen.has(x.id) ? false : (seen.add(x.id), true)));
   const ranked = [...unique].sort((x, y) => y.score - x.score);

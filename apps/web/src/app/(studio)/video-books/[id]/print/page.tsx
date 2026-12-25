@@ -12,7 +12,7 @@ export const metadata = { title: "Reference book" };
 /** The finished reference book: everything laid out to read, print or save as a PDF. */
 export default async function PrintVideoBookPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!flagOn("video_books_enabled") || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  if (!(await flagOn("video_books_enabled")) || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { db } = await requireSession();
   const book = await videoBook(db, id);
   if (!book) notFound();

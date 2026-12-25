@@ -51,7 +51,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   const partsP = listParts(db, id, creator.id);
   partsP.catch(() => undefined);
   const data = await getProject(db, id).catch(() => null);
-  const openOn = flagOn("communities_enabled");
+  const openOn = await flagOn("communities_enabled");
   if (!data) {
     // Not theirs to open: an Unlisted or Public Room, or an invitation, shows its outside; anything else isn't found.
     const outside = openOn ? await getCommunity(db, id).catch(() => null) : null;

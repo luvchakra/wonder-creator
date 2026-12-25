@@ -64,7 +64,7 @@ source_connections → source_sync_jobs (bounded)   → context_candidates   →
 
 `WONDERCREATOR_SOURCES_<NAME>` overrides any ceiling (`PAGE_SIZE`, `QUICK_RECORD_CAP`, `PAGE_CAP`, `BYTE_CAP`,
 `SLICE_MS`, `CALL_TIMEOUT_MS`, `MAX_ATTEMPTS`, `GLOBAL_RUNNING`, `CREATOR_RUNNING`, `CREATOR_HOURLY`, `STALE_MS`,
-`RECORD_DAYS`, `INITIAL_LOOKBACK_DAYS`). Kill switches (read on every request): the whole feature
+`RECORD_DAYS`, `INITIAL_LOOKBACK_DAYS`). The whole feature starts off and is switched in Platform admin › Feature flags (`feature-flags.md`). Other kill switches (read on every request): the feature in an environment with no saved switch
 `WONDERCREATOR_FLAG_PERSONAL_SOURCES_ENABLED=off` (API 404s, Home card and screens disappear); one provider
 `WONDERCREATOR_SOURCES_DISABLED=gmail,google_calendar` (its row says it's paused, nothing is lost, the others carry on);
 enrichment `WONDERCREATOR_SOURCES_AI=off`; the Home card `WONDERCREATOR_SOURCES_HOME=off`. Telemetry (`sources.sync_requested`, `sources.sync_finished`, `sources.sync_error`,

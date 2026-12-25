@@ -1,6 +1,6 @@
 import { KIT, KitArt } from "@wonder/ui";
-import { Quote } from "lucide-react";
-import { HomeList, HomeRow, IconChip } from "./home-row";
+import { linkOn, type Flags } from "@/lib/flags";
+import { HomeList, HomeRow } from "./home-row";
 
 /**
  * Doors under the greeting (owner, 21 Oct 2026: "only keep My Captures and My Scrapbook links"): what you caught and
@@ -41,26 +41,14 @@ const PLACES = [
   { href: "/pulse", title: "Pulse", hint: "Conversations, asks and people", art: KIT.iconChip.message },
 ] as const;
 
-/** `testimonials` is where My Testimonials opens (the Profile), or null while the feature is off. */
-export function HomeMenu({ testimonials }: { testimonials: string | null }) {
+/** Places whose feature is off are left out. My Testimonials left Home on 25 Dec 2026 (owner); they live on the Profile. */
+export function HomeMenu({ flags }: { flags: Flags }) {
   return (
-    <nav aria-label="Books, Videos, Trending and Pulse">
+    <nav aria-label="More places">
       <HomeList>
-        {PLACES.map((d) => (
+        {PLACES.filter((d) => linkOn(flags, d.href)).map((d) => (
           <HomeRow key={d.href} href={d.href} icon={<KitArt art={d.art} sizes="2rem" className="size-8" />} title={d.title} hint={d.hint} />
         ))}
-        {testimonials ? (
-          <HomeRow
-            href={testimonials}
-            icon={
-              <IconChip>
-                <Quote className="size-4 text-accent" aria-hidden />
-              </IconChip>
-            }
-            title="My Testimonials"
-            hint="What others wrote about you"
-          />
-        ) : null}
       </HomeList>
     </nav>
   );

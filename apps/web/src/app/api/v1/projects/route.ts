@@ -16,7 +16,7 @@ export const POST = withApi(
     const project = await createProject(db, creatorId, body);
     if (template) await addTemplateParts(db, creatorId, project.id, template as (typeof PART_TEMPLATE_KEYS)[number]);
     // Opened to others from the start: its owner is its first member, so people can join (docs/communities.md).
-    if (privacy !== "private" && flagOn("communities_enabled")) {
+    if (privacy !== "private" && (await flagOn("communities_enabled"))) {
       await setCommunityPrivacy(db, project.id, privacy);
       await joinCommunity(db, project.id);
     }

@@ -20,16 +20,15 @@ test.describe("Home Canvas", () => {
     await expect(doors.getByRole("link", { name: /My Scrapbook/ })).toHaveAttribute("href", "/scrapbook");
     await expect(doors.getByRole("link", { name: /Creative Rooms/ })).toHaveAttribute("href", "/rooms");
 
-    const places = page.getByRole("navigation", { name: "Books, Videos, Trending and Pulse" });
-    await expect(places.getByRole("link")).toHaveText([/Books/, /Teasers & videos/, /Trending/, /Pulse/, /My Testimonials/]);
+    const places = page.getByRole("navigation", { name: "More places" });
+    await expect(places.getByRole("link")).toHaveText([/Books/, /Teasers & videos/, /Trending/, /Pulse/]);
     await expect(places.getByRole("link", { name: /Books/ })).toHaveAttribute("href", "/books");
     await expect(places.getByRole("link", { name: /Trending/ })).toHaveAttribute("href", "/trends");
     await expect(places.getByRole("link", { name: /Pulse/ })).toHaveAttribute("href", "/pulse");
-    await expect(places.getByRole("link", { name: /My Testimonials/ })).toHaveAttribute("href", /\?tab=community#testimonials$/);
 
     // Nothing inside the rows: no Creations, communities, sparks or section lists on Home.
     await expect(page.getByRole("main").getByText(title)).toHaveCount(0);
-    await expect(page.getByRole("main").getByRole("link")).toHaveCount(9);
+    await expect(page.getByRole("main").getByRole("link")).toHaveCount(8);
     for (const name of ["While you were away", "A little spark", "You could help", "My Communities", "My Testimonials", "From Pulse"]) await expect(page.getByRole("region", { name })).toHaveCount(0);
 
     // A row opens its page.

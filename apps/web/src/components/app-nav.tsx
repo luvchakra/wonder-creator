@@ -3,6 +3,7 @@ import { Avatar, ContextStrip, KIT, KitArt, Logo, cn, Menu, MenuContent, MenuIte
 import { Brain, FolderKanban, LifeBuoy, LogOut, Megaphone, MessageSquareHeart, ShieldCheck, Wallet, NotebookPen, Send, Settings } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useFeatures } from "./features";
 import { useState } from "react";
 import { useContextStrip } from "./creative-palette";
 import { FeedbackButton, useFeedbackHref } from "./feedback/feedback-entry";
@@ -18,6 +19,7 @@ import { clearBookCache } from "@/lib/books/local-cache";
  */
 export function AppNav({ me, admin }: { me: { name: string; handle: string | null; avatarUrl: string | null }; /** Shows the way to /admin; each page there checks for itself. */ admin: boolean }) {
   const router = useRouter();
+  const features = useFeatures();
   const feedbackHref = useFeedbackHref();
   const [searchOpen, setSearchOpen] = useState(false);
   const strip = useContextStrip();
@@ -88,16 +90,22 @@ export function AppNav({ me, admin }: { me: { name: string; handle: string | nul
                   <MenuItem onSelect={() => router.push("/rooms")}>
                     <FolderKanban className="size-4 text-ink-subtle" aria-hidden /> Creative Rooms
                   </MenuItem>
-                  <MenuLabel>Out in the world</MenuLabel>
-                  <MenuItem onSelect={() => router.push("/publishing")}>
-                    <Send className="size-4 text-ink-subtle" aria-hidden /> Publishing
-                  </MenuItem>
-                  <MenuItem onSelect={() => router.push("/campaigns")}>
-                    <Megaphone className="size-4 text-ink-subtle" aria-hidden /> Campaigns
-                  </MenuItem>
-                  <MenuItem onSelect={() => router.push("/business")}>
-                    <Wallet className="size-4 text-ink-subtle" aria-hidden /> Business
-                  </MenuItem>
+                  {features.destinations_enabled || features.brand_work_enabled ? <MenuLabel>Out in the world</MenuLabel> : null}
+                  {features.destinations_enabled ? (
+                    <MenuItem onSelect={() => router.push("/publishing")}>
+                      <Send className="size-4 text-ink-subtle" aria-hidden /> Publishing
+                    </MenuItem>
+                  ) : null}
+                  {features.brand_work_enabled ? (
+                    <>
+                      <MenuItem onSelect={() => router.push("/campaigns")}>
+                        <Megaphone className="size-4 text-ink-subtle" aria-hidden /> Campaigns
+                      </MenuItem>
+                      <MenuItem onSelect={() => router.push("/business")}>
+                        <Wallet className="size-4 text-ink-subtle" aria-hidden /> Business
+                      </MenuItem>
+                    </>
+                  ) : null}
                   <MenuSeparator />
                   <MenuItem onSelect={() => router.push("/settings")}>
                     <Settings className="size-4 text-ink-subtle" aria-hidden /> Settings

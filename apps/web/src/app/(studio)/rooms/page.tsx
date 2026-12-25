@@ -24,7 +24,7 @@ const FILTERS = [{ key: "open", label: "All" }, ...PROJECT_STATUSES.map((s) => (
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ status?: string; new?: string; q?: string }> }) {
   const { db, creator } = await requireSession();
   const sp = await searchParams;
-  const openOn = flagOn("communities_enabled");
+  const openOn = await flagOn("communities_enabled");
   const q = sp.q?.trim().slice(0, 80) || undefined;
   const status = (FILTERS.find((f) => f.key === sp.status)?.key ?? "open") as ProjectStatus | "open";
   const [all, invites, partInvites, statuses, open, topics] = await Promise.all([listProjects(db, { status, viewerId: creator.id }), myCrewInvites(db, creator.id), myPartInvites(db, creator.id), db.from("projects").select("status").limit(200),

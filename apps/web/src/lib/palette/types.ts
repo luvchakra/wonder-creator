@@ -5,6 +5,7 @@
  */
 
 import type { StripFacts } from "../context-strip/types";
+import type { Flag, Flags } from "../flags";
 
 export type PaletteIcon = "home" | "pen" | "images" | "users" | "user" | "spark" | "add" | "camera" | "mic" | "search" | "compass" | "people" | "room" | "more" | "go" | "back";
 
@@ -24,6 +25,8 @@ export interface PaletteItem {
   score: number;
   /** Only offered when the viewer holds this permission (the server enforces it too). */
   requires?: Permission;
+  /** Only offered while this feature is on (links to a feature's own pages are left out by address already). */
+  feature?: Flag;
   current?: boolean;
 }
 
@@ -76,6 +79,8 @@ export interface PaletteContext {
   facts?: { activeCreationId?: string | null; related?: string | null; hasCrew?: boolean; format?: string; /** Where the Creation is worked on (its format's own page, else the Studio). */ workPath?: string; /** Saved words exist (Writing: Preview and Publish become the next steps). */ hasWords?: boolean; /** Published and reachable. */ published?: boolean; /** A Room with parts (creative-room-parts.md), and their own part once started. */ hasParts?: boolean; myPartHref?: string | null; /** On a part's own page: another part whose words a suggestion can be sent to (step 2). */ suggestTo?: string | null; /** On the Writing page: how the kind is set (verse, news, script…), so the Palette offers that kind's tools. */ writingStyle?: "verse" | "essay" | "feature" | "news" | "fiction" | "letter" | "script"; name?: string | null; member?: boolean; host?: boolean; canWrite?: boolean };
   /** What the navbar Context Strip says about this screen (docs/ui-redesign/context-strip.md). */
   strip?: StripFacts;
+  /** What is switched on (docs/feature-flags.md): links into a feature that is off are left out. */
+  flags?: Flags;
   /** Current path, to mark the global destination you're on. */
   pathname?: string;
 }
