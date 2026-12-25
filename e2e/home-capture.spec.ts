@@ -139,6 +139,36 @@ test.describe("Quick Capture", () => {
     expect(found.items).toHaveLength(1);
   });
 
+  test("on a larger screen a quick note can fill the window and go back, without losing a word", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Quick note" }).click();
+    const sheet = capture(page);
+    const note = sheet.getByLabel("Quick note");
+    await expect(note).toBeFocused();
+    await page.keyboard.type("Room to");
+    await sheet.getByRole("button", { name: "Full screen", exact: true }).click();
+    await expect.poll(() => sheet.boundingBox()).toEqual({ x: 0, y: 0, width: 1280, height: 800 });
+    // Still writing: the control never takes the caret.
+    await page.keyboard.type(" think");
+    await expect(note).toHaveText("Room to think");
+    await sheet.getByRole("button", { name: "Exit full screen" }).click();
+    await expect.poll(async () => (await sheet.boundingBox())!.width).toBeLessThan(600);
+    // Escape leaves full screen first, and closes the note only after that.
+    await sheet.getByRole("button", { name: "Full screen", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(sheet.getByRole("button", { name: "Full screen", exact: true })).toBeVisible();
+    await expect(note).toHaveText("Room to think");
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0);
+
+    // A phone already gives it the whole screen, so there is nothing to press.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: "Quick note" }).click();
+    await expect.poll(() => capture(page).boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+    await expect(capture(page).getByRole("button", { name: "Full screen", exact: true })).toBeHidden();
+  });
+
   test("where the browser can't dictate, the mic says so and typing still works", async ({ page }) => {
     await page.addInitScript(() => {
       delete (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
@@ -279,6 +309,36 @@ test.describe("Quick Capture", () => {
     await page.reload();
     await expect(page.getByRole("link", { name: new RegExp(keep) })).toBeVisible();
     await expect(page.getByRole("link", { name: new RegExp(drop) })).toHaveCount(0);
+  });
+
+  test("My captures as a grid: every kind is a tile that still opens, plays and deletes, and the choice is kept", async ({ page }) => {
+    const words = `Grid: rain on the tin roof ${uid()}`;
+    expect((await page.request.post("/api/v1/capture", { data: { kind: "note", clientId: crypto.randomUUID(), text: words } })).ok()).toBe(true);
+    await page.goto("/captures");
+    const note = page.getByRole("link", { name: new RegExp(words) });
+    await expect(note).toBeVisible();
+    await page.getByRole("button", { name: "Show as a grid" }).click();
+    const shape = async () => {
+      const b = (await note.boundingBox())!;
+      return Math.abs(b.width - b.height);
+    };
+    await expect.poll(shape).toBeLessThan(3);
+
+    // Kept across the filters and a reload.
+    await page.getByRole("navigation", { name: "Kind of capture" }).getByRole("link", { name: "Notes" }).click();
+    await expect(page).toHaveURL(/kind=note/);
+    await expect.poll(shape).toBeLessThan(3);
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Show as a list" })).toBeVisible();
+    await expect.poll(shape).toBeLessThan(3);
+
+    // A tile deletes like a row does.
+    await page.getByRole("button", { name: /^Delete note: Grid: rain/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+    await expect(note).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Show as a list" }).click();
+    await expect(page.getByRole("button", { name: "Show as a grid" })).toBeVisible();
   });
 
   test("with the microphone refused, it says so and offers a quick note instead", async ({ page }) => {

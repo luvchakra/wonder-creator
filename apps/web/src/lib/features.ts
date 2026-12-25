@@ -28,8 +28,8 @@ export function rolloutStage(): RolloutStage {
 
 type Switches = Partial<Record<Flag, boolean>>;
 const TTL_MS = 30_000;
-let lastRead: Switches = {};
-let cached: { value: Promise<Switches>; until: number } | null = null;
+/** Kept on `globalThis`: pages and route handlers are bundled apart, and a switch must reach both at once. */
+const memory = ((globalThis as { __wonderSwitches?: { lastRead: Switches; cached: { value: Promise<Switches>; until: number } | null } }).__wonderSwitches ??= { lastRead: {}, cached: null });
 
 async function readSwitches(): Promise<Switches> {
   if (!serviceConfigured()) return {};
@@ -37,15 +37,15 @@ async function readSwitches(): Promise<Switches> {
   if (error) {
     // Unreadable isn't "nothing switched on": carry on with what was last known.
     log("warn", "feature_flags.unreadable", { code: error.code ?? "unknown" });
-    return lastRead;
+    return memory.lastRead;
   }
-  return (lastRead = Object.fromEntries((data ?? []).filter((r) => isSwitchable(r.name)).map((r) => [r.name, r.enabled])));
+  return (memory.lastRead = Object.fromEntries((data ?? []).filter((r) => isSwitchable(r.name)).map((r) => [r.name, r.enabled])));
 }
 
 /** What administrators switched, remembered on this instance for half a minute (each read is a database round trip). */
 function switches(): Promise<Switches> {
-  if (!cached || cached.until <= Date.now()) cached = { value: readSwitches().catch(() => lastRead), until: Date.now() + TTL_MS };
-  return cached.value;
+  if (!memory.cached || memory.cached.until <= Date.now()) memory.cached = { value: readSwitches().catch(() => memory.lastRead), until: Date.now() + TTL_MS };
+  return memory.cached.value;
 }
 
 export async function flags(): Promise<Flags> {
@@ -62,7 +62,7 @@ export const flagOn = async (f: Flag): Promise<boolean> => (await flags())[f];
 
 /** Every switchable feature as it is now, read afresh (Platform admin). */
 export async function switchableFeatures(): Promise<Array<{ name: Flag; enabled: boolean }>> {
-  cached = null;
+  memory.cached = null;
   const all = await flags();
   return FEATURE_SWITCHES.map(({ name }) => ({ name, enabled: all[name] }));
 }
@@ -71,7 +71,7 @@ export async function switchableFeatures(): Promise<Array<{ name: Flag; enabled:
 export async function switchFeature(adminCreatorId: string, name: Flag, enabled: boolean): Promise<void> {
   const service = serviceClient();
   const { error } = await service.from("feature_flags").upsert({ name, enabled, updated_by: adminCreatorId, updated_at: new Date().toISOString() });
-  cached = null;
+  memory.cached = null;
   if (error) {
     log("error", "feature_flags.save_failed", { name, code: error.code ?? "unknown" });
     throw new DomainError("provider_unavailable", "It couldn't be saved. Please try again.");
