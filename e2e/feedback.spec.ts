@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { PLATFORM_ADMIN_EMAIL, accountMenu, expect, feedbackRows, newCreator, test, uid, type Page } from "./fixtures";
 
-// Feedback on Wonder Creator (docs/feedback.md): sent from the account menu, read and answered in the administrators' inbox.
+// Feedback on Wonder Creator (docs/feedback.md): sent from the top bar (or Home and the account menu on a phone), read and answered in the administrators' inbox.
 
 const API = "/api/v1/feedback";
 const body = (over: Record<string, unknown> = {}) => ({ clientId: randomUUID(), kind: "idea", message: "Let me pin a Creation to Home.", ...over });
@@ -12,9 +12,9 @@ const thanks = (page: Page) => page.getByText("Thank you. We have it.");
 const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 test.describe("Giving feedback", () => {
-  test("from the account menu: say what it's about, send, and see it kept", async ({ page, creator }) => {
+  test("from the top bar: say what it's about, send, and see it kept", async ({ page, creator }) => {
     await page.goto("/books?tab=secret");
-    await accountMenu(page, "Give feedback");
+    await page.getByRole("banner").getByRole("link", { name: "Give feedback" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Give feedback" })).toBeVisible();
     await expect(page.getByText("the page you came from: /books", { exact: false })).toBeVisible();
     await expect(page.getByRole("heading", { name: "What you’ve sent" })).toHaveCount(0);
@@ -110,6 +110,46 @@ test.describe("Giving feedback", () => {
     const { page: visitor } = await openContext("visitor");
     await visitor.goto("/feedback");
     await expect(visitor).toHaveURL(/\/sign-in(\?|$)/);
+  });
+});
+
+test.describe("Finding Give feedback", () => {
+  const inBar = (page: Page) => page.getByRole("banner").getByRole("link", { name: "Give feedback" });
+  const onHome = (page: Page) => page.getByRole("main").getByRole("link", { name: /Give feedback/ });
+  const inMenu = (page: Page) => page.getByRole("menuitem", { name: "Give feedback" });
+
+  test("one way in at each width: the top bar, or Home and the account menu on a phone", async ({ page, creator }) => {
+    void creator;
+    for (const width of [768, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      await expect(inBar(page)).toBeInViewport({ ratio: 1 });
+      await expect(onHome(page)).toHaveCount(0);
+      expect(await noSidewaysScroll(page)).toBe(true);
+      // Still fits with the search field open.
+      await page.getByRole("banner").getByRole("button", { name: /search/i }).first().click();
+      await expect(page.getByRole("button", { name: "Your account" })).toBeInViewport({ ratio: 1 });
+      expect(await noSidewaysScroll(page)).toBe(true);
+      await page.keyboard.press("Escape");
+    }
+    await page.getByRole("button", { name: "Your account" }).click();
+    await expect(page.getByRole("menuitem", { name: "Get help" })).toBeVisible();
+    await expect(inMenu(page)).toHaveCount(0);
+    await page.keyboard.press("Escape");
+
+    for (const width of [320, 390, 640]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      await expect(onHome(page)).toBeInViewport({ ratio: 1 });
+      await expect(inBar(page)).toHaveCount(0);
+      expect(await noSidewaysScroll(page)).toBe(true);
+    }
+    await onHome(page).click();
+    await expect(page.getByText("the page you came from: /", { exact: false })).toBeVisible();
+    // Away from Home, the account menu has it, with the page they were on.
+    await page.goto("/scrapbook");
+    await accountMenu(page, "Give feedback");
+    await expect(page.getByText("the page you came from: /scrapbook", { exact: false })).toBeVisible();
   });
 });
 

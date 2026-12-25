@@ -5,8 +5,17 @@ of the application."
 
 ## For creators: `/feedback`
 
-Opened from the account menu (**Give feedback**), which carries the page they were on. Not in the Palette and not on
-content pages (nothing appears twice).
+Easy to find (owner, 25 Dec 2026: "make the feedback option prominent so users can give their feedback"). One way in for
+each width, all in `components/feedback/feedback-entry.tsx`, all carrying the page they were on:
+
+- **From 768px:** a labelled **Feedback** button in the top bar, on every signed-in page.
+- **On a phone,** where the bar is full: a tinted **Give feedback** row on Home, between its two cards, and the first item
+  in the account menu, reachable from every page.
+
+Not in the Palette and not on content pages (nothing appears twice).
+
+**Switching it off.** The `feedback_enabled` flag, on by default. While it's off every way in is gone, `/feedback` is not
+found and the API refuses. Nothing sent is lost: the inbox below stays.
 
 - **What it's about** (one, never preselected): A feature · How something works · An idea · An issue · A comment.
 - **The words**, 5 to 4,000 characters. Characters nobody can see don't count.

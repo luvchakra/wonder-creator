@@ -100,6 +100,8 @@ Home shows one calm glance — never a feed (`homeCommunityGlance`, `components/
 
 **Sheet.** `components/home/quick-capture.tsx` is one "Quick Capture" sheet with Text | Voice tabs (board 2).
 * **Text**: focused at once, with Cancel / "Save note →". No title, Project, tags or DejaVu are required.
+  * On a phone the note is the whole screen. From 640px it is a card with **Full screen** beside Close (owner, 25 Dec
+    2026): it fills the window with the words in a readable column. The same control, or Escape, returns to the card.
 * **Voice**: recording starts on open, with a timer and a live level; Stop leads to "Voice note · 0:42", Play and
   Save.
   * The upload shows its progress. A failed or offline save keeps the recording (below).
@@ -149,6 +151,10 @@ Home shows one calm glance — never a feed (`homeCommunityGlance`, `components/
     44px target, named "Delete note: …"). It asks first — it can't be undone — then the capture leaves the list at once,
     with its Material, file and Moment (`DELETE /api/v1/materials/:id?confirm=true`, RLS decides). Home's row stays
     calm: no bins there.
+  * **List or grid** (owner, 25 Dec 2026: "give grid display option"): one button at the end of the filter row offers the
+    other view. As a grid, each day is equal squares in the order things were caught (two across on a phone, three from
+    640px); voice notes still play in place and every tile keeps its bin, bottom right. The choice is remembered on the
+    device (`wc-captures-view`), holds across the filters, and the list is the default.
   * Back returns to where the creator came from (Home by default). Nothing else to press.
 * **What counts as a capture**: a Material the creator caught in the moment — a typed note or idea, a voice note, a
   camera picture or video (`source_type` typed / voice / voice_transcript / camera). Uploads, links and imports aren't.
