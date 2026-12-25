@@ -1,18 +1,22 @@
 import Link from "next/link";
 import { contactLink } from "@/components/public/site-chrome";
-import { operator } from "@/lib/legal";
+import { grievanceOfficer, operator } from "@/lib/legal";
+import { freshPlatformEnv } from "@/lib/platform-connections";
 import { LegalDocument, type LegalSection } from "../legal-document";
 
 export const metadata = { title: "Privacy notice" };
+
+/** Read on each visit, so a Grievance Officer saved in Platform admin shows without a new deployment. */
+export const dynamic = "force-dynamic";
 
 /**
  * Privacy notice (GDPR Arts. 13–14; India DPDP Act 2023 §5). Plain language first. Material changes bump
  * NOTICE_VERSION, which asks every creator to agree again. Wording is reviewed by counsel (docs/compliance/privacy.md).
  */
-export default function PrivacyNoticePage() {
+export default async function PrivacyNoticePage() {
   const { name, where } = operator();
   const privacy = contactLink(process.env.WONDERCREATOR_PRIVACY_CONTACT);
-  const grievance = process.env.WONDERCREATOR_GRIEVANCE_OFFICER?.trim();
+  const grievance = grievanceOfficer(await freshPlatformEnv());
 
   const sections: LegalSection[] = [
     {

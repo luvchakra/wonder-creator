@@ -43,7 +43,7 @@ describe("confirming it's you", () => {
   it("someone without one is emailed a code at their own address; only its hash is kept", async () => {
     await expect(requireStepUp(person(false), ME, undefined, DO)).rejects.toMatchObject({ code: "step_up_required", details: { method: "code" }, message: expect.stringContaining("m•••@example.com") });
     const mail = sendMail.mock.calls[0]![0] as { to: string[]; subject: string; text: string };
-    const code = /^(\d{6}) is your code to delete your account\./.exec(mail.text)![1]!;
+    const code = /^Your code to delete your account\.\n\n(\d{6})\n/.exec(mail.text)![1]!;
     expect(mail.to).toEqual(["mira@example.com"]);
     expect(mail.subject).not.toContain(code);
     expect(service).toHaveBeenCalledWith("step_up_code_store", { p_user: ME, p_action: DO, p_hash: codeHash(ME, DO, code) });

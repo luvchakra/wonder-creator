@@ -49,6 +49,15 @@ describe("Platform connections", () => {
     expect(expectOk(await admin.from("audit_logs").select("action").eq("actor_creator_id", a.creatorId).eq("action", "admin.platform_connection_cleared"))).toHaveLength(1);
   });
 
+  it("takes a Grievance Officer's name with spaces, on one line", async () => {
+    const value = "Example Person, help@example.com";
+    const store = (p_value: string) => admin.rpc("platform_connection_store", { p_creator: a.creatorId, p_name: "grievance_officer", p_value, p_display: value });
+    for (const bad of ["two\nlines", "a\ttab"]) expect((await store(bad)).error?.code).toBe("22023");
+    expectOk(await store(value));
+    expect(expectOk(await admin.rpc("platform_connection_values")).find((v) => v.name === "grievance_officer")?.value).toBe(value);
+    expectOk(await admin.rpc("platform_connection_clear", { p_creator: a.creatorId, p_name: "grievance_officer" }));
+  });
+
   it("takes the app's own Gemini keys", async () => {
     for (const name of ["gemini_api_key", "gemini_image_api_key"]) {
       expectOk(await admin.rpc("platform_connection_store", { p_creator: a.creatorId, p_name: name, p_value: KEY, p_display: "••••wxyz" }));

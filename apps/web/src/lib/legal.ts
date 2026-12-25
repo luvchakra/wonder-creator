@@ -12,6 +12,14 @@ export function operator(env: Record<string, string | undefined> = process.env):
   return { name: env.WONDERCREATOR_LEGAL_NAME?.trim() || OPERATOR_BRAND, where: env.WONDERCREATOR_LEGAL_ADDRESS?.trim() || OPERATOR_PLACE };
 }
 
+/**
+ * Who the pages name as Grievance Officer: Platform admin › Legal details, read with freshPlatformEnv(), so a save shows at once. Null until one is
+ * set; the pages then name nobody. Setting it is a contact detail, not a change of terms: NOTICE_VERSION stays.
+ */
+export function grievanceOfficer(env: Record<string, string | undefined>): string | null {
+  return env.WONDERCREATOR_GRIEVANCE_OFFICER?.trim().replace(/\.+$/, "") || null;
+}
+
 /** NOTICE_VERSION (YYYY-MM-DD) as people write a date: "24 December 2026". */
 export function noticeDate(version: string): string {
   return new Date(`${version}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

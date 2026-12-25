@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./tokens.css": "./src/brand/tokens.css"
+    "./tokens.css": "./src/brand/tokens.css",
+    "./email-logo": "./src/brand/email-logo.ts"
   }
 }

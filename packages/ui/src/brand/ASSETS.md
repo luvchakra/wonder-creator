@@ -61,6 +61,11 @@ for full-bleed backgrounds on phones (their paint filters are costly to rasteris
 6. ~~Composable botanical/watercolour pieces~~ — supplied 27 Sep 2026: four floral corners (TL/TR/BL/BR) and a peach
    wash. The 5000px PNG sources and SVG masters stay with the owner (not committed); re-run the script to republish.
 
+## Email logo (25 Dec 2026)
+
+`kit/email-logo.*.png` is the kit's `wonder-creator-logo-no-tagline.svg` rendered by `scripts/prepare-email-logo.mjs`, for mail
+apps that don't show SVG. Same mark, colours and letters; only the blank space around it is trimmed, and it sits on white.
+
 ## Vector Kit notes (27 Sep 2026)
 
 - **Tagline — "Ideas Become Real."** (owner's decision, 27 Sep 2026). The kit's tagline artwork ("Same ideas.

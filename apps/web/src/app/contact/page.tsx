@@ -5,6 +5,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ContactForm } from "@/components/public/contact-form";
 import { SiteFooter, SiteHeader, contactLink } from "@/components/public/site-chrome";
+import { grievanceOfficer } from "@/lib/legal";
+import { freshPlatformEnv } from "@/lib/platform-connections";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -13,7 +15,7 @@ export const metadata: Metadata = {
 
 /**
  * Contact (owner, 3 Oct 2026). Shows only channels that exist: inboxes configured for this deployment
- * (WONDERCREATOR_CONTACT_EMAIL, _PRIVACY_CONTACT, _SECURITY_CONTACT, _GRIEVANCE_OFFICER) and the routes every account
+ * (WONDERCREATOR_CONTACT_EMAIL, _PRIVACY_CONTACT, _SECURITY_CONTACT), the Grievance Officer set in Platform admin › Legal details, and the routes every account
  * already has inside the product. Nothing is made up when an inbox isn't set. "Send us a message" (owner, 8 Oct 2026,
  * like WonderJobs) is a form that saves the message and mails the team (lib/contact-mail.ts), so it needs no inbox.
  */
@@ -57,11 +59,11 @@ function Address({ to }: { to: { href: string; label: string } }) {
   );
 }
 
-export default function ContactPage() {
+export default async function ContactPage() {
   const general = contactLink(process.env.WONDERCREATOR_CONTACT_EMAIL);
   const privacy = contactLink(process.env.WONDERCREATOR_PRIVACY_CONTACT);
   const security = contactLink(process.env.WONDERCREATOR_SECURITY_CONTACT);
-  const grievance = process.env.WONDERCREATOR_GRIEVANCE_OFFICER?.trim();
+  const grievance = grievanceOfficer(await freshPlatformEnv());
 
   return (
     <div className="relative min-h-dvh overflow-x-clip bg-cream text-ink">
