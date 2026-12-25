@@ -65,7 +65,9 @@ test.describe("Privacy", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
     }
     await page.goto("/legal/privacy");
-    for (const s of ["Your rights", "Grievance Officer and complaints", "How long we keep it", "International transfers", "Children"]) await expect(page.getByRole("heading", { name: s })).toBeVisible();
+    for (const s of ["Who we are", "Connected accounts and Google data", "Your rights", "Grievances and complaints", "How long we keep it", "International transfers", "Children"]) await expect(page.getByRole("heading", { name: s })).toBeVisible();
+    await page.goto("/legal/terms");
+    for (const s of ["This agreement", "Your work stays yours", "Reports and copyright complaints", "Liability", "Law and disputes"]) await expect(page.getByRole("heading", { name: s })).toBeVisible();
     await page.goto("/sign-up");
     await page.getByLabel("Your name").fill("No Box");
     await page.getByLabel("Email").fill("no-box@example.com");

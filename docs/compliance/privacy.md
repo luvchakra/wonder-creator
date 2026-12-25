@@ -5,12 +5,19 @@ Status: built to support GDPR (EU/UK) and the Digital Personal Data Protection A
 reviewed by counsel before launch, and the controller details below must be completed by the owner.
 
 ## Owner actions before launch
-- Name the legal entity, registered address and (if needed) EU/UK representative in `/legal/privacy`.
-- Appoint a Grievance Officer (DPDP §8(10)) and, if required, a DPO; set `WONDERCREATOR_GRIEVANCE_OFFICER` and
+- Set `WONDERCREATOR_LEGAL_NAME` and `WONDERCREATOR_LEGAL_ADDRESS` (Vercel, then redeploy). Until then `/legal/privacy` and
+  `/legal/terms` say "WonderApps, based in India". If needed, add an EU/UK representative.
+- Nobody is appointed yet (24 Dec 2026), so the pages name no one. Appoint a Grievance Officer (DPDP §8(10)) and, if required, a DPO; set `WONDERCREATOR_GRIEVANCE_OFFICER` and
   `WONDERCREATOR_PRIVACY_CONTACT`.
 - Sign DPAs with every subprocessor (`apps/web/src/app/legal/subprocessors/data.ts`), with SCCs where data leaves the EU/UK.
 - Decide whether Wonder Creator could be notified as a Significant Data Fiduciary (DPDP §10): if so, DPIA + audit.
-- Counsel review of the notice, terms, retention periods and the 18+ age policy.
+- Counsel review of the notice, terms, retention periods and the 18+ age policy. Choices in the terms (24 Dec 2026) that
+  counsel should confirm: the law and courts of India; liability capped at the greater of 12 months' payments and ₹10,000;
+  the indemnity; and the time limits for complaints under India's IT Rules as amended in 2026 (the terms say only "within
+  the time the law sets").
+- The terms promise that someone whose post is removed is told why: the app doesn't do it, so the administrator writes to them.
+- Confirm that the plan bought from each AI provider bars training on what is sent: the notice and terms promise it.
+- Before Gmail or Calendar opens to the public: Google's verification, which reads the notice's Google section.
 
 ## How the product implements it
 

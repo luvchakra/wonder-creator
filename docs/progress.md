@@ -313,7 +313,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Reports and privacy requests reach the administrators | Done | 24 Dec 2026 |
 | Long recordings and large photos save | Done | 24 Dec 2026. A recording that didn't save waits on Home until it does |
 | Deleting something a published page shows | Done | 24 Dec 2026, migration 111. The creator chooses: keep it on the page, or take it off the page too |
-| Privacy notice and terms for launch | In progress | Written (PR 246); merging waits on the owner, because every creator is asked to agree again |
+| Privacy notice and terms for launch | Done | 25 Dec 2026. Privacy notice and Terms rewritten; they say WonderApps, based in India. Registered name, Grievance Officer and a lawyer's review stay open under C-2 |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)
 Done: `robots.txt` (AI crawlers refused), noindex/noai on signed-in pages and `/api/*`, source maps explicitly off,
@@ -493,6 +493,14 @@ Both were saved and never seen. Settings › Reports lists what was reported wit
 or settles the report; Settings › Privacy requests lists them by due date and answers them. Settings shows how many wait, and
 administrators are emailed when a mailbox is connected, daily once a privacy answer is due within a week. No migration.
 docs/moderation.md.
+
+## Legal pages for launch (24 Dec 2026)
+
+Kunal asked for the legal pages to be finished the way other applications do them. The Privacy notice and Terms are
+rewritten with a date, contents and numbered sections. They name who operates Wonder Creator (`lib/legal.ts`:
+`WONDERCREATOR_LEGAL_NAME`, `WONDERCREATOR_LEGAL_ADDRESS`; "WonderApps, based in India" until set). `NOTICE_VERSION` is
+2026-12-25, so every creator is asked to agree again. Owner: the registered name and address, and a lawyer's review
+(docs/compliance/privacy.md › Owner actions before launch).
 
 ## Small versions of pictures (owner, 24 Dec 2026)
 Cards, covers and avatars load a version near the size they're shown at instead of the stored original. Made on first
