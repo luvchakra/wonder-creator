@@ -309,6 +309,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Small versions of pictures | Done | 24 Dec 2026 |
 | Test email from the saved mailbox | Done | 24 Dec 2026 |
 | Sign-up and password reset emails | Done | 24 Dec 2026. A reset email arrived on live; a live sign-up is not tried yet |
+| No new password without the old one, a code or a reset link | Done | 25 Dec 2026, migration 113 (CREATOR-30). Enforced in the database, for people without a password too. `docs/security.md`. Tests: `tests/db/password-permits.test.ts`, `e2e/sign-in-emails.spec.ts` |
 | Remove someone from a Huddle | Done | 24 Dec 2026 |
 | Reports and privacy requests reach the administrators | Done | 24 Dec 2026 |
 | Long recordings and large photos save | Done | 24 Dec 2026. A recording that didn't save waits on Home until it does |

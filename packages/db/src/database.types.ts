@@ -4546,6 +4546,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"account_allow_password_change":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
 "account_hand_over_spaces":
 { Args: { "p_choices": Json,"p_creator": string }; Returns: number
                            },

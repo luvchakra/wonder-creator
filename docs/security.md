@@ -36,6 +36,13 @@
   answers 401 until the code is entered (`mfaPending`, `withApi`). Turning it off needs a verified (`aal2`) session.
 - **Password change / reset**: change needs the current password (step-up) and is audited; reset uses a single-use
   email link and answers identically whether or not the email has an account (no account enumeration).
+  **Being signed in is never enough** (25 Dec 2026): the database refuses any new password without a permit
+  (`app.password_permits`, a trigger on `auth.users`), which lasts a minute, works once, and is written only by the
+  server (`apps/web/src/lib/password.ts`) after step-up, or for a session opened from an emailed link within the hour
+  (`/api/v1/account/password/reset`). This covers people without a password and calls made straight to the auth server.
+  The auth server's own "require current password" setting is on in the hosted project as a second layer; alone it lets
+  through anyone without a password and any session opened from an emailed link, however old. Setting a password
+  through the auth admin API is refused too: call `account_allow_password_change` with the service key first.
 - **Step-up** (`apps/web/src/lib/step-up.ts`) for account deletion, ownership transfer, commercial licences, password
   change and refunds: the password again. Someone who joined with Google has none (`account_has_password`), so the server
   emails a 6-digit code to their sign-in address from the connected mailbox (Settings › Platform connections). A code is
