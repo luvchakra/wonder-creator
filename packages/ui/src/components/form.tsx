@@ -33,7 +33,7 @@ export function Field({
   counter,
 }: {
   label: string;
-  hint?: string;
+  hint?: React.ReactNode;
   error?: string | null;
   children: React.ReactNode;
   htmlFor: string;

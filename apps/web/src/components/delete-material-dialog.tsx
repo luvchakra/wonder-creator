@@ -6,7 +6,7 @@ import { api } from "@/lib/client";
 /** What happens on published pages that show it: they keep it, or it comes off them too. */
 export type OnPages = "keep" | "remove";
 interface Uses {
-  pages: Array<{ workId: string; title: string; comesDown: boolean }>;
+  pages: Array<{ workId: string; title: string; comesDown: boolean; onSlides: boolean }>;
   moments: number;
 }
 
@@ -48,11 +48,11 @@ export function DeleteMaterialDialog({ materialId, onClose, title, body, confirm
   const many = pages.length > 1;
   const down = pages.filter((p) => p.comesDown);
   const options: Array<{ value: OnPages; label: string; hint: string }> = [
-    { value: "keep", label: many ? "Keep it on those pages" : "Keep it on the page", hint: `Visitors go on seeing it until you next update ${many ? "a page" : "the page"} or take it down.` },
+    { value: "keep", label: many ? "Keep it on those pages" : "Keep it on the page", hint: pages.length && pages.every((p) => p.onSlides) ? `Visitors go on seeing it until you change the slide it’s on, or take ${many ? "a page" : "the page"} down.` : `Visitors go on seeing it until you next update ${many ? "a page" : "the page"} or take it down.` },
     {
       value: "remove",
       label: many ? "Take it off those pages too" : "Take it off the page too",
-      hint: down.length ? `Visitors stop seeing it. ${named(down.map((p) => p.title))} would have nothing left to show, so ${down.length === 1 ? "that page comes" : "those pages come"} down.` : "Visitors stop seeing it. The rest of the page stays.",
+      hint: down.length ? `Visitors stop seeing it. ${named(down.map((p) => p.title))} would have nothing left to show, so ${down.length === 1 ? "that page comes" : "those pages come"} down.` : pages.some((p) => p.onSlides) ? "Visitors stop seeing it, and it comes off your Carousel’s slides. Their words stay." : "Visitors stop seeing it. The rest of the page stays.",
     },
   ];
 

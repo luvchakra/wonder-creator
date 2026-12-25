@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createMaterial, deleteMaterial } from "@wonder/creator-library";
-import { createArtifact, materialPublicUses, publishCreation, saveCreatorPage, takeMaterialOffPages, unpublishCreation, type PublishedSnapshot } from "@wonder/creator-studio";
+import { createArtifact, materialPublicUses, publishCreation, saveCreatorPage, takeMaterialOffCarousels, takeMaterialOffPages, unpublishCreation, type PublishedSnapshot } from "@wonder/creator-studio";
 import type { Db as AppDb } from "@wonder/db";
 import { adminClient, anonClient, cleanupTestCreators, createTestCreator, expectDenied, expectOk, loose, registerStorageObject, type TestCreator } from "./helpers";
 
@@ -86,18 +86,38 @@ describe("a Material on a published page", () => {
   });
 
   it("a Carousel slide's copy of it counts too", async () => {
-    const [pic, copy] = [await picture("Original"), await registerStorageObject(a)];
-    expectOk(await admin.from("storage_objects").update({ security_status: "clean" }).eq("id", copy).select("id"));
+    const [pic, copy, thumb] = [await picture("Original"), await registerStorageObject(a), await registerStorageObject(a)];
+    expectOk(await admin.from("storage_objects").update({ security_status: "clean" }).in("id", [copy, thumb]).select("id"));
     const art = await createArtifact(db(a), a.creatorId, { artifactType: "carousel", title: "Slides", content: "One.", authorKind: "creator", provenance: { origin: "typed" } });
     const gen = expectOk(await loose(admin).from("image_generations").insert({ creator_id: a.creatorId, artifact_id: art.id, purpose: "carousel", context_hash: "0".repeat(64), aspect_ratio: "4:5", quality_intent: "standard", status: "complete", provider: "test", model: "test", prompt_version: "1", routing_version: "1", requested_count: 1 }).select("id").single()) as { id: string };
-    const asset = expectOk(await loose(admin).from("image_generation_assets").insert({ generation_id: gen.id, creator_id: a.creatorId, storage_object_id: copy, width: 10, height: 10, sequence: 0, source_material_id: pic.id }).select("id").single()) as { id: string };
+    const asset = expectOk(await loose(admin).from("image_generation_assets").insert({ generation_id: gen.id, creator_id: a.creatorId, storage_object_id: copy, thumbnail_object_id: thumb, width: 10, height: 10, sequence: 0, source_material_id: pic.id }).select("id").single()) as { id: string };
     expectOk(await admin.from("carousels").insert({ artifact_id: art.id, creator_id: a.creatorId, requested_count: 3, aspect_ratio: "4:5", visual_style: "auto" }).select("artifact_id"));
     expectOk(await admin.from("carousel_slides").insert({ artifact_id: art.id, creator_id: a.creatorId, order_index: 0, source_text: "One", display_text: "One", asset_id: asset.id }).select("id"));
+    // Split from the first: the same copy, no words of its own.
+    expectOk(await admin.from("carousel_slides").insert({ artifact_id: art.id, creator_id: a.creatorId, order_index: 1, asset_id: asset.id }).select("id"));
     await publishCreation(db(a), a.creatorId, art.id, {});
     expect((await work("slides"))?.snapshot.slides?.[0]?.objectId).toBe(copy);
-    expect((await materialPublicUses(db(a), pic.id)).pages).toHaveLength(1);
+    expect((await materialPublicUses(db(a), pic.id)).pages).toMatchObject([{ artifactId: art.id, onSlides: true }]);
+    // Only the Carousels asked about, and only their owner's copies.
+    await takeMaterialOffCarousels(admin as unknown as AppDb, b.creatorId, pic.id, [art.id]);
+    await takeMaterialOffCarousels(admin as unknown as AppDb, a.creatorId, pic.id, []);
+    const onSlides = async () => expectOk(await admin.from("carousel_slides").select("asset_id").eq("artifact_id", art.id).order("order_index")).map((s) => s.asset_id);
+    expect(await onSlides()).toEqual([asset.id, asset.id]);
+
+    await takeMaterialOffCarousels(admin as unknown as AppDb, a.creatorId, pic.id, [art.id]);
+    // The page still shows the copy, so its file stays until the page lets go too.
+    expect(await released()).not.toContain(copy);
     await takeMaterialOffPages(db(a), pic.id);
     expect((await work("slides"))?.snapshot.slides).toMatchObject([{ objectId: null, text: "One" }]);
+    expect(await released()).toEqual(expect.arrayContaining([copy, thumb]));
+    // Updating the page from the Creation doesn't bring it back, or an empty slide.
+    expect(await onSlides()).toEqual([null, null]);
+    await publishCreation(db(a), a.creatorId, art.id, {});
+    const updated = await work("slides");
+    expect(updated?.revision.number).toBe(3);
+    expect(updated?.snapshot.slides).toMatchObject([{ objectId: null, text: "One" }]);
+    expect(updated?.snapshot.slides).toHaveLength(1);
+    expect(JSON.stringify(updated)).not.toContain(copy);
   });
 
   it("says when a Moment on the Creator Page shows it", async () => {

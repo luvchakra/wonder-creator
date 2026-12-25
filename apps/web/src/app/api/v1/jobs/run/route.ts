@@ -1,7 +1,7 @@
 import { isDomainError, log } from "@wonder/core";
 import { advanceTrendRenders, indexStaleSubjects, runImageGeneration, runImageRevision, selectProvider, sweepTrendMedia } from "@wonder/creator-brain";
 import { processIntake } from "@wonder/creator-send";
-import { attemptPublication, duePublications } from "@wonder/creator-studio";
+import { runDuePublications } from "@wonder/creator-studio";
 import { NextResponse, type NextRequest } from "next/server";
 import { mirrorSoundtrack } from "@wonder/creator-soundtrack/server";
 import { imageWorkerDeps } from "@/lib/images";
@@ -16,13 +16,18 @@ import { trendDeps } from "@/lib/trends";
 export const maxDuration = 300;
 
 /**
- * Durable background worker (Vercel Cron): retries pending intake jobs, cleans up stale Huddle
- * presence (dissolving empty Huddles), backfills search embeddings and sends scheduled publications
- * that are due, retries image generations, runs the retention purge and the daily financial reconciliation. Protected by CRON_SECRET.
+ * Durable background worker (Vercel Cron, once a day): sends scheduled publications that are due, retries pending intake jobs, cleans up stale Huddle
+ * presence (dissolving empty Huddles), backfills search embeddings, retries image generations, runs the retention purge and the daily financial reconciliation. Protected by CRON_SECRET.
  */
 async function run(req: NextRequest) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: { code: "forbidden" } }, { status: 403 });
   const service = serviceClient();
+  // Scheduled publications first (each already approved by its creator): this run is the only one today, so slower
+  // work below must never use up their time.
+  const published = await runDuePublications({ service, appOrigin: req.nextUrl.origin }).catch((e) => {
+    log("error", "jobs.publications_failed", { error: isDomainError(e) ? e.code : "internal" });
+    return { results: [], left: -1 };
+  });
   const cleaned = await service.rpc("huddle_cleanup_stale", { p_timeout_seconds: 90 });
   const { data: jobs } = await service
     .from("jobs")
@@ -73,16 +78,6 @@ async function run(req: NextRequest) {
     log("error", "jobs.sources_failed", { error: e instanceof Error ? e.name : "unknown" });
     return { ran: 0 };
   });
-  // Scheduled publications whose time has come (each already approved by its creator).
-  const published: Array<{ id: string; status: string }> = [];
-  for (const due of await duePublications(service).catch(() => [])) {
-    try {
-      const p = await attemptPublication({ service, creatorId: due.creator_id, appOrigin: req.nextUrl.origin }, due.id);
-      published.push({ id: p.id, status: p.status });
-    } catch (e) {
-      log("error", "jobs.publication_failed", { publicationId: due.id, error: isDomainError(e) ? e.code : "internal" });
-    }
-  }
   // Trend Kit: clips whose hand-over between passes broke, then rendered videos past their keep time (docs/trend-kit.md).
   const trends = await advanceTrendRenders(await trendDeps(), { deadlineAt: Date.now() + 60_000 }).catch(() => ({ pending: -1 }));
   const trendMediaRemoved = await sweepTrendMedia(service).catch((e) => {
@@ -99,7 +94,7 @@ async function run(req: NextRequest) {
   const reconciliation = await service.rpc("run_reconciliation");
   if (reconciliation.error) log("error", "jobs.reconciliation_failed", { error: reconciliation.error.message.slice(0, 200) });
   else if (Number((reconciliation.data as { exceptions?: number } | null)?.exceptions) > 0) log("warn", "finance.reconciliation_exceptions", { result: reconciliation.data });
-  return NextResponse.json({ staleParticipants: cleaned.data ?? 0, jobs: results, indexed, publications: published, soundtrack: soundtrack.mirrored.length, sources: sources.ran, trendsPending: trends.pending, trendMediaRemoved, retention: retention.data ?? null, reconciliation: reconciliation.data ?? null });
+  return NextResponse.json({ staleParticipants: cleaned.data ?? 0, jobs: results, indexed, publications: published.results, publicationsLeft: published.left, soundtrack: soundtrack.mirrored.length, sources: sources.ran, trendsPending: trends.pending, trendMediaRemoved, retention: retention.data ?? null, reconciliation: reconciliation.data ?? null });
 }
 
 export const GET = run;

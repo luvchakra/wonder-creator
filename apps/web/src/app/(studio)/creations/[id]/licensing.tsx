@@ -20,6 +20,7 @@ export interface LicenseRequestView {
   counterConsequential: boolean;
   responseNote: string | null;
   licenseId?: string | null;
+  ended: boolean;
   requester: { id: string; name: string; handle: string | null };
   createdAt: string;
 }
@@ -434,6 +435,7 @@ export function OwnerLicenseRequests({ requests }: { requests: LicenseRequestVie
             {closed.map((r) => (
               <li key={r.id}>
                 {r.requester.name} · {STATUS_TEXT[r.status]}
+                {r.ended ? " · Ended" : ""}
               </li>
             ))}
           </ul>
@@ -535,7 +537,7 @@ export function RequesterLicensing({ artifactId, title, requests, stance }: { ar
             <li key={r.id} className="rounded-2xl border border-border-soft p-4 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-medium text-ink">Your request</p>
-                <Badge tone={r.status === "approved" ? "success" : r.status === "declined" ? "danger" : r.status === "countered" ? "accent" : "neutral"}>{STATUS_TEXT[r.status]}</Badge>
+                <Badge tone={r.ended ? "neutral" : r.status === "approved" ? "success" : r.status === "declined" ? "danger" : r.status === "countered" ? "accent" : "neutral"}>{r.ended ? "Ended" : STATUS_TEXT[r.status]}</Badge>
               </div>
               <TermsSummary className="mt-2" lines={r.summary} />
               {r.responseNote ? <p className="mt-2 text-ink">“{r.responseNote}”</p> : null}

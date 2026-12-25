@@ -22,6 +22,17 @@ export const LICENSE_USES = [
   { value: "commercial", label: "Commercial use", note: "For brand and commercial use" },
 ] as const;
 
+/**
+ * A license runs through its end date, then it has ended. Nothing rewrites its status on the day: this is worked out from
+ * the date wherever a license shows (UTC, as the database's `current_date`).
+ */
+export const pastEnd = (endsOn: string | null | undefined, today = new Date().toISOString().slice(0, 10)) => !!endsOn && endsOn < today;
+
+/** What a license is now: `active` only while its dates still hold. */
+export function licenseState(l: { status: string; ends_on: string | null }, today?: string): string {
+  return l.status === "expired" || (l.status === "active" && pastEnd(l.ends_on, today)) ? "ended" : l.status;
+}
+
 /** Where licensed work may appear (P1-17). Recorded as terms, like everything else here. */
 export const USAGE_CHANNELS = [
   { value: "social", label: "Social" },

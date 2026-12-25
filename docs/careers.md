@@ -13,6 +13,9 @@ data.**
 | `/careers/{id}` | The description (plain text, rendered as text), Share, the Apply form, schema.org `JobPosting` JSON-LD. A closed position → "This position is no longer open" + back to `/careers`. |
 | `/careers/status?t={token}` | The link in the applicant's email: job, company, status, applied and last update; Withdraw (confirmed) when allowed. `noindex`, `Referrer-Policy: no-referrer` (meta and header), disallowed in robots.txt. |
 
+**Hidden until it's connected** (25 Dec 2026): the public footer links to Careers only while a career-site key is saved
+(`careersOffered`), and `/careers` isn't indexed until then. Saving or clearing the key refreshes the footers.
+
 Register `https://<this app's domain>/careers` in WonderJobs (Hiring › Jobs › Career sites › Add a career site › "On
 our own website" › Careers page address); WonderJobs builds its email links from it.
 

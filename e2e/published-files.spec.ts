@@ -1,4 +1,4 @@
-import { adminSelect, expect, pngBytes, test, uid, uploadViaInbox, type Page } from "./fixtures";
+import { adminSelect, expect, pngBytes, seedCarousel, test, uid, uploadViaInbox, type Page } from "./fixtures";
 
 // Deleting a picture a published page shows never leaves visitors an empty frame (docs/creator-publish.md).
 async function publishedPicture(page: Page, tag: string) {
@@ -62,5 +62,44 @@ test.describe("Deleting a picture that's on a published page", () => {
     await guest.reload();
     await expect(guest.getByText("Warmer light.").first()).toBeVisible();
     expect(await pictures(guest)).toEqual([]);
+  });
+
+  test("take it off a Carousel: its slide loses it too, so updating the page doesn't bring it back", async ({ page, creator, browser }) => {
+    const p = await publishedPicture(page, uid());
+    const title = `Slides ${uid()}`;
+    const art = (await (await page.request.post("/api/v1/artifacts", { data: { artifactType: "carousel", title, content: "First light\n\nSecond wind" } })).json()).artifact as { id: string };
+    const [slideId] = await seedCarousel(creator.id, art.id, ["First light", "Second wind"]);
+    // The photo goes on the first slide, as the Working Table puts it there: a copy of its own.
+    const { workingSet } = (await (await page.request.post("/api/v1/studio-sessions", { data: { artifactId: art.id } })).json()) as { workingSet: { sessionId: string } };
+    const base = `/api/v1/studio-sessions/${workingSet.sessionId}/sources`;
+    expect((await page.request.post(base, { data: { items: [{ type: "material", id: p.materialId }] } })).ok()).toBe(true);
+    const [source] = await adminSelect<{ id: string }>("studio_sources", `session_id=eq.${workingSet.sessionId}&source_id=eq.${p.materialId}&select=id`);
+    const placed = await page.request.post(`${base}/${source!.id}/apply`, { data: { action: "slide_image", slideId } });
+    expect(placed.ok(), await placed.text()).toBe(true);
+    const [copy] = await adminSelect<{ storage_object_id: string; thumbnail_object_id: string }>("image_generation_assets", `source_material_id=eq.${p.materialId}&select=storage_object_id,thumbnail_object_id`);
+    const publish = async () => ((await (await page.request.post(`/api/v1/artifacts/${art.id}/publication`, { data: { visibility: "public" } })).json()).publication as { slug: string }).slug;
+    const slug = await publish();
+    const guest = await (await browser.newContext()).newPage();
+    const shows = async () => {
+      await guest.goto(`/p/${creator.handle}/${slug}`);
+      await expect(guest.getByText("First light").first()).toBeVisible();
+      return (await guest.content()).includes(copy!.storage_object_id);
+    };
+    expect(await shows()).toBe(true);
+
+    await page.goto("/materials?tab=ideas");
+    await page.locator(`a[href="/materials/${p.materialId}"]`).first().click({ button: "right" });
+    const dialog = page.getByRole("dialog", { name: /^Delete/ });
+    await dialog.getByRole("radio", { name: /^Take it off those pages too/ }).check();
+    await expect(dialog.getByText("it comes off your Carousel’s slides")).toBeVisible();
+    await dialog.getByRole("button", { name: "Delete" }).click();
+    await expect(dialog).toBeHidden();
+    expect(await shows()).toBe(false);
+    await expect.poll(() => adminSelect("storage_objects", `id=in.(${copy!.storage_object_id},${copy!.thumbnail_object_id})&select=id`)).toEqual([]);
+
+    await publish();
+    expect(await shows()).toBe(false);
+    // The other slide keeps its picture.
+    expect(await adminSelect("carousel_slides", `artifact_id=eq.${art.id}&asset_id=not.is.null&select=id`)).toHaveLength(1);
   });
 });

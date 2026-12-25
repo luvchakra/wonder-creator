@@ -1,7 +1,8 @@
 import "server-only";
 import { DomainError, fromDbError, log } from "@wonder/core";
-import { materialPublicUses, takeMaterialOffPages } from "@wonder/creator-studio";
+import { materialPublicUses, takeMaterialOffCarousels, takeMaterialOffPages } from "@wonder/creator-studio";
 import type { Db } from "@wonder/db";
+import { after } from "next/server";
 import { z } from "zod";
 import { removeSmallPictures } from "./small-pictures";
 import { serviceClient } from "./supabase/service";
@@ -22,7 +23,10 @@ export async function beforeMaterialDelete(db: Db, creatorId: string, materialId
   if (!pages.length) return { keepFile: false };
   if (!choice) throw new DomainError("conflict", "This is on a page you published. Choose whether it stays there.");
   if (choice === "remove") {
+    // The Carousels first: once the pages no longer show it, a second try wouldn't find them.
+    await takeMaterialOffCarousels(serviceClient(), creatorId, materialId, pages.filter((p) => p.onSlides).map((p) => p.artifactId));
     await takeMaterialOffPages(db, materialId);
+    after(() => releaseKeptFiles(creatorId));
     return { keepFile: false };
   }
   if (!m.storage_object_id) return { keepFile: false };

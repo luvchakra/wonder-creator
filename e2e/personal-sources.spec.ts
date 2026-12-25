@@ -13,9 +13,9 @@ test.describe("Personal Sources", () => {
     await page.goto("/sources");
     await expect(page.getByRole("heading", { name: "Connect your world" })).toBeVisible();
 
-    // Mail and calendar aren't faked: they say they're not set up. Notes connect directly and sync at once.
+    // Mail and calendar aren't offered until Google is set up here (docs/personal-sources.md). Notes connect directly and sync at once.
     const list = page.getByRole("list", { name: "Your sources" });
-    await expect(list.getByRole("listitem").filter({ hasText: "Gmail" })).toContainText("Not set up yet");
+    await expect(list.getByRole("listitem").filter({ hasText: /Gmail|Calendar/ })).toHaveCount(0);
     await list.getByRole("listitem").filter({ hasText: "Notes" }).getByRole("button", { name: "Connect" }).click();
     const pune = page.getByRole("link", { name: /in Pune/ });
     await expect(pune).toBeVisible({ timeout: 30_000 });
