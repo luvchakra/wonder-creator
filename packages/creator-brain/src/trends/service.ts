@@ -5,7 +5,7 @@ import type { CreativeModelProvider } from "../providers/types";
 import type { ImageProvider } from "../images/types";
 import { discoverTrends, type TrendSources } from "./discovery";
 import { clipPrompt, clipSeconds, TREND_PROMPT_VERSION, THUMBNAIL_SYSTEM, thumbnailPrompt, writeTrendKit, type ReelScript, type TrendStyle, type VideoScript } from "./scripts";
-import { CAN_WRITE_AGAIN, type RenderStatus, type TrendItem, type TrendPlatform, type TrendRunStatus, type TrendSourceState } from "./types";
+import { CAN_WRITE_AGAIN, canWriteScripts, type RenderStatus, type TrendItem, type TrendPlatform, type TrendRunStatus, type TrendSourceState } from "./types";
 import type { VideoProvider } from "./video";
 
 /**
@@ -455,6 +455,8 @@ export interface TrendRunView {
   id: string;
   topic: string;
   status: TrendRunStatus;
+  /** The scripts can be asked for now: the trends are in, or an earlier try failed. */
+  canWriteScripts: boolean;
   errorCode: string | null;
   sourceStatus: Partial<Record<TrendPlatform, TrendSourceState>>;
   trends: TrendItem[];
@@ -507,6 +509,7 @@ export async function trendRunView(db: Db, service: Db, runId: string): Promise<
     id: run.id,
     topic: run.topic,
     status: run.status as TrendRunStatus,
+    canWriteScripts: canWriteScripts({ status: run.status, errorCode: run.error_code }),
     errorCode: run.error_code,
     sourceStatus: (run.source_status ?? {}) as TrendRunView["sourceStatus"],
     trends: (Array.isArray(run.trends) ? run.trends : []) as unknown as TrendItem[],

@@ -1,6 +1,5 @@
 "use client";
 import type { TrendOutputView, TrendRunView } from "@wonder/creator-brain";
-import { canWriteScripts } from "@wonder/creator-brain/trends/types";
 import { Badge, Button, ConfirmDialog, ErrorState, Skeleton, cn } from "@wonder/ui";
 import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -64,7 +63,7 @@ export function TrendRun({ initial, connected, writer }: { initial: TrendRunView
     setError(null);
     try {
       await api(`/api/v1/trend-runs/${run.id}/scripts`, { method: "POST" });
-      setRun((r) => ({ ...r, status: "writing", errorCode: null }));
+      setRun((r) => ({ ...r, status: "writing", canWriteScripts: false, errorCode: null }));
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -246,7 +245,7 @@ function StatusPanel({ run, connected, writer, asking, onWrite, confirming, onCo
       </div>
     );
   }
-  if (canWriteScripts(run)) {
+  if (run.canWriteScripts) {
     const cost = scriptsCost(writer, connected.video);
     const again = run.status === "failed";
     return (

@@ -61,7 +61,7 @@ describe("Trend Kit runs", () => {
     await expect(requestTrendScripts(admin, maya.creatorId, id)).rejects.toThrow(/still being found/);
     await findRunTrends(d, id);
     let view = (await trendRunView(db(maya), admin, id))!;
-    expect(view).toMatchObject({ status: "found", outputs: [], style: null });
+    expect(view).toMatchObject({ status: "found", canWriteScripts: true, outputs: [], style: null });
     expect(view.trends).toHaveLength(1);
     await writeRunScripts(d, id); // nobody asked: nothing is written
     await writeRunScripts(d, id, { resume: true });
@@ -155,7 +155,7 @@ describe("Trend Kit runs", () => {
     expect(await requestTrendScripts(admin, maya.creatorId, id)).toBe(true);
     const broken = { ...d, model: { ...d.model, structured: async () => Promise.reject(new Error("down")) } as unknown as TrendDeps["model"] };
     await writeRunScripts(broken, id);
-    expect(await trendRunView(db(maya), admin, id)).toMatchObject({ status: "failed", errorCode: "scripts_failed", trends: [{ id: trend.id }] });
+    expect(await trendRunView(db(maya), admin, id)).toMatchObject({ status: "failed", errorCode: "scripts_failed", canWriteScripts: true, trends: [{ id: trend.id }] });
     expect(await requestTrendScripts(admin, maya.creatorId, id)).toBe(true);
     await writeRunScripts(d, id);
     expect(await trendRunView(db(maya), admin, id)).toMatchObject({ status: "first_reel", errorCode: null });
@@ -166,7 +166,7 @@ describe("Trend Kit runs", () => {
     const { id } = await createTrendRun(admin, maya.creatorId, "tea");
     await findRunTrends(none, id);
     await expect(requestTrendScripts(admin, maya.creatorId, id)).rejects.toThrow(/nothing to write from/);
-    expect(await trendRunView(db(maya), admin, id)).toMatchObject({ status: "failed", errorCode: "sources_not_connected", outputs: [] });
+    expect(await trendRunView(db(maya), admin, id)).toMatchObject({ status: "failed", errorCode: "sources_not_connected", canWriteScripts: false, outputs: [] });
 
     await expect(deleteTrendRun(db(other), admin, other.creatorId, id)).rejects.toThrow(/couldn't find/);
     for (const r of await listTrendRuns(db(maya))) await deleteTrendRun(db(maya), admin, maya.creatorId, r.id);
