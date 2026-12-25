@@ -67,12 +67,13 @@ export const HELP_SECTIONS: HelpSection[] = [
         slug: "signing-in",
         title: "Signing in and account security",
         summary: "Email and password, Google where it’s offered, and an extra code if you’ve turned on two-step verification.",
-        keywords: ["sign in", "log in", "login", "password", "forgot", "reset", "google", "two-step", "2fa", "authenticator", "code", "security", "change password"],
+        keywords: ["sign in", "log in", "login", "password", "forgot", "reset", "google", "two-step", "2fa", "authenticator", "code", "security", "change password", "change email", "new email", "email address"],
         steps: [
           "Sign in with your email and password. Where it’s switched on, Continue with Google also appears on the sign-in and sign-up pages.",
           "If you’ve turned on two-step verification, you’re asked for the 6-digit code from your authenticator app right after your password.",
           "Forgot your password? Choose Forgot your password? on the sign-in page and follow the link in the email. It works once, for an hour, in any browser.",
           "To change your password or turn two-step verification on or off, go to Settings, then Privacy & Security. Changing your password asks for your current one. If you joined with Google, choose Set a password there to add one.",
+          "To change the email you sign in with, go to Settings, then Privacy & Security, and choose Change email. We check it’s you, then send a link to your old address and your new one. Open both within an hour. Until then, nothing changes. If you use Continue with Google, you still sign in with the same Google account.",
         ],
         notes: [
           "Turning two-step verification off needs a verified session, so you’ll be asked for a code first.",
@@ -215,7 +216,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Each item shows its progress: Ingest, Check, Extract, Understand, Ready. When it’s Ready it’s a Material.",
         ],
         notes: [
-          "Accepted: photos, audio, video, PDFs, Word (.docx) documents, plain text and Markdown. Up to 20 MB for a photo, 50 MB for audio, 100 MB for video, 25 MB for a PDF or Word file and 2 MB for a text file.",
+          "Accepted: photos, audio, video, PDFs, Word (.docx) documents, plain text and Markdown. Up to 20 MB for a photo, 50 MB for audio or video, 25 MB for a PDF or Word file and 2 MB for a text file.",
           "Every file is checked before it’s stored, by what it really is rather than by its name. A file that is held for safety isn’t stored.",
           "A very long note is best split into a few notes.",
           "Audio and video are transcribed when CreativeMind is connected. A transcript is automatic, so it may contain mistakes.",
@@ -624,6 +625,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         ],
         notes: [
           "Your link needs a handle. If you haven’t picked one yet, the sheet sends you to your Profile.",
+          "Changing your handle doesn’t break links you’ve shared. The old ones open the new address, and nobody else can take your old handle while you have an account. We keep your ten latest old handles; you can take any of them back.",
           "A link shows the latest saved version. If you see “You have unsaved words”, choose Save a version first.",
           "Published pages show no counts — no likes, followers or views.",
           "Rights stay as you set them. Being public doesn’t give anyone the right to reuse the work.",
@@ -1007,7 +1009,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         summary: "Export everything we hold about you, or delete it permanently.",
         keywords: ["export", "download my data", "delete account", "erase", "remove", "portability", "gdpr", "dpdp", "close account", "leave"],
         steps: [
-          "To download your data, go to Settings › Privacy & Security and choose Export my data. It’s one machine-readable file with everything we hold about you.",
+          "To download your data, go to Settings › Privacy & Security and choose Export my data. You get a .zip with everything we hold about you (data.json, which other software can read) and your own photos, recordings, videos and documents. A very large account comes in parts: download each one and unzip them into the same folder.",
           "To delete your account, choose Delete my account in the same place and type DELETE. We then ask for your password, or email you a code if you joined with Google and have none.",
           "If other people are in a Creative Room or Community you own, choose who takes it over, or that it’s deleted for everyone. Whoever you choose becomes its owner straight away and is told in their notifications.",
         ],
@@ -1100,7 +1102,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         summary: "Check the type and size, then look at what the item says.",
         keywords: ["upload failed", "needs attention", "held for safety", "unsupported", "too large", "file", "link", "pdf", "docx", "try again", "stuck processing"],
         steps: [
-          "Check the type and size. Photos (JPEG, PNG, WebP, GIF, HEIC, AVIF) can be up to 20 MB, audio (MP3, M4A, WAV, OGG, FLAC, AAC, WebM) 50 MB, video (MP4, MOV, WebM) 100 MB, PDF and Word (.docx) 25 MB, and text or Markdown 2 MB. Older .doc files aren’t accepted.",
+          "Check the type and size. Photos (JPEG, PNG, WebP, GIF, HEIC, AVIF) can be up to 20 MB, audio (MP3, M4A, WAV, OGG, FLAC, AAC, WebM) 50 MB, video (MP4, MOV, WebM) 50 MB, PDF and Word (.docx) 25 MB, and text or Markdown 2 MB. Older .doc files aren’t accepted.",
           "“Held for safety” means the file didn’t pass a safety check or isn’t a supported type, so it wasn’t stored. We look at what a file really is, so renaming it won’t help.",
           "“Needs attention” means processing didn’t finish. Your original is safe. Open the Material and choose Try again.",
           "For a link, make sure the page is public. If it answered with an error the link is still saved, and you can try again later.",

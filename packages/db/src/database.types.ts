@@ -1388,6 +1388,25 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"creator_past_handles": {
+                  Row: {
+                    "creator_id": string,"given_up_at": string,"handle": string
+                  }
+                  Insert: {
+                    "creator_id": string,"given_up_at"?: string,"handle": string
+                  }
+                  Update: {
+                    "creator_id"?: string,"given_up_at"?: string,"handle"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "creator_past_handles_creator_id_fkey"
+      columns: ["creator_id"]
+isOneToOne: false
+      referencedRelation: "creators"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"creator_relationships": {
                   Row: {
                     "created_at": string,"creator_a": string,"creator_b": string,"last_met_at": string | null,"met_in_huddle_count": number
@@ -4933,6 +4952,9 @@ isOneToOne: false
 "crew_set_role":
 { Args: { "p_access"?: string,"p_clear_title"?: boolean,"p_creator": string,"p_crew": string,"p_role_title"?: string }; Returns: undefined
                            },
+"current_handle_of":
+{ Args: { "p_handle": string }; Returns: string
+                           },
 "decline_artifact_proposal":
 { Args: { "p_note"?: string,"p_proposal": string }; Returns: undefined
                            },
@@ -5068,6 +5090,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"material_counts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "n": number,"status": string,"type": Database["public"]['Enums']["material_type"]
+            }[]
+                           },
 "material_public_uses":
 { Args: { "p_material": string }; Returns: Json
                            },

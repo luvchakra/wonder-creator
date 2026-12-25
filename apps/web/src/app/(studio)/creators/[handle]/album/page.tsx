@@ -1,6 +1,6 @@
 import { getCreatorByHandle } from "@wonder/creator-identity";
 import { KIT, KitArt } from "@wonder/ui";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PaletteScope } from "@/components/creative-palette";
 import { AlbumGallery } from "@/components/profile/album";
 import { albumOf } from "@/lib/album";
@@ -22,6 +22,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ handle: 
   const profile = await getCreatorByHandle(db, handle);
   if (!profile) notFound();
   const c = profile.creator;
+  if (c.handle && c.handle !== handle.toLowerCase()) redirect(`/creators/${c.handle}/album`); // a handle they gave up
   const isMe = c.id === me.id;
   const name = c.display_name || c.handle || "Creator";
   const photos = await albumOf(db, c.id).catch(() => []);

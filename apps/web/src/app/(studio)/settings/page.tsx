@@ -25,6 +25,12 @@ async function adminWaiting(db: Db): Promise<{ reports: number; privacy: number 
   return { reports, privacy };
 }
 
+/** An address waiting to be confirmed as the new sign-in email. The links last an hour, so an older request is over. */
+function pendingEmail(user: { new_email?: string; email_change_sent_at?: string } | null): string | null {
+  if (!user?.new_email || !user.email_change_sent_at) return null;
+  return Date.now() - new Date(user.email_change_sent_at).getTime() < 60 * 60_000 ? user.new_email : null;
+}
+
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ section?: string }> }) {
   const { db, creator } = await requireSession();
   const sp = await searchParams;
@@ -51,6 +57,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           section={sp.section ?? "profile"}
           email={user.user?.email ?? ""}
           hasPassword={hasPassword.data ?? true}
+          pendingEmail={pendingEmail(user.user)}
           avatarUrl={avatars[creator.id] ?? null}
           profile={{
             displayName: creator.display_name,

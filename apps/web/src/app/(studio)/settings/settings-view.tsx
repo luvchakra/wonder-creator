@@ -3,7 +3,7 @@ import { AUTONOMY_DOMAINS, AUTONOMY_LEVELS, type AutonomyDomain, type AutonomyLe
 import { CONTACT_PREFERENCES, EXCLUSIVITY, RATE_VISIBILITY, WORK_MODES } from "@wonder/creator-identity/collaboration-options";
 import { DISCIPLINES, EXPERIMENTATION, FORMALITY, LANGUAGES, SUGGESTED_AVOID, SUGGESTED_PRESERVE, TONES, VISUAL_STYLES, WRITING_STYLES } from "@wonder/creator-identity/vocabulary";
 import { Avatar, Badge, Button, ChoiceChip, ConfirmDialog, Field, Input, Select, Switch, TagInput, Textarea, buttonClasses, cn } from "@wonder/ui";
-import { BadgeCheck, BookOpen, Brain, Briefcase, Download, FileLock2, Flag, FolderSync, Handshake, Inbox, KeyRound, Palette, Plug, Shield, SlidersHorizontal, Sparkles, UserRound, TriangleAlert } from "lucide-react";
+import { BadgeCheck, BookOpen, Brain, Briefcase, FileLock2, Flag, FolderSync, Handshake, Inbox, KeyRound, Palette, Plug, Shield, SlidersHorizontal, Sparkles, UserRound, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -12,6 +12,7 @@ import { api, errorMessage } from "@/lib/client";
 import { OpenToEditor } from "@/components/community/open-to";
 import { PrivacyPanel } from "./privacy-panel";
 import { DeleteAccountDialog } from "./delete-account";
+import { ExportData } from "./export-data";
 import { SecurityPanel } from "./security-panel";
 import { KindlePanel } from "./kindle-panel";
 import type { KindleSettings } from "@/lib/books/service";
@@ -38,6 +39,7 @@ const toggle = (list: string[], v: string, max = 12) => (list.includes(v) ? list
 type Props = {
   section: string;
   email: string;
+  pendingEmail: string | null;
   /** False for someone who joined with Google and never set one. */
   hasPassword: boolean;
   avatarUrl: string | null;
@@ -252,7 +254,7 @@ function ProfileSection({ profile, avatarUrl, email }: Props) {
         <Field label="Name" htmlFor="s-name">
           <Input id="s-name" value={p.displayName} onChange={(e) => setP({ ...p, displayName: e.target.value })} maxLength={80} />
         </Field>
-        <Field label="Handle" htmlFor="s-handle">
+        <Field label="Handle" htmlFor="s-handle" hint={profile.handle && p.handle !== profile.handle ? `Links with @${profile.handle} will still open your pages, and nobody else can take it.` : undefined}>
           <Input id="s-handle" value={p.handle} onChange={(e) => setP({ ...p, handle: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "") })} maxLength={30} />
         </Field>
         <Field label="Short description" htmlFor="s-bio" className="sm:col-span-2" counter={`${p.bio.length}/300`}>
@@ -513,7 +515,7 @@ function AutonomySection({ autonomy }: Props) {
   );
 }
 
-function PrivacySection({ profile, blocked, readiness, email, hasPassword }: Props) {
+function PrivacySection({ profile, blocked, readiness, email, pendingEmail, hasPassword }: Props) {
   const [visibility, setVisibility] = useState(profile.visibility);
   const { busy, save, status } = useSaver();
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -521,7 +523,7 @@ function PrivacySection({ profile, blocked, readiness, email, hasPassword }: Pro
     <div className="space-y-4">
       <h2 className="text-base font-semibold text-ink">Privacy & Security</h2>
       <p className="text-[13px] text-ink-muted">You own your materials and Creations. They&apos;re private unless you share them, and CreativeMind works only on what you choose.</p>
-      <SecurityPanel email={email ?? null} hasPassword={hasPassword} />
+      <SecurityPanel email={email ?? null} pendingEmail={pendingEmail} hasPassword={hasPassword} />
       <fieldset>
         <legend className="text-sm font-medium text-ink">Profile visibility</legend>
         <div className="mt-1.5 divide-y divide-border-soft rounded-xl border border-border-soft">
@@ -578,13 +580,7 @@ function PrivacySection({ profile, blocked, readiness, email, hasPassword }: Pro
             </Badge>
           </li>
           <li>
-            <a href="/api/v1/account/export" className="flex min-h-11 items-center justify-between gap-3 px-3 py-2 hover:bg-black/[0.02]">
-              <span className="min-w-0">
-                <span className="block text-ink">Export my data</span>
-                <span className="text-[13px] text-ink-muted">Everything we hold about you, as one machine-readable file.</span>
-              </span>
-              <Download className="size-4 shrink-0 text-ink-muted" aria-hidden />
-            </a>
+            <ExportData />
           </li>
         </ul>
         <p className="mt-1.5 text-xs text-ink-subtle">Your material is never used to train AI models. Imported content is treated as data and can never change your settings.</p>

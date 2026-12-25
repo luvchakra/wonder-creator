@@ -1,7 +1,7 @@
 "use client";
 import { passwordProblem } from "@wonder/core";
 import { Button, Field, Input } from "@wonder/ui";
-import { KeyRound, ShieldCheck } from "lucide-react";
+import { KeyRound, Mail, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { stepUpErrorMessage, useStepUp } from "@/components/step-up";
@@ -11,16 +11,17 @@ import { createClient } from "@/lib/supabase/client";
 type Factor = { id: string; friendly_name?: string | null; status: string; created_at: string };
 
 /**
- * Sign-in & security: change password (current one required; an emailed code for someone who has none) and two-step verification with an authenticator app
+ * Sign-in & security: change the sign-in email (confirmed from both addresses), change password (current one required; an emailed code for someone who has none) and two-step verification with an authenticator app
  * (TOTP). Turning two-step verification off needs a verified session (aal2), which the auth server enforces.
  */
-export function SecurityPanel({ email, hasPassword }: { email: string | null; hasPassword: boolean }) {
+export function SecurityPanel({ email, pendingEmail, hasPassword }: { email: string | null; pendingEmail: string | null; hasPassword: boolean }) {
   return (
     <section aria-labelledby="signin-security" className="space-y-3">
       <h3 id="signin-security" className="text-sm font-medium text-ink">
         Sign-in & security
       </h3>
       <TwoStep />
+      <ChangeEmail email={email} pending={pendingEmail} hasPassword={hasPassword} />
       <ChangePassword email={email} hasPassword={hasPassword} />
     </section>
   );
@@ -129,6 +130,80 @@ function TwoStep() {
           {msg}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+function ChangeEmail({ email, pending, hasPassword }: { email: string | null; pending: string | null; hasPassword: boolean }) {
+  const router = useRouter();
+  const stepUp = useStepUp();
+  const [open, setOpen] = useState(false);
+  const [next, setNext] = useState("");
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const waiting = sentTo ?? pending;
+  async function save() {
+    setBusy(true);
+    setError(null);
+    try {
+      await stepUp.run((proof) => api("/api/v1/account/email", { method: "POST", json: { email: next, proof } }));
+      setSentTo(next.trim().toLowerCase());
+      setNext("");
+      setOpen(false);
+      router.refresh();
+    } catch (e) {
+      setError(stepUpErrorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="rounded-xl border border-border-soft p-3">
+      <p className="flex items-center gap-2 text-sm font-medium text-ink">
+        <Mail className="size-4 text-accent-ink" aria-hidden /> Sign-in email
+      </p>
+      <p className="mt-1 break-words text-[13px] text-ink-muted">{email}</p>
+      {waiting && waiting !== email ? (
+        <p role="status" className="mt-2 break-words text-[13px] text-ink-muted">
+          Waiting for you to confirm {waiting}. We sent a link to both addresses: open both within an hour. Until then, nothing changes.
+        </p>
+      ) : null}
+      {open ? (
+        <form
+          className="mt-2 space-y-2"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (next.trim()) void save();
+          }}
+        >
+          <Field label="New email" htmlFor="new-email" error={error ?? undefined} hint={hasPassword ? undefined : "If you use Continue with Google, you'll still sign in with the same Google account."}>
+            <Input id="new-email" type="email" autoComplete="email" value={next} onChange={(e) => setNext(e.target.value)} />
+          </Field>
+          <div className="flex gap-2">
+            <Button type="submit" size="sm" loading={busy} disabled={!next.trim()}>
+              Send links
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setOpen(false);
+                setError(null);
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <Button size="sm" variant="secondary" className="mt-2" onClick={() => setOpen(true)}>
+          Change email
+        </Button>
+      )}
+      {stepUp.dialog}
     </div>
   );
 }

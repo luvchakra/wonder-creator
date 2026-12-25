@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./pictures": "./src/pictures.ts",
+    "./upload-limits": "./src/upload-limits.ts",
     "./server": "./src/server.ts"
   }
 }

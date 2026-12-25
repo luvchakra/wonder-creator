@@ -61,6 +61,7 @@ export async function myPrivacyRequests(db: Db) {
  * table with a `creator_id` column is either here or in EXPORT_EXCLUDED with a reason, so new tables can't be missed.
  */
 export const EXPORT_TABLES = [
+  "creator_past_handles",
   "creators", "creator_disciplines", "creator_skills", "creator_languages", "creator_interests", "creator_voice_profiles", "creator_boundaries",
   "creator_autonomy_policies", "creator_open_to", "creator_pages", "creator_visits", "creator_album_photos", "creator_books", "creator_kindle_settings", "brand_profiles", "collaboration_profiles", "collaborator_shortlist",
   "consent_records", "privacy_requests",
@@ -110,18 +111,110 @@ const OTHER_OWNER_COLUMNS: Array<[string, string]> = [
   ["creator_testimonials", "to_creator_id"],
 ];
 
-export async function exportPersonalData(db: Db, creatorId: string): Promise<Record<string, unknown>> {
-  const loose = db as unknown as { from: (t: string) => { select: (s: string) => { eq: (c: string, v: string) => { limit: (n: number) => Promise<{ data: unknown[] | null }> } } } };
-  const out: Record<string, unknown> = {};
-  const { data: user } = await db.auth.getUser();
-  out.account = { email: user.user?.email ?? null, createdAt: user.user?.created_at ?? null, lastSignInAt: user.user?.last_sign_in_at ?? null };
-  for (const t of EXPORT_TABLES) {
-    const { data } = await loose.from(t).select("*").eq(t === "creators" ? "id" : "creator_id", creatorId).limit(10000);
-    out[t] = data ?? [];
+/** Exported tables whose key isn't `id`: a list read in pieces needs one fixed order. A test checks this against the schema. */
+export const EXPORT_KEYS: Record<string, string[]> = {
+  brand_profiles: ["creator_id"],
+  campaign_invitations: ["campaign_id", "creator_id"],
+  capture_receipts: ["creator_id", "client_id"],
+  carousels: ["artifact_id"],
+  collaboration_profiles: ["creator_id"],
+  creative_material_tags: ["material_id", "tag"],
+  creator_autonomy_policies: ["creator_id", "domain"],
+  creator_blocks: ["blocker_creator_id", "blocked_creator_id"],
+  creator_disciplines: ["creator_id", "value"],
+  creator_follows: ["follower_creator_id", "followed_creator_id"],
+  creator_interests: ["creator_id", "value"],
+  creator_kindle_settings: ["creator_id"],
+  creator_languages: ["creator_id", "value"],
+  creator_open_to: ["creator_id"],
+  creator_pages: ["creator_id"],
+  creator_skills: ["creator_id", "value"],
+  creator_visits: ["creator_id"],
+  creator_voice_profiles: ["creator_id"],
+  crew_members: ["crew_id", "creator_id"],
+  crew_message_reads: ["crew_id", "creator_id"],
+  direct_thread_reads: ["thread_id", "creator_id"],
+  email_preferences: ["creator_id"],
+  huddle_history: ["huddle_id", "creator_id"],
+  huddle_participants: ["huddle_id", "creator_id"],
+  material_collection_items: ["collection_id", "material_id"],
+  open_conversation_invites: ["conversation_id", "creator_id"],
+  open_conversation_reads: ["conversation_id", "creator_id"],
+  project_part_members: ["part_id", "creator_id"],
+  project_song_signoffs: ["agreement_id", "creator_id"],
+  project_task_assignees: ["task_id", "creator_id"],
+  publication_signoffs: ["artifact_id", "version_id", "creator_id"],
+  publishing_preferences: ["creator_id"],
+  soundtrack_favourites: ["creator_id", "track_id"],
+  source_sync_cursors: ["connection_id", "scope_hash"],
+};
+
+/** Tables with a column the creator can't read: the ones that go in the export. Everything else is `*`. */
+export const EXPORT_COLUMNS: Record<string, string> = {
+  // All but `confidence_internal`, the app's own score.
+  moment_connections: "id, creator_id, moment_ids, connection_type, short_explanation, evidence, signature, status, created_at, expires_at, resolved_at",
+};
+
+/** Every table read for the export, with the column that makes a row the creator's. */
+export const EXPORT_SOURCES: Array<{ name: string; table: string; column: string }> = [
+  ...EXPORT_TABLES.map((t) => ({ name: t, table: t, column: t === "creators" ? "id" : "creator_id" })),
+  ...OTHER_OWNER_COLUMNS.map(([t, col]) => ({ name: `${t}__by_${col}`, table: t, column: col })),
+];
+
+type Row = Record<string, unknown>;
+interface LooseQuery extends PromiseLike<{ data: Row[] | null; error: { message: string; code?: string } | null }> {
+  eq(c: string, v: string): LooseQuery;
+  gt(c: string, v: string): LooseQuery;
+  order(c: string): LooseQuery;
+  limit(n: number): LooseQuery;
+  range(from: number, to: number): LooseQuery;
+}
+
+/** Rows in one read. Under the 1,000 the database API returns at most, so a full page always means "ask again". */
+export const EXPORT_PAGE = 500;
+
+/**
+ * All the creator's rows in one table, a page at a time, however many there are. A table that can't be read stops the
+ * export: leaving it out without a word is what this replaces.
+ */
+export async function* exportRows(db: Db, creatorId: string, { table, column }: { table: string; column: string }, page = EXPORT_PAGE): AsyncGenerator<Row[]> {
+  const from = () => (db as unknown as { from: (t: string) => { select: (s: string) => LooseQuery } }).from(table).select(EXPORT_COLUMNS[table] ?? "*").eq(column, creatorId);
+  const keys = EXPORT_KEYS[table];
+  let last: string | null = null;
+  let seen = 0;
+  for (;;) {
+    let q: LooseQuery;
+    if (keys) q = keys.reduce((x, k) => x.order(k), from()).range(seen, seen + page - 1);
+    else {
+      q = from().order("id").limit(page);
+      if (last) q = q.gt("id", last);
+    }
+    const { data, error } = await q;
+    if (error) throw new DomainError("internal", "We couldn't read all of your data. Please try again.", { cause: new Error(`${table}: ${error.message}`) });
+    const rows = data ?? [];
+    if (rows.length) {
+      last = String(rows[rows.length - 1].id);
+      seen += rows.length;
+      // The full-text index of a row's own words, about as big as the words again.
+      for (const r of rows) delete r.search;
+      yield rows;
+    }
+    if (rows.length < page) return;
   }
-  for (const [t, col] of OTHER_OWNER_COLUMNS) {
-    const { data } = await loose.from(t).select("*").eq(col, creatorId).limit(10000);
-    out[`${t}__by_${col}`] = data ?? [];
+}
+
+export async function exportAccount(db: Db) {
+  const { data } = await db.auth.getUser();
+  return { email: data.user?.email ?? null, createdAt: data.user?.created_at ?? null, lastSignInAt: data.user?.last_sign_in_at ?? null };
+}
+
+/** The whole export in memory. The download streams the same rows instead (`apps/web/src/lib/data-export`). */
+export async function exportPersonalData(db: Db, creatorId: string): Promise<Record<string, unknown>> {
+  const out: Record<string, unknown> = { account: await exportAccount(db) };
+  for (const s of EXPORT_SOURCES) {
+    const rows: Row[] = [];
+    for await (const page of exportRows(db, creatorId, s)) rows.push(...page);
+    out[s.name] = rows;
   }
   return out;
 }

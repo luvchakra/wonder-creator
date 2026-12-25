@@ -4,6 +4,7 @@ import { normalizeSections, resolveTemplateId, type CreatorPageTemplateId } from
 import { previewPublication, savedPublishedWork } from "@wonder/creator-studio";
 import type { PublicRights, PublicationManifest, PublicationVisibility, PublishSettings, PublishedSnapshot } from "@wonder/creator-studio/publish";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { createClient } from "./supabase/server";
 
 /**
@@ -120,7 +121,12 @@ export async function loadPublicWork(handle: string, slug: string): Promise<Publ
   const { data: claims } = await db.auth.getClaims();
   if (!claims?.claims?.sub) return null;
   const { data: me } = await db.from("creators").select("id, handle, display_name, avatar_object_id").eq("user_id", claims.claims.sub as string).maybeSingle();
-  if (!me || me.handle !== handle.toLowerCase()) return null;
+  if (!me) return null;
+  if (me.handle !== handle.toLowerCase()) {
+    // Their own old handle still leads to it (RLS: only their own rows).
+    const { data: past } = await db.from("creator_past_handles").select("handle").eq("creator_id", me.id).eq("handle", handle.toLowerCase()).maybeSingle();
+    if (!past) return null;
+  }
   const { data: w } = await db.from("published_works").select("id, slug, visibility, settings, current_revision_id").eq("creator_id", me.id).eq("slug", slug.toLowerCase()).maybeSingle();
   if (!w?.current_revision_id) return null;
   const { data: r } = await db.from("published_revisions").select("revision_number, published_at, manifest, snapshot, rights_snapshot, provenance_snapshot").eq("id", w.current_revision_id).maybeSingle();
@@ -237,6 +243,15 @@ export async function loadPublicDejaVu(handle: string, id: string): Promise<Publ
       i.kind === "creation" ? { kind: "creation" as const, at: i.at, card: card(raw.creator.handle, i.card!) } : { kind: "moment" as const, at: i.at, moment: { ...i.moment!, imageUrl: link(i.moment!.imageObjectId) } },
     ),
   };
+}
+
+/**
+ * A link made before the creator changed their handle (docs/creator-publish.md › When a handle changes): send the
+ * visitor to the address in use now. Temporary on purpose: a creator can take an old handle back, and a browser that
+ * remembered a permanent redirect would then go round in circles.
+ */
+export function followHandleChange(asked: string, current: string, rest = "") {
+  if (current && current !== asked.toLowerCase()) redirect(`/p/${current}${rest}`);
 }
 
 /** The signed-in viewer's creator id, if any (to show owners their subtle "Edit Creator Page" overlay). */

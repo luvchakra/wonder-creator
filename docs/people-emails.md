@@ -1,6 +1,6 @@
 # Emails about messages and invitations
 
-CREATOR-23 (25 Dec 2026). Code: `apps/web/src/lib/people-mail.ts`; migration 115; tests `people-mail.test.ts`,
+CREATOR-23 (25 Dec 2026). Code: `apps/web/src/lib/people-mail.ts`; migration 116; tests `people-mail.test.ts`,
 `tests/db/people-emails.test.ts`, `e2e/people-emails.spec.ts`.
 
 ## What is emailed

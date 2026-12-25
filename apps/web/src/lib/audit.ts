@@ -58,6 +58,9 @@ function describeAudit(r: Row): Described | null {
       return { category: "security", title: r.action === "auth.signed_in" ? "Signed in" : "Created your account", outcome: "done", actor: you, details: [{ label: "Device", value: String(m.device ?? "Unknown") }, ...(m.network ? [{ label: "Network", value: String(m.network) }] : [])] };
     case "auth.signed_out":
       return { category: "security", title: "Signed out", outcome: "done", actor: you, details: m.device ? [{ label: "Device", value: String(m.device) }] : [] };
+    case "auth.email_change_requested":
+    case "auth.email_changed":
+      return { category: "security", title: r.action === "auth.email_changed" ? "Changed your sign-in email" : "Asked to change your sign-in email", outcome: "done", actor: you, details: m.device ? [{ label: "Device", value: String(m.device) }] : [] };
     case "auth.step_up":
     case "auth.step_up_failed":
       return { category: "security", title: r.action === "auth.step_up" ? "Confirmed your password" : "A password confirmation didn't match", outcome: r.action === "auth.step_up" ? "done" : "failed", actor: you, details: m.for ? [{ label: "To", value: String(m.for) }] : [] };

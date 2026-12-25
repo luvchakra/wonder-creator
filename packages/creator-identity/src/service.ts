@@ -58,19 +58,31 @@ export async function getIdentity(db: Db, creatorId: string): Promise<CreatorIde
   return { creator, disciplines, skills, languages, interests };
 }
 
+/** By the handle they use now, or one they gave up: compare `creator.handle` with the one asked for to tell. */
 export async function getCreatorByHandle(db: Db, handle: string): Promise<CreatorIdentity | null> {
-  const { data, error } = await db.from("creators").select("id").eq("handle", handle.toLowerCase()).maybeSingle();
+  const find = (h: string) => db.from("creators").select("id").eq("handle", h.toLowerCase()).maybeSingle();
+  let { data, error } = await find(handle);
+  if (!data && !error) {
+    const moved = await db.rpc("current_handle_of", { p_handle: handle });
+    if (moved.error) throw fromDbError(moved.error);
+    if (moved.data) ({ data, error } = await find(moved.data));
+  }
   if (error) throw fromDbError(error);
   if (!data) return null;
   return getIdentity(db, data.id);
 }
+
+const HANDLE_TAKEN = "That handle is taken. Try another.";
+
+/** Saving a profile, where the only thing that can already exist is the handle: someone took it a moment ago. */
+const profileError = (e: { code?: string; message?: string }) => (e.code === "23505" ? new DomainError("conflict", HANDLE_TAKEN) : fromDbError(e));
 
 async function ensureHandleAvailable(db: Db, creatorId: string, handle: string) {
   const { data, error } = await db.rpc("handle_available", { p_handle: handle });
   if (error) throw fromDbError(error);
   if (!data) {
     const own = await db.from("creators").select("handle").eq("id", creatorId).maybeSingle();
-    if (own.data?.handle !== handle) throw new DomainError("conflict", "That handle is taken. Try another.");
+    if (own.data?.handle !== handle) throw new DomainError("conflict", HANDLE_TAKEN);
   }
 }
 
@@ -92,7 +104,7 @@ export async function saveAbout(db: Db, creatorId: string, raw: unknown) {
       ...(input.showLocation !== undefined ? { show_location: input.showLocation } : {}),
     })
     .eq("id", creatorId);
-  if (res.error) throw fromDbError(res.error);
+  if (res.error) throw profileError(res.error);
   if (input.languages !== undefined) await replaceFacet(db, "creator_languages", creatorId, input.languages);
   await publishEvent(db, { type: "CreatorUpdated", aggregate: "creator", aggregateId: creatorId, payload: { section: "about" } });
 }
@@ -203,7 +215,7 @@ export async function saveProfileSettings(db: Db, creatorId: string, raw: unknow
       collaboration_availability: p.collaborationAvailability,
     })
     .eq("id", creatorId);
-  if (res.error) throw fromDbError(res.error);
+  if (res.error) throw profileError(res.error);
   await audit(db, { action: "profile.update", objectType: "creator", objectId: creatorId, metadata: { visibility: p.visibility } });
   await publishEvent(db, { type: "CreatorUpdated", aggregate: "creator", aggregateId: creatorId, payload: { section: "profile" } });
 }

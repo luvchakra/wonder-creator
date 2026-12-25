@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CreatorPageView } from "@/components/creator-page/registry";
-import { loadCreatorPage, siteOrigin, viewerCreatorId } from "@/lib/public-pages";
+import { followHandleChange, loadCreatorPage, siteOrigin, viewerCreatorId } from "@/lib/public-pages";
 
 type Params = { params: Promise<{ handle: string }> };
 
@@ -30,6 +30,7 @@ export default async function CreatorPage({ params }: Params) {
   const { handle } = await params;
   const [page, viewer] = await Promise.all([loadCreatorPage(handle), viewerCreatorId()]);
   if (!page) notFound();
+  followHandleChange(handle, page.creator.handle);
   const owner = viewer === page.creator.id;
   return (
     <main id="main" className="min-h-dvh">

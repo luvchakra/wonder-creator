@@ -28,7 +28,7 @@ reviewed by counsel before launch, and the controller details below must be comp
 | Withdrawal as easy as giving | Art. 7(3) | §6(4) | Settings › Privacy switches write a `granted: false` row; telemetry checks the latest choice on every event |
 | Optional purposes off by default | Art. 25 | §6 | Usage measures and product emails are opt-in |
 | Children | Art. 8 | §9 | Service is 18+: declaration at sign-up (`age_confirmation`); no tracking or targeted advertising of anyone |
-| Access / portability | Arts. 15, 20 | §11 | `GET /api/v1/account/export` — every table holding the creator's rows (`EXPORT_TABLES`), with a DB test that fails when a new `creator_id` table is neither exported nor excluded with a reason |
+| Access / portability | Arts. 15, 20 | §11 | `GET /api/v1/account/export` — a .zip with the creator's files and every table holding the creator's rows, however many (docs/data-export.md) (`EXPORT_TABLES`), with a DB test that fails when a new `creator_id` table is neither exported nor excluded with a reason |
 | Correction | Art. 16 | §12 | Direct editing; `privacy_requests` kind `correction` for anything else |
 | Erasure | Art. 17 | §12 | Per-item delete everywhere; account deletion with step-up cascades all creator data and storage objects; spaces shared with others are handed over or deleted, as the owner chooses |
 | Objection / restriction | Arts. 18, 21 | — | `privacy_requests` kind `objection` |

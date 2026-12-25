@@ -146,7 +146,7 @@ export default function PrivacyNoticePage() {
       body: (
         <>
             <ul>
-              <li><strong>Access and portability</strong> — download your data in one file: Settings › Privacy &amp; Security › Export my data. It lists your files but doesn&rsquo;t contain them, and a very large account may not fit in full; ask us for anything that&rsquo;s missing.</li>
+              <li><strong>Access and portability</strong> — download your data and your files: Settings › Privacy &amp; Security › Export my data. A very large account comes in several parts. A file held back by our safety check is listed but not included; ask us about anything that&rsquo;s missing.</li>
               <li><strong>Correction</strong> — edit your profile directly, or ask us to correct anything else.</li>
               <li><strong>Erasure</strong> — delete individual work at any time, or your whole account from Settings.</li>
               <li><strong>Withdraw consent</strong> — turn usage measures or emails off in Settings, as easily as you turned them on. Withdrawal doesn&rsquo;t affect what happened before it.</li>
