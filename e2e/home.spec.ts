@@ -15,21 +15,21 @@ test.describe("Home Canvas", () => {
     await expect(page.getByRole("button", { name: "Open Creative Palette" }).locator('img[src*="/brand/kit/palette-button-master"]')).toHaveAttribute("alt", "");
 
     const doors = page.getByRole("navigation", { name: "Your captures, Scrapbook, Creations and Communities" });
-    // Order (owner, 12 Dec 2026): the creator's own work and people first, then Books, Rooms, Trending and Pulse.
+    // Order (owner, 12 Dec 2026): the creator's own work and people first, then Books, Rooms, Teasers & videos and Pulse.
     await expect(doors.getByRole("link")).toHaveText([/My captures/, /My Scrapbook/, /My Creations/, /My Communities/]);
     await expect(doors.getByRole("link", { name: /My Scrapbook/ })).toHaveAttribute("href", "/scrapbook");
     await expect(doors.getByRole("link", { name: /My Communities/ })).toHaveAttribute("href", "/pulse?filter=communities");
 
     const places = page.getByRole("navigation", { name: "More places" });
-    await expect(places.getByRole("link")).toHaveText([/Books/, /Creative Rooms/, /Teasers & videos/, /Trending/, /Pulse/]);
+    await expect(places.getByRole("link")).toHaveText([/Books/, /Creative Rooms/, /Teasers & videos/, /Pulse/]);
     await expect(places.getByRole("link", { name: /Books/ })).toHaveAttribute("href", "/books");
-    await expect(places.getByRole("link", { name: /Trending/ })).toHaveAttribute("href", "/trends");
+    await expect(places.getByRole("link", { name: /Teasers & videos/ })).toHaveAttribute("href", "/video-books");
     await expect(places.getByRole("link", { name: /Creative Rooms/ })).toHaveAttribute("href", "/rooms");
     await expect(places.getByRole("link", { name: /Pulse/ })).toHaveAttribute("href", "/pulse");
 
     // Nothing inside the rows: no Creations, communities, sparks or section lists on Home.
     await expect(page.getByRole("main").getByText(title)).toHaveCount(0);
-    await expect(page.getByRole("main").getByRole("link")).toHaveCount(9);
+    await expect(page.getByRole("main").getByRole("link")).toHaveCount(8);
     for (const name of ["While you were away", "A little spark", "You could help", "My Communities", "My Testimonials", "From Pulse"]) await expect(page.getByRole("region", { name })).toHaveCount(0);
 
     // A row opens its page.

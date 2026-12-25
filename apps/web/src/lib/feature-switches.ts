@@ -15,8 +15,7 @@ export interface FeatureSwitch {
 }
 
 export const FEATURE_SWITCHES: FeatureSwitch[] = [
-  { name: "trends_enabled", title: "Trending", what: "Finds what’s trending on a topic, then writes Reels and a video from it.", note: "On to begin with. Searches are limited each day, and writing scripts costs money." },
-  { name: "video_books_enabled", title: "Teasers & videos", what: "Turns a story into a reference book of characters, places, shots and prompts.", note: "On to begin with. Not yet tried with live AI." },
+  { name: "video_books_enabled", title: "Teasers & videos", what: "Plans a teaser or video as a reference book, from a story or from what’s trending on a topic.", note: "On to begin with. Trending searches are limited each day, and writing scripts costs money. Reference books are not yet tried with live AI." },
   { name: "books_enabled", title: "Books", what: "A private shelf to read books, find free ones and send them to a Kindle.", note: "Sending to Kindle isn’t confirmed working yet, and reading isn’t part of creating." },
   { name: "soundtrack_enabled", title: "CreativeRadio", what: "Background music by mood, with a small player on every page.", note: "Nice to have. Music inside an Audio Creation works either way." },
   { name: "dejavu_enabled", title: "DejaVu", what: "Named threads that connect captures, Materials and Creations over time.", note: "Takes explaining, and helps only once someone has a lot saved." },

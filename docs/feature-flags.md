@@ -21,8 +21,8 @@ what it does and why it starts on or off. A switch applies to everyone, within a
 | Licences and fees | `licensing_enabled` | Payments off. The Rights record stays |
 | Brand work and business | `brand_work_enabled` | For creators who already work with brands |
 
-**Teasers & videos** (`video_books_enabled`) and **Trending** (`trends_enabled`) can be switched too, and start on: Kunal
-is having them merged into one feature (25 Dec 2026). **Give feedback** (`feedback_enabled`) starts on too (`feedback.md`).
+**Teasers & videos** (`video_books_enabled`) can be switched too, and starts on. It includes starting from what's trending,
+which had a flag of its own until the two became one feature (25 Dec 2026). **Give feedback** (`feedback_enabled`) starts on too (`feedback.md`).
 
 Everything else is on: Home, capture, Materials, the six formats, CreativeMind, versions, sharing, publishing to a page,
 Creator Page, Profile, Scrapbook, Creative Rooms, Communities, Pulse, Huddles, People, Messages, notifications, Creative

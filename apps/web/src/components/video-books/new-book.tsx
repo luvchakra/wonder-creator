@@ -1,4 +1,5 @@
 "use client";
+import type { BookStart } from "@wonder/creator-brain";
 import { VIDEO_KINDS, VIDEO_LOOKS, lengthLabel, videoKind, type VideoKind, type VideoLook } from "@wonder/creator-studio/video-book";
 import { Button, Field, Input, Select, Textarea, cn } from "@wonder/ui";
 import { useRouter } from "next/navigation";
@@ -8,15 +9,15 @@ import { api, errorMessage } from "@/lib/client";
 const LENGTHS = [15, 30, 45, 60, 90, 120, 180, 300, 600];
 
 /** Starting a reference book: what it is, its name, the story and who is in it. Everything can be changed later. */
-export function NewBook({ writing, onCancel }: { /** CreativeMind is connected and can write the cards. */ writing: boolean; onCancel?: () => void }) {
+export function NewBook({ writing, initial, onCancel }: { /** CreativeMind is connected and can write the cards. */ writing: boolean; /** Filled in from a trending script, for the creator to change. */ initial?: BookStart | null; onCancel?: () => void }) {
   const router = useRouter();
-  const [kind, setKind] = useState<VideoKind>("teaser");
-  const [title, setTitle] = useState("");
-  const [story, setStory] = useState("");
+  const [kind, setKind] = useState<VideoKind>(initial?.kind ?? "teaser");
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [story, setStory] = useState(initial?.story ?? "");
   const [characters, setCharacters] = useState("");
   const [look, setLook] = useState<VideoLook>("film");
   const [language, setLanguage] = useState("");
-  const [seconds, setSeconds] = useState<number>(videoKind("teaser").seconds);
+  const [seconds, setSeconds] = useState<number>(initial?.durationS ?? videoKind("teaser").seconds);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,6 +37,7 @@ export function NewBook({ writing, onCancel }: { /** CreativeMind is connected a
 
   return (
     <form onSubmit={start} className="space-y-4 rounded-2xl border border-border-soft bg-[image:var(--gradient-card)] p-3 shadow-[var(--shadow-card)] sm:p-4">
+      {initial ? <p className="text-[13px] text-ink-muted">Your script is filled in below. Change anything you like; nothing is made until you choose “Make my reference book”.</p> : null}
       <fieldset>
         <legend className="font-display text-[18px] text-ink">What are you making?</legend>
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">

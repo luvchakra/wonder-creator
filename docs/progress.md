@@ -305,6 +305,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Trend Kit: scripts and videos from what's trending | Partial | Built 6 Dec 2026. Scripts were written live on 25 Dec 2026, after the fix of 24 Dec. Finding trends is free and stops there; writing scripts, videos and thumbnails are separate steps marked paid, with the cost (25 Dec 2026, migration 120). A topic uses one or two YouTube searches, none if searched in the last day (25 Dec 2026, migration 121). YouTube's video details are removed after 30 days. Still open: no live video has been made, because no video model is set, and Instagram isn't connected. Tests: `tests/db/trend-runs.test.ts`, `e2e/trends.spec.ts` |
 | Home: a menu of plain rows | Done | 12 Dec 2026. Replaces the 21 Oct 2026 doors |
 | Teasers & videos | Done (provider-gated) | 23 Dec 2026. Not yet tried with live AI |
+| Teasers & videos and Trending as one feature | Done | 25 Dec 2026. One row on Home and in Create, two ways to start, one list; a trending script can be planned as a reference book. Old links still work. No migration. Tests: `to-book.test.ts`, `e2e/trends.spec.ts`, `e2e/video-books.spec.ts` |
 | Give feedback, and its inbox | Done | 23 Dec 2026 |
 | Give feedback easy to find, with an off switch for administrators | Done | 25 Dec 2026. A Feedback button in the top bar; on phones, a row on Home and the account menu's first item. The switch is in Platform admin › Feature flags |
 | Emails about messages, invitations and licence requests | Done | 25 Dec 2026, migration 116. Two switches in Settings, and a link in each email. Not yet seen to arrive on live. `docs/people-emails.md` |
@@ -337,7 +338,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | My captures as a list or a grid | Done | 25 Dec 2026. One button at the end of the filters; remembered on the device. `docs/home-quick-capture.md`. Test: `e2e/home-capture.spec.ts` |
 | Quick note: full screen on larger screens | Done | 25 Dec 2026. A Full screen button beside Close makes the note fill the window, and back (Escape too); phones already open it full screen. Test: `e2e/home-capture.spec.ts` |
 | One page width on desktop | Done | 25 Dec 2026. Every signed-in page, and Help, is as wide as Huddles on a desktop; long text keeps a readable column inside it. Phones are unchanged. Rule: `docs/ui-redesign/compact-density.md` §19.1. Test: `apps/web/src/lib/page-width.test.ts` |
-| Free until 31 March 2027 | Done | 25 Dec 2026. Said on the landing page, sign-up, Home and in Help; goes by itself after the day. Trending now says its (paid) steps aren't a charge by Wonder Creator. `docs/feedback.md`. Test: `e2e/feedback.spec.ts` |
+| Free until 31 March 2027 | Done | 25 Dec 2026. Said on the landing page, sign-up, Home and in Help; goes by itself after the day. The trending search now says its (paid) steps aren't a charge by Wonder Creator. `docs/feedback.md`. Test: `e2e/feedback.spec.ts` |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)
 Done: `robots.txt` (AI crawlers refused), noindex/noai on signed-in pages and `/api/*`, source maps explicitly off,
@@ -593,6 +594,12 @@ length is missing), and a topic anyone searched in the last 24 hours uses none. 
 YouTube's video details are deleted from a topic after 30 calendar days (first on 11 January 2027); scripts, captions,
 thumbnails and everything a creator made stay. Results show YouTube's icon and are ordered by its own view count. A saved
 YouTube video plays in the app only when YouTube says it isn't made for children; otherwise it opens on YouTube. Migration 121.
+
+## Teasers & videos and Trending, one feature (Kunal, 25 Dec 2026)
+"Merge these two features into one." Trending is now the second way to start in Teasers & videos: "From your story" or "From
+what's trending", with books and topics in one list. A script written from a topic can be opened as the story of a reference
+book. Home and Create each lose a row, and the Palette a leaf. Finding trends stays free and writing scripts stays marked
+paid. Nothing stored changed, and `/trends` leads to the new place. docs/video-books.md › Two ways to start.
 
 ## Scrapbook for writers (Kunal, 25 Dec 2026)
 The box is a sheet to write on: nothing to choose before the first word, larger type, and it grows with the text. Who will see

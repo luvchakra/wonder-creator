@@ -29,7 +29,7 @@ once; changing the words makes it a new piece.
 **Free until 31 March 2027** (Kunal, 25 Dec 2026). The landing page, sign-up and Home say the app is free to use until then,
 that any payment plans will be published after that, and (landing and Home) ask people to enjoy it and tell us what they
 think. The words and the date are in `apps/web/src/lib/free-period.ts`; the notice goes by itself when the day is over.
-With feedback switched off, Home no longer asks for it. Help: "What Wonder Creator costs". "(paid)" in Trending means the AI
+With feedback switched off, Home no longer asks for it. Help: "What Wonder Creator costs". "(paid)" in Teasers & videos (from what's trending) means the AI
 behind a step costs money, never a charge by Wonder Creator, and the page says so.
 
 ## For administrators: Platform admin › Feedback inbox (`/admin/feedback`)
