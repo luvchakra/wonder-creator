@@ -37,6 +37,8 @@ export const test = base.extend({
   context: async ({ context }, run) => {
     if (closed) await context.route((url) => url.origin === site.origin, async (route) => send(route, await entry()));
     await run(context);
+    // Pages may still be fetching ahead when a check ends; those requests don't matter.
+    await context.unrouteAll({ behavior: "ignoreErrors" });
   },
   request: async ({ playwright }, run) => {
     const request = await playwright.request.newContext({ baseURL: site.origin, extraHTTPHeaders: await entry(), maxRedirects: 0 });
