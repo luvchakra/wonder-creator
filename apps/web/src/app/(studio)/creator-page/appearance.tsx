@@ -109,7 +109,7 @@ export function Appearance({ preview, initialTemplate, initialSettings }: { prev
         </div>
         <div ref={frame} className="mt-3">
           {preview ? (
-            <div role="img" aria-label={`Preview of your page in ${TEMPLATE_INFO[shown].name}`} className={cn("mx-auto overflow-y-auto overscroll-contain rounded-2xl border border-border-soft bg-cream", viewport === "mobile" ? "h-[36rem] w-full max-w-[390px]" : "h-[34rem] w-full")}>
+            <div role="img" tabIndex={0} aria-label={`Preview of your page in ${TEMPLATE_INFO[shown].name}`} className={cn("mx-auto overflow-y-auto overscroll-contain rounded-2xl border border-border-soft bg-cream", viewport === "mobile" ? "h-[36rem] w-full max-w-[390px]" : "h-[34rem] w-full")}>
               <div inert style={viewport === "desktop" ? { width: DESKTOP, zoom } : undefined}>
                 <CreatorPageView data={preview} mode="preview" templateId={shown} settings={settings} />
               </div>

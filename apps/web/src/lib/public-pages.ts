@@ -54,6 +54,16 @@ export interface PublicWorkView {
 }
 
 type RawCard = Omit<PublicCard, "coverUrl" | "href"> & { coverObjectId: string | null };
+/**
+ * What a public page asked for, or null when there is no such thing. A database fault is not "no such thing": it's
+ * thrown, so the reader sees "try again" (app/error.tsx) instead of being told that published work doesn't exist.
+ */
+function answered<T>(res: { data: T; error: { message: string; code?: string } | null }): T | null {
+  if (!res.error) return res.data;
+  if (res.error.code === "22P02") return null; // an address that isn't an id at all
+  throw new Error("The public page could not be read.", { cause: res.error });
+}
+
 const link = (id: string | null | undefined) => (id ? mediaLink(id) : null);
 const card = (handle: string, c: RawCard): PublicCard => ({ ...c, coverUrl: link(c.coverObjectId), href: `/p/${handle}/${c.slug}` });
 
@@ -116,7 +126,7 @@ export async function loadWorkPreview(db: Parameters<typeof previewPublication>[
  */
 export async function loadPublicWork(handle: string, slug: string): Promise<PublicWorkView | null> {
   const db = await createClient();
-  const { data } = await db.rpc("public_work", { p_handle: handle, p_slug: slug });
+  const data = answered(await db.rpc("public_work", { p_handle: handle, p_slug: slug }));
   if (data) return toView(data as unknown as RawWork, false);
   // The creator's own preview.
   const { data: claims } = await db.auth.getClaims();
@@ -214,7 +224,8 @@ async function whatIsOn(raw: RawCreatorPage, testimonials: NonNullable<PublicCre
 
 export async function loadCreatorPage(handle: string): Promise<PublicCreatorPage | null> {
   const db = await createClient();
-  const [{ data }, { data: quotes }] = await Promise.all([db.rpc("public_creator_page", { p_handle: handle }), db.rpc("public_creator_page_testimonials", { p_handle: handle })]);
+  const [page, { data: quotes }] = await Promise.all([db.rpc("public_creator_page", { p_handle: handle }), db.rpc("public_creator_page_testimonials", { p_handle: handle })]);
+  const data = answered(page);
   return data ? whatIsOn(data as unknown as RawCreatorPage, (quotes ?? []).map((q) => ({ id: q.id, fromName: q.from_name, fromHandle: q.from_handle, body: q.body, createdAt: q.created_at }))) : null;
 }
 
@@ -241,7 +252,7 @@ export interface PublicDejaVuPage {
 export async function loadPublicDejaVu(handle: string, id: string): Promise<PublicDejaVuPage | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id) || !(await flagsFor("users")).dejavu_enabled) return null;
   const db = await createClient();
-  const { data } = await db.rpc("public_dejavu", { p_handle: handle, p_dejavu: id });
+  const data = answered(await db.rpc("public_dejavu", { p_handle: handle, p_dejavu: id }));
   if (!data) return null;
   const raw = data as unknown as { creator: PublicDejaVuPage["creator"]; dejavu: PublicDejaVuPage["dejavu"]; items: Array<{ kind: string; at: string; card?: RawCard; moment?: { id: string; body: string; kind: string; imageObjectId: string | null } }> };
   return {

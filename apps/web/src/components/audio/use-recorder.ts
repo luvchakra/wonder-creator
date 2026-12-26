@@ -153,11 +153,12 @@ async function send(rec: Take, clientId: string, owner: string, onProgress: Prog
       const file = new File([rec.blob], "voice-note", { type: rec.blob.type });
       const { uploads } = await api<{ uploads: DirectUpload[] }>("/api/v1/send/uploads", { method: "POST", json: { files: [{ name: file.name, size: file.size }] } });
       await putDirect(uploads[0]!, file, onProgress);
-      body = await api("/api/v1/capture", { method: "POST", json: { kind: "voice", clientId, path: uploads[0]!.path, seconds: rec.seconds, type: rec.blob.type.slice(0, 100) } });
+      body = await api("/api/v1/capture", { method: "POST", json: { kind: "voice", clientId, path: uploads[0]!.path, seconds: rec.seconds, type: rec.blob.type.slice(0, 100), tz: Intl.DateTimeFormat().resolvedOptions().timeZone } });
     } else {
       const form = new FormData();
       form.set("clientId", clientId);
       form.set("seconds", String(rec.seconds));
+      form.set("tz", Intl.DateTimeFormat().resolvedOptions().timeZone);
       form.set("file", new File([rec.blob], "voice-note", { type: rec.blob.type }));
       body = JSON.parse(await xhrSend("POST", "/api/v1/capture", form, onProgress));
     }

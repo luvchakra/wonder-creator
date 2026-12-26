@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useStripSignal } from "@/components/creative-palette";
 import { useMiniPlayerConstraint } from "@/components/soundtrack/audio-provider";
 import { api, errorMessage } from "@/lib/client";
+import { dropDeviceDraft, keepDeviceDraft, readDeviceDraft, retryDelay, sendOnLeave } from "@/lib/keep-words";
 import { useTextHistory } from "@/lib/text-history";
 import { diffLines } from "@/lib/diff";
 import { useFeature } from "@/components/features";
@@ -102,6 +103,11 @@ export function Studio({
   const [wsError, setWsError] = useState<string | null>(null);
   const typed = useRef(false);
   const [content, setContent] = useState(version?.content ?? "");
+  const autosave = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const draftTries = useRef(0);
+  const gone = useRef(false);
+  const draftInFlight = useRef<Promise<void> | null>(null);
+  const sendDraftRef = useRef<() => Promise<void>>(async () => undefined);
   // Undo / redo for the words (palette-spec §9.16): typing grouped, every change from code its own step.
   const wordsHistory = useTextHistory(version?.content ?? "");
   const [base, setBase] = useState(version);
@@ -110,6 +116,10 @@ export function Studio({
   const [mode, setMode] = useState<"view" | "edit">(version?.content && page !== "audio" ? "view" : "edit");
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // The last try didn't get through: said plainly, tried again by itself, and kept on this device meanwhile.
+  const [saveFailed, setSaveFailed] = useState(false);
+  // The words the server doesn't have yet (null: it has them all).
+  const unsent = useRef<string | null>(null);
   // A transform chip on the way in (?action=) opens Change format straight away.
   const [sheet, setSheet] = useState<null | "table" | "table-available" | "table-external" | "set" | "influence" | "bring" | "format" | "save" | "more" | "dejavu" | "responses" | "ask" | "refine" | "cover" | "publish" | "export" | "kind" | "craft" | "aloud">(() => (actions.find((x) => x.key === initialAction)?.kind === "transform" ? "format" : null));
   const [fragmentsFor, setFragmentsFor] = useState<WorkingSource | null>(null);
@@ -119,6 +129,15 @@ export function Studio({
   const suggestRows = suggestable.map((o) => ({ label: `Suggest to ${o.title}`, hint: `New words for ${o.title} — the people on it decide`, act: () => setPartSheet({ kind: "suggest", other: o }) }));
   useEffect(() => {
     let live = true;
+    // Words that never reached the server last time (docs/ui-redesign/creative-studio-working-set.md › Resume).
+    const fromDevice = (serverSavedAt?: string | null) => {
+      const kept = typed.current ? null : readDeviceDraft(artifact.id, version?.id ?? null, serverSavedAt);
+      if (!kept || kept.text === (version?.content ?? "")) return false;
+      setContent(kept.text);
+      wordsHistory.set(kept.text);
+      unsent.current = kept.text;
+      return true;
+    };
     (async () => {
       try {
         let r = await api<{ workingSet: WorkingSetView }>("/api/v1/studio-sessions", { method: "POST", json: { artifactId: artifact.id } });
@@ -133,13 +152,22 @@ export function Studio({
         setSet(r.workingSet);
         // Resume (§45): the autosaved draft for this version comes back with the session — unless typing already began.
         const d = r.workingSet.draft;
+        if (fromDevice(d?.baseVersionId === (version?.id ?? null) ? d?.savedAt : null)) return;
         if (d && !typed.current && d.baseVersionId === (version?.id ?? null) && d.text !== (version?.content ?? "")) {
           setContent(d.text);
           wordsHistory.set(d.text);
           setSavedAt(d.savedAt);
+          dropDeviceDraft(artifact.id); // the server's draft is the newer one
         }
       } catch (e) {
-        if (live) setWsError(errorMessage(e));
+        if (!live) return;
+        setWsError(errorMessage(e));
+        fromDevice();
+        if (unsent.current !== null) {
+          setSaving(false);
+          setSaveFailed(true);
+          autosave.current = setTimeout(() => void sendDraftRef.current(), retryDelay(draftTries.current++));
+        }
       }
     })();
     return () => {
@@ -205,7 +233,6 @@ export function Studio({
   const dirty = content !== (base?.content ?? "");
   // The last version saved from here, for the navbar's brief "Saved · vN".
   const [savedVersion, setSavedVersion] = useState<number | null>(null);
-  const autosave = useRef<ReturnType<typeof setTimeout> | null>(null);
   const idleVersion = useRef<ReturnType<typeof setTimeout> | null>(null);
   const checkpointRef = useRef<() => Promise<unknown>>(async () => undefined);
   const undoWords = () => {
@@ -219,32 +246,100 @@ export function Studio({
   const onType = (v: string) => {
     typed.current = true;
     setContent(v);
-    if (!set) return;
+    unsent.current = v;
+    keepDeviceDraft(artifact.id, v, base?.id ?? null);
     if (autosave.current) clearTimeout(autosave.current);
     // A part's words reach its crew without a Save: after a pause, a version is made too (see "Shared words" below).
     if (sharedWords) {
       if (idleVersion.current) clearTimeout(idleVersion.current);
       idleVersion.current = setTimeout(() => void checkpointRef.current(), IDLE_VERSION_MS);
     }
-    setSaving(true);
-    autosave.current = setTimeout(async () => {
-      try {
-        await api(`/api/v1/studio-sessions/${set.sessionId}`, { method: "PATCH", json: { draft: v === (base?.content ?? "") ? null : { text: v, baseVersionId: base?.id ?? null } } });
-        setSavedAt(new Date().toISOString());
-      } catch {
-        // Kept in the editor; the next keystroke tries again.
-      } finally {
-        setSaving(false);
-      }
-    }, 900);
+    if (!saveFailed) setSaving(true);
+    // Still opening: the words go as soon as the session is there (the effect below).
+    if (set || wsError) autosave.current = setTimeout(() => void sendDraftRef.current(), 900);
   };
+  /** Sends the words the server doesn't have. One request at a time, always the latest words; a failure tries again. */
+  async function sendDraft() {
+    const v = unsent.current;
+    if (v === null || draftInFlight.current) return;
+    const again = (ms: number) => {
+      if (autosave.current) clearTimeout(autosave.current);
+      autosave.current = setTimeout(() => void sendDraftRef.current(), ms);
+    };
+    const run = async () => {
+      try {
+        let sessionId = set?.sessionId;
+        if (!sessionId) {
+          const r = await api<{ workingSet: WorkingSetView }>("/api/v1/studio-sessions", { method: "POST", json: { artifactId: artifact.id } });
+          sessionId = r.workingSet.sessionId;
+          setSet(r.workingSet);
+          setWsError(null);
+        }
+        await api(`/api/v1/studio-sessions/${sessionId}`, { method: "PATCH", json: { draft: v === (base?.content ?? "") ? null : { text: v, baseVersionId: base?.id ?? null } } });
+        draftTries.current = 0;
+        setSaveFailed(false);
+        if (unsent.current === v) {
+          unsent.current = null;
+          dropDeviceDraft(artifact.id, v);
+          setSavedAt(new Date().toISOString());
+          setSaving(false);
+        } else if (!gone.current) again(300);
+      } catch {
+        if (gone.current) return; // the page was left: its last words are on this device
+        setSaving(false);
+        setSaveFailed(true);
+        again(retryDelay(draftTries.current++));
+      }
+    };
+    draftInFlight.current = run().finally(() => {
+      draftInFlight.current = null;
+    });
+    await draftInFlight.current;
+  }
+  // What the page stands on, for the request sent as it's left.
+  const leaving = useRef({ id: artifact.id, session: set?.sessionId ?? null, base });
   useEffect(() => {
-    if (saving) strip("save", { text: "Saving…", tone: "active" });
+    sendDraftRef.current = sendDraft;
+    leaving.current = { id: artifact.id, session: set?.sessionId ?? null, base };
+  });
+  const sessionId = set?.sessionId ?? null;
+  useEffect(() => {
+    if (sessionId) void sendDraftRef.current(); // words typed while the session was opening, or kept on this device
+  }, [sessionId]);
+  useEffect(() => {
+    gone.current = false;
+    const online = () => void sendDraftRef.current();
+    // Putting the tab away or leaving sends what's still waiting, with a request that outlives the page. The copy on this
+    // device stays until the server is known to have the words.
+    const leave = () => {
+      const l = leaving.current;
+      const v = unsent.current;
+      if (v === null || !l.session) return;
+      sendOnLeave({ url: `/api/v1/studio-sessions/${l.session}`, method: "PATCH", json: { draft: v === (l.base?.content ?? "") ? null : { text: v, baseVersionId: l.base?.id ?? null } } })
+        .then(() => dropDeviceDraft(l.id, v))
+        .catch(() => undefined);
+    };
+    const hide = () => document.visibilityState === "hidden" && leave();
+    window.addEventListener("online", online);
+    window.addEventListener("pagehide", leave);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      window.removeEventListener("online", online);
+      window.removeEventListener("pagehide", leave);
+      document.removeEventListener("visibilitychange", hide);
+      gone.current = true;
+      leave();
+      if (autosave.current) clearTimeout(autosave.current);
+    };
+  }, []);
+  useEffect(() => {
+    if (saveFailed) strip("save", { text: "Not saved yet. Trying again…", shortText: "Not saved yet", tone: "warning" });
+    else if (saving) strip("save", { text: "Saving…", tone: "active" });
     else if (savedAt) strip("save", { text: "Autosaved", tone: "success", ttl: 1500 });
     else if (savedVersion) strip("save", { text: `Saved · v${savedVersion}`, tone: "success", ttl: 1500 });
     else strip("save", null);
     return () => strip("save", null);
-  }, [saving, savedAt, savedVersion, strip]);
+  }, [saveFailed, saving, savedAt, savedVersion, strip]);
   const [error, setError] = useState<string | null>(null);
   const [working, setWorking] = useState<string | null>(null);
   // A selection in the text offers Rewrite · Expand · Shorten (board §8) — CreativeMind on just that passage.
@@ -310,6 +405,8 @@ export function Studio({
     setWorking("version");
     setError(null);
     try {
+      await draftInFlight.current;
+      if (autosave.current) clearTimeout(autosave.current);
       const r = await api<{ version: { id: string; version_number: number; content: string } }>(`/api/v1/artifacts/${artifact.id}/versions`, {
         method: "POST",
         json: {
@@ -320,10 +417,18 @@ export function Studio({
         },
       });
       setBase({ id: r.version.id, number: r.version.version_number, content: r.version.content });
+      // What was typed while the version was being made is still to be sent, now on top of it (the finally below).
+      if (unsent.current === null || unsent.current === content) {
+        unsent.current = null;
+        dropDeviceDraft(artifact.id);
+      } else keepDeviceDraft(artifact.id, unsent.current, r.version.id);
+      draftTries.current = 0;
+      setSaveFailed(false);
       if (set) {
         // What this version was made from: the sources in use or pinned (Phase 05, Scenario C).
         await api(`/api/v1/studio-sessions/${set.sessionId}/commit`, { method: "POST", json: { versionId: r.version.id } }).catch(() => undefined);
-        await api(`/api/v1/studio-sessions/${set.sessionId}`, { method: "PATCH", json: { draft: null } });
+        // The words are safe in the version; a draft left behind stands on the version before it and is never shown.
+        await api(`/api/v1/studio-sessions/${set.sessionId}`, { method: "PATCH", json: { draft: null } }).catch(() => undefined);
         if (!opts.keepUnused) {
           const unused = sources.filter((s) => s.state === "available");
           for (const s of unused) await api(`/api/v1/studio-sessions/${set.sessionId}/sources/${s.id}`, { method: "DELETE" }).catch(() => undefined);
@@ -342,6 +447,7 @@ export function Studio({
       return false;
     } finally {
       setWorking(null);
+      if (unsent.current !== null) autosave.current = setTimeout(() => void sendDraftRef.current(), 300);
     }
   }
 
@@ -380,6 +486,10 @@ export function Studio({
         if (!res.ok) return;
         const { version: v } = (await res.json()) as { version: { id: string; version_number: number; content: string } };
         if (l.session) void fetch(`/api/v1/studio-sessions/${l.session}`, { method: "PATCH", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ draft: null }) }).catch(() => undefined);
+        if (unsent.current === l.content) {
+          unsent.current = null;
+          dropDeviceDraft(l.id);
+        }
         // Still here (the tab was only put away): the page now stands on the version just made.
         setBase({ id: v.id, number: v.version_number, content: v.content });
       } catch {
@@ -708,7 +818,7 @@ export function Studio({
   const isCarousel = artifact.type === "carousel" && carousel;
   // "Arrange slides" (More sheet) asks the carousel canvas to open Arrange; each ask is a new number.
   const [arrangeReq, setArrangeReq] = useState(0);
-  const saveLabel = saving ? "Saving…" : savedAt ? "Autosaved" : dirty ? "Unsaved" : "Saved";
+  const saveLabel = saveFailed ? "Not saved yet" : saving ? "Saving…" : savedAt ? "Autosaved" : dirty ? "Unsaved" : "Saved";
   // Ask Community (Phase 04 §13) is about one part: the slide on screen, the selected passage, or the opening.
   const opening = content.split(/\n\s*\n/).find((p) => p.trim())?.trim() ?? "";
   const askFragment: AskFragment | null = isCarousel
@@ -728,6 +838,7 @@ export function Studio({
     <div className="mx-auto -mb-[calc(var(--palette-clearance)+env(safe-area-inset-bottom)+1rem)] max-w-3xl pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:max-w-none" style={{ ["--canvas-extra" as string]: offline ? "4rem" : "0rem" }}>
       {/* Top bar (§6, §65): back · the Creation and its version · autosaved · who's on it · more. */}
       <header className="mb-2 flex items-center gap-1.5">
+        <h1 className="sr-only">Creative Studio</h1>
         {/* Back goes where the creator came from (back-navigation.md): the Room, Home, the Creation page… Its home, when
             the tab has no trail: a part's Room; else the Creation page (a Carousel's Creation page is this Studio, so
             its home is the Creations list). */}
