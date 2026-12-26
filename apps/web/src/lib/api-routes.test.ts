@@ -38,6 +38,7 @@ describe("API routes", () => {
       "v1/public/events",
       "v1/publications/[id]/metrics",
       "v1/shares/link/[token]/download",
+      "version",
     ]);
   });
 
