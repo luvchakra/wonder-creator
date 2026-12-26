@@ -1,7 +1,10 @@
 name: Nightly end-to-end
 
-# The full end-to-end suite, every night and by hand (docs/testing.md › Nightly). Never on pull requests or merges.
+# The full end-to-end suite, every night, beside each release and by hand (docs/testing.md › Nightly). Never on pull
+# requests, and it never holds a merge or a release (owner, 14 Dec 2026).
 #
+#   Release    When Vercel has built a new version of the live site (docs/releases.md). Tests main as it is then. If
+#              several wait, only the newest runs.
 #   Schedule   03:00 IST. Skipped when main is still the commit the last scheduled run tested (nothing new to learn;
 #              a failure is root-caused, never re-run hoping it passes).
 #   By hand    Actions › Nightly end-to-end › Run workflow. Optional "specs": a space-separated list of spec files
@@ -13,6 +16,8 @@ name: Nightly end-to-end
 # retry is reported as flaky. Reports and traces are kept as artifacts. A red nightly opens (or comments on) an issue,
 # and is fixed before other work merges.
 on:
+  repository_dispatch:
+    types: [vercel.deployment.ready]
   schedule:
     - cron: "30 21 * * *" # 03:00 IST (owner, 16 Oct 2026)
   workflow_dispatch:
@@ -37,6 +42,12 @@ env:
 jobs:
   plan:
     name: Plan the parts
+    # A Vercel event counts only for a production build of the live project.
+    if: >-
+      github.event_name != 'repository_dispatch' || (
+        github.event.client_payload.project.name == 'wonder-creator' &&
+        github.event.client_payload.environment == 'production' &&
+        github.event.client_payload.git.ref == 'main')
     runs-on: ubuntu-latest
     permissions:
       contents: read

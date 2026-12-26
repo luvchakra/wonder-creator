@@ -13,10 +13,11 @@ in about a minute; the full end-to-end suite runs every night instead of on ever
 | Pull request, docs/Markdown only | Nothing | Nothing to build or test |
 | **Push to `main`** | Whole lint, every unit test, typecheck, build; RLS tests if the database changed | Catches anything a partial PR run could have missed |
 | **Every night** (`e2e-nightly.yml`, 03:00 IST) | The **whole end-to-end suite** against a fresh build, in parts, plus the whole RLS suite | Too slow (~28 min of tests) to run on every merge |
+| **After each merge that changes the app** (`release.yml`) | Every unit test, a fresh build and the read-only checks in `smoke/`; the whole end-to-end suite beside it, which never holds the release (`docs/releases.md`) | Each version is tested and recorded on its way to live |
 | **By hand** | The nightly with an optional list of spec files | Check a fix, or a risky change |
 | **Your machine** | `npm run e2e:local -- <spec files>` | Before merging anything risky (see below) |
 
-**No end-to-end on pull requests or merges.** The check named "End-to-end (Playwright)" still appears on PRs and passes at
+**No end-to-end on pull requests, and none that holds a merge or a release** (owner, 14 Dec 2026). The check named "End-to-end (Playwright)" still appears on PRs and passes at
 once, so branch rules that require it keep working. It says where end-to-end runs now.
 
 ### What counts as "dependencies, config or CI"

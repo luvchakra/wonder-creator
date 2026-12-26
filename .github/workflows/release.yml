@@ -1,0 +1,191 @@
+# Every new version of main, from its tests to the live site. The rules, the stages and what to do when it stops:
+# docs/releases.md.
+#
+# Once the "Release gate" deployment check is on in Vercel, Vercel builds each merge to main but keeps it off
+# creator.wonderapps.biz until the commit status "Release gate" is green. This workflow tests the version and turns it
+# green. Until the check is on, Vercel puts a merge live at once and this only tests and records it.
+name: Release
+
+on:
+  repository_dispatch:
+    types: [vercel.deployment.ready, vercel.deployment.error, vercel.deployment.failed]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit on main to release (full)"
+        required: true
+      url:
+        description: "Address of the version Vercel built for it"
+        required: true
+
+permissions:
+  contents: read
+
+# One at a time. If several versions wait, only the newest runs; it carries the others' changes.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  # Do browser tests hold a release? No: they run beside it (e2e-nightly.yml) and never block a merge or a deployment
+  # (owner, 14 Dec 2026). "true" runs the whole suite here first (about 30 minutes more) and stops the release if one fails.
+  BROWSER_TESTS_HOLD: "false"
+
+jobs:
+  release:
+    name: Release
+    # Only production builds of the live project: the test site's project is another one (docs/test-site.md). A build the
+    # gate itself refused ("checks_failed") was reported when its tests failed.
+    if: >-
+      github.event_name == 'workflow_dispatch' || (
+        github.event.client_payload.project.name == 'wonder-creator' &&
+        github.event.client_payload.environment == 'production' &&
+        github.event.client_payload.git.ref == 'main' &&
+        github.event.client_payload.state.detail != 'checks_failed')
+    runs-on: ubuntu-latest
+    timeout-minutes: 85 # the portal calls a release stopped after 90 minutes without a report
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write # the gate
+      id-token: write # proves to the portal which repository this is
+    env:
+      RELEASE_SHA: ${{ github.event.client_payload.git.sha || inputs.sha }}
+      CANDIDATE_URL: ${{ github.event.client_payload.url || inputs.url }}
+      LIVE_URL: https://creator.wonderapps.biz
+      ROLLBACK_URL: https://vercel.com/d?to=%2F%5Bteam%5D%2Fwonder-creator%2Fdeployments
+      PLAYWRIGHT_CHROMIUM_PATH: ""
+    steps:
+      - name: What Vercel said
+        env:
+          PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+        run: echo "$PAYLOAD"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Open the change request
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release.mjs open
+
+      - name: Vercel couldn't build it
+        if: env.SKIP == 'false' && (github.event.action == 'vercel.deployment.error' || github.event.action == 'vercel.deployment.failed')
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release.mjs stage candidate failure --note "Vercel couldn't build this version."
+
+      # ---- Stage 2: tests. On a temporary copy with its own database: updating the test site from here would need
+      # Vercel and Supabase keys in GitHub (docs/releases.md).
+      - if: env.SKIP == 'false'
+        run: npm ci --no-audit --no-fund
+      - name: Unit tests
+        id: unit
+        if: env.SKIP == 'false'
+        continue-on-error: true
+        run: npm test -- --reporter=default --reporter=junit --outputFile.junit=unit.xml
+      # The stack's host ports sit inside Linux's ephemeral range; reserved so none is taken (see e2e-nightly.yml).
+      - name: Start a temporary database and a browser
+        if: env.SKIP == 'false'
+        run: |
+          sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+          for f in /etc/apt/sources.list.d/*; do
+            if grep -q packages.microsoft.com "$f"; then sudo mv "$f" "$RUNNER_TEMP/"; fi
+          done
+          npx playwright install --with-deps chromium
+          npx supabase start
+      - name: Browser tests (only when they hold a release)
+        id: e2e
+        if: env.SKIP == 'false' && env.BROWSER_TESTS_HOLD == 'true'
+        continue-on-error: true
+        env:
+          E2E_JSON_REPORT: e2e-results/results.json
+          E2E_BUDGET_MINUTES: "55"
+        run: npm run e2e:local
+      - name: Report the test stage
+        if: env.SKIP == 'false'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.unit.outcome == 'success' && steps.e2e.outcome != 'failure' && 'success' || 'failure' }}
+        run: |
+          if [ "$BROWSER_TESTS_HOLD" = "true" ]; then
+            node scripts/release.mjs stage test "$OUTCOME" --suite "Unit tests=unit.xml" --suite "Browser tests=e2e-results/results.json" \
+              --note "Ran on a temporary copy of this version with its own database, not on the test site."
+          else
+            node scripts/release.mjs stage test "$OUTCOME" --suite "Unit tests=unit.xml" \
+              --note "Unit tests only, run on GitHub, not on the test site. The browser tests run separately on a temporary copy and don't hold a release; their results are on GitHub under Nightly end-to-end."
+          fi
+
+      # ---- Stage 3: a fresh build of the same commit. Vercel's own build of it is behind Vercel's sign-in, which these
+      # checks have no key for.
+      - name: Final check starts
+        if: env.SKIP == 'false'
+        run: node scripts/release.mjs stage candidate running
+      - name: Final check
+        id: candidate
+        if: env.SKIP == 'false'
+        continue-on-error: true
+        env:
+          SMOKE_URL: http://localhost:3000
+          SMOKE_REPORT: test-results/candidate.json
+          VERCEL_GIT_COMMIT_SHA: ${{ env.RELEASE_SHA }}
+        run: npm run e2e:local -- -c playwright.smoke.config.ts
+      - name: Report the final check
+        if: env.SKIP == 'false'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          node scripts/release.mjs stage candidate "${{ steps.candidate.outcome }}" --suite "Checks of a temporary copy=test-results/candidate.json"
+          --note "Checked on a temporary copy built from the same commit. Vercel built its own copy, which is behind Vercel's sign-in and was not opened."
+
+      # ---- Stage 4: it goes live by itself, or waits for the founder's answer (release-approved.yml goes on from there).
+      - name: May it go live?
+        if: env.SKIP == 'false'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release.mjs gate
+      - name: Wait for the live address to switch
+        if: env.GO == 'true'
+        run: node scripts/release.mjs await-live
+
+      # ---- Stage 5: the live site.
+      - name: Live check starts
+        if: env.GO == 'true'
+        run: node scripts/release.mjs stage golive success && node scripts/release.mjs stage live running
+      - name: Live check
+        id: live
+        if: env.GO == 'true'
+        continue-on-error: true
+        env:
+          SMOKE_URL: ${{ env.LIVE_URL }}
+          SMOKE_REPORT: test-results/live.json
+        run: npx playwright test -c playwright.smoke.config.ts
+      - name: Report the live check
+        if: env.GO == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release.mjs stage live "${{ steps.live.outcome }}" --site "$LIVE_URL" --suite "Checks of the live site=test-results/live.json"
+
+      - name: Say so if the run itself died
+        if: (failure() || cancelled()) && env.CHANGE_ID && env.SKIP == 'false' && env.REPORTED != 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release.mjs abort
+      - name: Keep the reports
+        if: always() && env.SKIP == 'false'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-CHG-${{ env.CHANGE_ID }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            unit.xml
+            playwright-report/
+            test-results/
+            e2e-results/
+          retention-days: 30
+          if-no-files-found: ignore

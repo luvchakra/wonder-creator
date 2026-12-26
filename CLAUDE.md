@@ -24,6 +24,13 @@ Contracts live in `docs/`; read the linked one before changing an area. This fil
 - Quiet output: pipe through `tail` or `grep` on failures; `git -q`, `npm --silent`. Test only the touched area (`npx vitest run <path>`), never the full suite unless asked.
 - Short replies: the outcome and what to check. No step-by-step narration.
 
+## Releases
+
+Contract: `docs/releases.md`. [26 Dec 2026]
+
+- In a pull request, `Fixes CREATOR-12` closes the ticket once live, `Refs CREATOR-12` only comments, and `Founder check:` plus steps holds it for the owner. Never put a ticket's text in the repository.
+- Migrations reach live on merge, before the release: add first, remove in a later release.
+
 ## Commands and layout
 
 - `npm run dev` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run build`. Database: `npx supabase start`, then `npm run test:db` (RLS; after any migration change) and `npm run e2e:local -- <specs>` (`docs/testing.md`). Before pushing: lint, typecheck, touched unit tests, build.
@@ -224,7 +231,7 @@ Contract and numbers: `docs/performance.md` › Build slots and deployments. Ver
 - Only `main` deploys (`apps/web/vercel.json` › `git.deploymentEnabled`). No previews. Never link a second Vercel project to the repository.
 - No docs-only PRs: a docs-only merge still creates and cancels a deployment. Docs, `docs/progress.md`, Help topics and tests go in the PR with the code they describe.
 - Verify before pushing so there are no fix-up pushes; push a branch once, when ready.
-- Tests never spend a slot. E2E and RLS run on GitHub Actions or locally against a local app. PRs run fast checks only (typecheck, lint on changed files, related unit tests, build; RLS when the database changes). E2E runs nightly at 03:00 IST (`e2e-nightly.yml`), never on PRs or merges. Until launch the owner allows the whole suite and any number of throwaway test users and data, on local stacks only, never production.
+- Tests never spend a slot. E2E and RLS run on GitHub Actions or locally against a local app. PRs run fast checks only (typecheck, lint on changed files, related unit tests, build; RLS when the database changes). E2E runs nightly at 03:00 IST and beside each release (`e2e-nightly.yml`), never on PRs, and never holds a merge or release. Until launch the owner allows the whole suite and any number of throwaway test users and data, on local stacks only, never production.
 - Test site [25 Dec 2026]: https://wonder-creator-test.vercel.app, own database, made-up data only, nothing paid, no email (`docs/test-site.md`). Updated only by `npm run test-site -- update`, never by a merge. Changes still go straight to live until the owner starts testing first.
 - Before a risky merge (sign-in, permissions, migrations, payments, a new cross-feature flow), run the affected specs locally: `npm run e2e:local -- e2e/<spec>.spec.ts`.
 - A red nightly is fixed before other work merges. Check the open issue "End-to-end tests failing on main" and the latest nightly, then find the root cause ("flaky" is not one). Never skip, disable or delete a test to get green; never re-run a failed run hoping it passes (`docs/testing.md`).

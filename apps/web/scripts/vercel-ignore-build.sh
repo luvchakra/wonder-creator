@@ -23,7 +23,7 @@ if [ -z "$changed" ]; then
   echo "No changes detected — building to be safe."
   exit 1
 fi
-if printf '%s\n' "$changed" | grep -qvE '^(docs/|\.github/|e2e/|tests/|LICENSE$)|\.md$'; then
+if printf '%s\n' "$changed" | grep -qvE '^(docs/|\.github/|e2e/|smoke/|tests/|LICENSE$)|\.md$'; then
   echo "App changes — building."
   exit 1
 fi
