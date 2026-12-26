@@ -71,7 +71,8 @@ test.describe("every route, asked badly", () => {
     expect(routes.length).toBeGreaterThan(300);
     expect(crashes(all)).toEqual([]);
     const letIn = all.filter((a) => a.status < 400).map(line);
-    expect(letIn).toEqual([]);
+    // One answer is meant for everyone: which version is running, and nothing else (docs/releases.md).
+    expect(letIn).toEqual([expect.stringMatching(/^200 GET \/api\/version \[signed out\] \{"version":"[0-9a-z]{1,12}"\}$/)]);
     await nobody.dispose();
   });
 

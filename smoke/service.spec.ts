@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { closed, expect, test } from "./fixtures";
 
 /** The parts behind the pages. Nothing here signs in, sends or saves. */
 test("it is the version being released", async ({ request }) => {
@@ -7,11 +7,18 @@ test("it is the version being released", async ({ request }) => {
   expect(version).toBe(process.env.RELEASE_SHA!.slice(0, 12));
 });
 
-test("signed-in pages send a visitor to sign in", async ({ page }) => {
+test("signed-in pages send a visitor to sign in", async ({ request }) => {
   for (const path of ["/help", "/admin"]) {
-    await page.goto(path);
-    await expect(page).toHaveURL(/\/sign-in\?next=/);
+    const res = await request.get(path);
+    expect(res.status()).toBe(307);
+    expect(res.headers().location).toMatch(/\/sign-in\?next=/);
   }
+});
+
+test("everyone else still meets Vercel's sign-in at the private address", async () => {
+  test.skip(!closed, "This address is public.");
+  const res = await fetch(`${process.env.SMOKE_URL}/api/version`, { redirect: "manual" });
+  expect([302, 401]).toContain(res.status);
 });
 
 test("the API refuses a signed-out caller", async ({ request }) => {

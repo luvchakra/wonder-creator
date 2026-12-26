@@ -8,8 +8,7 @@ Wonder Creator is part of the release pipeline the WonderApps portal runs for ev
 | Checks | `ci.yml` on the pull request, reported to the portal | as before: merge only when green |
 | Tests | Every unit test, on `main`'s new commit (`release.yml`) | Yes |
 | Browser tests | The whole suite, beside the release (`e2e-nightly.yml`) | **No** (Kunal, 14 and 26 Dec 2026) |
-| Final check | A fresh build of the same commit, started on a temporary copy with its own database | Yes, if it doesn't build or start |
-| Key-page check | The read-only checks in `smoke/`, on that copy | **Only when the setting is on; off by default** (Kunal, 26 Dec 2026) |
+| Final check | The read-only key-page check in `smoke/`, on the exact version Vercel built, at its private address | **Only when the setting is on; off by default** (Kunal, 26 Dec 2026). A version Vercel can't build never goes live |
 | Go live | The commit status "Release gate" turns green and Vercel switches the live address | |
 | Live check | `/api/version` shows the new commit, then `smoke/` runs against https://creator.wonderapps.biz | Its failure is reported; the version is already live |
 
@@ -34,10 +33,12 @@ live code uses the old one, removes it. Rejecting a change doesn't undo its migr
 
 ## What is different from the other apps, and why
 
-- **Temporary copy, not the test site.** Updating https://wonder-creator-test.vercel.app from GitHub would need Vercel and
-  Supabase keys stored in GitHub. Nobody has approved that. It is still updated with `npm run test-site -- update`.
-- **Vercel's own build isn't opened before it goes live.** Its address is behind Vercel's sign-in and the checks have no key.
-  The final check uses a build of the same commit, and the change request says so.
+- **The test site isn't used.** Updating https://wonder-creator-test.vercel.app from GitHub would need Vercel and Supabase keys
+  stored in GitHub. Nobody has approved that. It is still updated with `npm run test-site -- update`.
+- **The private address.** Each version's own Vercel address is behind Vercel's sign-in. The checks get in with a pass GitHub
+  signs for that run, so no key is stored (Kunal, 26 Dec 2026). The rule is on the live Vercel project under Deployment
+  Protection › Trusted Sources: this repository, `main` only, production only. Everyone else still meets the sign-in, which
+  the checks also test. These builds use the live data: checks there only read, and never follow a redirect with the pass.
 - **Browser tests** report on GitHub: the run's summary, and the issue "End-to-end tests failing on main". The full suite never
   holds a release. `BROWSER_TESTS_HOLD` at the top of `release.yml` decides whether a failed key-page check does. While it is
   off, a failure is written on the change request and the release goes on.
