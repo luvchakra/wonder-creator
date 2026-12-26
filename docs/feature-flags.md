@@ -4,8 +4,9 @@ Kunal, 25 Dec 2026: keep only the minimum useful features for creators and commu
 finished, not designed well enough or not very useful is off by default, and can be switched on later.
 
 **Platform admin › Feature flags** (`/admin/features`, platform administrators only) lists every switchable feature with
-what it does and why it starts on or off. A switch applies to everyone, within about half a minute, and is audited
-(`admin.feature_switched`).
+what it does and why it starts on or off. Each has two switches (Kunal, 26 Dec 2026): **Admins**, for platform administrators,
+and **Users**, for everyone else, so a feature can be tried on the live site before anyone else sees it. They are
+independent. A switch reaches the people it is for within about half a minute, and is audited (`admin.feature_switched`).
 
 ## What starts off
 
@@ -30,13 +31,17 @@ Memory, approvals, Settings, Help and Feedback.
 
 ## Rules
 
-- **Off means gone, not lost.** No links, pages, Help topics, notifications or API, for administrators too. Rows are never
+- **Off means gone, not lost.** No links, pages, Help topics, notifications or API for that audience. Rows are never
   deleted; switching it on brings everything back.
 - **The server refuses.** Pages call `notFound()`; `withApi` answers 404 (`{ feature }` on the route, or the address list in
   `flags.ts` › `apiFeature`). Hiding a link is never the only thing in the way.
 - **Still working while off:** payment providers' reports about money already paid; a post approved earlier goes out, and
   can be cancelled on its Creation's Publish page.
-- **Who wins:** the administrator's switch (`public.feature_flags`, server only; no row means "as built"), then
+- **What isn't made for one person follows the Users switch:** public pages, the welcome page and the daily background
+  work (so while Personal sources is on for administrators only, theirs sync when they ask, not daily). Someone is only
+  emailed about a feature that is on for them.
+- **Who wins:** the saved switch (`public.feature_flags`, server only: `enabled` for users, `enabled_for_admins` for
+  administrators; no row means "as built"), then
   `WONDERCREATOR_FLAG_<NAME>`, then the default. If the table can't be read, the last known answer stands.
 - `WONDERCREATOR_OPTIONAL_FEATURES=on` starts them all on, for development and the end-to-end tests. Never in production.
 
@@ -45,7 +50,8 @@ Memory, approvals, Settings, Help and Feedback.
 1. `apps/web/src/lib/flags.ts`: add it to `FLAG_STAGE`, to `OPTIONAL_FLAGS` if it starts off, and its pages and API to
    `PAGES` and `APIS`.
 2. `apps/web/src/lib/feature-switches.ts`: its name and words, which is what makes it switchable.
-3. Read it with `await flagOn(…)` on the server (`lib/features.ts`), `useFeature(…)` in a client component, `linkOn(flags,
+3. Read it with `await flagOn(…)` on the server (`lib/features.ts`), which answers for the person signed in, or with
+   `(await flagsFor("users"))` where nobody in particular is looking (it must not read the session on a page built ahead); `useFeature(…)` in a client component, `linkOn(flags,
    href)` for a list of links.
 4. Help: `feature: "…"` on a topic or term, `[[flag:words]]` inside a line (`lib/help/content.ts`).
 

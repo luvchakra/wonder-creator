@@ -2,7 +2,7 @@ import { PLATFORM_ADMIN_EMAIL, expect, newCreator, test } from "./fixtures";
 
 // Platform admin › Feature flags (docs/feature-flags.md). The suite runs with every optional feature on, one test at a
 // time; this one switches one off and back on.
-test("an administrator switches a feature off for everyone, and on again with nothing lost", async ({ page, browser, consoleGuard }) => {
+test("a feature can be on for administrators only, off for everyone, and on again with nothing lost", async ({ page, browser, consoleGuard }) => {
   consoleGuard.allow(/404/);
   const other = await (await browser.newContext()).newPage();
   await newCreator(other);
@@ -10,35 +10,52 @@ test("an administrator switches a feature off for everyone, and on again with no
   await page.goto("/admin");
   await page.getByRole("link", { name: "Feature flags" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Feature flags" })).toBeVisible();
-  const sw = page.getByRole("switch", { name: "DejaVu" });
-  await expect(sw).toBeChecked();
+  const [admins, users] = ["admins", "users"].map((a) => page.getByRole("switch", { name: `DejaVu for ${a}` }));
+  await expect(admins!).toBeChecked();
+  await expect(users!).toBeChecked();
+  const works = async (p: typeof page, on: boolean) => {
+    await p.goto("/dejavu");
+    await expect(p.getByRole("heading", { level: 1, name: "DejaVu" })).toHaveCount(on ? 1 : 0);
+    expect((await p.request.get("/api/v1/dejavus")).status()).toBe(on ? 200 : 404);
+    await p.goto("/help");
+    await expect(p.locator("#dejavu")).toHaveCount(on ? 1 : 0);
+  };
+  const said = (words: string) => expect(page.getByRole("status").filter({ hasText: words })).toBeAttached();
   try {
-    await sw.click();
-    await expect(page.getByRole("status").filter({ hasText: "DejaVu is off for everyone." })).toBeAttached();
+    // On for administrators only: it's all there for them, and nothing of it for anyone else.
+    await users!.click();
+    await said("DejaVu is off for users.");
     await page.reload();
-    await expect(sw).not.toBeChecked();
+    await expect(admins!).toBeChecked();
+    await expect(users!).not.toBeChecked();
+    await works(page, true);
+    await works(other, false);
+    // Signed out, it isn't there either; and switching isn't something a creator can do, or even see.
+    const visitor = await (await browser.newContext()).newPage();
+    expect((await visitor.request.get("/api/v1/dejavus")).status()).toBe(404);
+    await visitor.context().close();
+    expect((await other.request.post("/api/v1/admin/features", { data: { name: "dejavu_enabled", audience: "users", enabled: true } })).status()).toBe(404);
 
-    await other.goto("/dejavu");
-    await expect(other.getByRole("heading", { level: 1, name: "DejaVu" })).toHaveCount(0);
-    expect((await other.request.get("/api/v1/dejavus")).status()).toBe(404);
-    await other.goto("/help");
-    await expect(other.locator("#dejavu")).toHaveCount(0);
-    // Switching isn't something a creator can do, or even see.
-    expect((await other.request.post("/api/v1/admin/features", { data: { name: "dejavu_enabled", enabled: true } })).status()).toBe(404);
+    // On for users only, then off for both.
+    await page.goto("/admin/features");
+    await users!.click();
+    await said("DejaVu is on for users.");
+    await admins!.click();
+    await said("DejaVu is off for admins.");
+    await works(page, false);
+    await works(other, true);
   } finally {
-    await page.request.post("/api/v1/admin/features", { data: { name: "dejavu_enabled", enabled: true } });
+    for (const audience of ["admins", "users"]) await page.request.post("/api/v1/admin/features", { data: { name: "dejavu_enabled", audience, enabled: true } });
   }
-  await other.goto("/help");
-  await expect(other.locator("#dejavu")).toHaveCount(1);
-  expect((await other.request.get("/api/v1/dejavus")).status()).toBe(200);
-  expect((await page.request.post("/api/v1/admin/features", { data: { name: "community_enabled", enabled: false } })).status()).toBe(422);
+  await works(page, true);
+  expect((await page.request.post("/api/v1/admin/features", { data: { name: "community_enabled", audience: "users", enabled: false } })).status()).toBe(422);
   await other.context().close();
 });
 
 test("Give feedback can be switched off, while its inbox stays", async ({ page, consoleGuard }) => {
   consoleGuard.allow(/404/);
   await newCreator(page, { name: "Platform Admin", email: PLATFORM_ADMIN_EMAIL });
-  const send = (enabled: boolean) => page.request.post("/api/v1/admin/features", { data: { name: "feedback_enabled", enabled } });
+  const send = (enabled: boolean) => page.request.post("/api/v1/admin/features", { data: { name: "feedback_enabled", audience: "admins", enabled } });
   const entry = page.getByRole("banner").getByRole("link", { name: /feedback/i });
   await expect(entry).toBeVisible();
   try {

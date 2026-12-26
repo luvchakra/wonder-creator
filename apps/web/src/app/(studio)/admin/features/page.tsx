@@ -9,7 +9,7 @@ export const metadata = { title: "Feature flags", robots: { index: false, follow
 
 /**
  * Platform admin › Feature flags (platform administrators only; docs/feature-flags.md): the features kept out of the app
- * until someone here switches them on, for everyone at once. Anyone else gets "not found".
+ * until someone here switches them on, for administrators, for everyone else, or both. Anyone else gets "not found".
  */
 export default async function FeatureFlagsPage() {
   await requireAdminSession();
@@ -19,7 +19,7 @@ export default async function FeatureFlagsPage() {
       <PaletteScope context={{ page: "settings", strip: { label: "Feature flags" } }} />
       <div className="mx-auto max-w-3xl lg:max-w-none">
         <BackLink home="/admin" homeLabel="Platform admin" />
-        <PageTitle title="Feature flags" subtitle="Switch a feature on or off for everyone. While one is off, nobody sees it, and anything already made with it is kept for when it comes back." className="mb-3" />
+        <PageTitle title="Feature flags" subtitle="Each feature has two switches: Admins, for people who can open this page, and Users, for everyone else. Switch one on for Admins to try it first. Anything already made is kept while a feature is off." className="mb-3" />
         <FeatureList initial={features} />
       </div>
     </>

@@ -5,7 +5,7 @@ import { previewPublication, savedPublishedWork } from "@wonder/creator-studio";
 import type { PublicRights, PublicationManifest, PublicationVisibility, PublishSettings, PublishedSnapshot } from "@wonder/creator-studio/publish";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { flags } from "./features";
+import { flagsFor } from "./features";
 import { createClient } from "./supabase/server";
 
 /**
@@ -206,9 +206,9 @@ function toCreatorPage(raw: RawCreatorPage, testimonials: NonNullable<PublicCrea
   };
 }
 
-/** The page without the parts whose feature is switched off (docs/feature-flags.md); the creator's choices are kept. */
+/** The page without the parts whose feature is switched off for users, whoever is looking (docs/feature-flags.md); the creator's choices are kept. */
 async function whatIsOn(raw: RawCreatorPage, testimonials: NonNullable<PublicCreatorPage["testimonials"]>): Promise<PublicCreatorPage> {
-  const on = await flags();
+  const on = await flagsFor("users");
   return toCreatorPage(on.dejavu_enabled ? raw : { ...raw, dejavus: [] }, on.testimonials_enabled ? testimonials : []);
 }
 
@@ -239,7 +239,7 @@ export interface PublicDejaVuPage {
 }
 
 export async function loadPublicDejaVu(handle: string, id: string): Promise<PublicDejaVuPage | null> {
-  if (!/^[0-9a-f-]{36}$/i.test(id) || !(await flags()).dejavu_enabled) return null;
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !(await flagsFor("users")).dejavu_enabled) return null;
   const db = await createClient();
   const { data } = await db.rpc("public_dejavu", { p_handle: handle, p_dejavu: id });
   if (!data) return null;

@@ -14,6 +14,13 @@ export interface FeatureSwitch {
   note?: string;
 }
 
+/** Where a feature's two switches stand. */
+export interface SwitchState {
+  name: Flag;
+  admins: boolean;
+  users: boolean;
+}
+
 export const FEATURE_SWITCHES: FeatureSwitch[] = [
   { name: "video_books_enabled", title: "Teasers & videos", what: "Plans a teaser or video as a reference book, from a story or from what’s trending on a topic.", note: "On to begin with. Trending searches are limited each day, and writing scripts costs money. Reference books are not yet tried with live AI." },
   { name: "books_enabled", title: "Books", what: "A private shelf to read books, find free ones and send them to a Kindle.", note: "Sending to Kindle isn’t confirmed working yet, and reading isn’t part of creating." },
