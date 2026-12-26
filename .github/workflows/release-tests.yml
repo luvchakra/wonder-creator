@@ -1,0 +1,136 @@
+# What runs beside a version that has just gone live: the short read-only check of the live site, and the automatic tests when
+# they are switched on. The switches are in the WonderApps portal. It never holds anything up: a failure is recorded on the
+# change request and the founder is told. See docs/releases.md.
+name: Release tests
+
+on:
+  workflow_dispatch: # by release.yml, once the version is live
+    inputs:
+      sha:
+        description: "Commit on main that is live (full)"
+        required: true
+  repository_dispatch: # when the live version was switched in another way, such as a rollback
+    types: [vercel.deployment.promoted]
+
+permissions:
+  contents: read
+
+# One queue per version: a newer release never cancels or delays the tests of the one before.
+concurrency:
+  group: release-tests-${{ inputs.sha || github.event.client_payload.git.sha || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  beside:
+    name: Beside the release
+    if: >-
+      github.event_name == 'workflow_dispatch' || (
+        github.event.client_payload.project.name == 'wonder-creator' &&
+        github.event.client_payload.environment == 'production' &&
+        github.event.client_payload.git.sha)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90 # the whole browser suite takes about 30
+    permissions:
+      contents: read
+      id-token: write # proves to the portal which repository this is
+    env:
+      RELEASE_SHA: ${{ inputs.sha || github.event.client_payload.git.sha }}
+      LIVE_URL: https://creator.wonderapps.biz
+      PLAYWRIGHT_CHROMIUM_PATH: ""
+    steps:
+      - uses: actions/checkout@v7 # main, because an older version's script may not know the question
+        with:
+          persist-credentials: false
+      - name: What should run?
+        run: node scripts/release.mjs beside
+
+      # Nothing below runs, or is installed, when nothing is switched on. The checks come from the version that is live.
+      - if: env.RUN_TESTS == 'true' || env.RUN_LIVE == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          persist-credentials: false
+      - if: env.RUN_TESTS == 'true' || env.RUN_LIVE == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        if: env.RUN_TESTS == 'true' || env.RUN_LIVE == 'true'
+        run: |
+          npm ci --no-audit --no-fund
+          for f in /etc/apt/sources.list.d/*; do
+            if grep -q packages.microsoft.com "$f"; then sudo mv "$f" "$RUNNER_TEMP/"; fi
+          done
+          npx playwright install --with-deps chromium
+
+      # ---- The live site. Live data, so these checks only read.
+      - name: Live check
+        id: live
+        if: env.RUN_LIVE == 'true'
+        continue-on-error: true
+        env:
+          SMOKE_URL: ${{ env.LIVE_URL }}
+          SMOKE_REPORT: release-reports/live.json
+        run: npx playwright test -c playwright.smoke.config.ts
+      - name: Report the live check
+        if: always() && env.RUN_LIVE == 'true'
+        env:
+          OUTCOME: ${{ steps.live.outcome }}
+        run: node scripts/release.mjs stage live "$OUTCOME" --site "$LIVE_URL" --suite "Checks of the live site=release-reports/live.json"
+
+      # ---- The automatic tests, on a fresh build with a temporary database (as e2e-nightly.yml). Never live data.
+      - name: Unit tests
+        id: unit
+        if: always() && env.RUN_TESTS == 'true'
+        continue-on-error: true
+        run: npm test -- --reporter=default --reporter=junit --outputFile.junit=release-reports/unit.xml
+      - name: Browser tests
+        id: e2e
+        if: always() && env.RUN_TESTS == 'true'
+        continue-on-error: true
+        timeout-minutes: 70
+        env:
+          CI: "true"
+          E2E_JSON_REPORT: release-reports/browser.json
+          E2E_BUDGET_MINUTES: "50"
+        run: |
+          set -euo pipefail
+          # Why the ports are reserved: e2e-nightly.yml.
+          sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+          npx supabase start
+          npx supabase status -o json > "$RUNNER_TEMP/sb.json"
+          node -e '
+            const d = require(process.env.RUNNER_TEMP + "/sb.json");
+            require("fs").writeFileSync("apps/web/.env.local", [
+              `NEXT_PUBLIC_SUPABASE_URL=${d.API_URL}`,
+              `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${d.PUBLISHABLE_KEY}`,
+              `SUPABASE_SECRET_KEY=${d.SECRET_KEY}`,
+              "CRON_SECRET=ci-cron-secret-0000000000000000",
+              "WONDERCREATOR_AI_PROVIDER=offline",
+              "WONDERCREATOR_OPTIONAL_FEATURES=on",
+              "WONDERCREATOR_PLATFORM_ADMIN_EMAILS=e2e-platform-admin@example.com",
+              "STRIPE_SECRET_KEY=e2e-not-a-real-key",
+              "STRIPE_WEBHOOK_SECRET=e2e-webhook-secret",
+            ].join("\n"));'
+          npm run build
+          mkdir -p release-reports
+          (cd apps/web && npx next start -p 3000 > ../../release-reports/next.log 2>&1 &)
+          npx wait-on http://localhost:3000/sign-in --timeout 120000
+          npx playwright test
+      - name: Report the tests
+        if: always() && env.RUN_TESTS == 'true'
+        env:
+          OUTCOME: ${{ steps.unit.outcome == 'success' && steps.e2e.outcome == 'success' && 'success' || 'failure' }}
+        run: node scripts/release.mjs late "$OUTCOME" --suite "Unit tests=release-reports/unit.xml" --suite "Browser tests=release-reports/browser.json"
+      - name: Keep the reports
+        if: always() && (env.RUN_TESTS == 'true' || env.RUN_LIVE == 'true')
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-tests-CHG-${{ env.CHANGE_ID }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            release-reports/
+            playwright-report/
+            test-results/
+          retention-days: 30
+          if-no-files-found: ignore
