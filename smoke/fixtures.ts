@@ -1,9 +1,10 @@
-import { test as base } from "@playwright/test";
+import { test as base, type Route } from "@playwright/test";
 
 /**
  * Vercel builds each version at an address of its own, behind Vercel's sign-in. The release workflow gets in with a
  * short-lived pass GitHub signs for it (Vercel › Deployment Protection › Trusted Sources: this repository's main branch
- * only, docs/releases.md). Nothing is stored. The pass goes only to that address, so checks never follow a redirect with it.
+ * only, docs/releases.md). Nothing is stored. The pass goes only to that address: a header added with `route.continue` would
+ * travel on with a redirect, so each request is sent on its own and a redirect is never followed.
  */
 const site = new URL(process.env.SMOKE_URL!);
 /** The site under test is one of the live project's own Vercel addresses, not the public one. */
@@ -24,9 +25,17 @@ async function entry(): Promise<Record<string, string>> {
   return { "x-vercel-trusted-oidc-idp-token": pass };
 }
 
+/** Sends one request with the pass. A redirect comes back as an answer without its address, so the browser can't follow it. */
+export async function send(route: Route, headers: Record<string, string>) {
+  const response = await route.fetch({ headers: { ...route.request().headers(), ...headers }, maxRedirects: 0 });
+  const answer = response.headers();
+  if (response.status() >= 300 && response.status() < 400) delete answer.location;
+  await route.fulfill({ response, headers: answer });
+}
+
 export const test = base.extend({
   context: async ({ context }, run) => {
-    if (closed) await context.route((url) => url.origin === site.origin, async (route) => route.continue({ headers: { ...route.request().headers(), ...(await entry()) } }));
+    if (closed) await context.route((url) => url.origin === site.origin, async (route) => send(route, await entry()));
     await run(context);
   },
   request: async ({ playwright }, run) => {
