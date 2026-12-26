@@ -44,4 +44,6 @@ The name, logo and colours follow Platform admin › Branding (`docs/branding.md
 the original logo, used until another is uploaded.
 
 `node scripts/prepare-email-logo.mjs` writes the supplied logo as a PNG into `packages/ui/src/brand/email-logo.ts`, on white so it
-survives dark mode. Emails sent on 25 Dec 2026 load `brand/kit/email-logo.*.png` from the site: don't delete that file.
+survives dark mode. It is 96 px wide and under 3 KB on purpose: with the 21 KB one, Gmail showed a paperclip beside every
+email in the inbox list, and with this one it doesn't (HUB-36, tried in a real inbox, 26 Dec 2026). The file name and the
+Content-ID made no difference. An uploaded logo is made as small when an email is sent. Emails sent on 25 Dec 2026 load `brand/kit/email-logo.*.png` from the site: don't delete that file.
