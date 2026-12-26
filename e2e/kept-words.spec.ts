@@ -96,5 +96,9 @@ test.describe("in India", () => {
     await expect(page.getByText("1 Dec 2026").first()).toBeAttached();
     await page.goto(`/rooms/${room}?tab=overview`);
     await expect(page.getByText(/4 Mar/).first()).toBeVisible();
+    const { materialId } = await capture(page, "A note from just after midnight");
+    await adminPatch("creative_materials", `id=eq.${materialId}`, { created_at: "2026-11-30T20:00:00Z" });
+    await page.goto(`/materials/${materialId}`);
+    await expect(page.getByText(/ · 1 Dec$/).first()).toBeAttached();
   });
 });
