@@ -54,7 +54,8 @@
 - **Deleting an account**: a Creative Room or Community belongs to one creator and goes with their account. For each one
   other people are in, the owner first chooses who takes it over, or that it is deleted for everyone
   (`account_shared_spaces`, `account_hand_over_spaces`; a missing choice is refused by the server and the database).
-  The new owner doesn't have to accept; the bell tells them. The leaver's own Creations, topics (with their replies) and
+  The new owner doesn't have to accept; the bell tells them. An email to the account's address says when it is gone
+  (`account-deleted-mail.ts`; nothing is sent without a mailbox). The leaver's own Creations, topics (with their replies) and
   posts still go. **Files** go before the account does, so a failure leaves an account that can try again: storage is
   asked for everything in the creator's folders (`account_files`, `apps/web/src/lib/account-files.ts`) until nothing is
   left, and once more afterwards for anything still being written. Never work from a list of `storage_objects` rows: the API answers at most

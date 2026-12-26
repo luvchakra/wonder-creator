@@ -1,10 +1,12 @@
 "use client";
 import { passwordProblem } from "@wonder/core";
+import { NOTICE_VERSION } from "@wonder/creator-identity/privacy-options";
 import { Button, Field, Input, useBrandText } from "@wonder/ui";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { enterApp } from "@/lib/enter-app";
+import { recordSignUpConsent } from "@/lib/sign-up-consent";
 import { createClient } from "@/lib/supabase/client";
 import { GoogleButton } from "./google-button";
 import { BackLink } from "@/components/back-link";
@@ -43,7 +45,7 @@ export function AuthForm({ mode, google = false }: { mode: "sign-in" | "sign-up"
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { display_name: name.trim() }, emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding` },
+        options: { data: { display_name: name.trim(), agreed_notice: NOTICE_VERSION }, emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding` },
       });
       if (error) setError(error.message);
       else if (!data.session) setNotice("Check your email and open the link to confirm your account.");
@@ -155,12 +157,6 @@ export function AuthForm({ mode, google = false }: { mode: "sign-in" | "sign-up"
       </p>
     </form>
   );
-}
-
-/** Required consents given on the sign-up form; optional purposes stay off until the creator turns them on. */
-async function recordSignUpConsent() {
-  const choices = ["terms", "privacy_notice", "age_confirmation"].map((purpose) => ({ purpose, granted: true }));
-  await fetch("/api/v1/privacy/consents", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ method: "sign_up", choices }) }).catch(() => undefined);
 }
 
 /** Adds the sign-in to the creator's security history; never blocks signing in. */

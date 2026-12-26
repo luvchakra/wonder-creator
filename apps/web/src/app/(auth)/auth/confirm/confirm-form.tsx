@@ -1,8 +1,10 @@
 "use client";
+import { NOTICE_VERSION } from "@wonder/creator-identity/privacy-options";
 import { Button } from "@wonder/ui";
 import Link from "next/link";
 import { useState } from "react";
 import { enterApp } from "@/lib/enter-app";
+import { recordSignUpConsent } from "@/lib/sign-up-consent";
 import { createClient } from "@/lib/supabase/client";
 
 const COPY = {
@@ -60,6 +62,8 @@ export function ConfirmForm({ token, kind }: { token: string | null; kind: keyof
       const event = kind === "signup" ? "signed_up" : "email_changed";
       await fetch("/api/v1/account/security-events", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event }) }).catch(() => undefined);
     }
+    // They ticked the box on the sign-up form, before there was a session to record it with. A newer notice is asked about again.
+    if (kind === "signup" && data.user?.user_metadata?.agreed_notice === NOTICE_VERSION) await recordSignUpConsent();
     // Two-step verification set up: a password can only be changed after the code.
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     const needsCode = aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2";

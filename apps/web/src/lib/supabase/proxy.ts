@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { ASKED_PATH_HEADER } from "../asked-path";
 
 // Refreshes the Supabase auth session on every request and keeps the
 // auth cookies in sync between the request and the response.
@@ -13,6 +14,8 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(callback);
   }
 
+  // Set on every request, so a value sent by the browser is never the one read.
+  request.headers.set(ASKED_PATH_HEADER, `${request.nextUrl.pathname}${request.nextUrl.search}`);
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

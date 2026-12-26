@@ -12,7 +12,7 @@ test.describe("sign-up and password reset emails", () => {
     await page.getByLabel("Email").fill(person.email);
     await page.getByRole("button", { name: "Send reset link" }).click();
     await expect(page.getByText("a reset link is on its way")).toBeVisible();
-    const link = await linkFromEmail(person.email, "Reset your password");
+    const link = await linkFromEmail(person.email, "Reset your Wonder Creator password");
 
     const phone = (await openContext("phone")).page;
     await phone.goto(link);
@@ -37,7 +37,7 @@ test.describe("sign-up and password reset emails", () => {
     await page.goto("/forgot-password");
     await page.getByLabel("Email").fill(person.email);
     await page.getByRole("button", { name: "Send reset link" }).click();
-    await page.goto(await linkFromEmail(person.email, "Reset your password"));
+    await page.goto(await linkFromEmail(person.email, "Reset your Wonder Creator password"));
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByLabel("Code").fill(totp(secret));
     await page.getByRole("button", { name: "Verify" }).click();
@@ -62,7 +62,7 @@ test.describe("sign-up and password reset emails", () => {
     await page.getByLabel("Email").fill(other.email);
     await page.waitForTimeout(1_500); // emails to one person are at least a second apart, and signing them in counts
     await page.getByRole("button", { name: "Send reset link" }).click();
-    await page.goto(await linkFromEmail(other.email, "Reset your password"));
+    await page.goto(await linkFromEmail(other.email, "Reset your Wonder Creator password"));
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByLabel("New password", { exact: true }).fill(NEW_PASSWORD);
     await page.getByLabel("Confirm new password").fill(NEW_PASSWORD);
@@ -125,8 +125,8 @@ test.describe("sign-up and password reset emails", () => {
     await expect(panel.getByRole("status")).toContainText(`Waiting for you to confirm ${next}`);
 
     const phone = (await openContext("phone")).page;
-    const old = await linkFromEmail(creator.email, "Confirm your new sign-in email");
-    const fresh = await linkFromEmail(next, "Confirm your new sign-in email");
+    const old = await linkFromEmail(creator.email, "Confirm your new Wonder Creator sign-in email");
+    const fresh = await linkFromEmail(next, "Confirm your new Wonder Creator sign-in email");
     expect(old).not.toBe(fresh);
     await phone.goto(old);
     await phone.getByRole("button", { name: "Confirm this address" }).click();
