@@ -27,6 +27,7 @@ describe("API routes", () => {
 
   it("are open to signed-out callers only where listed", () => {
     expect(named((s) => /public:\s*true/.test(s))).toEqual([
+      "v1/auth-email",
       "v1/careers/jobs/[id]/applications",
       "v1/careers/status",
       "v1/contact",

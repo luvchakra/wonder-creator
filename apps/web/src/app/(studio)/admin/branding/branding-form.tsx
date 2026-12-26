@@ -237,7 +237,6 @@ export function BrandingForm({ initial }: { initial: View }) {
       <details className={card}>
         <summary className="min-h-6 cursor-pointer text-[14px] font-medium text-ink">What this page can’t change</summary>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-ink-muted">
-          <li>The three sign-in emails (confirm your address, reset your password, change your email). The sign-in service keeps its own copy, which is updated separately.</li>
           <li>The app’s web address, and the address emails come from.</li>
           <li>The name on Google’s own sign-in screen and on a payment provider’s page. Those are set with Google and the provider.</li>
           <li>Phones that already have the app on the home screen: they may keep the old name and icon until it’s added again.</li>

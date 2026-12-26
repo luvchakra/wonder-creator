@@ -39,9 +39,6 @@ Never write the app's name straight onto a page; `branding-rules.test.ts` fails 
 
 ## What can't follow
 
-- **The three sign-in emails** (confirm address, reset password, change email). Supabase sends them from its own copy. After
-  a rename, change the words in `mail-layout.test.ts`, regenerate the templates and send them to the project's
-  Authentication settings (`docs/emails.md`, `docs/sign-in-emails.md`).
 - The web address and the address emails come from.
 - The name on Google's sign-in screen and on payment providers' pages, set in those accounts.
 - Apps already on someone's home screen (the phone decides when to refresh them), and emails already sent.

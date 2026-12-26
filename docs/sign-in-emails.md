@@ -1,11 +1,27 @@
 # Sign-up, password reset and email change messages
 
-Supabase Auth sends these, not the app. They need live settings that are not in the repository (project
-`dgyjzyyhayctcdrpgyji`, Authentication):
+Supabase Auth keeps the accounts and makes the links. The app writes and sends the emails (CREATOR-83, Kunal, 26 Dec 2026):
+Supabase's **Send Email Hook** hands each one to `POST /api/v1/auth-email` (`apps/web/src/lib/auth-mail.ts`), which sends it from
+the mailbox in Platform admin › Platform connections, in the look and branding every email has (`docs/emails.md`).
+
+- Every request is signed with a shared secret (Standard Webhooks) and refused without it or when older than 5 minutes. The
+  secret is `WONDERCREATOR_AUTH_EMAIL_SECRET` in the hosting settings and the same value in the hook. Never write it down here.
+- Supabase waits 5 seconds for an answer. A failure known within 3.5 seconds is passed on, so the person is told. A slower email
+  goes on in the background; if both tries fail, it shows in App errors.
+- **An email doesn't arrive?** Switch the hook off (Authentication › Hooks › Send Email, or `hook_send_email_enabled: false`).
+  Supabase then sends its own copy of the templates through its own copy of the mailbox, both kept for this.
+- To change the secret: save the new one in the hosting settings, deploy, then change it in the hook. In between, emails fail.
+- The test site has no mailbox, so its hook calls the live site too, signed with `WONDERCREATOR_AUTH_EMAIL_SECRET_TEST`. Those
+  emails say "Test site", link only there, and go only to platform administrators' own mailboxes ("+" addresses included).
+
+## Live settings
+
+Not in the repository (project `dgyjzyyhayctcdrpgyji`, Authentication):
 
 | Setting | Value | Why |
 |---|---|---|
-| SMTP | The mailbox saved in Platform admin › Platform connections › Email | Without it, Supabase only emails its own team members, 2 an hour. Saving a new mailbox or password in the app does not change this copy: update both |
+| Send Email Hook | `https://creator.wonderapps.biz/api/v1/auth-email`, on | The app sends the emails |
+| SMTP | The mailbox saved in Platform admin › Platform connections › Email | For when the hook is off. Without it, Supabase only emails its own team members, 2 an hour. Saving a new mailbox or password in the app does not change this copy: update both |
 | Site URL | `https://creator.wonderapps.biz` | All lowercase. The email links start with it |
 | Redirect URLs | `https://creator.wonderapps.biz/auth/callback**` | All lowercase: the match is case-sensitive. Google sign-in and older links return here |
 | Confirm signup, Reset password and Change email address templates | `supabase/templates/confirmation.html`, `recovery.html`, `email_change.html` | They link to `/auth/confirm`. Generated, never edited by hand: `docs/emails.md` |
