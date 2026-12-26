@@ -9,6 +9,8 @@ type Violation = { id: string; impact: string | null; help: string; nodes: Array
 /** Serious and critical WCAG 2.x A/AA problems on the current page. */
 async function seriousViolations(page: Page): Promise<string[]> {
   await page.addScriptTag({ content: axeSource });
+  // Colours are judged once fades have settled: text caught halfway through one measures too pale. Endless ones don't count.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity));
   const violations = (await page.evaluate(async () => {
     const r = await (window as unknown as { axe: { run: (ctx: unknown, opts: unknown) => Promise<{ violations: unknown[] }> } }).axe.run(document, {
       runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },

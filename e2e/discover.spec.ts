@@ -28,7 +28,7 @@ test.describe("Find collaborators", () => {
     // Shortlist (private) and invite.
     await card.getByRole("button", { name: `Shortlist ${kit.name}` }).click();
     await expect(a.getByRole("region", { name: "Shortlist" })).toContainText(kit.name);
-    await card.getByRole("button", { name: `Invite ${kit.name} to the crew` }).click();
+    await card.getByRole("button", { name: `Invite to crew: ${kit.name}` }).click();
     await expect(a.getByText(`${kit.name} was invited to the crew.`).first()).toBeVisible();
     expect(JSON.stringify(await (await b.request.get("/api/v1/notifications")).json())).toContain("invited you to join");
     expect((await (await b.request.get("/api/v1/collaborators/shortlist")).json()).entries).toEqual([]);

@@ -154,9 +154,13 @@ export function Avatar({ name, src, size = 40, className, ring }: { name: string
     // eslint-disable-next-line @next/next/no-img-element
     <img src={smallPicture(src, size > 96 ? 640 : 240)} alt="" width={size} height={size} style={style} className={cn("shrink-0 rounded-full object-cover", ring && "ring-2 ring-white", className)} />
   ) : (
-    <span aria-hidden style={style} className={cn("inline-flex shrink-0 items-center justify-center rounded-full bg-accent-soft font-semibold text-accent-ink", ring && "ring-2 ring-white", className)}>
-      {initials}
-    </span>
+    // Drawn by CSS: the initials stand in for a picture, so they are never part of a button's or link's label.
+    <span
+      aria-hidden
+      data-initials={initials}
+      style={style}
+      className={cn("inline-flex shrink-0 items-center justify-center rounded-full bg-accent-soft font-semibold text-accent-ink before:content-[attr(data-initials)]", ring && "ring-2 ring-white", className)}
+    />
   );
 }
 
