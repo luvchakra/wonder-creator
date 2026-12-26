@@ -10,17 +10,22 @@ export const PEOPLE = {
   ravi: { email: "test-ravi@example.com", name: "Ravi Menon", handle: "test_ravi", bio: "Songs, field recordings and the odd short film. (A made-up person.)", disciplines: ["Music", "Filmmaking"] },
 };
 
-/** Creates the person, or gives an existing one this password, and returns the auth user's id. */
-async function ensureUser(person, password, secret) {
+/** Creates the account, or updates an existing one. With no password a new account can't be signed in to, and an old one keeps its own. */
+export async function ensureUser({ email, name }, password, secret) {
   const headers = { apikey: secret, "content-type": "application/json" };
-  const list = await (await fetch(`${SUPABASE_URL}/auth/v1/admin/users?filter=${encodeURIComponent(person.email)}`, { headers })).json();
-  const existing = list.users?.find((u) => u.email === person.email);
+  const list = await (await fetch(`${SUPABASE_URL}/auth/v1/admin/users?per_page=1000`, { headers })).json();
+  const existing = list.users?.find((u) => u.email === email);
+  if (existing && password) {
+    // The database refuses a new password without the server's one-minute permit (docs/security.md): ask for it, as the app does.
+    const permit = await fetch(`${SUPABASE_URL}/rest/v1/rpc/account_allow_password_change`, { method: "POST", headers, body: JSON.stringify({ p_user: existing.id }) });
+    if (!permit.ok) throw new Error(`${email}: no permit to change the password (${permit.status})`);
+  }
   const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users${existing ? `/${existing.id}` : ""}`, {
     method: existing ? "PUT" : "POST",
     headers,
-    body: JSON.stringify({ email: person.email, password, email_confirm: true, user_metadata: { display_name: person.name } }),
+    body: JSON.stringify({ email, email_confirm: true, ...(password ? { password } : {}), ...(name ? { user_metadata: { display_name: name } } : {}) }),
   });
-  if (!res.ok) throw new Error(`${person.email}: ${res.status} ${await res.text()}`);
+  if (!res.ok) throw new Error(`${email}: ${res.status} ${await res.text()}`);
 }
 
 /** Signs in and returns a client for the test site's API carrying that person's session cookies. */

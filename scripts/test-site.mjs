@@ -5,9 +5,11 @@
 //   npm run test-site -- migrate | deploy [ref]   one half of it
 //   npm run test-site -- settings                 sign-in rules and Vercel settings (after changing them in code)
 //   npm run test-site -- seed [password]          made-up people; on a later run, only a new password
-import { management, migrate, SITE } from "./test-site/supabase.mjs";
-import { PEOPLE, seed } from "./test-site/seed.mjs";
-import { configure, deploy } from "./test-site/vercel.mjs";
+//   npm run test-site -- admin <email>            a real person's administrator account; then deploy
+//                                                 (its password, when there is one: TEST_SITE_PASSWORD)
+import { keys, management, migrate, SITE } from "./test-site/supabase.mjs";
+import { PEOPLE, ensureUser, seed } from "./test-site/seed.mjs";
+import { addAdmin, configure, deploy } from "./test-site/vercel.mjs";
 
 /** Like live, except: accounts are confirmed at once, because the test site sends no email. */
 const signInSettings = () =>
@@ -29,6 +31,14 @@ const commands = {
     await configure(PEOPLE.admin.email);
   },
   seed: () => seed(arg),
+  admin: async () => {
+    const email = arg?.trim().toLowerCase();
+    if (!/^[^@\s,]+@[^@\s,]+\.[^@\s,]+$/.test(email ?? "")) throw new Error("Which email? npm run test-site -- admin <email>");
+    const password = process.env.TEST_SITE_PASSWORD;
+    await ensureUser({ email }, password, (await keys()).secret);
+    await addAdmin(email);
+    console.log(`Account and administrator access saved${password ? ", with its password" : ". No password was set"}. Deploy to apply the access.`);
+  },
 };
 if (!commands[command]) {
   console.error(`usage: npm run test-site -- ${Object.keys(commands).join(" | ")}`);
