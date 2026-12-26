@@ -7,6 +7,8 @@ export const BYOK_PROVIDERS = [
     keyHelp: "Create one in Google AI Studio.",
     dataUse:
       "With your key, CreativeMind sends the material and Creations you work on (and the context it needs) to Google under your own account and its terms. Google's handling of that data follows your agreement with Google, not Wonder Creator's.",
+    caution:
+      "On a free Gemini key, Google may use what's sent to improve its products and AI, and people may read it. That includes work others share with you. To avoid this, use a key from a Google project with billing turned on.",
   },
   {
     id: "anthropic",
@@ -15,6 +17,7 @@ export const BYOK_PROVIDERS = [
     keyHelp: "Create one in the Anthropic Console.",
     dataUse:
       "With your key, CreativeMind sends the material and Creations you work on (and the context it needs) to Anthropic under your own account and its terms. Anthropic's handling of that data follows your agreement with Anthropic, not Wonder Creator's.",
+    caution: null,
   },
 ] as const;
 export type ByokProvider = (typeof BYOK_PROVIDERS)[number]["id"];

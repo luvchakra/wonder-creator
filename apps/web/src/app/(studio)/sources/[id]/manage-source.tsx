@@ -139,7 +139,7 @@ export function ManageSource({
         </p>
         <p className="mt-1 pr-12 text-[13px] leading-snug text-ink-muted">
           What&rsquo;s discovered stays private to you and is only used to suggest things worth creating from. Previews leave out contact details, booking references and codes, and
-          expire after 30 days unless you bring something in. Nothing is shared or published unless you do it yourself, and your data never trains AI models.
+          expire after 30 days unless you bring something in. Nothing is shared or published unless you do it yourself. We never use it to train AI models, and neither does the AI included with <AppName />; if you connect your own AI key, that provider&rsquo;s terms apply.
         </p>
       </section>
 

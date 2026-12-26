@@ -2,7 +2,7 @@
 import { AUTONOMY_DOMAINS, AUTONOMY_LEVELS, type AutonomyDomain, type AutonomyLevel } from "@wonder/creator-identity/autonomy";
 import { CONTACT_PREFERENCES, EXCLUSIVITY, RATE_VISIBILITY, WORK_MODES } from "@wonder/creator-identity/collaboration-options";
 import { DISCIPLINES, EXPERIMENTATION, FORMALITY, LANGUAGES, SUGGESTED_AVOID, SUGGESTED_PRESERVE, TONES, VISUAL_STYLES, WRITING_STYLES } from "@wonder/creator-identity/vocabulary";
-import { Avatar, Button, ChoiceChip, ConfirmDialog, Field, Input, Select, Switch, TagInput, Textarea, buttonClasses, cn } from "@wonder/ui";
+import { AppName, Avatar, Button, ChoiceChip, ConfirmDialog, Field, Input, Select, Switch, TagInput, Textarea, buttonClasses, cn } from "@wonder/ui";
 import { BadgeCheck, BookOpen, Brain, FolderSync, Handshake, KeyRound, Palette, Plug, Shield, SlidersHorizontal, Sparkles, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -528,7 +528,10 @@ function PrivacySection({ profile, blocked, email, pendingEmail, hasPassword }: 
             <ExportData />
           </li>
         </ul>
-        <p className="mt-1.5 text-xs text-ink-subtle">Your material is never used to train AI models. Imported content is treated as data and can never change your settings.</p>
+        <p className="mt-1.5 text-xs text-ink-subtle">
+          We never use your material to train AI models, and neither does the AI included with <AppName />. If you, or someone you share work with, connects their own AI key, that provider&rsquo;s terms apply instead. On a free Google Gemini
+          key, Google may use what&rsquo;s sent to improve its products. Imported content is treated as data and can never change your settings.
+        </p>
       </section>
 
       <PrivacyPanel />

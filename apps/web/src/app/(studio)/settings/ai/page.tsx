@@ -33,7 +33,7 @@ export default async function AiProvidersPage() {
         <BackLink home="/settings" homeLabel="Settings" />
         <PageTitle title="Your AI keys" subtitle="Optional. Connect a key of your own and CreativeMind runs on your account instead of ours. Only you use it." />
         <AiProviders
-          providers={BYOK_PROVIDERS.map((p) => ({ id: p.id, name: p.name, keyLabel: p.keyLabel, keyHelp: p.keyHelp, dataUse: rename(p.dataUse) }))}
+          providers={BYOK_PROVIDERS.map((p) => ({ id: p.id, name: p.name, keyLabel: p.keyLabel, keyHelp: p.keyHelp, dataUse: rename(p.dataUse), caution: p.caution }))}
           initialKeys={keys}
           includedLive={platform.live}
           inUse={inUse.source === "own_key" ? { source: "own_key", provider: inUse.keyProvider } : { source: "platform", provider: null }}

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { RelativeTime } from "@/components/client-time";
 import { api, errorMessage } from "@/lib/client";
 
-type Provider = { id: "gemini" | "anthropic"; name: string; keyLabel: string; keyHelp: string; dataUse: string };
+type Provider = { id: "gemini" | "anthropic"; name: string; keyLabel: string; keyHelp: string; dataUse: string; caution: string | null };
 type Key = { provider: string; hint: string; status: "valid" | "unverified" | "invalid"; models: string[]; defaultModel: string | null; useForBrain: boolean; validatedAt: string | null; lastError: string | null; connectedAt: string; rotatedAt: string | null };
 
 const STATUS: Record<Key["status"], { label: string; tone: "success" | "warning" | "danger" }> = {
@@ -107,6 +107,7 @@ function ProviderCard({ p, k, disabled, onSaved, onRemoved }: { p: Provider; k: 
         {k ? <Badge tone={STATUS[k.status].tone}>{STATUS[k.status].label}</Badge> : <Badge>Not connected</Badge>}
       </div>
       <p className="mt-2 text-sm text-ink-muted">{p.dataUse}</p>
+      {p.caution ? <p className="mt-2 rounded-xl bg-warning-soft px-3 py-2 text-sm text-warning-ink">{p.caution}</p> : null}
 
       {k ? (
         <dl className="mt-4 grid gap-2 text-[15px] sm:grid-cols-2">

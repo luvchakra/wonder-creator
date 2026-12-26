@@ -6,8 +6,8 @@
 export const SUBPROCESSORS = [
   { name: "Database and storage provider", purpose: "Database, sign-in and file storage", data: "Account, profile, everything you create and upload", where: "India (Mumbai)" },
   { name: "Hosting provider", purpose: "Hosting and delivery of the app", data: "Request metadata (IP address, browser), logs", where: "India (Mumbai) and global edge" },
-  { name: "AI provider (text, images and video)", purpose: "CreativeMind AI, image and video generation, when connected", data: "Only the material you choose to work on", where: "United States / global" },
-  { name: "AI provider (text)", purpose: "CreativeMind AI, when chosen as provider", data: "Only the material you choose to work on", where: "United States" },
+  { name: "AI provider (text, images and video)", purpose: "CreativeMind AI, image and video generation, and search, when connected", data: "What you bring in, make and ask for. The text of your Materials and Creations is sent automatically so that search works", where: "United States / global" },
+  { name: "AI provider (text)", purpose: "CreativeMind AI, when chosen as provider", data: "What you bring in, make and ask for, when you connect your own key", where: "United States" },
   { name: "Live voice and video provider", purpose: "Huddle voice and video, when connected", data: "Live audio/video streams (not recorded by us), display name", where: "Global" },
   { name: "Payment provider (international)", purpose: "Card and international payments, when connected", data: "Payer name, email, payment details entered on the provider's page", where: "United States / global" },
   { name: "Payment provider (India)", purpose: "Payments in India (UPI, cards, netbanking), when connected", data: "Payer name, email, phone, payment details entered on the provider's page", where: "India" },

@@ -583,7 +583,7 @@ const SOURCE: HelpSection[] = [
           "Transcripts: audio and video can be turned into text.",
         ],
         notes: [
-          "Your material is never used to train AI models.",
+          "We never use your material to train AI models, and neither does the AI included with Wonder Creator. If you, or someone you share work with, connects their own AI key, that provider’s terms apply instead (see “Using your own AI key”).",
           "Anything imported — a web page, a document — is treated as data and can never change your settings.",
         ],
         links: [{ label: "Creative Memory", href: "/memory" }],
@@ -623,6 +623,7 @@ const SOURCE: HelpSection[] = [
         notes: [
           "Keys are stored encrypted and never shown again after you save them — only their last four characters.",
           "With your key, the material and Creations you work on, and the context CreativeMind needs, are sent to that provider under your own account and its terms. Their handling of that data follows your agreement with them, not ours.",
+          "On a free Google Gemini key, Google may use what’s sent to improve its products and AI, and people may read it. That includes work others share with you. To avoid this, use a key from a Google project with billing turned on.",
           "Search always uses the AI included with Wonder Creator.",
           "If the page says connecting your own key isn’t set up yet, it isn’t available right now.",
         ],
@@ -1040,7 +1041,7 @@ const SOURCE: HelpSection[] = [
           "Open Settings, then Privacy & Security. Under Profile visibility choose Public (anyone can see your profile and public work), Creators only (signed-in creators can see your profile) or Private (only me — your profile is hidden, and your Huddle presence shows no name). Then Save visibility.",
           "Each Creation, link and post has its own audience. See “Sharing privately”, “Publishing a Creation as a page” and “Scrapbook”.",
         ],
-        notes: ["Your material is never used to train AI models, and imported content can never change your settings."],
+        notes: ["We never use your material to train AI models, and neither does the AI included with Wonder Creator. If you, or someone you share work with, connects their own AI key, that provider’s terms apply instead (see “Using your own AI key”).", "Imported content can never change your settings."],
         links: [{ label: "Privacy & Security settings", href: "/settings?section=privacy" }],
       },
       {
