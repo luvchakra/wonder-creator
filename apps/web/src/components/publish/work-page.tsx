@@ -232,13 +232,13 @@ function Context({ work, dark, immersive }: { work: PublicWorkView; dark: boolea
     <div className={cn("mx-auto mt-14 max-w-[36rem] space-y-8 text-[14px]", immersive && "mt-10")}>
       {s.description?.trim() ? (
         <section aria-label="About this">
-          <h2 className="text-[12px] font-semibold uppercase tracking-[0.12em] opacity-60">About this</h2>
+          <h2 className="text-[12px] font-semibold uppercase tracking-[0.12em] opacity-80">About this</h2>
           <p className={cn("mt-1 whitespace-pre-line leading-relaxed", muted)}>{s.description}</p>
         </section>
       ) : null}
 
       <section aria-label="Rights and credits" className={cn("border-t pt-4", line)}>
-        <h2 className="text-[12px] font-semibold uppercase tracking-[0.12em] opacity-60">Rights &amp; credits</h2>
+        <h2 className="text-[12px] font-semibold uppercase tracking-[0.12em] opacity-80">Rights &amp; credits</h2>
         <ul className={cn("mt-1 space-y-0.5", muted)}>
           {r.holder ? <li>© {r.holder}</li> : null}
           {r.credits.map((c) => (
@@ -262,7 +262,7 @@ function Context({ work, dark, immersive }: { work: PublicWorkView; dark: boolea
 
       {work.conversation ? (
         <section aria-label="Conversation" className={cn("rounded-2xl border px-4 py-3", line)}>
-          <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] opacity-60">
+          <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] opacity-80">
             <MessagesSquare className="size-4" aria-hidden /> Conversation
           </p>
           <p className="mt-1 font-display text-[17px]">{work.conversation.title}</p>
@@ -277,7 +277,7 @@ function Context({ work, dark, immersive }: { work: PublicWorkView; dark: boolea
 
       {work.more.length ? (
         <section aria-label={`More from ${work.creator.name}`}>
-          <h2 className="text-[12px] font-semibold uppercase tracking-[0.12em] opacity-60">More from {work.creator.name}</h2>
+          <h2 className="text-[12px] font-semibold uppercase tracking-[0.12em] opacity-80">More from {work.creator.name}</h2>
           <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {work.more.map((c) => (
               <li key={c.slug}>

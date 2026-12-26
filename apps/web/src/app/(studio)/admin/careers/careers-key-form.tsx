@@ -1,5 +1,6 @@
 "use client";
 import { Button, ConfirmDialog, Field, Input } from "@wonder/ui";
+import { LocalTime } from "@/components/client-time";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 
@@ -71,7 +72,7 @@ export function CareersKeyForm({ initial }: { initial: View }) {
           {view.masked ? (
             <>
               <span className="font-mono text-ink">{view.masked}</span>
-              {view.source === "environment" ? " · from the server's environment (save one here to replace it)" : view.updatedAt ? ` · saved ${new Date(view.updatedAt).toLocaleString()}` : ""}
+              {view.source === "environment" ? " · from the server's environment (save one here to replace it)" : view.updatedAt ? <> · saved <LocalTime iso={view.updatedAt} /></> : ""}
             </>
           ) : (
             "None saved. The Careers page says it isn't set up yet."

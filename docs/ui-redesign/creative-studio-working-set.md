@@ -1326,6 +1326,10 @@ canvas edits
 
 Do not require manual Save for routine CreativeStudio work.
 
+A save that doesn't get through is never called "Autosaved" [26 Dec 2026]: the line reads "Not saved yet", the words are
+kept on this device (`apps/web/src/lib/keep-words.ts`), and they are sent again by themselves until the server has them,
+also after a reload. The device's copy is used only for the version it was written on, and gives way to a newer server draft.
+
 ---
 
 # 47. Version Creation

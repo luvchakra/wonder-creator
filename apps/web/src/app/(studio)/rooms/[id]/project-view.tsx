@@ -942,7 +942,7 @@ function RoomNow({ projectId, items, nextSteps }: { projectId: string; items: It
                   <span className="min-w-0 text-ink">{t.title}</span>
                   <span className="shrink-0 text-[12.5px] text-ink-subtle">
                     {TASK_STATUS[t.status] ?? t.status}
-                    {t.dueOn ? ` · ${new Date(`${t.dueOn}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : ""}
+                    {t.dueOn ? ` · ${new Date(`${t.dueOn}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}` : ""}
                   </span>
                 </li>
               ))}

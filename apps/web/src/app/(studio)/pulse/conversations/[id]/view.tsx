@@ -287,6 +287,7 @@ export function ConversationView({ detail, viewerId, attachments, dejavus, summa
         <h2 className="text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-subtle">
           {c.replyCount} {c.replyCount === 1 ? "reply" : "replies"}
         </h2>
+        {detail.olderHidden ? <p className="text-[13px] text-ink-muted">Showing the newest {detail.replies.length}.</p> : null}
         <ul className="divide-y divide-border-soft overflow-hidden rounded-2xl border border-border-soft bg-surface/90">
           {detail.replies.map((r) => (
             <li key={r.id} id={`reply-${r.id}`} className="flex scroll-mt-20 items-start gap-2.5 px-3 py-2.5">

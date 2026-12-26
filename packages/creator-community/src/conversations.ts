@@ -237,24 +237,31 @@ export interface ConversationDetail {
   catchUp: { since: string; newReplies: number; newParticipants: number; byKnown: number } | null;
   links: Array<{ kind: "huddle" | "project"; id: string; title: string | null; live: boolean; startedBy: string }>;
   /** Moments kept from Huddles that grew out of this conversation — the viewer's own preserved items. */
+  /** There are older replies than the ones here. */
+  olderHidden: boolean;
   preservedFromHuddles: number;
   isOwner: boolean;
   isModerator: boolean;
   invited: Person[];
 }
 
+/** A conversation shows its newest replies, oldest of them first. */
+const REPLIES_SHOWN = 500;
+
 /** One conversation as the viewer may see it. Marks nothing as read (the page does that after showing catch-up). */
 export async function getConversation(db: Db, viewerId: string, id: string): Promise<ConversationDetail> {
   const c = must(await db.from("open_conversations").select("*").eq("id", id).maybeSingle(), "We couldn't find that conversation.");
-  const [{ data: replies }, { data: read }, { data: links }, { data: mod }, { data: invites }] = await Promise.all([
-    db.from("open_conversation_replies").select("*").eq("conversation_id", id).order("created_at").limit(500),
+  const [{ data: newest }, { data: read }, { data: links }, { data: mod }, { data: invites }] = await Promise.all([
+    db.from("open_conversation_replies").select("*").eq("conversation_id", id).order("created_at", { ascending: false }).limit(REPLIES_SHOWN + 1),
     db.from("open_conversation_reads").select("last_read_at").eq("conversation_id", id).eq("creator_id", viewerId).maybeSingle(),
     db.from("open_conversation_links").select("kind, huddle_id, project_id, started_by, created_at").eq("conversation_id", id).order("created_at"),
     db.from("platform_moderators").select("creator_id").eq("creator_id", viewerId).maybeSingle(),
     c.creator_id === viewerId ? db.from("open_conversation_invites").select("creator_id").eq("conversation_id", id) : Promise.resolve({ data: [] as Array<{ creator_id: string }> }),
   ]);
-  const people = await peopleById(db, [c.creator_id, ...(replies ?? []).map((r) => r.creator_id), ...(invites ?? []).map((i) => i.creator_id)]);
-  const live = (replies ?? []).filter((r) => !r.deleted_at && !r.removed_at);
+  const olderHidden = (newest ?? []).length > REPLIES_SHOWN;
+  const replies = (newest ?? []).slice(0, REPLIES_SHOWN).reverse();
+  const people = await peopleById(db, [c.creator_id, ...replies.map((r) => r.creator_id), ...(invites ?? []).map((i) => i.creator_id)]);
+  const live = replies.filter((r) => !r.deleted_at && !r.removed_at);
 
   let catchUp: ConversationDetail["catchUp"] = null;
   if (read?.last_read_at) {
@@ -284,7 +291,8 @@ export async function getConversation(db: Db, viewerId: string, id: string): Pro
   return {
     conversation: toConversation(c),
     author: people.get(c.creator_id)!,
-    replies: (replies ?? []).filter((r) => !(r.deleted_at || r.removed_at) || r.creator_id === viewerId).map((r) => ({ ...toReply(r), author: people.get(r.creator_id)! })),
+    olderHidden,
+    replies: replies.filter((r) => !(r.deleted_at || r.removed_at) || r.creator_id === viewerId).map((r) => ({ ...toReply(r), author: people.get(r.creator_id)! })),
     catchUp,
     links: (links ?? []).map((l) => {
       if (l.kind === "huddle") {

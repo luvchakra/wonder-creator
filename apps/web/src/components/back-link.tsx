@@ -41,7 +41,7 @@ export function BackLink({
   const fromTrail = raw && !plain ? trailTarget(raw, `${pathname}${search}`) : null;
   const fromLink = raw !== null && !plain ? fromTarget(new URLSearchParams(search).get("from")) : null;
   const target = fromTrail?.p ?? fromLink ?? home;
-  const label = withoutMarkup(fromTrail ? (homeName(fromTrail.p) ?? fromTrail.t ?? nameOf(fromTrail.p) ?? homeLabel) : fromLink ? (nameOf(fromLink) ?? homeLabel) : homeLabel);
+  const label = withoutMarkup(fromTrail ? (homeName(fromTrail.p) ?? fromTrail.t ?? nameOf(fromTrail.p) ?? LAST) : fromLink ? (nameOf(fromLink) ?? LAST) : homeLabel);
   const name = `Back to ${label}`;
 
   return (
@@ -84,6 +84,9 @@ const withoutMarkup = (label: string) => label.replace(/</g, "").replace(/>/g, "
 /** "the Creative Room" reads "Creative Room" beside the arrow. */
 const display = (label: string) => label.replace(/^the /, "").replace(/^./, (c) => c.toUpperCase());
 
+/** Somewhere without a name yet (its title was still arriving): never called by the name of `home`, which it isn't. */
+const LAST = "the last page";
+
 /** Home, signed in or out, is always "Home": its own title is the app's name or the landing page's slogan. */
 const homeName = (p: string) => (["/", "/welcome"].includes(p.split(/[?#]/)[0]!) ? "Home" : null);
 
@@ -94,6 +97,7 @@ function nameOf(p: string): string | null {
   const rules: Array<[RegExp, string]> = [
     [/^\/rooms\/[^/]+$/, "the Creative Room"],
     [/^\/rooms$/, "Creative Rooms"],
+    [/^\/create$/, "Create"],
     [/^\/creations\/[^/]+\/(write|image|audio|studio)$/, "the Creation"],
     [/^\/creations\/[^/]+/, "the Creation"],
     [/^\/materials\/collections\//, "the Collection"],

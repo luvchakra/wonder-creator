@@ -1,5 +1,6 @@
 "use client";
 import { currencyExponent, formatMinor, PAYMENT_STATUS_LABEL, providerFor, toMinor, type PaymentStatus } from "@wonder/creator-payments/money";
+import { LocalDate } from "@/components/client-time";
 import { Badge, Button, Dialog, DialogContent, Field, Input, Textarea } from "@wonder/ui";
 import { useEffect, useState } from "react";
 import { stepUpErrorMessage, useStepUp } from "@/components/step-up";
@@ -10,7 +11,6 @@ type Payment = { id: string; status: PaymentStatus; amount_minor: number; curren
 type Connected = { stripe: boolean; razorpay: boolean };
 
 const PROVIDER = { stripe: "Stripe", razorpay: "Razorpay" } as const;
-const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
 /**
  * A licence fee's payment, in place: the licensee pays on Stripe's or Razorpay's own page; the owner can copy a link
@@ -65,7 +65,7 @@ export function LicencePayment({ licenseId, role, fee }: { licenseId: string; ro
       {settled ? (
         <Badge tone={settled.status === "paid" ? "success" : "neutral"}>
           {PAYMENT_STATUS_LABEL[settled.status]}
-          {settled.paid_at && settled.status === "paid" ? ` · ${day(settled.paid_at)}` : ""}
+          {settled.paid_at && settled.status === "paid" ? <> · <LocalDate iso={settled.paid_at} /></> : null}
         </Badge>
       ) : (
         <span className="text-ink-muted">{connected && !canPay ? "Online payment isn't connected" : "Not paid yet"}</span>

@@ -106,7 +106,7 @@ export function AlbumGallery({ photos: initial, isMe, name }: { photos: AlbumIte
     <div className="space-y-3">
       {isMe ? (
         <div className="flex flex-wrap items-center gap-3">
-          <input ref={input} type="file" accept="image/*" multiple className="sr-only" id="album-add" onChange={(e) => void add(e.target.files)} />
+          <input ref={input} type="file" accept="image/*" multiple hidden id="album-add" onChange={(e) => void add(e.target.files)} />
           <Button size="sm" onClick={() => input.current?.click()} loading={!!adding} aria-describedby="album-add-hint">
             <ImagePlus className="size-4" aria-hidden /> Add photos
           </Button>

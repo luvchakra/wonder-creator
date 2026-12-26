@@ -1,4 +1,5 @@
 import { liveCards, recentHuddles } from "@wonder/creator-huddle";
+import { LocalDate } from "@/components/client-time";
 import { selectMediaProvider } from "@wonder/creator-huddle/media";
 import { BACKGROUNDS, BrandBackground, EmptyState, PageTitle } from "@wonder/ui";
 import { ChevronRight } from "lucide-react";
@@ -67,7 +68,7 @@ export default async function HuddlesPage({ searchParams }: { searchParams: Prom
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] text-ink">{h.topic ? `Talking about ${h.topic}` : "A Huddle"}</span>
                       <span className="text-sm text-ink-muted">
-                        <time dateTime={h.joinedAt}>{new Date(h.joinedAt).toLocaleDateString("en", { day: "numeric", month: "short" })}</time> · met {h.metCount} {h.metCount === 1 ? "creator" : "creators"}
+                        <LocalDate iso={h.joinedAt} options={{ day: "numeric", month: "short" }} /> · met {h.metCount} {h.metCount === 1 ? "creator" : "creators"}
                       </span>
                     </span>
                     <ChevronRight className="size-5 shrink-0 text-ink-muted" aria-hidden />

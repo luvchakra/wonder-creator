@@ -39,7 +39,7 @@ export default async function PrivacyNoticePage() {
       title: "What we process and why",
       body: (
         <>
-            <div className="overflow-x-auto">
+            <div role="region" aria-label="What we process and why, as a table" tabIndex={0} className="overflow-x-auto">
               <table>
                 <thead>
                   <tr>

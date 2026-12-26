@@ -32,6 +32,7 @@ export function ScrapbookFeed({ tab, creatorId, initial, attachable }: { tab: Ta
   if (feed.tab !== tab) setFeed({ tab, ...initial });
   const { posts, nextBefore } = feed;
   const [loading, setLoading] = useState(false);
+  const [olderError, setOlderError] = useState<string | null>(null);
   const feedUrl = `/api/v1/scrapbook?${tab === "mine" ? `scope=creator&creator=${creatorId}` : `scope=${tab}`}`;
 
   return (
@@ -75,9 +76,12 @@ export function ScrapbookFeed({ tab, creatorId, initial, attachable }: { tab: Ta
             loading={loading}
             onClick={async () => {
               setLoading(true);
+              setOlderError(null);
               try {
                 const f = await api<Feed>(`${feedUrl}&before=${encodeURIComponent(nextBefore)}`);
                 setFeed((now) => (now.tab === tab ? { tab, posts: [...now.posts, ...f.posts], nextBefore: f.nextBefore } : now));
+              } catch {
+                setOlderError("Older posts didn't load. Try again.");
               } finally {
                 setLoading(false);
               }
@@ -86,6 +90,11 @@ export function ScrapbookFeed({ tab, creatorId, initial, attachable }: { tab: Ta
             Show older
           </Button>
         </div>
+      ) : null}
+      {olderError ? (
+        <p role="alert" className="mt-2 text-center text-[13px] text-danger">
+          {olderError}
+        </p>
       ) : null}
     </div>
   );

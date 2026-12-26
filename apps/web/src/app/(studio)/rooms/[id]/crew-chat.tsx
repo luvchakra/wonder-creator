@@ -47,6 +47,8 @@ export function CrewChat({
   const [startingHuddle, setStartingHuddle] = useState(false);
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [olderError, setOlderError] = useState<string | null>(null);
+  const [loadingOlder, setLoadingOlder] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
   const titles = new Map(shared.map((s) => [s.itemId, s.title]));
 
@@ -109,14 +111,28 @@ export function CrewChat({
       {olderBefore ? (
         <Button
           variant="ghost"
+          loading={loadingOlder}
           onClick={async () => {
-            const r = await api<{ messages: ChatMessage[]; olderBefore: string | null }>(`/api/v1/crews/${crewId}/messages?before=${encodeURIComponent(olderBefore)}`);
-            setMessages((prev) => [...r.messages, ...prev]);
-            setOlderBefore(r.olderBefore);
+            setLoadingOlder(true);
+            setOlderError(null);
+            try {
+              const r = await api<{ messages: ChatMessage[]; olderBefore: string | null }>(`/api/v1/crews/${crewId}/messages?before=${encodeURIComponent(olderBefore)}`);
+              setMessages((prev) => [...r.messages, ...prev]);
+              setOlderBefore(r.olderBefore);
+            } catch {
+              setOlderError("Earlier messages didn't load. Try again.");
+            } finally {
+              setLoadingOlder(false);
+            }
           }}
         >
           Show earlier messages
         </Button>
+      ) : null}
+      {olderError ? (
+        <p role="alert" className="text-sm text-danger">
+          {olderError}
+        </p>
       ) : null}
       {messages.length ? (
         <ol aria-label="Messages" className="space-y-3">
