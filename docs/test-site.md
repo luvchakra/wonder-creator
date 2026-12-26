@@ -29,6 +29,7 @@ npm run test-site -- update            # new migrations, then the code on main
 npm run test-site -- update <branch>   # check the branch out first: its migrations come from the working copy
 npm run test-site -- settings          # after changing sign-in rules or Vercel settings in scripts/test-site/
 npm run test-site -- seed [password]   # the made-up people; on a later run it only changes their password
+TEST_SITE_PASSWORD=… npm run test-site -- admin <email>   # a real person as administrator; then deploy
 ```
 
 In the project's cloud sessions the network adds the Supabase and Vercel tokens. Elsewhere set `SUPABASE_ACCESS_TOKEN` and
@@ -45,6 +46,10 @@ undo it on the test database by hand and delete its row from `app.applied_migrat
 `test-admin@example.com` (platform administrator), `test-asha@example.com` and `test-ravi@example.com`. They follow each
 other and share a Creative Room. `example.com` can't receive email. The password isn't in the repository, which is public:
 run `seed` with a new one. Anyone may also sign up on the test site; accounts are confirmed at once because no email is sent.
+
+A real person who manages the site (26 Dec 2026) has an account made with `admin`. The address is kept in the test database
+and in Vercel, never in this public repository. `update`, `deploy` and `seed` don't touch that account; `settings` keeps every
+administrator already there. At the first sign-in they agree to the terms and choose a name and handle themselves.
 
 ## Rules
 
