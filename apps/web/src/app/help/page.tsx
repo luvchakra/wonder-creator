@@ -29,7 +29,7 @@ export const dynamic = "force-dynamic";
 
 export default async function HelpPage() {
   // Creators part-way through onboarding may read help too; the notice must still be agreed first.
-  await requireSession({ allowOnboarding: true, returnTo: "/help" });
+  await requireSession({ allowOnboarding: true });
   return (
     <div className="relative min-h-dvh overflow-x-clip bg-cream text-ink">
       <KitArt art={KIT.texture.texturePaper} priority className="pointer-events-none absolute inset-x-0 top-0 h-[120vh] w-full object-cover opacity-[0.35]" />

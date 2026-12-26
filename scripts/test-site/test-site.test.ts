@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PEOPLE } from "./seed.mjs";
 import { LIVE_REF, SUPABASE_URL, TEST_REF, assertTestProject, pendingMigrations } from "./supabase.mjs";
-import { filesToSend, siteEnv } from "./vercel.mjs";
+import { filesToSend, mergeAdmins, siteEnv } from "./vercel.mjs";
 
 describe("the test site's tools", () => {
   it("only ever write to the test database", () => {
@@ -27,6 +27,11 @@ describe("the test site's tools", () => {
     const blob = "a".repeat(40);
     const tree = [`100644 blob ${blob}\tapps/web/a b.ts`, `100755 blob ${blob}\tapps/web/scripts/x.sh`, `120000 blob ${blob}\tlink`, `100644 blob ${blob}\tdocs/a.md`, `100644 blob ${blob}\te2e/a.spec.ts`, ""].join("\0");
     expect(filesToSend(tree).map((f) => [f.file, f.mode])).toEqual([["apps/web/a b.ts", 0o100644], ["apps/web/scripts/x.sh", 0o100755]]);
+  });
+
+  it("keep every administrator when settings are saved again", () => {
+    expect(mergeAdmins("a@example.com, B@example.com", "a@example.com")).toBe("a@example.com,b@example.com");
+    expect(mergeAdmins("", undefined, "a@example.com")).toBe("a@example.com");
   });
 
   it("only make up people whose email can't reach anyone", () => {

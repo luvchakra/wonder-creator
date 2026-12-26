@@ -6,6 +6,9 @@ Every email has one look: the logo, a title, a few lines, at most one button, an
 caller passes a `MailBody` (words only) to `sendAppMail`, never HTML. The same words go out as plain text beside it. A book
 sent to a Kindle is the exception: only Amazon reads that one.
 
+A link opened signed out leads to its page after signing in: the proxy notes the page asked for and `requireSession` passes it
+on (`apps/web/src/lib/asked-path.ts`).
+
 ## Staying out of spam
 
 - Nothing loads from the web, so no mail app asks "show images?", even the first time (Kunal, 25 Dec 2026: "so that none of

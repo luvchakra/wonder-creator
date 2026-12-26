@@ -25,10 +25,28 @@ export function siteEnv({ publishable, secret, adminEmail, cronSecret }) {
 
 const SECRETS = new Set(["SUPABASE_SECRET_KEY", "CRON_SECRET"]);
 
+const ADMINS = "WONDERCREATOR_PLATFORM_ADMIN_EMAILS";
+
+/** Comma-separated administrators, first come first kept, each once. */
+export const mergeAdmins = (...lists) => [...new Set(lists.flatMap((l) => (l ?? "").split(",")).map((e) => e.trim().toLowerCase()).filter(Boolean))].join(",");
+
+/** Who Vercel already has as administrators. Real addresses live only there: this repository is public. */
+async function currentAdmins() {
+  const { envs } = await vercel(`/v9/projects/${PROJECT}/env`);
+  const row = envs.find((e) => e.key === ADMINS);
+  return row ? (await vercel(`/v1/projects/${PROJECT}/env/${row.id}`)).value : "";
+}
+
+/** Adds one administrator and keeps the rest. Takes effect at the next deploy. */
+export async function addAdmin(email) {
+  const value = mergeAdmins(await currentAdmins(), email);
+  await vercel(`/v10/projects/${PROJECT}/env?upsert=true`, { method: "POST", body: [{ key: ADMINS, value, target: ["production"], type: "encrypted" }] });
+}
+
 export async function configure(adminEmail) {
   // Mumbai, beside the database: an upload doesn't take the region from vercel.json.
   await vercel(`/v9/projects/${PROJECT}`, { method: "PATCH", body: { nodeVersion: "22.x", serverlessFunctionRegion: "bom1" } });
-  const env = siteEnv({ ...(await keys()), adminEmail, cronSecret: randomBytes(32).toString("hex") });
+  const env = siteEnv({ ...(await keys()), adminEmail: mergeAdmins(await currentAdmins(), adminEmail), cronSecret: randomBytes(32).toString("hex") });
   await vercel(`/v10/projects/${PROJECT}/env?upsert=true`, {
     method: "POST",
     body: Object.entries(env).map(([key, value]) => ({ key, value, target: ["production"], type: SECRETS.has(key) ? "sensitive" : "encrypted" })),

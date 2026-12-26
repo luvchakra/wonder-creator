@@ -1052,7 +1052,7 @@ const SOURCE: HelpSection[] = [
         keywords: ["export", "download my data", "delete account", "erase", "remove", "portability", "gdpr", "dpdp", "close account", "leave"],
         steps: [
           "To download your data, go to Settings › Privacy & Security and choose Export my data. You get a .zip with everything we hold about you (data.json, which other software can read) and your own photos, recordings, videos and documents. A very large account comes in parts: download each one and unzip them into the same folder.",
-          "To delete your account, choose Delete my account in the same place and type DELETE. We then ask for your password, or email you a code if you joined with Google and have none.",
+          "To delete your account, choose Delete my account in the same place and type DELETE. We then ask for your password, or email you a code if you joined with Google and have none. An email tells you when it’s done.",
           "If other people are in a Creative Room you own, choose who takes it over, or that it’s deleted for everyone. Whoever you choose becomes its owner straight away and is told in their notifications.",
         ],
         notes: [

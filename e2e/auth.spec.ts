@@ -30,6 +30,18 @@ test.describe("authentication", () => {
     await expect(page.getByRole("button", { name: "Your account" })).toBeVisible();
   });
 
+  // An email's button, opened signed out (26 Dec 2026).
+  test("a link opened signed out leads there after signing in", async ({ page, creator }) => {
+    await accountMenu(page, "Sign out");
+    await expect(page).toHaveURL(/\/sign-in$/);
+    await page.goto("/settings?section=privacy");
+    await expect(page).toHaveURL(/\/sign-in\?next=/);
+    await page.getByLabel("Email").fill(creator.email);
+    await page.getByLabel("Password").fill(creator.password);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/settings\?section=privacy$/);
+  });
+
   // Signing in is a full load: the sign-in pages prefetch `/` as the signed-out landing page, and a route change over it
   // sometimes left a blank page (26 Dec 2026).
   test("signing in starts the app afresh, with nothing kept from the signed-out pages", async ({ page, creator }) => {
