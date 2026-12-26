@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useStripSignal } from "@/components/creative-palette";
 import { useMiniPlayerConstraint } from "@/components/soundtrack/audio-provider";
 import { api, errorMessage } from "@/lib/client";
+import { sharedLink } from "@/lib/member-source";
 import { dropDeviceDraft, keepDeviceDraft, readDeviceDraft, retryDelay, sendOnLeave } from "@/lib/keep-words";
 import { useTextHistory } from "@/lib/text-history";
 import { diffLines } from "@/lib/diff";
@@ -1019,7 +1020,7 @@ export function Studio({
             <span className="font-medium">Published</span> · {published.url.replace(/^https?:\/\//, "")}
             {published.newer ? <span className="text-ink-muted"> · newer words here — Preview to publish them</span> : null}
           </span>
-          <button type="button" onClick={() => void navigator.clipboard?.writeText(published.url).then(() => setLinkCopied(true))} className="inline-flex min-h-11 items-center gap-1 font-medium hover:underline">
+          <button type="button" onClick={() => void navigator.clipboard?.writeText(sharedLink(published.url, "creation")).then(() => setLinkCopied(true))} className="inline-flex min-h-11 items-center gap-1 font-medium hover:underline">
             {linkCopied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />} {linkCopied ? "Copied" : "Copy"}
           </button>
         </p>

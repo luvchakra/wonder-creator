@@ -9,6 +9,7 @@ import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 import { VisualDirections } from "@/components/visual-directions";
 import { api, apiCached, errorMessage } from "@/lib/client";
+import { sharedLink } from "@/lib/member-source";
 import { smallPicture } from "@wonder/core/pictures";
 
 /**
@@ -279,7 +280,7 @@ function PublishBody({ artifactId, unsaved, onSaveFirst }: { artifactId: string;
             <Button
               size="sm"
               onClick={() => {
-                void navigator.clipboard?.writeText(url).then(() => setCopied(true));
+                void navigator.clipboard?.writeText(sharedLink(url, "creation")).then(() => setCopied(true));
               }}
             >
               {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />} {copied ? "Copied" : "Copy link"}

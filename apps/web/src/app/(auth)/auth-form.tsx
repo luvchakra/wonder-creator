@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { enterApp } from "@/lib/enter-app";
+import { keepJoinSource, keptJoinSource } from "@/lib/member-source";
 import { recordSignUpConsent } from "@/lib/sign-up-consent";
 import { createClient } from "@/lib/supabase/client";
 import { GoogleButton } from "./google-button";
@@ -42,11 +43,14 @@ export function AuthForm({ mode, google = false }: { mode: "sign-in" | "sign-up"
         setBusy(false);
         return;
       }
+      // Goes with the sign-up itself: the emailed link may open in another browser (docs/member-sources.md).
+      const from = keptJoinSource();
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { display_name: name.trim(), agreed_notice: NOTICE_VERSION }, emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding` },
+        options: { data: { display_name: name.trim(), agreed_notice: NOTICE_VERSION, ...(from ? { join_source: from } : {}) }, emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding` },
       });
+      if (!error) keepJoinSource(null);
       if (error) setError(error.message);
       else if (!data.session) setNotice("Check your email and open the link to confirm your account.");
       else {

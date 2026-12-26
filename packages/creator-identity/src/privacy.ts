@@ -82,7 +82,7 @@ export const EXPORT_TABLES = [
   "source_connections", "source_sync_cursors", "source_sync_jobs", "source_context_records", "context_candidates",
   "trend_runs", "trend_outputs", "trend_thumbnails",
   "video_books", "video_book_items", "video_book_media",
-  "app_feedback", "email_preferences",
+  "app_feedback", "email_preferences", "member_sources",
 ] as const;
 
 /** Tables with a creator_id that aren't exported, and why. */
@@ -139,6 +139,7 @@ export const EXPORT_KEYS: Record<string, string[]> = {
   huddle_history: ["huddle_id", "creator_id"],
   huddle_participants: ["huddle_id", "creator_id"],
   material_collection_items: ["collection_id", "material_id"],
+  member_sources: ["creator_id"],
   open_conversation_invites: ["conversation_id", "creator_id"],
   open_conversation_reads: ["conversation_id", "creator_id"],
   project_part_members: ["part_id", "creator_id"],

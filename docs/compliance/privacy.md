@@ -40,7 +40,7 @@ reviewed by counsel before launch, and the controller details below must be comp
 | Security of processing | Art. 32 | §8(5) | `docs/security.md`, `/legal/security` |
 | Processors | Art. 28 | §8(2) | Subprocessor list; Included AI: what the creator brings in and makes, with the text of Materials and Creations sent automatically for search, never for training (Gemini: only while billing is on). Own key: the creator's agreement with the provider applies; a free Gemini key allows training, and Settings and Help say so |
 | Transfers | Arts. 44–49 | §16 | Adequacy/SCCs; no transfer to countries restricted by notification |
-| Cookies / ePrivacy | ePrivacy Art. 5(3) | — | Only strictly necessary auth cookies; no banner needed |
+| Cookies / ePrivacy | ePrivacy Art. 5(3) | — | Only strictly necessary auth cookies; no banner needed. Where a visit came from is held in the tab (`sessionStorage`) until sign-up: counsel to confirm that needs no consent in the EU/UK |
 | No solely automated decisions with legal effect | Art. 22 | — | AI never decides rights, commerce or account status (governance ceilings) |
 
 ## Record of processing activities (Art. 30)
@@ -57,6 +57,7 @@ reviewed by counsel before launch, and the controller details below must be comp
 | Product analytics | Creators who opted in | Named outcome events, counts, timings | Product improvement | Consent | Vercel logs | Log retention of the host |
 | Privacy requests | Creators | Request kind, details, outcome | Rights handling | Legal obligation | — | 3 years after closure |
 | Contact messages | Anyone who writes from /contact | Name, email, topic, message, page, browser | Answering them | Legitimate interests / §7(i) | Supabase, the operator's mailbox (GoDaddy, when connected) | 12 months |
+| Where new members come from (`member_sources`, docs/member-sources.md) | Creators who join from 27 Dec 2026 | Kind of place, the link's tags, kind of first page; no address, IP or device | Seeing which posts and pages help people find the app; the WonderApps portal reads totals only | Legitimate interests / §6 | Supabase | Until the account is deleted |
 | Feedback on the app (`app_feedback`) | Creators | What it's about, message, the page they came from (path only), its status | Improving the product, answering them | Legitimate interests / §7(i) | Supabase, the operator's mailbox (when connected) | Until the account is deleted |
 | Emails about messages, invitations and licence requests (`email_preferences`, `email_notices`) | Creators | Email address, the other person's name, which item it was about; never what was written | Telling people something is waiting for them; each kind can be turned off in Settings or from the email | Legitimate interests / §7(a) | Supabase, the operator's mailbox (when connected) | Switches: life of account. Notices: 30 days |
 

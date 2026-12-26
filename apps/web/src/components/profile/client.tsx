@@ -1,12 +1,13 @@
 "use client";
 import { Pause, Play, Share2 } from "lucide-react";
 import { useRef, useState } from "react";
+import { sharedLink } from "@/lib/member-source";
 
 /** Share a Profile: the system share sheet where there is one, else copy the address. */
 export function ShareProfile({ name, path, className }: { name: string; path: string; className?: string }) {
   const [copied, setCopied] = useState(false);
   async function share() {
-    const url = new URL(path, window.location.origin).toString();
+    const url = sharedLink(new URL(path, window.location.origin).toString(), "profile");
     if (navigator.share) {
       try {
         await navigator.share({ title: name, url });
