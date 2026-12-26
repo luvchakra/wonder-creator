@@ -52,7 +52,8 @@ export interface StripFacts {
   importingCount?: number;
   /** Material detail: "Photo · 14 Sep", "Voice · 02:14". */
   kindLabel?: string;
-  date?: string | null;
+  /** When it was made, as an ISO time: written by the viewer's own calendar (the strip is worked out in the browser). */
+  createdAt?: string | null;
   durationSeconds?: number | null;
   /** A long-running step on this object ("Transcribing…", "Understanding…"). */
   processing?: string | null;
