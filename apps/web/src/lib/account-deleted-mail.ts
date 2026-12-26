@@ -1,12 +1,14 @@
 import "server-only";
 import { mailFailed, sendAppMail } from "./admin-mail";
+import { isLogoTrial, sendLogoTrial } from "./logo-trial";
 import { platformEnv } from "./platform-connections";
 
 /** Tells someone their account is gone, at the address it used (docs/security.md). Without a connected mailbox nothing is sent. Never throws. */
 export async function mailAccountDeleted(email: string): Promise<void> {
   try {
+    const env = await platformEnv();
     await sendAppMail(
-      await platformEnv(),
+      env,
       [email],
       "Your account has been deleted",
       {
@@ -16,6 +18,7 @@ export async function mailAccountDeleted(email: string): Promise<void> {
       },
       mailFailed,
     );
+    if (isLogoTrial(email)) await sendLogoTrial(email, env); // temporary: logo-trial.ts
   } catch (e) {
     mailFailed(e instanceof Error ? e.message.slice(0, 200) : "unknown");
   }

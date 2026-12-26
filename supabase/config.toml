@@ -243,16 +243,17 @@ otp_expiry = 3600
 # sender_name = "Admin"
 
 # The emails the app relies on. The live project's copies are set by hand to match (docs/sign-in-emails.md).
+# Each subject is different every time (docs/emails.md): Gmail folds away an email that repeats the one before it.
 [auth.email.template.confirmation]
-subject = "Confirm your email address for Wonder Creator"
+subject = "Confirm your email address for Wonder Creator (request {{ slice .TokenHash 8 12 }})"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]
-subject = "Reset your Wonder Creator password"
+subject = "Reset your Wonder Creator password (request {{ slice .TokenHash 8 12 }})"
 content_path = "./supabase/templates/recovery.html"
 
 [auth.email.template.email_change]
-subject = "Confirm your new Wonder Creator sign-in email"
+subject = "Confirm your new Wonder Creator sign-in email (request {{ slice .TokenHash 8 12 }})"
 content_path = "./supabase/templates/email_change.html"
 
 # Uncomment to customize notification email template

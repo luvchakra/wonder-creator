@@ -9,6 +9,13 @@ sent to a Kindle is the exception: only Amazon reads that one.
 A link opened signed out leads to its page after signing in: the proxy notes the page asked for and `requireSession` passes it
 on (`apps/web/src/lib/asked-path.ts`).
 
+## One email, one line in the inbox
+
+Gmail puts emails with the same sender and subject in one conversation and folds away whatever repeats the one before, button
+included (HUB-35, 26 Dec 2026). So the sign-in emails and confirmation codes end their subject with a short request number: for
+Supabase's, four characters from the middle of the link's own token (`slice .TokenHash 8 12` in `supabase/config.toml`; too
+few to be any use), because its subjects can't hold a time. Everything else the app sends carries a new `X-Entity-Ref-ID`.
+
 ## Staying out of spam
 
 - Nothing loads from the web, so no mail app asks "show images?", even the first time (Kunal, 25 Dec 2026: "so that none of

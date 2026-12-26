@@ -28,3 +28,15 @@ it("sends nothing without a mailbox, and a failed send doesn't throw", async () 
   await mailAccountDeleted("me@example.com");
   expect(sendMail).not.toHaveBeenCalled();
 });
+
+it("the logo trial changes one thing at a time, and only for its own test address", async () => {
+  await mailAccountDeleted("me+creatorlogos@example.com");
+  const [plain, a, b, c, d] = sendMail.mock.calls.map((m) => (m[0] as { attachments: Array<{ cid: string; filename: unknown; content: Buffer }> }).attachments[0]!);
+  expect(sendMail).toHaveBeenCalledTimes(5);
+  expect(a!.content.length).toBeLessThan(5_000);
+  expect([a!.cid, a!.filename]).toEqual([plain!.cid, false]);
+  expect([b!.cid, b!.filename, b!.content.length]).toEqual(["logo", false, plain!.content.length]);
+  expect([c!.cid, c!.filename, c!.content.length]).toEqual([plain!.cid, "logo.png", plain!.content.length]);
+  expect([d!.cid, d!.filename, d!.content.length]).toEqual(["logo", "logo.png", a!.content.length]);
+  for (const [i, m] of sendMail.mock.calls.entries()) expect((m[0] as { html: string }).html).toContain(`cid:${[plain, a, b, c, d][i]!.cid}`);
+});
