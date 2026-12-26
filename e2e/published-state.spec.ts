@@ -4,7 +4,8 @@ import { expect, test, uid } from "./fixtures";
 test("a published Creation says so everywhere, with a way to its page, and stops when it's taken down", async ({ page, creator, browser }) => {
   const title = `Harbour Lights ${uid()}`;
   const art = (await (await page.request.post("/api/v1/artifacts", { data: { artifactType: "poem", title, content: "The harbour keeps\nits lights on." } })).json()).artifact as { id: string };
-  const card = page.locator(`main a[href="/creations/${art.id}"]`);
+  // The Creation's card, not the Back link (it leads to the same Creation when that's the page before).
+  const card = page.locator(`main a[href="/creations/${art.id}"]:not([aria-label^="Back to"])`);
   const strip = page.getByRole("banner").getByRole("status");
 
   await page.goto(`/creations/${art.id}`);

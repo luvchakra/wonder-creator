@@ -3,6 +3,7 @@ import { CONSENT_HINT, CONSENT_LABEL } from "@wonder/creator-identity/privacy-op
 import { Button, useBrandText } from "@wonder/ui";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { enterApp } from "@/lib/enter-app";
 import { createClient } from "@/lib/supabase/client";
 
 type Optional = "product_analytics" | "product_emails";
@@ -40,8 +41,7 @@ export function ConsentForm({ returning, initial }: { returning: boolean; initia
       setBusy(false);
       return;
     }
-    router.replace("/");
-    router.refresh();
+    enterApp("/");
   }
 
   async function signOut() {

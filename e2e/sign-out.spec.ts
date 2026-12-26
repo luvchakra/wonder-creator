@@ -1,4 +1,4 @@
-import { accountMenu, createAuthUser, expect, newCreator, PASSWORD, PLATFORM_ADMIN_EMAIL, signInViaUi, test, type Page } from "./fixtures";
+import { accountMenu, createAuthUser, expect, newCreator, PASSWORD, PLATFORM_ADMIN_EMAIL, reuseRefreshToken, signInViaUi, test, type Page } from "./fixtures";
 
 /**
  * Signing out, from every place that offers it: the account menu, the notice ("Not now — sign out") and the two-step
@@ -19,12 +19,7 @@ async function expectSignedOut(page: Page, kept: Awaited<ReturnType<typeof sessi
   // The refresh token was revoked, so the copy can't be turned into a new session.
   const raw = kept.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true })).map((c) => c.value).join("");
   const session = JSON.parse(Buffer.from(raw.replace(/^base64-/, ""), "base64url").toString()) as { refresh_token: string };
-  const again = await fetch(`${process.env.E2E_SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
-    method: "POST",
-    headers: { apikey: process.env.E2E_SUPABASE_SECRET_KEY!, "content-type": "application/json" },
-    body: JSON.stringify({ refresh_token: session.refresh_token }),
-  });
-  expect(again.status).toBe(400);
+  expect(await reuseRefreshToken(session.refresh_token)).toBe(400);
 }
 
 for (const [size, tag] of [["computer", ""], ["phone", " @mobile"]] as const) {

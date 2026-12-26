@@ -2,6 +2,7 @@
 import { Button, Field, Input } from "@wonder/ui";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { enterApp } from "@/lib/enter-app";
 import { createClient } from "@/lib/supabase/client";
 
 /** The second step of sign-in: a 6-digit code from the creator's authenticator app. */
@@ -31,9 +32,7 @@ export function VerifyForm() {
       return;
     }
     await fetch("/api/v1/account/security-events", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "mfa_verified" }) }).catch(() => undefined);
-    const next = params.get("next");
-    router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
-    router.refresh();
+    enterApp(params.get("next") ?? "/");
   }
 
   async function signOut() {

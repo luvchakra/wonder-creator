@@ -1,8 +1,8 @@
 "use client";
 import { Button } from "@wonder/ui";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { enterApp } from "@/lib/enter-app";
 import { createClient } from "@/lib/supabase/client";
 
 const COPY = {
@@ -33,7 +33,6 @@ const COPY = {
 } as const;
 
 export function ConfirmForm({ token, kind }: { token: string | null; kind: keyof typeof COPY | null }) {
-  const router = useRouter();
   const copy = COPY[kind ?? "signup"];
   const [problem, setProblem] = useState<"expired" | "retry" | null>(token && kind ? null : "expired");
   const [busy, setBusy] = useState(false);
@@ -64,8 +63,7 @@ export function ConfirmForm({ token, kind }: { token: string | null; kind: keyof
     // Two-step verification set up: a password can only be changed after the code.
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     const needsCode = aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2";
-    router.replace(needsCode ? `/sign-in/verify?next=${encodeURIComponent(copy.next)}` : copy.next);
-    router.refresh();
+    enterApp(needsCode ? `/sign-in/verify?next=${encodeURIComponent(copy.next)}` : copy.next);
   }
 
   if (halfway) {

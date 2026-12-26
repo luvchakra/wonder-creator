@@ -29,4 +29,15 @@ test.describe("authentication", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText(creator.firstName);
     await expect(page.getByRole("button", { name: "Your account" })).toBeVisible();
   });
+
+  // Signing in is a full load: the sign-in pages prefetch `/` as the signed-out landing page, and a route change over it
+  // sometimes left a blank page (26 Dec 2026).
+  test("signing in starts the app afresh, with nothing kept from the signed-out pages", async ({ page, creator }) => {
+    await accountMenu(page, "Sign out");
+    await expect(page).toHaveURL(/\/sign-in$/);
+    await page.evaluate(() => void ((window as unknown as { signedOut?: boolean }).signedOut = true));
+    await signInViaUi(page, creator, /^\/$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(creator.firstName);
+    expect(await page.evaluate(() => (window as unknown as { signedOut?: boolean }).signedOut)).toBeUndefined();
+  });
 });

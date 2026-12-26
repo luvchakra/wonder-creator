@@ -660,6 +660,12 @@ export async function linkFromEmail(to: string, subject: string): Promise<string
   return link;
 }
 
+/** What the sign-in service answers when a kept refresh token is used again: 400 once the session is over. */
+export async function reuseRefreshToken(refreshToken: string): Promise<number> {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: { apikey: SUPABASE_SECRET, "content-type": "application/json" }, body: JSON.stringify({ refresh_token: refreshToken }) });
+  return res.status;
+}
+
 /** Test-only: turn on two-step verification for an account; returns the authenticator secret. */
 export async function enrolTotp(c: { email: string; password: string }, codeFor: (secret: string) => string): Promise<string> {
   const call = async <T>(path: string, body: unknown, token?: string): Promise<T> => {
