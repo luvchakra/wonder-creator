@@ -1,5 +1,5 @@
 import "server-only";
-import { createHmac, randomInt } from "node:crypto";
+import { createHmac, randomBytes, randomInt } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { audit, DomainError } from "@wonder/core";
 import type { Db } from "@wonder/db";
@@ -79,7 +79,8 @@ async function sendCode(userId: string, email: string, action: string) {
   const sent = await sendAppMail(
     env,
     [email],
-    "Your confirmation code",
+    // Different every time, like the sign-in emails: Gmail folds away a repeat.
+    `Your confirmation code (request ${randomBytes(2).toString("hex")})`,
     {
       title: `Your code to ${action}`,
       code,
