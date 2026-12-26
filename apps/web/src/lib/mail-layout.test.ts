@@ -59,7 +59,8 @@ describe("the shared look of an email", () => {
     expect(attachments[0]).toMatchObject({ contentDisposition: "inline", filename: false });
     expect([...html.matchAll(/src="([^"]*)"/g)].map((m) => m[1])).toEqual([`cid:${attachments[0]!.cid}`]);
     expect(attachments[0]!.content.subarray(1, 4).toString()).toBe("PNG");
-    expect(attachments[0]!.content.length).toBeLessThan(40_000);
+    // Larger, and Gmail shows a paperclip beside every email (HUB-36).
+    expect(attachments[0]!.content.length).toBeLessThan(3_000);
   });
 
   it("is what every email uses, except a book for a Kindle", () => {
