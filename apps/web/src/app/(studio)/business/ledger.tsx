@@ -1,5 +1,6 @@
 "use client";
 import { BUSINESS_KINDS, STATUS_LABEL, formatMoney, kindLabel, summarize, type BusinessRecord } from "@wonder/creator-studio/business";
+import { localDay } from "@/components/client-time";
 import { Badge, Button, Dialog, DialogContent, EmptyState, Field, Input, Menu, MenuContent, MenuItem, MenuTrigger, Select, Switch, Textarea, chipBase, cn, useBrandText } from "@wonder/ui";
 import { Check, MoreHorizontal, Plus, RotateCcw, StickyNote, Trash2, X } from "lucide-react";
 import Link from "next/link";
@@ -185,7 +186,7 @@ function AddRecord({ onClose, onAdded, lastCurrency }: { onClose: () => void; on
   const [kind, setKind] = useState<string>("brand_income");
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState(lastCurrency);
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => localDay(new Date()));
   const [counterparty, setCounterparty] = useState("");
   const [description, setDescription] = useState("");
   const [settled, setSettled] = useState(false);

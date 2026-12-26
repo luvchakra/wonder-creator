@@ -13,7 +13,7 @@ import { api, errorMessage } from "@/lib/client";
 import { BackLink } from "@/components/back-link";
 
 type Reply = { id: string; body: string; createdAt: string; author: { id: string; name: string; handle: string | null }; mine: boolean; canRemove: boolean };
-type Data = { post: ScrapbookPost; canReply: boolean; replies: Reply[] };
+type Data = { post: ScrapbookPost; canReply: boolean; replies: Reply[]; olderHidden: boolean };
 
 export function PostDetail({ initial }: { initial: Data }) {
   const router = useRouter();
@@ -47,6 +47,7 @@ export function PostDetail({ initial }: { initial: Data }) {
   return (
     <div className="mx-auto max-w-2xl lg:max-w-none">
       <BackLink home="/scrapbook" homeLabel="Scrapbook" />
+      <h1 className="sr-only">Scrapbook post</h1>
       <div className="mt-2">
         <ScrapbookPostCard post={post} linkToDetail={false} />
       </div>
@@ -106,6 +107,7 @@ export function PostDetail({ initial }: { initial: Data }) {
         <h2 id="replies-h" className="text-lg font-semibold text-ink">
           Replies
         </h2>
+        {data.olderHidden ? <p className="mt-1 text-[13px] text-ink-muted">Showing the newest {data.replies.length}.</p> : null}
         {data.replies.length ? (
           <ol className="mt-3 space-y-3">
             {data.replies.map((r) => (

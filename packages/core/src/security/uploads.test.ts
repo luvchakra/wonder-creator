@@ -18,6 +18,13 @@ describe("inspectUpload", () => {
     const r = await inspectUpload(new TextEncoder().encode("A note about my father's house."), "note.md");
     expect(r.mime).toBe("text/markdown");
   });
+  it("accepts long Hindi text wherever the checked part happens to end", async () => {
+    for (const lead of ["", "a", "ab"]) expect((await inspectUpload(new TextEncoder().encode(lead + "समुद्र ".repeat(2000)), "note.txt")).mime).toBe("text/plain");
+  });
+  it("still refuses text that breaks off or isn't UTF-8", async () => {
+    await expect(inspectUpload(new Uint8Array([0x61, 0xe0, 0xa4]), "note.txt")).rejects.toMatchObject({ code: "unsupported_media" });
+    await expect(inspectUpload(new Uint8Array(9000).fill(0xe0), "note.txt")).rejects.toMatchObject({ code: "unsupported_media" });
+  });
   it("rejects executables disguised as images", async () => {
     const elf = new Uint8Array([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0x3e, 0]);
     await expect(inspectUpload(elf, "photo.jpg")).rejects.toMatchObject({ code: "unsupported_media" });

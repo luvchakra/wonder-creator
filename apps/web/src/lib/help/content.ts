@@ -238,6 +238,7 @@ const SOURCE: HelpSection[] = [
           "Accepted: photos, audio, video, PDFs, Word (.docx) documents, plain text and Markdown. Up to 20 MB for a photo, 50 MB for audio or video, 25 MB for a PDF or Word file and 2 MB for a text file.",
           "Every file is checked before it’s stored, by what it really is rather than by its name. A file that is held for safety isn’t stored.",
           "A very long note is best split into a few notes.",
+          "A note with links in it keeps all its words, and up to 20 of its links also become Materials of their own.",
           "Audio and video are transcribed when CreativeMind is connected. A transcript is automatic, so it may contain mistakes.",
         ],
         links: [{ label: "Bring something in", href: "/send" }],
@@ -542,7 +543,7 @@ const SOURCE: HelpSection[] = [
         ],
         notes: [
           "Versions can’t be edited after they’re saved. Restoring adds a new version rather than rewriting history.",
-          "In Writing, drafts autosave as you write and only Save version makes a durable version. A presentation saves a version a moment after your last edit.",
+          "In Writing, drafts autosave as you write and only Save version makes a durable version. If the connection drops, the Studio says “Not saved yet”, keeps your words on this device and saves them when it returns. A presentation saves a version a moment after your last edit.",
         ],
       },
       {

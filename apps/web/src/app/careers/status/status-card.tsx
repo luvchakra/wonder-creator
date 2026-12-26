@@ -1,12 +1,10 @@
 "use client";
 import { Button, ConfirmDialog } from "@wonder/ui";
+import { LocalDate } from "@/components/client-time";
 import { useState } from "react";
 import type { ApplicationStatus } from "@/lib/careers/client";
 
-const dateOf = (iso: string) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
-};
+const dateOf = (iso: string) => (Number.isNaN(Date.parse(iso)) ? null : <LocalDate iso={iso} options={{ day: "numeric", month: "long", year: "numeric" }} />);
 
 /** The applicant's application, and Withdraw (asked first). The token goes to this app's server in a request body. */
 export function StatusCard({ token, initial }: { token: string; initial: ApplicationStatus }) {

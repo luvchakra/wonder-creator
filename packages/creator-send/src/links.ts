@@ -20,31 +20,55 @@ export function parseYouTubeId(raw: string): string | null {
   return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
 }
 
-const URL_RE = /\bhttps?:\/\/[^\s<>"'`)\]]+/gi;
+const URL_RE = /\bhttps?:\/\/[^\s<>"`]+/gi;
 
-/** Split pasted content into links and remaining text ("multiple URLs" intake). */
-export function splitLinks(text: string): { urls: string[]; rest: string } {
-  const urls = [...new Set((text.match(URL_RE) ?? []).map((u) => u.replace(/[.,;:!?]+$/, "")))].slice(0, 20);
-  const rest = text.replace(URL_RE, " ").replace(/[ \t]+/g, " ").trim();
-  return { urls, rest };
+/** At most this many links of one note become Materials of their own; the note keeps the rest in its words. */
+export const MAX_LINKS = 20;
+
+/** The link without the sentence around it: closing punctuation goes, and a closing bracket goes unless the link opened it. */
+function trimLink(url: string): string {
+  let u = url;
+  for (;;) {
+    const last = u.at(-1) ?? "";
+    const open = last === ")" ? "(" : last === "]" ? "[" : null;
+    const unopened = open !== null && u.split(last).length > u.split(open).length;
+    if (!unopened && !/[.,;:!?'*]/.test(last)) return u;
+    u = u.slice(0, -1);
+  }
+}
+
+/**
+ * The links in pasted content ("multiple URLs" intake), and whether it says anything besides them. The words themselves
+ * are never cut up: a note is kept exactly as it was written, links included.
+ */
+export function splitLinks(text: string): { urls: string[]; hasWords: boolean } {
+  const urls = [...new Set((text.match(URL_RE) ?? []).map(trimLink))];
+  return { urls, hasWords: /[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(text.replace(URL_RE, " ")) };
+}
+
+/** A character from its number; a number that isn't one (a broken or hostile page) becomes the replacement mark. */
+function fromCode(n: number): string {
+  return n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : "\ufffd";
 }
 
 function decodeEntities(s: string): string {
   return s
-    .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&nbsp;/g, " ")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+    .replace(/&#(\d+);/g, (_, n) => fromCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => fromCode(parseInt(n, 16)))
+    .replace(/&amp;/g, "&"); // last, so "&amp;lt;" reads as the "&lt;" it stands for
 }
 
 function meta(html: string, name: string): string | null {
   const re = new RegExp(`<meta[^>]+(?:property|name)=["']${name}["'][^>]*>`, "i");
   const tag = html.match(re)?.[0];
-  const content = tag?.match(/content=["']([^"']*)["']/i)?.[1];
+  // The value ends at the quote it began with: "It's a tide" is one title.
+  const found = tag?.match(/content=(?:"([^"]*)"|'([^']*)')/i);
+  const content = found?.[1] ?? found?.[2];
   return content ? decodeEntities(content).trim() : null;
 }
 

@@ -1,5 +1,6 @@
 "use client";
 import { CONSENT_HINT, CONSENT_LABEL, REQUEST_KINDS, REQUEST_LABEL, REQUEST_STATUS_LABEL, type PrivacyRequestKind } from "@wonder/creator-identity/privacy-options";
+import { LocalDate } from "@/components/client-time";
 import { Button, Field, Switch, Textarea, useBrandText } from "@wonder/ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -10,7 +11,7 @@ import { PEOPLE_MAIL_KINDS, peopleMailWords, type PeopleMailKind } from "@/lib/p
 type Optional = "product_analytics" | "product_emails";
 type Request = { id: string; kind: PrivacyRequestKind; status: keyof typeof REQUEST_STATUS_LABEL; response: string | null; due_at: string; created_at: string; closed_at: string | null };
 
-const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 /**
  * Your data rights (GDPR Arts. 7, 15–22; DPDP §§6, 11–14): optional consents you can change any time, and requests we
@@ -103,7 +104,7 @@ export function PrivacyPanel() {
               <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <span className="text-ink">{REQUEST_LABEL[r.kind]}</span>
                 <span className="text-[12.5px] text-ink-muted">
-                  {REQUEST_STATUS_LABEL[r.status]} · {r.closed_at ? `closed ${day(r.closed_at)}` : `answer by ${day(r.due_at)}`}
+                  {REQUEST_STATUS_LABEL[r.status]} · {r.closed_at ? "closed" : "answer by"} <LocalDate iso={r.closed_at ?? r.due_at} />
                 </span>
               </span>
               {r.response ? <span className="mt-0.5 block whitespace-pre-line text-[13px] text-ink-muted [overflow-wrap:anywhere]">{r.response}</span> : null}

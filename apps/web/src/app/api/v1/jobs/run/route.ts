@@ -37,6 +37,14 @@ async function run(req: NextRequest) {
     return 0;
   });
   const cleaned = await service.rpc("huddle_cleanup_stale", { p_timeout_seconds: 90 });
+  // A job still "running" long after any worker's time limit was cut off partway: it goes back in the queue, or to the
+  // dead ones if it has had all its tries.
+  const cutOff = new Date(Date.now() - 15 * 60_000).toISOString();
+  const [stuck] = await Promise.all([
+    service.from("jobs").update({ status: "failed", last_error: "cut_off" }).eq("status", "running").lt("updated_at", cutOff).lt("attempts", 3).select("id"),
+    service.from("jobs").update({ status: "dead", last_error: "cut_off" }).eq("status", "running").lt("updated_at", cutOff).gte("attempts", 3),
+  ]);
+  if (stuck.data?.length) log("warn", "jobs.cut_off_requeued", { count: stuck.data.length });
   const { data: jobs } = await service
     .from("jobs")
     .select("*")

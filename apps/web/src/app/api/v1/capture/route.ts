@@ -16,16 +16,24 @@ export const maxDuration = 120;
 
 const MAX_VOICE_SECONDS = 20 * 60;
 const seconds = (v: unknown) => Math.min(MAX_VOICE_SECONDS, Math.max(0, Number(v) || 0));
+/** The recording device's own time zone, so "Voice note 26 Dec, 11:43" is the time it was there; UTC if it isn't one. */
+function knownZone(tz: string | undefined): string {
+  try {
+    return new Intl.DateTimeFormat("en", { timeZone: tz || "UTC" }).resolvedOptions().timeZone;
+  } catch {
+    return "UTC";
+  }
+}
 /** Past this, a voice receipt with no Material belongs to a request that died before saving (it can't run longer). */
 const CLAIM_STALE_MS = (maxDuration + 30) * 1000;
 
 const bodySchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("note"), clientId: z.string().uuid(), text: z.string().max(200000) }),
-  z.object({ kind: z.literal("voice"), clientId: z.string().uuid(), path: z.string().max(200), seconds: z.number(), type: z.string().max(100) }),
+  z.object({ kind: z.literal("voice"), clientId: z.string().uuid(), path: z.string().max(200), seconds: z.number(), type: z.string().max(100), tz: z.string().max(64).optional() }),
 ]);
 type Input =
   | { kind: "note"; clientId: string; text: string }
-  | { kind: "voice"; clientId: string; type: string; seconds: number; file: File | null; path: string | null };
+  | { kind: "voice"; clientId: string; type: string; seconds: number; file: File | null; path: string | null; tz?: string };
 
 /**
  * POST /api/v1/capture — Quick Capture from Home (docs/phases/02-home-quick-capture.md §6).
@@ -53,6 +61,7 @@ export const POST = withApi(
         path: null,
         type: file.type,
         seconds: seconds(form.get("seconds")),
+        tz: String(form.get("tz") ?? "").slice(0, 64),
       };
     } else {
       const b = bodySchema.parse(await req.json().catch(() => ({})));
@@ -89,7 +98,7 @@ export const POST = withApi(
         intakeIds = items.map((i) => i.id);
         materialId = items.find((i) => i.material_id)?.material_id ?? null;
       } else {
-        const when = new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+        const when = new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: knownZone(input.tz) });
         const ext = input.type.includes("mp4") ? "m4a" : input.type.includes("ogg") ? "ogg" : "webm";
         const about = { batchId: input.clientId, filename: `Voice note ${when}.${ext}`, kind: "voice" as const };
         const item = input.file

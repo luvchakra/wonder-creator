@@ -1,6 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
-import { RelativeTime } from "@/components/client-time";
+import { LocalDate, RelativeTime } from "@/components/client-time";
 import { stepUpErrorMessage, useStepUp } from "@/components/step-up";
 import { COMMERCIAL_USE, commercialReadiness, commercialUseLabel, READINESS_NOTE } from "@wonder/creator-studio/commercial";
 import { EXPORT_FORMATS, exportFormatsFor } from "@wonder/creator-studio/exports";
@@ -176,7 +176,7 @@ export function ArtifactView(props: {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={smallPicture(props.coverUrl, 1280)} alt="" className="h-36 w-full object-cover sm:h-48" />
           ) : null}
-          <article aria-label="Current version" className="max-h-[34rem] overflow-auto px-6 pb-6 pt-7 sm:px-10 lg:px-[max(2.5rem,calc(50%-22rem))]">
+          <article aria-label="Current version" tabIndex={0} className="max-h-[34rem] overflow-auto px-6 pb-6 pt-7 sm:px-10 lg:px-[max(2.5rem,calc(50%-22rem))]">
             <WrittenPiece
               style={props.writingStyle}
               kicker={props.typeLabel}
@@ -210,6 +210,7 @@ export function ArtifactView(props: {
           {words || props.workPage !== "image" ? (
             <article
               aria-label="Current version"
+              tabIndex={0}
               className={cn("m-3 max-h-80 overflow-auto whitespace-pre-wrap rounded-xl bg-surface-muted p-4 leading-relaxed text-ink sm:m-5", isScript ? "font-mono text-[13px]" : "font-display text-base")}
             >
               {words || "This Creation is empty. Open it to begin."}
@@ -386,7 +387,7 @@ export function ArtifactView(props: {
                 </span>
                 <span aria-hidden>·</span>
                 <span>
-                  Started {new Date(a.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })} from{" "}
+                  Started <LocalDate iso={a.created_at} /> from{" "}
                   {derivedFrom.length ? (
                     <Link href={`/creations/${derivedFrom[0].id}`} className="text-accent-ink hover:underline">
                       “{derivedFrom[0].title}”

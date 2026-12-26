@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Shared Creation", robots: { index: f
 export default async function SharedLinkPage({ params }: { params: Promise<{ token: string }> }) {
   const rename = await brandText();
   const { token } = await params;
-  const piece = await openShareLink(await createClient(), token).catch(() => null);
+  const piece = await openShareLink(await createClient(), token);
   return (
     <main id="main" className="min-h-dvh bg-surface px-4 py-8 sm:py-12">
       <header className="mx-auto mb-8 flex max-w-2xl items-center justify-between">

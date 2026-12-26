@@ -74,6 +74,28 @@ export function RelativeTime({ iso }: { iso: string }) {
   return <time dateTime={iso}>{n ? relativeTime(iso, n) : ""}</time>;
 }
 
+const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
+/**
+ * A day, written the same for everyone ("26 Dec 2026") and by the viewer's own calendar. The server doesn't know their
+ * time zone, so it writes the UTC day and the browser puts it right just after the page opens. Never call
+ * `toLocaleDateString` with the viewer's locale or zone while rendering: the server's answer differs, and React redraws
+ * the whole page (error 418).
+ */
+export function LocalDate({ iso, options = DAY }: { iso: string; options?: Intl.DateTimeFormatOptions }) {
+  const n = useNow();
+  return <time dateTime={iso}>{new Date(iso).toLocaleDateString("en-GB", n ? options : { ...options, timeZone: "UTC" })}</time>;
+}
+
+/** Today by the viewer's own calendar, "2026-12-26"; null until the page is live. */
+export function useToday(): string | null {
+  const n = useNow();
+  return n ? localDay(n) : null;
+}
+
+export function localDay(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 /** A time in the viewer's own locale and time zone, rendered after hydration (the server can't know either). */
 export function LocalTime({ iso, options }: { iso: string; options?: Intl.DateTimeFormatOptions }) {
   const n = useNow();

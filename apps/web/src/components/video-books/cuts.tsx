@@ -1,13 +1,12 @@
 "use client";
 import { Badge, ConfirmDialog, IconButton, Input } from "@wonder/ui";
+import { LocalTime } from "@/components/client-time";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 import type { BookMedia } from "@/lib/video-books/types";
 import { MEDIA_MAX_MB } from "@/lib/video-books/upload";
 import { FileDrop } from "./file-drop";
-
-const when = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 /** The video so far: every cut the creator brings back, newest first and ready to play; older ones fold away. */
 export function Cuts({ bookId, cuts, onChange }: { bookId: string; cuts: BookMedia[]; onChange: () => Promise<void> }) {
@@ -52,8 +51,8 @@ export function Cuts({ bookId, cuts, onChange }: { bookId: string; cuts: BookMed
         <article>
           <h2 className="mb-2 flex items-center gap-2 font-display text-[18px] text-ink">
             Cut {cuts.length} <Badge tone="accent">Latest</Badge>
-            <span className="font-sans text-[12.5px] text-ink-muted" suppressHydrationWarning>
-              {when.format(new Date(latest.createdAt))}
+            <span className="font-sans text-[12.5px] text-ink-muted">
+              <LocalTime iso={latest.createdAt} options={{ day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }} />
             </span>
           </h2>
           {body(latest, cuts.length)}

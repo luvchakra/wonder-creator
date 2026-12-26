@@ -43,7 +43,8 @@ export function VisualDirections({
   const [busy, setBusy] = useState(false);
   const key = JSON.stringify({ creationId, materialIds });
   const body = useCallback((extra: Record<string, unknown> = {}) => ({ creationId: creationId ?? null, materialIds, purpose, ...extra }), [creationId, materialIds, purpose]);
-  const idem = useRef<string | null>(null);
+  // One request per context: the same press sent twice is one generation, other Materials are a new one.
+  const idem = useRef<{ key: string; id: string } | null>(null);
 
   // What's stored for this context — never starts anything (§12).
   useEffect(() => {
@@ -83,8 +84,8 @@ export function VisualDirections({
     try {
       if (regenerate && gen) setReply(await api<Reply>(`/api/v1/image-generations/${gen.id}/regenerate`, { method: "POST" }));
       else {
-        idem.current ??= crypto.randomUUID();
-        setReply(await api<Reply>("/api/v1/image-generations", { method: "POST", json: body({ idempotencyKey: idem.current }) }));
+        if (idem.current?.key !== key || gen?.status === "failed") idem.current = { key, id: crypto.randomUUID() };
+        setReply(await api<Reply>("/api/v1/image-generations", { method: "POST", json: body({ idempotencyKey: idem.current.id }) }));
       }
     } catch (e) {
       setError(errorMessage(e));

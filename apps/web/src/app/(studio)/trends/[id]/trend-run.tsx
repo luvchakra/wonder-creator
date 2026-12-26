@@ -1,5 +1,6 @@
 "use client";
 import type { TrendOutputView, TrendRunView } from "@wonder/creator-brain";
+import { LocalDate } from "@/components/client-time";
 import { AppName, Badge, Button, buttonClasses, ConfirmDialog, ErrorState, Skeleton, cn, useBrandText } from "@wonder/ui";
 import { Check, ChevronRight, Copy, Download, ExternalLink } from "lucide-react";
 import Link from "next/link";
@@ -19,8 +20,7 @@ interface Connected {
   thumbnails: boolean;
 }
 
-const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
-const dateFmt = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
+const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const STALL_MS = 5 * 60_000;
 
 function busyNow(run: TrendRunView): boolean {
@@ -119,7 +119,7 @@ export function TrendRun({ initial, connected, writer }: { initial: TrendRunView
       <header>
         <h1 className="font-display text-[26px] leading-tight text-ink sm:text-[34px]">{run.topic}</h1>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12.5px] text-ink-subtle">
-          <span>{dateFmt.format(new Date(run.createdAt))}</span>
+          <LocalDate iso={run.createdAt} />
           <span className="sr-only">· {RUN_LABEL[run.status]}</span>
         </p>
       </header>
