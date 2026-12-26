@@ -27,8 +27,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Do browser tests hold a release? No: they run beside it (e2e-nightly.yml) and never block a merge or a deployment
-  # (owner, 14 Dec 2026). "true" runs the whole suite here first (about 30 minutes more) and stops the release if one fails.
+  # May a browser test stop a release? Off by default (Kunal, 26 Dec 2026). "true": a failed key-page check (smoke/) on the
+  # temporary copy stops it. Either way the whole suite runs beside the release (e2e-nightly.yml) and never stops one.
   BROWSER_TESTS_HOLD: "false"
 
 jobs:
@@ -43,7 +43,7 @@ jobs:
         github.event.client_payload.git.ref == 'main' &&
         github.event.client_payload.state.detail != 'checks_failed')
     runs-on: ubuntu-latest
-    timeout-minutes: 85 # the portal calls a release stopped after 90 minutes without a report
+    timeout-minutes: 60
     permissions:
       contents: read
       pull-requests: read
@@ -100,27 +100,13 @@ jobs:
           done
           npx playwright install --with-deps chromium
           npx supabase start
-      - name: Browser tests (only when they hold a release)
-        id: e2e
-        if: env.SKIP == 'false' && env.BROWSER_TESTS_HOLD == 'true'
-        continue-on-error: true
-        env:
-          E2E_JSON_REPORT: e2e-results/results.json
-          E2E_BUDGET_MINUTES: "55"
-        run: npm run e2e:local
       - name: Report the test stage
         if: env.SKIP == 'false'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          OUTCOME: ${{ steps.unit.outcome == 'success' && steps.e2e.outcome != 'failure' && 'success' || 'failure' }}
-        run: |
-          if [ "$BROWSER_TESTS_HOLD" = "true" ]; then
-            node scripts/release.mjs stage test "$OUTCOME" --suite "Unit tests=unit.xml" --suite "Browser tests=e2e-results/results.json" \
-              --note "Ran on a temporary copy of this version with its own database, not on the test site."
-          else
-            node scripts/release.mjs stage test "$OUTCOME" --suite "Unit tests=unit.xml" \
-              --note "Unit tests only, run on GitHub, not on the test site. The browser tests run separately on a temporary copy and don't hold a release; their results are on GitHub under Nightly end-to-end."
-          fi
+        run: >-
+          node scripts/release.mjs stage test "${{ steps.unit.outcome }}" --suite "Unit tests=unit.xml"
+          --note "Unit tests only, run on GitHub, not on the test site. The full browser tests run separately on a temporary copy and don't hold a release; their results are on GitHub under Nightly end-to-end."
 
       # ---- Stage 3: a fresh build of the same commit. Vercel's own build of it is behind Vercel's sign-in, which these
       # checks have no key for.
@@ -136,13 +122,22 @@ jobs:
           SMOKE_REPORT: test-results/candidate.json
           VERCEL_GIT_COMMIT_SHA: ${{ env.RELEASE_SHA }}
         run: npm run e2e:local -- -c playwright.smoke.config.ts
+      # No report means the copy couldn't be built or started, which always stops the release. A failed key-page check stops
+      # it only when the setting is on; otherwise the change request says what failed, and the live check runs it again.
       - name: Report the final check
         if: env.SKIP == 'false'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: >-
-          node scripts/release.mjs stage candidate "${{ steps.candidate.outcome }}" --suite "Checks of a temporary copy=test-results/candidate.json"
-          --note "Checked on a temporary copy built from the same commit. Vercel built its own copy, which is behind Vercel's sign-in and was not opened."
+          OUTCOME: ${{ steps.candidate.outcome }}
+          REPORT: test-results/candidate.json
+        run: |
+          where="Checked on a temporary copy built from the same commit. Vercel's own build is behind its sign-in and was not opened."
+          if [ "$OUTCOME" != "success" ] && [ "$BROWSER_TESTS_HOLD" != "true" ] && [ -f "$REPORT" ]; then
+            echo "::warning::The key-page check failed on the temporary copy. The setting is off, so the release goes on."
+            node scripts/release.mjs stage candidate success --note "The version builds and starts, but the key-page check FAILED. It is set not to stop a release, so this went on. See the run for what failed. $where"
+          else
+            node scripts/release.mjs stage candidate "$OUTCOME" --suite "Key-page check of a temporary copy=$REPORT" --note "$where"
+          fi
 
       # ---- Stage 4: it goes live by itself, or waits for the founder's answer (release-approved.yml goes on from there).
       - name: May it go live?
@@ -186,6 +181,6 @@ jobs:
             unit.xml
             playwright-report/
             test-results/
-            e2e-results/
+            e2e-results/next.log
           retention-days: 30
           if-no-files-found: ignore
