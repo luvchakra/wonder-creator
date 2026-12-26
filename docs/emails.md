@@ -12,9 +12,8 @@ on (`apps/web/src/lib/asked-path.ts`).
 ## One email, one line in the inbox
 
 Gmail puts emails with the same sender and subject in one conversation and folds away whatever repeats the one before, button
-included (HUB-35, 26 Dec 2026). So the sign-in emails and confirmation codes end their subject with a short request number: for
-Supabase's, four characters from the middle of the link's own token (`slice .TokenHash 8 12` in `supabase/config.toml`; too
-few to be any use), because its subjects can't hold a time. Everything else the app sends carries a new `X-Entity-Ref-ID`.
+included (HUB-35, 26 Dec 2026). So the sign-in emails and confirmation codes end their subject with a short request number: for a
+link, four characters from the middle of its own token, too few to be any use. Everything else the app sends carries a new `X-Entity-Ref-ID`.
 
 ## Staying out of spam
 
@@ -30,18 +29,19 @@ few to be any use), because its subjects can't hold a time. Everything else the 
 
 ## The sign-in emails
 
-These don't follow Platform admin › Branding: update them by hand after a rename.
+Sign-up, password reset and email change go out like every other email, so they carry the logo and follow Platform admin ›
+Branding. Their words are in `apps/web/src/lib/sign-in-mail.ts`; Supabase makes the link and `auth-mail.ts` writes and sends
+(`docs/sign-in-emails.md`).
 
-Supabase sends these from `supabase/templates/*.html`, which come from the same layout. Change the words in
-`mail-layout.test.ts`, then run `npx vitest run apps/web/src/lib/mail-layout.test.ts -u`; without `-u` the test fails when a
-file and the layout differ. The live project has its own copy: after merging, send the three files to the project's
-Authentication settings (`docs/sign-in-emails.md`). They go out as HTML only, and Supabase can't put a picture inside an
-email, so the name in words takes the logo's place.
+`supabase/templates/*.html` hold the same words for when the hook is switched off, and for local development. After changing the
+words, run `npx vitest run apps/web/src/lib/mail-layout.test.ts -u` (without `-u` the test fails when a file and the words
+differ) and send the files to the live project's Authentication settings. Sent that way they can't hold a picture, so the name
+in words takes the logo's place.
 
 ## The logo
 
-The name, logo and colours follow Platform admin › Branding (`docs/branding.md`), except in the sign-in emails. What follows is
-the original logo, used until another is uploaded.
+The name, logo and colours follow Platform admin › Branding (`docs/branding.md`). What follows is the
+original logo, used until another is uploaded.
 
 `node scripts/prepare-email-logo.mjs` writes the supplied logo as a PNG into `packages/ui/src/brand/email-logo.ts`, on white so it
 survives dark mode. It is 96 px wide and under 3 KB on purpose: with the 21 KB one, Gmail showed a paperclip beside every

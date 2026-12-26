@@ -46,7 +46,8 @@ undo it on the test database by hand and delete its row from `app.applied_migrat
 `test-admin@example.com` (platform administrator), `test-asha@example.com` and `test-ravi@example.com`. They follow each
 other and share a Creative Room. `example.com` can't receive email. The password isn't in the repository, which is public:
 run `seed` with a new one. Anyone may also sign up on the test site; accounts are confirmed at once. The app sends no
-email there; Supabase's own free sender still emails a password reset, 2 an hour and only to its team's addresses.
+email there. A password reset is written and sent by the live site instead, marked "Test site", and only to an administrator's
+own mailbox (`docs/sign-in-emails.md`).
 
 A real person who manages the site (26 Dec 2026) has an account made with `admin`. The address is kept in the test database
 and in Vercel, never in this public repository. `update`, `deploy` and `seed` don't touch that account; `settings` keeps every

@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { mailLayout, mailTemplate, type MailBody } from "./mail-layout";
+import { signInMail } from "./sign-in-mail";
 
 const ORIGIN = "https://app.example.com";
 const TEMPLATES = join(import.meta.dirname, "../../../../supabase/templates");
@@ -83,31 +84,12 @@ describe("the shared look of an email", () => {
   });
 });
 
-/** Supabase sends these itself, from files. They are written by this test: `npx vitest run <this file> -u` (docs/emails.md). */
+/** The sign-in emails as Supabase would send them, from files. They are written by this test: `npx vitest run <this file> -u` (docs/emails.md). */
 describe("the sign-in emails", () => {
-  const link = (type: string) => `/auth/confirm?token_hash={{ .TokenHash }}&type=${type}`;
-  const templates: Record<string, MailBody> = {
-    confirmation: {
-      title: "Confirm your email address",
-      lines: ["Welcome to Wonder Creator. Confirm this email address to finish signing up."],
-      action: { label: "Confirm email address", path: link("signup") },
-      note: "The button works once and expires in an hour. If you didn’t sign up, you can ignore this email.",
-    },
-    recovery: {
-      title: "Reset your password",
-      lines: ["We received a request to reset your Wonder Creator password. Choose a new one here."],
-      action: { label: "Reset password", path: link("recovery") },
-      note: "The button works once and expires in an hour. If you didn’t ask for this, you can ignore this email.",
-    },
-    email_change: {
-      title: "Confirm your new sign-in email",
-      lines: ["We received a request to change the sign-in email of your Wonder Creator account."],
-      facts: [["From", "{{ .Email }}"], ["To", "{{ .NewEmail }}"]],
-      action: { label: "Confirm the change", path: link("email_change") },
-      note: "We sent this to both addresses, and both need confirming. The button works once and expires in an hour. If you didn’t ask for this, don’t press it: nothing changes without it.",
-    },
-  };
-  it.each(Object.entries(templates))("%s matches its file", async (name, body) => {
+  // The app sends these itself (auth-mail.ts); the files are for when Supabase has to.
+  const files = { confirmation: "signup", recovery: "recovery", email_change: "email_change" } as const;
+  it.each(Object.entries(files))("%s matches its file", async (name, kind) => {
+    const { body } = signInMail(kind, { token: "{{ .TokenHash }}", from: "{{ .Email }}", to: "{{ .NewEmail }}" });
     await expect(mailTemplate(body, "{{ .SiteURL }}")).toMatchFileSnapshot(join(TEMPLATES, `${name}.html`));
   });
   it("load nothing from the web, whichever files are there", () => {
