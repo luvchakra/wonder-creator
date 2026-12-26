@@ -34,7 +34,7 @@ concurrency:
 
 env:
   # May a browser test stop a release? Off by default (Kunal, 26 Dec 2026). "true": a failed key-page check (smoke/) on the
-  # temporary copy stops it. Either way the whole suite runs beside the release (e2e-nightly.yml) and never stops one.
+  # new version stops it. Either way the whole suite runs beside the release (e2e-nightly.yml) and never stops one.
   BROWSER_TESTS_HOLD: "false"
 
 jobs:
@@ -54,7 +54,7 @@ jobs:
       contents: read
       pull-requests: read
       statuses: write # the gate
-      id-token: write # proves to the portal which repository this is
+      id-token: write # proves to the portal, and to Vercel's sign-in, which repository this is
     env:
       RELEASE_SHA: ${{ github.event.client_payload.git.sha || inputs.sha }}
       CANDIDATE_URL: ${{ github.event.client_payload.url || inputs.url }}
@@ -87,8 +87,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/release.mjs stage candidate failure --note "Vercel couldn't build this version."
 
-      # ---- Stage 2: tests. On a temporary copy with its own database: updating the test site from here would need
-      # Vercel and Supabase keys in GitHub (docs/releases.md).
+      # ---- Stage 2: tests. Not on the test site: updating it from here would need Vercel and Supabase keys in GitHub
+      # (docs/releases.md).
       - if: env.SKIP == 'false'
         run: npm ci --no-audit --no-fund
       - name: Unit tests
@@ -96,16 +96,6 @@ jobs:
         if: env.SKIP == 'false'
         continue-on-error: true
         run: npm test -- --reporter=default --reporter=junit --outputFile.junit=unit.xml
-      # The stack's host ports sit inside Linux's ephemeral range; reserved so none is taken (see e2e-nightly.yml).
-      - name: Start a temporary database and a browser
-        if: env.SKIP == 'false'
-        run: |
-          sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
-          for f in /etc/apt/sources.list.d/*; do
-            if grep -q packages.microsoft.com "$f"; then sudo mv "$f" "$RUNNER_TEMP/"; fi
-          done
-          npx playwright install --with-deps chromium
-          npx supabase start
       - name: Report the test stage
         if: env.SKIP == 'false'
         env:
@@ -114,35 +104,38 @@ jobs:
           node scripts/release.mjs stage test "${{ steps.unit.outcome }}" --suite "Unit tests=unit.xml"
           --note "Unit tests only, run on GitHub, not on the test site. The full browser tests run separately on a temporary copy and don't hold a release; their results are on GitHub under Nightly end-to-end."
 
-      # ---- Stage 3: a fresh build of the same commit. Vercel's own build of it is behind Vercel's sign-in, which these
-      # checks have no key for.
+      # ---- Stage 3: the exact version that will go live, at its own address. That address is behind Vercel's sign-in; the
+      # checks get in with a pass GitHub signs for this run (smoke/fixtures.ts). It uses the live data, so they only read.
       - name: Final check starts
         if: env.SKIP == 'false'
-        run: node scripts/release.mjs stage candidate running
+        run: node scripts/release.mjs stage candidate running --site "$CANDIDATE_URL"
+      # The browser is installed here, so a problem with it is a failed key-page check and not a failed release.
       - name: Final check
         id: candidate
         if: env.SKIP == 'false'
         continue-on-error: true
         env:
-          SMOKE_URL: http://localhost:3000
+          SMOKE_URL: ${{ env.CANDIDATE_URL }}
           SMOKE_REPORT: test-results/candidate.json
-          VERCEL_GIT_COMMIT_SHA: ${{ env.RELEASE_SHA }}
-        run: npm run e2e:local -- -c playwright.smoke.config.ts
-      # No report means the copy couldn't be built or started, which always stops the release. A failed key-page check stops
-      # it only when the setting is on; otherwise the change request says what failed, and the live check runs it again.
+        run: |
+          for f in /etc/apt/sources.list.d/*; do
+            if grep -q packages.microsoft.com "$f"; then sudo mv "$f" "$RUNNER_TEMP/"; fi
+          done
+          npx playwright install --with-deps chromium
+          npx playwright test -c playwright.smoke.config.ts
+      # A failed key-page check stops the release only when the setting is on. Otherwise the change request says it failed,
+      # and the live check runs it again.
       - name: Report the final check
         if: env.SKIP == 'false'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           OUTCOME: ${{ steps.candidate.outcome }}
-          REPORT: test-results/candidate.json
         run: |
-          where="Checked on a temporary copy built from the same commit. Vercel's own build is behind its sign-in and was not opened."
-          if [ "$OUTCOME" != "success" ] && [ "$BROWSER_TESTS_HOLD" != "true" ] && [ -f "$REPORT" ]; then
-            echo "::warning::The key-page check failed on the temporary copy. The setting is off, so the release goes on."
-            node scripts/release.mjs stage candidate success --note "The version builds and starts, but the key-page check FAILED. It is set not to stop a release, so this went on. See the run for what failed. $where"
+          if [ "$OUTCOME" != "success" ] && [ "$BROWSER_TESTS_HOLD" != "true" ]; then
+            echo "::warning::The key-page check of the new version failed. The setting is off, so the release goes on."
+            node scripts/release.mjs stage candidate success --site "$CANDIDATE_URL" --note "Vercel built this version, but the key-page check of it FAILED or couldn't run. It is set not to stop a release, so this went on. See the run for what failed."
           else
-            node scripts/release.mjs stage candidate "$OUTCOME" --suite "Key-page check of a temporary copy=$REPORT" --note "$where"
+            node scripts/release.mjs stage candidate "$OUTCOME" --site "$CANDIDATE_URL" --suite "Key-page check of the new version=test-results/candidate.json"
           fi
 
       # ---- Stage 4: it goes live by itself, or waits for the founder's answer (release-approved.yml goes on from there).
@@ -185,8 +178,6 @@ jobs:
           name: release-CHG-${{ env.CHANGE_ID }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             unit.xml
-            playwright-report/
             test-results/
-            e2e-results/next.log
           retention-days: 30
           if-no-files-found: ignore

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 /** The pages a visitor opens first. Read only: these run against the live site. */
 for (const path of ["/", "/sign-in", "/about", "/contact", "/legal/privacy", "/legal/terms"])
