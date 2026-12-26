@@ -10,7 +10,8 @@ in about a minute; the full end-to-end suite runs every night instead of on ever
 | **Pull request** (`ci.yml`) | In parallel: **typecheck** (whole project) · **lint on the changed files** · **unit tests related to the changed files** (`vitest related`) · **build** · dependency audit and secret scan (`security.yml`) | Fast feedback on exactly what changed |
 | Pull request that changes dependencies, config or CI | The **whole lint** and **every unit test** instead of the changed-files versions | These changes can affect every file, so a partial run would miss things |
 | Pull request that changes the database (`supabase/`, `tests/db/`, `packages/db/`, or `ci.yml`) | Also the **RLS tests** and the generated-types check (~5 min) | Migrations go to production on merge, so a broken policy has to be caught first |
-| Pull request, docs/Markdown only | Nothing | Nothing to build or test |
+| Every pull request | **Stored data**: red while a migration that can lose data has no yes from Kunal (`docs/releases.md`) | A merged migration reaches live at once |
+| Pull request, docs/Markdown only | Nothing else | Nothing to build or test |
 | **Push to `main`** | Whole lint, every unit test, typecheck, build; RLS tests if the database changed | Catches anything a partial PR run could have missed |
 | **Every night** (`e2e-nightly.yml`, 03:00 IST) | The **whole end-to-end suite** against a fresh build, in parts, plus the whole RLS suite | Too slow (~28 min of tests) to run on every merge |
 | **After each merge that changes the app** (`release-tests.yml`) | The read-only checks in `smoke/` on the live site. Unit tests and the whole end-to-end suite only when switched on in the WonderApps portal, off by default (`docs/releases.md`) | Go-live doesn't wait for tests (owner, 26 Dec 2026) |

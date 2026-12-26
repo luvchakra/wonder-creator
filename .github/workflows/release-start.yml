@@ -6,9 +6,6 @@ name: Release start
 on:
   push:
     branches: [main]
-    # Vercel builds no version for these, so there is no release to wait for. Same list as
-    # apps/web/scripts/vercel-ignore-build.sh (scripts/release.test.ts checks it).
-    paths-ignore: ["docs/**", ".github/**", "e2e/**", "smoke/**", "tests/**", "LICENSE", "**.md"]
 
 permissions:
   contents: read
@@ -22,6 +19,7 @@ jobs:
       contents: read
       pull-requests: read
       deployments: read # where the version was built
+      statuses: read # whether it was built, when it has no deployment on GitHub yet
       actions: write # starts release.yml
       id-token: write # proves to the portal which repository this is
     env:
@@ -31,8 +29,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 50 # Vercel's skip rule compares with the commit before
           persist-credentials: false
-      - run: node scripts/release.mjs merged
+      # From apps/web, where vercel.json is: it holds the rule for merges Vercel builds nothing for (docs, tests, CI files).
+      - run: node ../../scripts/release.mjs merged
+        working-directory: apps/web
       - name: Start it
-        if: env.START_URL != ''
+        if: env.START == 'true'
         run: gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref main -f sha="$RELEASE_SHA" -f url="$START_URL"
