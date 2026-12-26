@@ -1,6 +1,6 @@
 # P0 progress
 
-Last updated: 26 December 2026
+Last updated: 27 December 2026
 
 How this is counted: every table row below is one item. The total is the number of rows; finished is the rows whose
 Status starts with **Done**. The WonderApps portal reads the date and the Status column, so keep both as they are. A gap
@@ -350,6 +350,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Sign-in emails sent by the app itself | Done | 26 Dec 2026 (CREATOR-83, Kunal). Sign-up, password reset and email change messages carry the logo and follow Branding. Supabase still keeps the accounts and links. The test site's reset email goes the same way, to administrators only. One that fails is tried three times, then shows in App errors and is emailed to the administrators. `docs/sign-in-emails.md`. Test: `apps/web/src/lib/auth-mail.test.ts` |
 | Library updates (Kunal, 26 Dec 2026) | Done | Next 16.5.3, React 19.3, TypeScript 7 (app build), ESLint 10 and the smaller ones; CI actions on current majors. TypeScript 5.9 stays at the root for the lint tools, which don't take 7 yet. The newer accessibility checker found button labels that differed from their visible words (account picture, version link, Transform cards, People); fixed |
 | Automatic release pipeline (Kunal, 26 Dec 2026) | Done | Each merge gets a change request on the WonderApps portal, goes live as soon as Vercel has built it, and then the live site is checked (`docs/releases.md`). Automatic tests are off for releases by default; three switches on the portal turn them on, beside a release or before it. Releases never wait for Kunal, except a database change that can lose data: its pull request stays red until Kunal says yes, and the live migration workflow refuses it without that. The nightly browser tests stay on |
+| Where new members come from | Done | 27 Dec 2026 (CREATOR-84, Kunal). Each new member’s source is saved once at sign-up (kind of place, the link’s tags, first page), and the WonderApps portal reads totals only. The Privacy notice says so, and asks everyone to agree again. Links shared from the app are tagged. A switch in Feature flags turns it off. `docs/member-sources.md`. Tests: `tests/db/member-sources.test.ts`, `e2e/member-sources.spec.ts` |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)
 Done: `robots.txt` (AI crawlers refused), noindex/noai on signed-in pages and `/api/*`, source maps explicitly off,

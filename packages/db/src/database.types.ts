@@ -2566,6 +2566,25 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"member_sources": {
+                  Row: {
+                    "campaign": string,"created_at": string,"creator_id": string,"landing": string,"medium": string,"source": string
+                  }
+                  Insert: {
+                    "campaign"?: string,"created_at"?: string,"creator_id": string,"landing"?: string,"medium"?: string,"source": string
+                  }
+                  Update: {
+                    "campaign"?: string,"created_at"?: string,"creator_id"?: string,"landing"?: string,"medium"?: string,"source"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_sources_creator_id_fkey"
+      columns: ["creator_id"]
+isOneToOne: true
+      referencedRelation: "creators"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"moderation_reports": {
                   Row: {
                     "context_id": string | null,"context_type": string,"created_at": string,"details": string | null,"id": string,"reason": string,"reported_creator_id": string | null,"reporter_creator_id": string,"status": string
@@ -5384,6 +5403,9 @@ isOneToOne: false
                            },
 "record_domain_event":
 { Args: { "p_aggregate_id": string,"p_aggregate_type": string,"p_correlation_id"?: string,"p_event_type": string,"p_payload"?: Json }; Returns: string
+                           },
+"record_member_source":
+{ Args: { "p_campaign": string,"p_landing": string,"p_medium": string,"p_source": string }; Returns: undefined
                            },
 "record_publication_event":
 { Args: { "p_kind": string,"p_work": string }; Returns: undefined

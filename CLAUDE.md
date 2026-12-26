@@ -160,6 +160,7 @@ Each contract lives in `docs/`; read it before changing the feature.
 - **Feature flags** (`docs/feature-flags.md`): optional features are off until a platform administrator switches them on, separately for admins and for users [26 Dec 2026]. A new half-finished feature starts there. Off hides links, pages, Help and API; it never deletes anything. [25 Dec 2026]
 - **Feedback** (`docs/feedback.md`; `apps/web/src/lib/feedback/`): creators write and read only their own, and can't change it once sent. Only platform administrators read the rest and set its status, through the server, with an audit entry. Its words are untrusted: shown as plain text.
 - **App errors** (`docs/app-errors.md`; `apps/web/src/lib/app-errors/`): `log("error", …)` tells the platform administrators, so use it for what they should act on and `warn` for what is expected or retried. Never store who it happened to or what they wrote.
+- **Where new members come from** (`docs/member-sources.md`): saved once at sign-up, never in a cookie, never blocking a sign-up. The codes and the `wonderapps_dashboard` view are shared by every WonderApps app: only add, never rename. [27 Dec 2026]
 - **Release notes** [19 Oct 2026]: add a top entry only after the owner confirms a version is live (`docs/help.md` › Release notes).
 
 ## Contextual image generation

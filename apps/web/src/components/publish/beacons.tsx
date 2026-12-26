@@ -3,6 +3,7 @@ import { Bookmark, BookmarkCheck, Check, Share2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
+import { sharedLink } from "@/lib/member-source";
 
 /** Daily counts only (§38): no visitor data, no cookie. Fire-and-forget. */
 export function recordPublicEvent(workId: string, kind: "view" | "complete" | "share") {
@@ -22,17 +23,18 @@ export function ShareButton({ workId, title, url, tone = "light" }: { workId: st
   const [copied, setCopied] = useState(false);
   async function share() {
     recordPublicEvent(workId, "share");
+    const link = sharedLink(url, "creation");
     const nav = typeof navigator !== "undefined" ? navigator : null;
     if (nav?.share) {
       try {
-        await nav.share({ title, url });
+        await nav.share({ title, url: link });
         return;
       } catch {
         /* cancelled: fall back to copying */
       }
     }
     try {
-      await nav?.clipboard.writeText(url);
+      await nav?.clipboard.writeText(link);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {

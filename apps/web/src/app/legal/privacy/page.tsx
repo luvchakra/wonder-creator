@@ -57,6 +57,7 @@ export default async function PrivacyNoticePage() {
                   <tr><td>Sign-in history, IP address, device, audit trail</td><td>Security, fraud prevention, accountability</td><td>Legitimate interests (GDPR 6(1)(f)); DPDP §7(i)</td></tr>
                   <tr><td>Usage measures (counts and timings, never content)</td><td>Improving the product — only if you turn it on</td><td>Consent (GDPR 6(1)(a); DPDP §6)</td></tr>
                   <tr><td>Your email address, and which message or invitation we last emailed you about</td><td>Telling you when someone writes to you, invites you, or asks for or answers a licence. The email names the person, never what they wrote; you can turn these off in Settings or from the email</td><td>Legitimate interests (GDPR 6(1)(f)); DPDP §7(a)</td></tr>
+                  <tr><td>What kind of place you came from when you joined, the name of the link, and the first page you opened</td><td>Seeing which of our posts and pages help people find us</td><td>Legitimate interests (GDPR 6(1)(f)); consent (DPDP §6)</td></tr>
                   <tr><td>Product emails</td><td>News about features — only if you turn it on</td><td>Consent</td></tr>
                   <tr><td>A message you send us from the Contact page: your name, email address, what it&rsquo;s about, your words, and the page and browser you sent it from</td><td>Answering you</td><td>Legitimate interests (GDPR 6(1)(f)); DPDP §7(i)</td></tr>
                   <tr><td>Feedback you send from inside the app, and reports you make about content or people, which our administrators read together with the item reported</td><td>Improving the product; keeping people safe</td><td>Legitimate interests; DPDP §7(i)</td></tr>
@@ -69,6 +70,10 @@ export default async function PrivacyNoticePage() {
             <p>We don&rsquo;t sell personal data, don&rsquo;t show third-party advertising, don&rsquo;t track you across other sites, and never use your material to train AI models.</p>
 
             <p>Most of this comes from you. Some comes from others: Google when you sign in with it or connect it, people who mention, credit or invite you, and payment providers, which tell us whether a payment went through.</p>
+            <p>
+              When you create an account, we save what kind of place you came from (such as a search engine, a social network or one of our own links), the name of that link and the first page you opened. We use this only to see which of our posts and pages help people find us. Until you join, it stays in
+              your browser tab. We don&rsquo;t use a cookie for it, we don&rsquo;t save your IP address with it, and it is deleted with your account.
+            </p>
             <p>Public pages are counted by day only. We don&rsquo;t record who visited.</p>
         </>
       ),
@@ -193,7 +198,7 @@ export default async function PrivacyNoticePage() {
         <>
             <p>
               We use only the cookies needed to keep you signed in securely. There are no advertising or cross-site tracking cookies, so there&rsquo;s no cookie banner. We also keep a few things in your browser, such as unsent notes, a recording that hasn&rsquo;t saved yet, your
-              reading settings and where you put the player. Clearing your browser&rsquo;s data removes them.
+              reading settings and where you put the player, and, until you join, what kind of place you came from. Clearing your browser&rsquo;s data removes them.
             </p>
         </>
       ),
@@ -225,7 +230,7 @@ export default async function PrivacyNoticePage() {
     <LegalDocument
       title="Privacy notice"
       intro={rename("Wonder Creator is a place to make things. What you make, and what you bring in to make it, belongs to you. This notice explains what personal data we process, why, for how long, who receives it, and the rights you have under the EU/UK General Data Protection Regulation (GDPR) and India’s Digital Personal Data Protection Act, 2023 (DPDP).")}
-      changed={rename("This version says who runs Wonder Creator, and adds what happens to shared spaces and published pages when you delete, connected Google accounts, books and Kindle, job applications, and what is kept in your browser.")}
+      changed="This version adds that we save what kind of place a new member came from when they create an account. Nothing else has changed, and it doesn’t apply to accounts made before."
       sections={sections}
     />
   );

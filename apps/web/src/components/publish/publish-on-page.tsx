@@ -13,6 +13,7 @@ import { Check, Copy, ExternalLink, Globe, MoreHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
+import { sharedLink } from "@/lib/member-source";
 import { smallPicture } from "@wonder/core/pictures";
 
 interface Publication {
@@ -100,7 +101,7 @@ export function PublishOnPage({ artifactId, title }: { artifactId: string; title
                   <button
                     type="button"
                     onClick={async () => {
-                      await navigator.clipboard?.writeText(url ?? path).catch(() => undefined);
+                      await navigator.clipboard?.writeText(url ? sharedLink(url, "creation") : path).catch(() => undefined);
                       setCopied(true);
                       setTimeout(() => setCopied(false), 1800);
                     }}

@@ -630,14 +630,14 @@ export async function useMaterialInCreation(page: Page) {
 }
 
 /** Test-only: an account made by email sign-up that hasn't been confirmed (the local stack confirms new ones by itself). */
-export async function unconfirmedSignUp(email: string): Promise<{ email: string; password: string }> {
+export async function unconfirmedSignUp(email: string, data: Record<string, unknown> = {}): Promise<{ email: string; password: string; tokenHash: string }> {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/generate_link`, {
     method: "POST",
     headers: { apikey: SUPABASE_SECRET, "content-type": "application/json" },
-    body: JSON.stringify({ type: "signup", email, password: PASSWORD }),
+    body: JSON.stringify({ type: "signup", email, password: PASSWORD, data }),
   });
   if (!res.ok) throw new Error(`unconfirmedSignUp failed: ${res.status} ${await res.text()}`);
-  return { email, password: PASSWORD };
+  return { email, password: PASSWORD, tokenHash: ((await res.json()) as { hashed_token: string }).hashed_token };
 }
 
 /** The app link in the newest matching message, from the local stack's mail catcher (path only, so it opens on the test's own address). */

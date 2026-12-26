@@ -1,0 +1,52 @@
+# Where new members come from
+
+CREATOR-84 (Kunal, 27 Dec 2026, for every WonderApps app): "if new users join the apps, keep track of the source from where
+they are coming". The codes, tags, order and view follow one spec shared by all six apps. Never rename them; only add.
+
+## What is saved
+
+One row per account in `public.member_sources`, written once and never changed: `source` (a code), `medium` and `campaign`
+(the link's own tags, or empty) and `landing` (the kind of page opened first, never its address). Not saved: IP address,
+device, the full address they came from, search words, or anything about people who don't join. Members from before this, or
+whose record is missing, count as `unknown`.
+
+## How it gets there
+
+1. `JoinSourceKeeper` (root layout) works the four values out on the first page of a visit (`lib/member-source.ts`) and keeps
+   them in `sessionStorage`, in that tab only. It never does so for someone signed in, or on pages opened from an email.
+2. **Email sign-up** sends them with the sign-up itself, as `join_source`. A trigger on `auth.users` saves them and takes
+   them out of the account's details at once, because those end up in the sign-in cookie.
+3. **Google sign-in** comes back in the same tab. After they have agreed to the Privacy notice, the keeper sends the values
+   once to `POST /api/v1/account/source`.
+4. `app.save_member_source` is the only writer. It checks every value again, and saves only for an account made in the last 24
+   hours that has no record. A failure never stops or slows a sign-up.
+
+Links from wonderapps.biz carry no tags, so they are read from the site they were on: `wonderapps` with medium `ad`; one of the
+other apps is `wonderapps` with no medium.
+
+Someone who arrives at a Creative Room, Huddle or conversation signed out was invited, so they count as `share` whatever the
+tags say. Links people copy or share from the app carry `utm_source=share&utm_medium=member` (`sharedLink`).
+
+**A new public page** needs its name in `LANDINGS` (`lib/member-source.ts`) and in `app.save_member_source`, else it is `other`.
+
+## Switching it off
+
+Platform admin › Feature flags › **Where new members come from**, the Users switch. The database stops saving at once, and
+browsers stop keeping it as pages refresh (up to an hour). Nothing already saved is deleted. The Privacy notice says this is
+saved, so change its words too.
+
+## What the portal reads
+
+`wonderapps_dashboard.new_members_by_source`: `day` (India time, the day the account became usable), `source`, `medium`,
+`campaign`, `landing`, `members`. The portal's role can read this view and nothing behind it, and the public API can't reach
+the schema.
+
+Left out: unconfirmed and deleted accounts, reserved test domains (`example.com`, `.test` and the like), and the ids in
+`wonderapps_dashboard.excluded_accounts` (`account_id` is a creator's or a sign-in's id; never an email address).
+Platform administrators are named in the server's settings, which the database can't see, so **add a new administrator's id
+to that table by hand**.
+
+## Tests
+
+`lib/member-source.test.ts` (the rules), `tests/db/member-sources.test.ts` (saving, access, the view),
+`e2e/member-sources.spec.ts` (in a browser). Google's own screen can't run in tests; a first sign-in in the same tab stands in.

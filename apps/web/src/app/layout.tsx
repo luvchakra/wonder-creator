@@ -2,8 +2,10 @@ import { APP_ICONS, AppBrandProvider, KIT } from "@wonder/ui";
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { InstallBanner } from "@/components/install-banner";
+import { JoinSourceKeeper } from "@/components/join-source";
 import { clientBrand, getBranding } from "@/lib/branding";
 import { brandCss, brandFile, DEFAULTS } from "@/lib/branding-rules";
+import { flagsFor } from "@/lib/features";
 import { INSTALL_CAPTURE_SCRIPT } from "@/lib/install-banner";
 import { isTestSite } from "@/lib/test-site";
 import "./globals.css";
@@ -44,7 +46,7 @@ export async function generateViewport(): Promise<Viewport> {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const branding = await getBranding();
+  const [branding, flags] = await Promise.all([getBranding(), flagsFor("users")]);
   const css = brandCss(branding.values);
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
@@ -63,6 +65,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {/* Phones and tablets that can install the app, above every top bar (docs/install-banner.md). */}
         <AppBrandProvider value={clientBrand(branding)}>
           <InstallBanner />
+          <JoinSourceKeeper on={flags.member_sources_enabled} />
           {children}
         </AppBrandProvider>
       </body>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
+import { sharedLink } from "@/lib/member-source";
 import { BackLink } from "@/components/back-link";
 
 /**
@@ -49,7 +50,7 @@ export function PreviewBar({ artifactId, back, url, published, changed, empty }:
             <p className="min-w-0 flex-1 truncate text-[13px] text-ink-muted">
               <span className="font-medium text-success-ink">Published</span> · {url.replace(/^https?:\/\//, "")}
             </p>
-            <Button size="sm" variant="secondary" onClick={() => void navigator.clipboard?.writeText(url).then(() => setCopied(true))}>
+            <Button size="sm" variant="secondary" onClick={() => void navigator.clipboard?.writeText(sharedLink(url, "creation")).then(() => setCopied(true))}>
               {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />} {copied ? "Copied" : "Copy link"}
             </Button>
             <a href={url} target="_blank" rel="noreferrer" className={buttonClasses({ size: "sm", variant: "secondary" })}>

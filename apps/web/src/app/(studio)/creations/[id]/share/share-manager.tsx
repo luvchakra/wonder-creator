@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { RelativeTime } from "@/components/client-time";
 import { api, errorMessage } from "@/lib/client";
+import { sharedLink } from "@/lib/member-source";
 import { BackLink } from "@/components/back-link";
 
 type Version = { id: string; number: number; label: string; current: boolean };
@@ -217,7 +218,7 @@ function LinkForm({ artifactId, versions, onCreated, onError }: { artifactId: st
       {made ? (
         <div className="mt-4 space-y-3 rounded-xl bg-accent-softer p-4" role="status">
           <p className="text-sm text-ink">Copy it now: for your security, the full link is shown only once.</p>
-          <CopyField label="Link" value={made.url} />
+          <CopyField label="Link" value={sharedLink(made.url, "creation")} />
           {made.embedUrl ? <CopyField label="Embed code" value={`<iframe src="${made.embedUrl}" width="100%" height="480" style="border:0" title="Shared Creation"></iframe>`} /> : null}
         </div>
       ) : null}
