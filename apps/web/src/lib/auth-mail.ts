@@ -10,9 +10,10 @@ import { SIGN_IN_MAILS, signInMail } from "./sign-in-mail";
 
 /**
  * Sign-up, password reset and email change messages (CREATOR-83, docs/sign-in-emails.md). Supabase keeps the accounts and
- * makes the links; its Send Email Hook hands each email here to be written in the app's own look and sent from its mailbox.
+ * makes the links; its Send Email Hook hands each email over (`app.send_auth_email`, migration …128) to be written in the app's
+ * own look and sent from its mailbox.
  *
- * The hook signs what it sends (Standard Webhooks). Anything unsigned is refused: a caller could otherwise send mail from our
+ * The database signs what it sends (Standard Webhooks). Anything unsigned is refused: a caller could otherwise send mail from our
  * mailbox. The test site has no mailbox, so its Supabase hands its emails to the live site too, signed with a secret of its
  * own; those link only to the test site and go only to the platform administrators' own mailboxes.
  */
@@ -45,7 +46,7 @@ export function siteThatSigned(headers: Headers, body: string, env: Record<strin
 
 const token = z.string().regex(/^[\w-]{16,200}$/);
 export const authMailSchema = z.object({
-  user: z.object({ email: z.string().max(320).default(""), new_email: z.string().max(320).nullish() }),
+  user: z.object({ email: z.string().max(320).nullish().transform((e) => e ?? ""), new_email: z.string().max(320).nullish() }),
   email_data: z.object({ email_action_type: z.string().max(60), token_hash: token, token_hash_new: token.or(z.literal("")).nullish() }),
 });
 export type AuthMail = z.infer<typeof authMailSchema>;
@@ -77,7 +78,7 @@ export async function sendAuthMail(asked: AuthMail, site: AuthMailSite): Promise
     log("warn", "auth_mail.unknown_kind", { kind: asked.email_data.email_action_type });
     throw new DomainError("validation", "That kind of email isn't sent from here.");
   }
-  // An error, not "not connected": the person is waiting for this email, and the administrators must hear of it.
+  // An error, not "not connected": somebody is waiting for this email, and the administrators must hear of it.
   if (!smtpConfig(env)) throw new DomainError("internal", "The outgoing mailbox isn't connected.");
   if (site === "test") {
     const ours = new Set(parseEmailList(env.WONDERCREATOR_PLATFORM_ADMIN_EMAILS).map(mailbox));
