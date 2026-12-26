@@ -45,7 +45,7 @@ test.describe("Account security", () => {
     await page.getByRole("button", { name: "Use a different account" }).click();
     await expect(page).toHaveURL(/\/sign-in$/);
     await page.goto("/settings");
-    await expect(page).toHaveURL(/\/sign-in$/);
+    await expect(page).toHaveURL(/\/sign-in\?next=%2Fsettings$/);
     await signInViaUi(page, creator, /\/sign-in\/verify$/);
     await page.getByLabel("Code").fill("000000");
     await page.getByRole("button", { name: "Verify" }).click();

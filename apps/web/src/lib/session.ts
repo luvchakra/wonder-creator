@@ -2,8 +2,10 @@ import "server-only";
 import { log } from "@wonder/core";
 import { consentNeeded } from "@wonder/creator-identity/privacy-options";
 import type { Db, Tables } from "@wonder/db";
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
+import { ASKED_PATH_HEADER, withWayBack } from "./asked-path";
 import { consentsFor } from "./consents";
 import { mfaPending } from "./mfa";
 import { isPlatformAdminEmail } from "./platform-admin";
@@ -49,12 +51,12 @@ export const needsConsent = cache(async (db: Db): Promise<boolean> => {
  * For studio pages: signed in, verified, agreed to the current notice, and onboarded (onboarding is progressive, not a
  * gate on creating).
  */
-export async function requireSession(opts: { allowOnboarding?: boolean; allowConsent?: boolean; returnTo?: string } = {}): Promise<Session> {
+export async function requireSession(opts: { allowOnboarding?: boolean; allowConsent?: boolean } = {}): Promise<Session> {
   const s = await getSession();
-  // Signed out: sign in, then come back to the page that was asked for (a same-site path only; sign-in checks it again).
-  if (!s) redirect(opts.returnTo?.startsWith("/") && !opts.returnTo.startsWith("//") ? `/sign-in?next=${encodeURIComponent(opts.returnTo)}` : "/sign-in");
+  // Signed out: sign in, then come back to the page that was asked for (sign-in checks the path again).
+  if (!s) redirect(withWayBack("/sign-in", (await headers()).get(ASKED_PATH_HEADER)));
   // Two-step verification set up but not passed in this session (password only so far).
-  if (await mfaPending(s.db)) redirect("/sign-in/verify");
+  if (await mfaPending(s.db)) redirect(withWayBack("/sign-in/verify", (await headers()).get(ASKED_PATH_HEADER)));
   // GDPR Art. 7 / DPDP §6: proof of notice and consent before the service is used; asked again when the notice changes.
   if (!opts.allowConsent && (await needsConsent(s.db))) redirect("/consent");
   if (!opts.allowOnboarding && s.creator.onboarding_step !== "complete" && !s.creator.handle) redirect("/onboarding");

@@ -97,7 +97,7 @@ test.describe("Giving feedback", () => {
     await words(page).fill("I was signed out while writing this.");
     await page.context().clearCookies();
     await send(page).click();
-    await expect(page).toHaveURL(/\/sign-in$/);
+    await expect(page).toHaveURL(/\/sign-in\?next=%2Ffeedback$/);
     await expect(thanks(page)).toHaveCount(0);
     expect(await feedbackRows(creator.id)).toEqual([]);
   });

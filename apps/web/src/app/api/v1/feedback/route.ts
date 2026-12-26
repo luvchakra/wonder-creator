@@ -26,7 +26,7 @@ export const POST = withApi(
         const service = serviceClient();
         const { data: creator } = await service.from("creators").select("display_name").eq("id", creatorId).maybeSingle();
         const sent = await mailContactMessage(
-          { name: creator?.display_name || "A creator", email, topic: `Feedback: ${FEEDBACK_KIND[f.kind].label}`, message: f.message, page: f.page ? `the Feedback page, coming from ${f.page}` : "the Feedback page" },
+          { name: creator?.display_name || "A creator", email, topic: `Feedback: ${FEEDBACK_KIND[f.kind].label}`, message: f.message, page: f.page ? `the Feedback page, coming from ${f.page}` : "the Feedback page", title: "Feedback from a creator" },
           await platformEnv(),
         );
         if (!sent.sent) return;
