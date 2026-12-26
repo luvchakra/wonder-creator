@@ -9,8 +9,11 @@ Supabase's **Send Email Hook** calls `app.send_auth_email` in the database, whic
   once; the request goes out when the sign-up is saved, so a link never arrives before its account.
 - Every request is signed with a shared secret (Standard Webhooks) and refused without it or when older than 5 minutes. The app
   reads it from `WONDERCREATOR_AUTH_EMAIL_SECRET`, the database from Vault (`auth_email_hook_secret`). Never write it down here.
-- The person isn't told when an email fails: it is tried twice, then shows in App errors. A request that never reached the app
-  is in `net._http_response` for 6 hours.
+- The person isn't told when an email fails, so the database looks after it. Each one waits in `app.auth_emails` until the app
+  says it was sent; `app.auth_emails_check` (every minute, `pg_cron`) asks again, three times in all. After that it is in App
+  errors ("An email couldn't be sent") and the administrators are emailed, at most once a day, as soon as the app can send at all.
+  A newer request for the same email replaces an older one, whose link no longer works. The app's answers are in
+  `net._http_response` for 6 hours.
 - **An email doesn't arrive?** Switch the hook off (Authentication › Hooks › Send Email, or `hook_send_email_enabled: false`).
   Supabase then sends its own copy of the templates through its own copy of the mailbox, both kept for this.
 - To change the secret: save the new one in the hosting settings, deploy, then change it in Vault. In between, emails fail.

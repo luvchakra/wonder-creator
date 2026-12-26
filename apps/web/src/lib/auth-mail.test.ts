@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sendAppMail = vi.fn(async (..._: unknown[]) => true);
 vi.mock("server-only", () => ({}));
-vi.mock("./admin-mail", () => ({ sendAppMail, mailFailed: vi.fn() }));
+vi.mock("./admin-mail", () => ({ sendAppMail, FOR_ADMINS: {}, alertRecipients: (e: Record<string, string>) => [e.WONDERCREATOR_PLATFORM_ADMIN_EMAILS] }));
 let env: Record<string, string | undefined> = {};
 vi.mock("./platform-connections", () => ({ platformEnv: async () => env }));
-const { authMails, authMailSchema, sendAuthMail, siteThatSigned, TEST_SITE } = await import("./auth-mail");
+const { authMails, authMailSchema, sendAuthMail, siteThatSigned, tellUndelivered, TEST_SITE, undeliveredSchema } = await import("./auth-mail");
 
 const LIVE = `v1,whsec_${randomBytes(32).toString("base64")}`;
 const TEST = `v1,whsec_${randomBytes(32).toString("base64")}`;
@@ -68,9 +68,14 @@ describe("sending", () => {
     sendAppMail.mockResolvedValue(false);
     expect(await sendAuthMail(asked("signup"), "live")).toBe(false);
   });
-  it("without a mailbox it fails, so the person is told", async () => {
+  it("without a mailbox it fails, so the database asks again", async () => {
     env = {};
     await expect(sendAuthMail(asked("signup"), "live")).rejects.toThrow("mailbox");
+  });
+  it("one that never went out is told to the administrators, and only them", async () => {
+    expect(undeliveredSchema.safeParse(asked("signup")).success).toBe(false);
+    expect(await tellUndelivered(undeliveredSchema.parse({ undelivered: 2 }).undelivered, "live")).toBe(true);
+    expect(sendAppMail.mock.calls[0]!.slice(1, 3)).toEqual([["owner@example.com"], "An account email couldn’t be sent"]);
   });
   it("the test site's emails link to it, say so, and reach only the administrators' own mailboxes", async () => {
     await sendAuthMail(asked("signup", {}, { email: "Owner+try@example.com" }), "test");
