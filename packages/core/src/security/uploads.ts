@@ -47,7 +47,8 @@ function looksLikeUtf8Text(bytes: Uint8Array): boolean {
   const sample = bytes.subarray(0, 8192);
   if (sample.includes(0)) return false;
   try {
-    new TextDecoder("utf-8", { fatal: true }).decode(sample);
+    // The sample can end halfway through a character (Hindi, emoji); only a file that really ends there is broken.
+    new TextDecoder("utf-8", { fatal: true }).decode(sample, { stream: sample.byteLength < bytes.byteLength });
     return true;
   } catch {
     return false;

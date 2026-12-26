@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Shared Creation", robots: { index: f
 /** Embeddable view of a private link, only when the creator allowed embedding. */
 export default async function EmbedPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const piece = await openShareLink(await createClient(), token).catch(() => null);
+  const piece = await openShareLink(await createClient(), token);
   return (
     <main id="main" className="min-h-dvh bg-surface">
       {piece?.allowEmbed ? (

@@ -5,7 +5,7 @@ import { indexStaleSubjects, understandMaterial, type CreativeModelProvider } fr
 import { createMaterial, MATERIAL_BUCKET, type MaterialType } from "@wonder/creator-library";
 import type { Db, JsonValue, Tables } from "@wonder/db";
 import { extractDocxText } from "./docx";
-import { extractPage, parseYouTubeId, splitLinks } from "./links";
+import { extractPage, MAX_LINKS, parseYouTubeId, splitLinks } from "./links";
 import { canTransition, type IntakeState } from "./states";
 
 export type IntakeItem = Tables<"intake_items">;
@@ -74,15 +74,17 @@ export async function receiveText(deps: IntakeDeps, input: { batchId: string; te
   const text = input.text.trim();
   if (!text) throw new DomainError("validation", "Write something first.");
   if (text.length > 200000) throw new DomainError("payload_too_large", "That's a lot of text — try splitting it into a few notes.");
-  const { urls, rest } = splitLinks(text);
+  const { urls, hasWords } = splitLinks(text);
+  const links = urls.filter(canOpen).slice(0, MAX_LINKS);
   const results: IntakeItem[] = [];
-  for (const url of urls) results.push(await receiveUrl(deps, { batchId: input.batchId, url, instruction: rest || null }));
-  if (rest && (!urls.length || rest.length > 20)) {
+  // The words are kept as written, links in place. Only a paste of nothing but links the app can open, all of which
+  // become Materials below, needs no note of its own. A link it can't open never stops the note from being saved.
+  if (hasWords || links.length < urls.length || !links.length) {
     const item = await newIntake(deps, { batchId: input.batchId, kind: input.voice ? "voice" : "text", instruction: null });
     const material = await createMaterial(deps.db, deps.creatorId, {
-      type: rest.length < 280 && !input.voice ? "idea" : "note",
-      title: input.title || firstLine(rest),
-      textContent: rest,
+      type: text.length < 280 && !input.voice ? "idea" : "note",
+      title: input.title || firstLine(text),
+      textContent: text,
       sourceType: input.voice ? "voice_transcript" : "typed",
       provenance: { origin: input.voice ? "voice_recording" : "typed" },
     });
@@ -95,7 +97,17 @@ export async function receiveText(deps: IntakeDeps, input: { batchId: string; te
     await enqueue(deps, cur.id); // understanding runs in the background
     results.push(cur);
   }
+  for (const url of links) results.push(await receiveUrl(deps, { batchId: input.batchId, url, instruction: hasWords ? text : null }));
   return results;
+}
+
+function canOpen(url: string): boolean {
+  try {
+    parseExternalUrl(url);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function firstLine(s: string): string {
@@ -369,11 +381,20 @@ export async function processIntake(deps: IntakeDeps, intakeId: string): Promise
           }
         }
       }
-      await deps.service
+      // Reading a file or a page takes a while, and the creator may have renamed it or trimmed the recording meanwhile:
+      // only what this step found out is written, over the row as it is now.
+      const before = (material.metadata ?? {}) as Record<string, unknown>;
+      const now = must(await deps.service.from("creative_materials").select("title, metadata").eq("id", material.id).eq("creator_id", deps.creatorId).single());
+      const merged: Record<string, unknown> = { ...((now.metadata ?? {}) as Record<string, unknown>) };
+      for (const [k, v] of Object.entries(meta)) if (v !== before[k]) merged[k] = v;
+      if (!("processingNote" in meta)) delete merged.processingNote;
+      if (now.title !== material.title) title = now.title;
+      const write = deps.service
         .from("creative_materials")
-        .update({ extracted_text: extracted, metadata: meta as JsonValue, title })
+        .update({ extracted_text: extracted, metadata: merged as JsonValue, ...(title !== now.title ? { title } : {}) })
         .eq("id", material.id)
         .eq("creator_id", deps.creatorId);
+      must(await write.select("id").single());
       item = await transition(deps, item, "normalizing");
     }
 

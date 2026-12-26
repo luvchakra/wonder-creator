@@ -130,19 +130,24 @@ async function attachmentDetails(db: Db, postIds: string[], links?: FileLinks): 
   }));
 }
 
+/** A post shows its newest replies, oldest of them first. */
+const REPLIES_SHOWN = 200;
+
 export async function getPost(db: Db, viewerId: string, postId: string, links?: FileLinks) {
   const { posts } = await listPosts(db, viewerId, { scope: "post", postId }, { links });
   const post = posts[0];
   if (!post) return null;
   const [replies, canReply] = await Promise.all([
-    db.from("scrapbook_replies").select("id, creator_id, body, created_at, creators(id, display_name, handle)").eq("post_id", postId).order("created_at").limit(200),
+    db.from("scrapbook_replies").select("id, creator_id, body, created_at, creators(id, display_name, handle)").eq("post_id", postId).order("created_at", { ascending: false }).limit(REPLIES_SHOWN + 1),
     db.rpc("scrapbook_can_reply", { p_post: postId }),
   ]);
   if (replies.error) throw fromDbError(replies.error);
   return {
     post,
     canReply: !!canReply.data,
-    replies: (replies.data ?? []).map((r) => {
+    /** There are older replies than the ones here: the newest are always shown. */
+    olderHidden: (replies.data ?? []).length > REPLIES_SHOWN,
+    replies: (replies.data ?? []).slice(0, REPLIES_SHOWN).reverse().map((r) => {
       const c = r.creators as { id: string; display_name: string; handle: string | null } | null;
       return { id: r.id, body: r.body, createdAt: r.created_at, author: { id: r.creator_id, name: c?.display_name ?? "Creator", handle: c?.handle ?? null }, mine: r.creator_id === viewerId, canRemove: r.creator_id === viewerId || post.mine };
     }),

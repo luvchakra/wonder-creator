@@ -23,6 +23,8 @@ export function ThreadView({ thread, about }: { thread: Thread; about: ComposerO
   const [messages, setMessages] = useState(thread.messages);
   const [olderBefore, setOlderBefore] = useState(thread.olderBefore);
   const [error, setError] = useState<string | null>(null);
+  const [olderError, setOlderError] = useState<string | null>(null);
+  const [loadingOlder, setLoadingOlder] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
 
   // The newest message already marked read: the page marks the thread read when it opens, and a poll only does it
@@ -71,14 +73,28 @@ export function ThreadView({ thread, about }: { thread: Thread; about: ComposerO
         {olderBefore ? (
           <Button
             variant="ghost"
+            loading={loadingOlder}
             onClick={async () => {
-              const r = await api<Thread>(`/api/v1/messages/${thread.id}?before=${encodeURIComponent(olderBefore)}`);
-              setMessages((prev) => [...r.messages, ...prev]);
-              setOlderBefore(r.olderBefore);
+              setLoadingOlder(true);
+              setOlderError(null);
+              try {
+                const r = await api<Thread>(`/api/v1/messages/${thread.id}?before=${encodeURIComponent(olderBefore)}`);
+                setMessages((prev) => [...r.messages, ...prev]);
+                setOlderBefore(r.olderBefore);
+              } catch {
+                setOlderError("Earlier messages didn't load. Try again.");
+              } finally {
+                setLoadingOlder(false);
+              }
             }}
           >
             Show earlier messages
           </Button>
+        ) : null}
+        {olderError ? (
+          <p role="alert" className="text-sm text-danger">
+            {olderError}
+          </p>
         ) : null}
         {messages.length ? (
           <ol aria-label="Messages" className="space-y-3">

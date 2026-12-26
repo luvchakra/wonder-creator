@@ -4,7 +4,7 @@ import { Badge, Button, Dialog, DialogContent, Field, Input, Menu, MenuContent, 
 import { CalendarDays, Flag, MoreHorizontal, Plus, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LocalTime, RelativeTime } from "@/components/client-time";
+import { LocalTime, RelativeTime, useToday } from "@/components/client-time";
 import { api, errorMessage } from "@/lib/client";
 
 export interface TaskRow {
@@ -90,6 +90,12 @@ export function TasksPanel({
     }
   }
 
+  // Late by the viewer's own calendar: the server counts days in UTC, hours behind India's.
+  const today = useToday();
+  const late = (dueOn: string | null, asSent: boolean) => (today ? !!dueOn && dueOn < today : asSent);
+  const isLate = (t: TaskRow) => t.status !== "done" && late(t.dueOn, t.overdue);
+  const lateCount = tasks.filter(isLate).length;
+
   const canMove = (t: TaskRow) => manages || t.createdBy === viewerId || t.assignees.some((a) => a.id === viewerId);
 
   return (
@@ -99,7 +105,7 @@ export function TasksPanel({
           <p className="text-[15px] text-ink">
             {summary.inProgress} in progress · {summary.review} in review · {summary.todo} to do · {summary.done} done
             {summary.blocked ? <span className="text-danger"> · {summary.blocked} blocked</span> : null}
-            {summary.overdue ? <span className="text-danger"> · {summary.overdue} overdue</span> : null}
+            {lateCount ? <span className="text-danger"> · {lateCount} overdue</span> : null}
           </p>
         ) : (
           <p className="text-[15px] text-ink-muted">No tasks yet. Keep it light: a few clear next steps are plenty.</p>
@@ -108,7 +114,7 @@ export function TasksPanel({
           <p className="mt-1 text-sm text-ink-muted">
             Next milestone: <span className="text-ink">{summary.nextMilestone.title}</span>
             {summary.nextMilestone.dueOn ? <> · {dateLabel(summary.nextMilestone.dueOn)}</> : null}
-            {summary.nextMilestone.overdue ? <span className="text-danger"> · overdue</span> : null}
+            {late(summary.nextMilestone.dueOn, summary.nextMilestone.overdue) ? <span className="text-danger"> · overdue</span> : null}
           </p>
         ) : null}
         <div className="mt-3 flex flex-wrap gap-2">
@@ -165,9 +171,9 @@ export function TasksPanel({
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted">
                       <span>{t.assignees.length ? t.assignees.map((a) => (a.id === viewerId ? "You" : a.name)).join(", ") : "Nobody yet"}</span>
                       {t.dueOn ? (
-                        <span className={cn("inline-flex items-center gap-1", t.overdue && "text-danger")}>
+                        <span className={cn("inline-flex items-center gap-1", isLate(t) && "text-danger")}>
                           <CalendarDays className="size-3.5" aria-hidden /> {dateLabel(t.dueOn)}
-                          {t.overdue ? " (overdue)" : ""}
+                          {isLate(t) ? " (overdue)" : ""}
                         </span>
                       ) : null}
                       {t.milestone ? (
