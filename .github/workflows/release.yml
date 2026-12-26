@@ -21,9 +21,15 @@ on:
 permissions:
   contents: read
 
-# One at a time. If several versions wait, only the newest runs; it carries the others' changes.
+# One at a time. If several versions wait, only the newest runs; it carries the others' changes. Events the job below ignores
+# get a group of their own: in the shared one they would push a waiting release out.
 concurrency:
-  group: release
+  group: >-
+    ${{ (github.event_name == 'workflow_dispatch' || (
+    github.event.client_payload.project.name == 'wonder-creator' &&
+    github.event.client_payload.environment == 'production' &&
+    github.event.client_payload.git.ref == 'main' &&
+    github.event.client_payload.state.detail != 'checks_failed')) && 'release' || format('release-ignored-{0}', github.run_id) }}
   cancel-in-progress: false
 
 env:

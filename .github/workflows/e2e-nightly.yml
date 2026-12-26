@@ -27,8 +27,13 @@ on:
         required: false
         default: ""
 
+# Vercel events the plan job ignores get a group of their own, so they can't push a waiting run out.
 concurrency:
-  group: e2e-nightly-${{ github.ref }}
+  group: >-
+    ${{ (github.event_name != 'repository_dispatch' || (
+    github.event.client_payload.project.name == 'wonder-creator' &&
+    github.event.client_payload.environment == 'production' &&
+    github.event.client_payload.git.ref == 'main')) && format('e2e-nightly-{0}', github.ref) || format('e2e-ignored-{0}', github.run_id) }}
   cancel-in-progress: false
 
 permissions:
