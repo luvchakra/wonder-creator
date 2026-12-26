@@ -6,7 +6,8 @@ the mailbox in Platform admin › Platform connections, in the look and branding
 
 - Every request is signed with a shared secret (Standard Webhooks) and refused without it or when older than 5 minutes. The
   secret is `WONDERCREATOR_AUTH_EMAIL_SECRET` in the hosting settings and the same value in the hook. Never write it down here.
-- Supabase waits 5 seconds for an answer. A failure known within 3.5 seconds is passed on, so the person is told. A slower email
+- Supabase waits 5 seconds for an answer, and refuses the sign-up or reset without one. Waking the function and sending can take
+  longer, so only a failure known within half a second (no mailbox, say) is passed on and the person is told. The email itself
   goes on in the background; if both tries fail, it shows in App errors.
 - **An email doesn't arrive?** Switch the hook off (Authentication › Hooks › Send Email, or `hook_send_email_enabled: false`).
   Supabase then sends its own copy of the templates through its own copy of the mailbox, both kept for this.
