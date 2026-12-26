@@ -281,6 +281,6 @@ record numbers in the PR that produced them instead.
 ### What runs when
 
 Moved to **[`docs/testing.md`](testing.md)** (owner, 16 Oct 2026: fast pull requests, end-to-end nightly). In short: a pull
-request runs typecheck, lint on the changed files, the unit tests related to them, and build — about a minute; `main` runs
+request runs typecheck, lint on the changed files, the unit tests related to them, and build on one machine, in a minute or two; `main` runs
 the whole lint and every unit test; the full end-to-end suite runs every night (`e2e-nightly.yml`), never on PRs or merges,
 and risky changes run their specs locally first (`npm run e2e:local`). The earlier `e2e` label is gone.

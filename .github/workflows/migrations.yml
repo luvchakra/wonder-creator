@@ -29,11 +29,6 @@ jobs:
         with:
           fetch-depth: 0 # which commit brought each file
           persist-credentials: false
-      # Nothing touches the live database until the merged pull request's "Stored data" check was green (docs/releases.md).
-      - name: May it run?
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/release.mjs may-migrate
       - name: Apply
         env:
           DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
@@ -47,17 +42,22 @@ jobs:
           fi
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -c "create table if not exists app.applied_migrations (filename text primary key, applied_at timestamptz not null default now(), applied_by text not null default current_user, checksum text); revoke all on app.applied_migrations from public, anon, authenticated;"
           applied="$(psql "$DATABASE_URL" -Atc 'select filename from app.applied_migrations')"
-          pending=0
+          pending=()
           for f in $(ls supabase/migrations/*.sql | sort); do
             name="$(basename "$f")"
             [[ "$name" =~ ^[0-9]{14}_[a-z0-9_]+\.sql$ ]] || { echo "::error::Unexpected migration file name: $name"; exit 1; }
             if grep -qxF "$name" <<<"$applied"; then continue; fi
-            # A file an earlier merge left waiting is asked about too, so a later merge can't bring it in unasked.
-            RELEASE_SHA="$(git log -1 --format=%H -- "$f")" node scripts/release.mjs may-migrate
+            pending+=("$f")
+          done
+          if [ "${#pending[@]}" -eq 0 ]; then echo "Nothing to apply."; exit 0; fi
+          # None of them runs unless the "Stored data" check was green on the pull request that brought each one, a file an
+          # earlier merge left waiting included (docs/releases.md).
+          node scripts/release.mjs may-migrate "${pending[@]}"
+          for f in "${pending[@]}"; do
+            name="$(basename "$f")"
             sum="$(sha256sum "$f" | cut -d' ' -f1)"
             echo "Applying $name"
             { cat "$f"; printf '\ninsert into app.applied_migrations(filename, checksum) values (%s, %s);\n' "'$name'" "'$sum'"; } \
               | psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -1 -f -
-            pending=$((pending + 1))
           done
-          echo "Applied $pending migration(s)."
+          echo "Applied ${#pending[@]} migration(s)."

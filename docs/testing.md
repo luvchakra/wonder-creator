@@ -7,25 +7,24 @@ in about a minute; the full end-to-end suite runs every night instead of on ever
 
 | When | What runs | Why |
 |---|---|---|
-| **Pull request** (`ci.yml`) | In parallel: **typecheck** (whole project) · **lint on the changed files** · **unit tests related to the changed files** (`vitest related`) · **build** · dependency audit and secret scan (`security.yml`) | Fast feedback on exactly what changed |
+| **Pull request** (`ci.yml`) | On one machine, side by side (`scripts/ci-checks.sh`): **typecheck** (whole project) · **lint on the changed files** · **unit tests related to the changed files** (`vitest related`) · **build**; then the dependency audit and the secret scan | Fast feedback on exactly what changed. One machine, because all the account's repositories share twenty and waiting for one can take longer than the checks [26 Dec 2026] |
 | Pull request that changes dependencies, config or CI | The **whole lint** and **every unit test** instead of the changed-files versions | These changes can affect every file, so a partial run would miss things |
-| Pull request that changes the database (`supabase/`, `tests/db/`, `packages/db/`, or `ci.yml`) | Also the **RLS tests** and the generated-types check (~5 min) | Migrations go to production on merge, so a broken policy has to be caught first |
-| Every pull request | **Stored data**: red while a migration that can lose data has no yes from Kunal (`docs/releases.md`) | A merged migration reaches live at once |
-| Pull request, docs/Markdown only | Nothing else | Nothing to build or test |
-| **Push to `main`** | Whole lint, every unit test, typecheck, build; RLS tests if the database changed | Catches anything a partial PR run could have missed |
+| Pull request that changes the database (`supabase/`, `tests/db/`, `packages/db/`) | Also the **RLS tests** and the generated-types check (`database-tests.yml`, ~5 min) | Migrations go to production on merge, so a broken policy has to be caught first |
+| Every pull request | **Stored data**: red while a migration that can lose data has no yes from Kunal (`docs/releases.md`). It also waits for the other checks to show them in the WonderApps portal, so it ends last | A merged migration reaches live at once |
+| Pull request, docs/Markdown only | Only the audit, the secret scan and Stored data | Nothing to build or test |
+| **Push to `main`** | Whole lint, every unit test, typecheck, build, on one machine | Catches anything a partial PR run could have missed, and saves the caches pull requests start from |
 | **Every night** (`e2e-nightly.yml`, 03:00 IST) | The **whole end-to-end suite** against a fresh build, in parts, plus the whole RLS suite | Too slow (~28 min of tests) to run on every merge |
 | **After each merge that changes the app** (`release-tests.yml`) | The read-only checks in `smoke/` on the live site. Unit tests and the whole end-to-end suite only when switched on in the WonderApps portal, off by default (`docs/releases.md`) | Go-live doesn't wait for tests (owner, 26 Dec 2026) |
 | **By hand** | The nightly with an optional list of spec files | Check a fix, or a risky change |
 | **Your machine** | `npm run e2e:local -- <spec files>` | Before merging anything risky (see below) |
 
-**No end-to-end on pull requests, and none that holds a merge or a release** (owner, 14 Dec 2026). The check named "End-to-end (Playwright)" still appears on PRs and passes at
-once, so branch rules that require it keep working. It says where end-to-end runs now.
+**No end-to-end on pull requests, and none that holds a merge or a release** (owner, 14 Dec 2026).
 
 ### What counts as "dependencies, config or CI"
 
 `package.json` and `package-lock.json` (root, `apps/*`, `packages/*`), any `tsconfig*.json`, `vitest.config.*`,
-`eslint.config.*`, `apps/web/next.config.*`, `playwright.config.ts`, `tests/stubs/` and anything under `.github/`. The list
-lives in `ci.yml` › What changed. A change there means a partial lint or test run could miss something.
+`eslint.config.*`, `apps/web/next.config.*`, `playwright.config.ts`, `tests/stubs/`, `scripts/ci-checks.sh` and anything under `.github/`. The list
+lives in `scripts/ci-checks.sh`. A change there means a partial lint or test run could miss something.
 
 ### Before and after (measured on GitHub Actions)
 
@@ -36,7 +35,7 @@ lives in `ci.yml` › What changed. A change there means a partial lint or test 
 | PR with the old `e2e` label | ~11 min (four end-to-end shards) | Not possible any more. Run the specs locally, or the nightly by hand |
 | Nightly end-to-end | Four shards by file count: 5.3 · 7.7 · 7.7 · 7.9 min of tests (10.5 min wall) | Four parts balanced by measured time: 7.1 · 7.1 · 7.0 · 7.0 min. Builds fresh (no build cache), so each part adds a minute or two of build |
 
-The fixed cost of each job (checkout, `npm ci`, ~25 s) is most of a PR run now. Changed-files lint and related tests
+The fixed cost of each job (checkout, `npm ci`, ~25 s) was most of a PR run, so since 26 Dec 2026 the checks share one job. Changed-files lint and related tests
 matter most as the codebase grows: the whole lint is 68 s cold and the whole unit run grows with every test.
 
 ## Hostile tests (23 Dec 2026)

@@ -3,8 +3,6 @@
 name: Release approved
 
 on:
-  repository_dispatch:
-    types: [vercel.deployment.promoted]
   schedule:
     - cron: "*/10 * * * *" # a backstop only: GitHub can start scheduled runs hours late
   workflow_dispatch:
@@ -44,7 +42,7 @@ jobs:
       matrix:
         change: ${{ fromJSON(needs.look.outputs.approved) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     permissions:
       contents: read
       statuses: write
@@ -57,7 +55,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0 # which merge changed the database last
           persist-credentials: false
+      - name: Is the database ready for it?
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/await-migrations.mjs
       - name: Open the gate and wait for the live address to switch
         env:
           GITHUB_TOKEN: ${{ github.token }}

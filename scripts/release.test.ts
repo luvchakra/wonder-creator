@@ -3,6 +3,8 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } fro
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+// @ts-expect-error plain JavaScript, run by the release workflow with nothing installed
+import { migrationState } from "./await-migrations.mjs";
 // @ts-expect-error plain JavaScript, shared with the other apps
 import { dataChange, founderCheck, jobSuite, readSuite, skipsBuild, ticketsIn } from "./release.mjs";
 
@@ -20,6 +22,16 @@ describe("release pipeline", () => {
   it("tells a database change that can lose data from one that only adds", () => {
     expect(dataChange("create table a (id int); -- drop table b")).toEqual([]);
     expect(dataChange("alter table a drop column b;")).toHaveLength(1);
+    expect(dataChange("revoke truncate on a from b;")).toEqual([]);
+    expect(dataChange("update a set b = 1;")).toHaveLength(1);
+  });
+
+  it("keeps a version off the site until the database it needs is ready", () => {
+    const run = (status: string, conclusion: string | null = null) => ({ status, conclusion });
+    expect(migrationState([])).toBe("waiting"); // the run hasn't started yet
+    expect(migrationState([run("in_progress"), run("completed", "failure")])).toBe("waiting");
+    expect(migrationState([run("completed", "failure")])).toBe("failed");
+    expect(migrationState([run("completed", "success"), run("completed", "failure")])).toBe("applied");
   });
 
   it("reads Vitest's report", () => {

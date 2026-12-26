@@ -1,7 +1,7 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { adminPatch, expect, newCreator, PASSWORD, test, uid, type Page } from "./fixtures";
 
-// Licence payments (Stripe / Razorpay). The app runs with a Stripe webhook secret for tests (see ci.yml) and a key the
+// Licence payments (Stripe / Razorpay). The app runs with a Stripe webhook secret for tests (see e2e-nightly.yml) and a key the
 // real Stripe rejects, so checkout creation fails honestly and confirmation is simulated with a signed webhook event.
 const WEBHOOK_SECRET = process.env.E2E_STRIPE_WEBHOOK_SECRET ?? "e2e-webhook-secret";
 

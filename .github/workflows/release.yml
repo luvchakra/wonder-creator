@@ -2,13 +2,14 @@
 # docs/releases.md.
 #
 # Vercel builds each merge to main but keeps it off creator.wonderapps.biz until the commit status "Release gate" is green
-# (a required deployment check on the project). This workflow turns it green: at once, or after the tests when the app's
-# switches in the WonderApps portal say its tests may stop a release (off by default; Kunal, 26 Dec 2026).
+# (a required deployment check on the project). This starts at the merge, beside that build, so the gate is usually open before
+# the build is done. When the app's switches in the WonderApps portal say its tests may stop a release (off by default; Kunal,
+# 26 Dec 2026) it starts once the version is built, because the tests need its address (release-start.yml).
 name: Release
 
 on:
-  repository_dispatch:
-    types: [vercel.deployment.ready, vercel.deployment.error, vercel.deployment.failed]
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       sha:
@@ -17,32 +18,26 @@ on:
       url:
         description: "Address of the version Vercel built for it (needed only when tests can stop a release)"
         required: false
+      early:
+        description: "Just merged, still being built"
+        type: boolean
+        default: false
+      failed:
+        description: "Vercel couldn't build it"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
-# One at a time. If several versions wait, only the newest runs; it carries the others' changes. Events the job below ignores
-# get a group of their own: in the shared one they would push a waiting release out.
+# One at a time. If several versions wait, only the newest runs; it carries the others' changes.
 concurrency:
-  group: >-
-    ${{ (github.event_name == 'workflow_dispatch' || (
-    github.event.client_payload.project.name == 'wonder-creator' &&
-    github.event.client_payload.environment == 'production' &&
-    github.event.client_payload.git.ref == 'main' &&
-    github.event.client_payload.state.detail != 'checks_failed')) && 'release' || format('release-ignored-{0}', github.run_id) }}
+  group: release
   cancel-in-progress: false
 
 jobs:
   release:
     name: Release
-    # Only production builds of the live project: the test site's project is another one (docs/test-site.md). A build the
-    # gate itself refused ("checks_failed") was reported when its tests failed.
-    if: >-
-      github.event_name == 'workflow_dispatch' || (
-        github.event.client_payload.project.name == 'wonder-creator' &&
-        github.event.client_payload.environment == 'production' &&
-        github.event.client_payload.git.ref == 'main' &&
-        github.event.client_payload.state.detail != 'checks_failed')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -52,26 +47,20 @@ jobs:
       actions: write # starts release-tests.yml
       id-token: write # proves to the portal, and to Vercel's sign-in, which repository this is
     env:
-      RELEASE_SHA: ${{ github.event.client_payload.git.sha || inputs.sha }}
-      CANDIDATE_URL: ${{ github.event.client_payload.url || inputs.url }}
+      RELEASE_SHA: ${{ inputs.sha || github.sha }}
+      CANDIDATE_URL: ${{ inputs.url }}
+      EARLY: ${{ github.event_name == 'push' || inputs.early }}
+      VERCEL_CONFIG: apps/web/vercel.json
       LIVE_URL: https://creator.wonderapps.biz
       ROLLBACK_URL: https://vercel.com/d?to=%2F%5Bteam%5D%2Fwonder-creator%2Fdeployments
       PLAYWRIGHT_CHROMIUM_PATH: ""
     steps:
-      - name: What Vercel said
-        env:
-          PAYLOAD: ${{ toJSON(github.event.client_payload) }}
-        run: echo "$PAYLOAD"
       - uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           ref: ${{ env.RELEASE_SHA }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-
       - name: Open the change request
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -79,7 +68,7 @@ jobs:
         run: node scripts/release.mjs open
 
       - name: Vercel couldn't build it
-        if: env.SKIP == 'false' && (github.event.action == 'vercel.deployment.error' || github.event.action == 'vercel.deployment.failed')
+        if: env.SKIP == 'false' && inputs.failed
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/release.mjs stage candidate failure --note "Vercel couldn't build this version."
@@ -88,6 +77,11 @@ jobs:
       # and release-tests.yml runs whatever is switched on beside it.
       # ---- Stage 2: tests. Not on the test site: updating it from here would need Vercel and Supabase keys in GitHub
       # (docs/releases.md).
+      - if: env.SKIP == 'false' && env.TESTS_HOLD == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
       - if: env.SKIP == 'false' && env.TESTS_HOLD == 'true'
         run: npm ci --no-audit --no-fund
       - name: Unit tests
@@ -130,6 +124,14 @@ jobs:
         run: node scripts/release.mjs stage candidate "$OUTCOME" --site "$CANDIDATE_URL" --suite "Key-page check of the new version=test-results/candidate.json"
 
       # ---- Stage 4: it goes live by itself, or waits for the founder's answer (release-approved.yml goes on from there).
+      # migrations.yml changes the live database beside this run. The new code never goes live before the database it needs.
+      - name: Is the database ready for it?
+        if: env.SKIP == 'false'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          node scripts/await-migrations.mjs || node scripts/release.mjs stage candidate failure
+          --note "Its database change wasn't applied to the live database, so the new version was kept off. See the Database migrations run on GitHub."
       - name: May it go live?
         if: env.SKIP == 'false'
         env:
@@ -137,6 +139,8 @@ jobs:
         run: node scripts/release.mjs gate
       - name: Wait for the live address to switch
         if: env.GO == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/release.mjs await-live
 
       - name: It is live

@@ -1,0 +1,39 @@
+name: Database tests
+
+# Only on pull requests that change the database: a merged migration goes to production (migrations.yml), so a broken policy or
+# migration has to be caught before it ships. The whole suite also runs nightly. A workflow of its own, because GitHub can then
+# leave it out without starting a machine to look (docs/testing.md).
+on:
+  pull_request:
+    paths: ["supabase/**", "tests/db/**", "packages/db/**", ".github/workflows/database-tests.yml"]
+
+concurrency:
+  group: database-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  db:
+    name: Database security (RLS) tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The stack's host ports (54320-54329, supabase/config.toml) sit inside Linux's ephemeral port range, so an
+      # outbound connection made while the stack starts can take one and its container then fails to bind ("address
+      # already in use"; nightlies of 11 and 12 Dec 2026). Reserve them so the kernel never hands them out.
+      - name: Reserve the local stack's ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+      - run: npx supabase start
+      - run: npm run test:db
+      - name: Generated types are up to date
+        run: |
+          npx supabase gen types typescript --local > /tmp/types.ts
+          diff -u packages/db/src/database.types.ts /tmp/types.ts

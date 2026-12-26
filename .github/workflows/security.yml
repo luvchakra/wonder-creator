@@ -1,9 +1,7 @@
 name: Security
 
+# Weekly and by hand. Every pull request has the dependency audit and the secret scan of its own commits in ci.yml.
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
   schedule:
     - cron: "17 3 * * 1"
