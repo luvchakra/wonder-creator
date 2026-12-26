@@ -1,7 +1,10 @@
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain JavaScript, shared with the other apps
-import { dataChange, founderCheck, jobSuite, readSuite, ticketsIn } from "./release.mjs";
+import { dataChange, founderCheck, jobSuite, readSuite, skipsBuild, ticketsIn } from "./release.mjs";
 
 /** scripts/release.mjs is copied from wonder-apps, where it is tested in full; these are the parts Wonder Creator leans on. */
 describe("release pipeline", () => {
@@ -9,7 +12,7 @@ describe("release pipeline", () => {
     expect(ticketsIn("Fixes CREATOR-12, CREATOR-13.\nRefs CREATOR-20.")).toEqual({ tickets: ["creator-12", "creator-13", "creator-20"], fixes: ["creator-12", "creator-13"] });
   });
 
-  it("holds a change only when the founder check has steps", () => {
+  it("reads the founder check's steps", () => {
     expect(founderCheck("Founder check:\n1. Open /about\n2. Read the price\n\nMore")).toBe("1. Open /about\n2. Read the price");
     expect(founderCheck("Founder check: none")).toBe("");
   });
@@ -24,12 +27,23 @@ describe("release pipeline", () => {
     expect(suite).toMatchObject({ passed: 1, failed: 1, problems: [{ title: "bad", error: "1 !== 2" }] });
   });
 
-  it("waits for a release only after merges that Vercel builds", () => {
-    const start = readFileSync(".github/workflows/release-start.yml", "utf8");
-    const ignored = JSON.parse(/paths-ignore: (\[.*\])/.exec(start)![1]) as string[];
-    const build = readFileSync("apps/web/scripts/vercel-ignore-build.sh", "utf8");
-    const skipped = /grep -qvE '\^\((.*)\)\|\\\.md\$'/.exec(build)![1].split("|").map((p) => p.replaceAll("\\", "").replace(/\/$/, "/**").replace(/\$$/, ""));
-    expect(ignored).toEqual([...skipped, "**.md"]);
+  it("knows which merges Vercel builds nothing for", () => {
+    const repo = mkdtempSync(join(tmpdir(), "release-"));
+    const app = join(repo, "apps/web");
+    mkdirSync(join(app, "scripts"), { recursive: true });
+    copyFileSync("apps/web/scripts/vercel-ignore-build.sh", join(app, "scripts/vercel-ignore-build.sh"));
+    const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...args], { cwd: repo });
+    const commit = (file: string) => {
+      mkdirSync(dirname(join(repo, file)), { recursive: true });
+      writeFileSync(join(repo, file), "x");
+      git("add", "-A");
+      git("commit", "-qm", file);
+      return skipsBuild(readFileSync("apps/web/vercel.json", "utf8"), app);
+    };
+    git("init", "-q");
+    expect(commit("first.ts")).toBe(false); // nothing to compare with
+    expect(commit("docs/releases.md")).toBe(true);
+    expect(commit("apps/web/page.tsx")).toBe(false);
   });
 
   it("leaves skipped jobs and the reporting jobs out of a pull request's checks", () => {

@@ -22,8 +22,7 @@ They are in the WonderApps portal: CI/CD › Wonder Creator › Tests. A change 
 | Tests can stop a release | **off** (Kunal, 26 Dec 2026) | The unit tests and the key-page check run first and a failure stops the release. The whole browser suite still runs beside it and never stops one |
 | Check the live site | on | The live check runs after each release |
 
-With both test switches off a version goes live as soon as it is built. Whatever the switches say, a failed build, a founder
-check, a risky database change and anything rolled back still hold a release. The nightly browser run is separate and stays on.
+With both test switches off a version goes live as soon as it is built. The nightly browser run is separate and stays on.
 
 The portal gets a change request (`CHG-…`) for each version, with its tickets, test results and history. Reports carry
 GitHub's own signed identity, so there is no shared secret.
@@ -31,19 +30,37 @@ GitHub's own signed identity, so there is no shared secret.
 ## What a pull request says
 
 - `Fixes CREATOR-12` closes the ticket once the change is live. `Refs CREATOR-12` only comments on it.
-- `Founder check:` and steps, one per line, holds the change for Kunal's answer.
+- `Founder check:` and steps, one per line, shows them on the change request. It is a note; it holds nothing.
 - Ticket numbers only, never a ticket's text: the repository and its logs are public.
 
-A change also waits for an answer when a migration can lose or break stored data (drop, truncate, delete, rename, change of
-type, `not null`). There is no hosting key, so an approved change goes live when `release-approved.yml` next runs. It is
-scheduled every 10 minutes, but GitHub can be hours late; run it by hand from the Actions tab to go sooner.
+## When Kunal is asked
 
-## Database changes: add first, remove later
+**Releases go live by themselves. Kunal is asked only when a change could delete data or can't be undone** (Kunal, 26 Dec
+2026: "remove all these dependencies on me, unless it can destroy the website"). In practice that is a migration that can
+lose or break stored data: drop, truncate, delete, rename, change of type, `set not null`. Spending money and sending
+messages to people are still Kunal's to decide, but they aren't part of a release.
 
-`migrations.yml` applies a migration to live **when it is merged**, before the release and before anyone answers.
-So the hold on a risky migration holds only the new code: **the database has already changed when Kunal is asked**.
-The version that is live now must therefore keep working with it. One release adds the new column or table; a later one, when no
-live code uses the old one, removes it. Rejecting a change doesn't undo its migration. Say so in the pull request.
+A version Vercel can't build stays off the site. A version that was on its way when the site was rolled back is kept off, and
+goes out with the next release. Neither asks anyone.
+
+## Database changes that can lose data
+
+`migrations.yml` applies a migration to live **when it is merged**, and there are no backups. So the question comes before the merge:
+
+1. Open the pull request first. The check **"Stored data"** (`ci.yml`) is green when nothing in it can lose data. Otherwise it is
+   red and Kunal gets the question in the portal.
+2. **Never merge while it is red, and never run such SQL on live by hand.** `main` has no required checks, so GitHub won't stop you.
+3. After a yes the check runs again by itself (`release-approved.yml`) or by hand. The release then asks nothing more. The yes covers
+   those exact files: edit one and it is asked again.
+
+If one is merged anyway, `migrations.yml` refuses to run it: it asks `release.mjs may-migrate` before it touches the database, and
+again for every waiting file, so a later merge can't bring in an earlier unapproved one. Once it is approved and its check is green,
+run the workflow again. Don't open a trial pull request with a risky migration: it sends Kunal a real question.
+
+A pull request opened before this check existed needs `main` merged into it, or its migration is refused.
+
+**Add first, remove later.** The live version keeps running for a few minutes after the database has changed, so it must
+keep working. One release adds the new column or table; a later one, when no live code uses the old one, removes it.
 
 ## What is different from the other apps, and why
 
@@ -58,7 +75,7 @@ live code uses the old one, removes it. Rejecting a change doesn't undo its migr
 ## When something is stuck
 
 - **A new version isn't going live.** The "Release gate" status on its commit says why. Pending: it is being tested, or waits for
-  an answer. Missing: `release.yml` didn't start. `release-start.yml` starts it 12 minutes after the merge; or run it by hand with the commit and the address Vercel gave the build.
+  an answer (then run `release-approved.yml` by hand from the Actions tab after the yes; GitHub can start its schedule hours late). Missing: `release.yml` didn't start. `release-start.yml` starts it 12 minutes after the merge; or run it by hand with the commit and the address Vercel gave the build.
 - **`release.yml` never starts.** Vercel must send GitHub its deployment events: `gitProviderOptions.disableRepositoryDispatchEvents`
   is off on the live Vercel project.
 - **The portal is down.** Vercel › Deployments › the version › Promote skips the gate. For emergencies only.
