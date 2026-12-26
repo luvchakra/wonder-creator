@@ -71,7 +71,7 @@ export default async function MaterialPage({ params }: { params: Promise<{ id: s
   const settled = ["ready", "understood", "failed", "quarantined"].includes(m.processing_state);
   const strip = {
     kindLabel: kind,
-    date: new Date(m.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }),
+    createdAt: m.created_at,
     processing: settled ? null : m.type === "voice" || m.type === "audio" ? "Transcribing…" : "Understanding…",
   };
   return (

@@ -13,6 +13,7 @@ export interface StripInput {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const VISIBILITY = { private: "Private", shared: "Shared", public: "Public" } as const;
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 export const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /**
@@ -83,7 +84,7 @@ function metadataItem(page: PalettePage | null, f: StripFacts): StripItem | null
   }
   if (f.ready) return item(f.ready, undefined, { tone: "success" });
   if (f.kindLabel) {
-    const detail = f.durationSeconds ? clock(f.durationSeconds) : f.date;
+    const detail = f.durationSeconds ? clock(f.durationSeconds) : f.createdAt ? day(f.createdAt) : null;
     return item(detail ? `${f.kindLabel} · ${detail}` : f.kindLabel, f.kindLabel);
   }
   if (f.count) return item(plural(f.count[0], f.count[1], f.count[2]));
