@@ -752,7 +752,7 @@ export function Studio({
             <Link
               href={`/creations/${artifact.id}?tab=versions`}
               className="rounded-full bg-accent-softer px-2 py-0.5 text-[11.5px] font-semibold text-accent-ink"
-              aria-label={`Version ${base?.number ?? 1} — see versions`}
+              aria-label={`v${base?.number ?? 1}: Version ${base?.number ?? 1} — see versions`}
             >
               v{base?.number ?? 1}
             </Link>

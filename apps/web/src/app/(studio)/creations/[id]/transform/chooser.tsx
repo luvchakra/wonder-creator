@@ -54,7 +54,6 @@ export function TransformChooser({
         <button
           type="button"
           onClick={() => setChosen(o.type)}
-          aria-label={`${o.action ?? `Turn into ${o.label.toLowerCase()}`} — ${o.label}`}
           className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border-soft bg-surface text-left shadow-[var(--shadow-card)] transition-colors hover:border-[#cfd0ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {/* Preview: the shape of the result, not a fabricated sample. */}
@@ -62,7 +61,10 @@ export function TransformChooser({
             <Icon className="size-7 text-accent-ink/80" strokeWidth={1.5} />
           </span>
           <span className="flex flex-1 flex-col p-3.5">
-            <span className="font-medium text-ink">{o.action ?? o.label}</span>
+            <span className="font-medium text-ink">
+              {o.action ? null : <span className="sr-only">Turn into </span>}
+              {o.action ?? o.label}
+            </span>
             {o.action ? <span className="text-xs text-ink-subtle">{o.label}</span> : null}
             <span className="mt-1 text-sm text-ink-muted">{o.sentence}</span>
             <span className="mt-2 text-xs text-ink-subtle">{f.label}</span>

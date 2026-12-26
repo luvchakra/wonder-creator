@@ -204,7 +204,7 @@ export function DiscoverView({
                 </div>
                 <div className="mt-auto flex flex-wrap gap-2">
                   {listed.has(p.id) ? (
-                    <Button variant="ghost" onClick={() => act(() => api(`/api/v1/collaborators/shortlist/${listed.get(p.id)}`, { method: "DELETE" }), `${p.name} removed from your shortlist.`)} aria-label={`Remove ${p.name} from shortlist`}>
+                    <Button variant="ghost" onClick={() => act(() => api(`/api/v1/collaborators/shortlist/${listed.get(p.id)}`, { method: "DELETE" }), `${p.name} removed from your shortlist.`)} aria-label={`On shortlist: remove ${p.name}`}>
                       On shortlist ✓
                     </Button>
                   ) : (
@@ -213,7 +213,7 @@ export function DiscoverView({
                     </Button>
                   )}
                   {crew && !p.signals.inProject && p.availability !== "closed" ? (
-                    <Button onClick={() => act(() => api(`/api/v1/crews/${crew.id}/members`, { method: "POST", json: { creatorId: p.id } }), `${p.name} was invited to the crew.`)} aria-label={`Invite ${p.name} to the crew`}>
+                    <Button onClick={() => act(() => api(`/api/v1/crews/${crew.id}/members`, { method: "POST", json: { creatorId: p.id } }), `${p.name} was invited to the crew.`)} aria-label={`Invite to crew: ${p.name}`}>
                       Invite to crew
                     </Button>
                   ) : null}
