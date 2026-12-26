@@ -1,18 +1,20 @@
 # Sign-up, password reset and email change messages
 
 Supabase Auth keeps the accounts and makes the links. The app writes and sends the emails (CREATOR-83, Kunal, 26 Dec 2026):
-Supabase's **Send Email Hook** hands each one to `POST /api/v1/auth-email` (`apps/web/src/lib/auth-mail.ts`), which sends it from
-the mailbox in Platform admin › Platform connections, in the look and branding every email has (`docs/emails.md`).
+Supabase's **Send Email Hook** calls `app.send_auth_email` in the database, which hands each one to `POST /api/v1/auth-email`
+(`apps/web/src/lib/auth-mail.ts`). That sends it from the mailbox in Platform admin › Platform connections, in the look and branding every email has (`docs/emails.md`).
 
-- Every request is signed with a shared secret (Standard Webhooks) and refused without it or when older than 5 minutes. The
-  secret is `WONDERCREATOR_AUTH_EMAIL_SECRET` in the hosting settings and the same value in the hook. Never write it down here.
-- Supabase waits 5 seconds for an answer, and refuses the sign-up or reset without one. Waking the function and sending can take
-  longer, so only a failure known within half a second (no mailbox, say) is passed on and the person is told. The email itself
-  goes on in the background; if both tries fail, it shows in App errors.
+- Why through the database: Supabase gives a web address 5 seconds to answer and refuses the sign-up or reset without one, and
+  after a quiet spell the app took longer (seen twice, 26 Dec 2026). The function leaves the request with `pg_net` and answers at
+  once; the request goes out when the sign-up is saved, so a link never arrives before its account.
+- Every request is signed with a shared secret (Standard Webhooks) and refused without it or when older than 5 minutes. The app
+  reads it from `WONDERCREATOR_AUTH_EMAIL_SECRET`, the database from Vault (`auth_email_hook_secret`). Never write it down here.
+- The person isn't told when an email fails: it is tried twice, then shows in App errors. A request that never reached the app
+  is in `net._http_response` for 6 hours.
 - **An email doesn't arrive?** Switch the hook off (Authentication › Hooks › Send Email, or `hook_send_email_enabled: false`).
   Supabase then sends its own copy of the templates through its own copy of the mailbox, both kept for this.
-- To change the secret: save the new one in the hosting settings, deploy, then change it in the hook. In between, emails fail.
-- The test site has no mailbox, so its hook calls the live site too, signed with `WONDERCREATOR_AUTH_EMAIL_SECRET_TEST`. Those
+- To change the secret: save the new one in the hosting settings, deploy, then change it in Vault. In between, emails fail.
+- The test site has no mailbox, so its database calls the live site too, signed with `WONDERCREATOR_AUTH_EMAIL_SECRET_TEST`. Those
   emails say "Test site", link only there, and go only to platform administrators' own mailboxes ("+" addresses included).
 
 ## Live settings
@@ -21,7 +23,7 @@ Not in the repository (project `dgyjzyyhayctcdrpgyji`, Authentication):
 
 | Setting | Value | Why |
 |---|---|---|
-| Send Email Hook | `https://creator.wonderapps.biz/api/v1/auth-email`, on | The app sends the emails |
+| Send Email Hook | `pg-functions://postgres/app/send_auth_email`, on | The app sends the emails |
 | SMTP | The mailbox saved in Platform admin › Platform connections › Email | For when the hook is off. Without it, Supabase only emails its own team members, 2 an hour. Saving a new mailbox or password in the app does not change this copy: update both |
 | Site URL | `https://creator.wonderapps.biz` | All lowercase. The email links start with it |
 | Redirect URLs | `https://creator.wonderapps.biz/auth/callback**` | All lowercase: the match is case-sensitive. Google sign-in and older links return here |

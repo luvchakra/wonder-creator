@@ -4,7 +4,7 @@ import { EMAIL_LOGO_BOX, getBranding, readBrandFile } from "./branding";
 import { mailColors } from "./branding-rules";
 import { DEFAULT_MAIL_BRAND, type MailBrand } from "./mail-layout";
 
-/** Loaded only for an uploaded logo: the sign-in emails have to be answered fast (api/v1/auth-email). */
+/** Loaded only for an uploaded logo: it is large, and most emails don't need it. */
 const loadSharp = async () => (await import("sharp")).default;
 /** A larger picture puts a paperclip on the email in Gmail's list (docs/emails.md). */
 const smallForMail = async (png: Buffer) => (await loadSharp())(png).resize({ width: 96, withoutEnlargement: true }).png({ palette: true, compressionLevel: 9, effort: 10 }).toBuffer();
