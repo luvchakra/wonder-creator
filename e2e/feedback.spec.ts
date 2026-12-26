@@ -156,21 +156,25 @@ test.describe("Finding Give feedback", () => {
 
 test.describe("Free until 31 March 2027", () => {
   const shown = () => (freePeriodOn() ? 1 : 0);
-  test("the landing page and sign-up say so, and what comes after", async ({ page }) => {
-    for (const path of ["/", "/sign-up"]) {
-      await page.goto(path);
-      const main = page.getByRole("main");
-      await expect(main.getByText(FREE_TITLE, { exact: false })).toHaveCount(shown());
-      await expect(main.getByText(FREE_AFTER, { exact: false })).toHaveCount(shown());
-    }
+  const note = (page: Page) => page.getByText(`${FREE_TITLE} ${FREE_AFTER}`, { exact: false });
+
+  test("one line in the landing page's footer, and under the sign-up form", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("contentinfo").getByText(FREE_TITLE, { exact: false })).toHaveCount(shown());
+    await expect(note(page)).toHaveCount(shown());
+    await page.goto("/sign-up");
+    await expect(page.getByRole("button", { name: /Let's begin/ })).toBeVisible();
+    await expect(note(page)).toHaveCount(shown());
   });
 
-  test("Home says so at every width, above Give feedback on a phone", async ({ page, creator }) => {
+  test("the last thing on Home at every width, never in the middle", async ({ page, creator }) => {
     void creator;
+    test.skip(!freePeriodOn(), "the free period is over");
     for (const width of [320, 390, 1280]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto("/");
-      await expect(page.getByRole("main").getByText(FREE_TITLE)).toHaveCount(shown());
+      await expect(note(page)).toHaveCount(1);
+      expect(await note(page).evaluate((el) => el.parentElement?.id === "home" && !el.nextElementSibling)).toBe(true);
       expect(await noSidewaysScroll(page)).toBe(true);
     }
   });

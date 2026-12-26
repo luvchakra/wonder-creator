@@ -2,6 +2,8 @@ import { AppName, cn, DEFAULT_APP_NAME, Logo } from "@wonder/ui";
 import Link from "next/link";
 import { Suspense } from "react";
 import { NavMemory } from "@/components/nav-memory";
+import { FreeNote } from "@/components/free-note";
+import { flags } from "@/lib/features";
 import { careersOffered } from "@/lib/careers/wonderjobs";
 import { brandText } from "@/lib/branding";
 
@@ -75,7 +77,7 @@ async function CareersLink() {
 }
 
 export async function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
-  const rename = await brandText();
+  const [rename, on] = await Promise.all([brandText(), flags()]);
   return (
     <footer className="relative z-10 border-t border-border-soft/80 bg-cream">
       <div className={cn("mx-auto grid gap-6 px-4 py-8 sm:grid-cols-[1.4fr_1fr_1fr] sm:px-6", signedIn ? "max-w-7xl" : "max-w-6xl")}>
@@ -100,7 +102,10 @@ export async function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
           </nav>
         ))}
       </div>
-      <p className={cn("mx-auto px-4 pb-[max(env(safe-area-inset-bottom),1.5rem)] text-[12px] text-ink-subtle sm:px-6", signedIn ? "max-w-7xl" : "max-w-6xl")}>© {new Date().getFullYear()} <AppName /></p>
+      <div className={cn("mx-auto space-y-1 px-4 pb-[max(env(safe-area-inset-bottom),1.5rem)] text-[12px] text-ink-subtle sm:px-6", signedIn ? "max-w-7xl" : "max-w-6xl")}>
+        <FreeNote feedback={on.feedback_enabled} />
+        <p>© {new Date().getFullYear()} <AppName /></p>
+      </div>
     </footer>
   );
 }

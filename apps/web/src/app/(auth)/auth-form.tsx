@@ -4,7 +4,6 @@ import { Button, Field, Input, useBrandText } from "@wonder/ui";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { FREE_AFTER, FREE_TITLE } from "@/lib/free-period";
 import { enterApp } from "@/lib/enter-app";
 import { createClient } from "@/lib/supabase/client";
 import { GoogleButton } from "./google-button";
@@ -16,7 +15,7 @@ const RETURN_ERRORS: Record<string, string> = {
   link: "That link has expired or was already used. Sign in again.",
 };
 
-export function AuthForm({ mode, google = false, free = false }: { mode: "sign-in" | "sign-up"; google?: boolean; free?: boolean }) {
+export function AuthForm({ mode, google = false }: { mode: "sign-in" | "sign-up"; google?: boolean }) {
   const rename = useBrandText();
   const params = useSearchParams();
   const returnError = RETURN_ERRORS[params.get("error") ?? ""] ?? null;
@@ -81,11 +80,6 @@ export function AuthForm({ mode, google = false, free = false }: { mode: "sign-i
       <div>
         <h1 className="font-display text-3xl text-ink">{mode === "sign-in" ? "Welcome back" : rename("Welcome to Wonder Creator")}</h1>
         <p className="mt-1.5 text-ink-muted">{mode === "sign-in" ? "Pick up where you left off." : "A place to think, create and bring your creative ideas to life."}</p>
-        {free ? (
-          <p className="mt-3 rounded-xl bg-accent-softer px-3 py-2 text-[13px] leading-snug text-ink">
-            <strong className="font-semibold">{FREE_TITLE}.</strong> {FREE_AFTER}
-          </p>
-        ) : null}
       </div>
       {google ? (
         <>
