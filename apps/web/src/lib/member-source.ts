@@ -94,6 +94,8 @@ export function joinSource(address: string, referrer: string): JoinSource | null
   const tags = url.searchParams.has("utm_source") ? url.searchParams : (asked ?? url).searchParams;
   const tagged = tag(tags.get("utm_source"));
   const source = tagged ? sourceOfTag(tagged) : (sourceOfSite(referrer, url.hostname) ?? (landing === "shared-link" ? "share" : "direct"));
+  // Links from our own sites carry no tags: wonderapps.biz itself advertises the apps, the others are the other apps.
+  if (!tagged && source === "wonderapps") return { source, medium: /^https?:\/\/(www\.)?wonderapps\.biz(?=[:/]|$)/i.test(referrer) ? "ad" : "", campaign: "", landing };
   // The profile link on Instagram, as Instagram tags it, reads like our own tag for it.
   if (tags.get("utm_content") === "link_in_bio") return { source, medium: "profile", campaign: "bio", landing };
   return { source, medium: tag(tags.get("utm_medium")), campaign: tag(tags.get("utm_campaign")), landing };

@@ -46,6 +46,13 @@ describe("where a new member came from", () => {
     ["nonsense", "direct"],
   ])("%s is %s", (referrer, source) => expect(from("/", referrer)?.source).toBe(source));
 
+  it("reads a link from our own sites by where it was, unless it still has tags", () => {
+    for (const site of ["https://wonderapps.biz/", "https://www.wonderapps.biz/tools"]) expect(from("/", site)).toEqual({ source: "wonderapps", medium: "ad", campaign: "", landing: "home" });
+    expect(from("/", "https://works.wonderapps.biz/")).toEqual({ source: "wonderapps", medium: "", campaign: "", landing: "home" });
+    expect(from("/", "https://wonderapps.biz.evil.example/")).toEqual({ source: "other", medium: "", campaign: "", landing: "home" });
+    expect(from("/?utm_source=wonderapps&utm_medium=ad&utm_campaign=home-forms", "https://wonderapps.biz/")).toEqual({ source: "wonderapps", medium: "ad", campaign: "home-forms", landing: "home" });
+  });
+
   it("names the kind of page, never its address", () => {
     expect(from("/p/asha")?.landing).toBe("creator-page");
     expect(from("/p/asha/my-poem")?.landing).toBe("published-work");

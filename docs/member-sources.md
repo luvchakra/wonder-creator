@@ -21,6 +21,9 @@ whose record is missing, count as `unknown`.
 4. `app.save_member_source` is the only writer. It checks every value again, and saves only for an account made in the last 24
    hours that has no record. A failure never stops or slows a sign-up.
 
+Links from wonderapps.biz carry no tags, so they are read from the site they were on: `wonderapps` with medium `ad`; one of the
+other apps is `wonderapps` with no medium.
+
 Someone who arrives at a Creative Room, Huddle or conversation signed out was invited, so they count as `share` whatever the
 tags say. Links people copy or share from the app carry `utm_source=share&utm_medium=member` (`sharedLink`).
 
