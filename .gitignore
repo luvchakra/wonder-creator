@@ -49,4 +49,5 @@ supabase/.temp
 test-results/
 playwright-report/
 e2e-results/
+release-reports/
 e2e/.auth/

@@ -1,9 +1,9 @@
-# Every new version of main, from its tests to the live site. The rules, the stages and what to do when it stops:
+# Every new version of main, on its way to the live site. The rules, the stages and what to do when it stops:
 # docs/releases.md.
 #
-# Once the "Release gate" deployment check is on in Vercel, Vercel builds each merge to main but keeps it off
-# creator.wonderapps.biz until the commit status "Release gate" is green. This workflow tests the version and turns it
-# green. Until the check is on, Vercel puts a merge live at once and this only tests and records it.
+# Vercel builds each merge to main but keeps it off creator.wonderapps.biz until the commit status "Release gate" is green
+# (a required deployment check on the project). This workflow turns it green: at once, or after the tests when the app's
+# switches in the WonderApps portal say its tests may stop a release (off by default; Kunal, 26 Dec 2026).
 name: Release
 
 on:
@@ -32,11 +32,6 @@ concurrency:
     github.event.client_payload.state.detail != 'checks_failed')) && 'release' || format('release-ignored-{0}', github.run_id) }}
   cancel-in-progress: false
 
-env:
-  # May a browser test stop a release? Off by default (Kunal, 26 Dec 2026). "true": a failed key-page check (smoke/) on the
-  # new version stops it. Either way the whole suite runs beside the release (e2e-nightly.yml) and never stops one.
-  BROWSER_TESTS_HOLD: "false"
-
 jobs:
   release:
     name: Release
@@ -54,6 +49,7 @@ jobs:
       contents: read
       pull-requests: read
       statuses: write # the gate
+      actions: write # starts release-tests.yml
       id-token: write # proves to the portal, and to Vercel's sign-in, which repository this is
     env:
       RELEASE_SHA: ${{ github.event.client_payload.git.sha || inputs.sha }}
@@ -79,6 +75,7 @@ jobs:
       - name: Open the change request
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          BROWSER_TESTS_SHORT_SET: "true" # only the key-page check below can hold a release, never the whole browser suite
         run: node scripts/release.mjs open
 
       - name: Vercel couldn't build it
@@ -87,32 +84,34 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/release.mjs stage candidate failure --note "Vercel couldn't build this version."
 
+      # ---- Stages 2 and 3 only when the app's switches say its tests may stop a release. Otherwise the version goes live now,
+      # and release-tests.yml runs whatever is switched on beside it.
       # ---- Stage 2: tests. Not on the test site: updating it from here would need Vercel and Supabase keys in GitHub
       # (docs/releases.md).
-      - if: env.SKIP == 'false'
+      - if: env.SKIP == 'false' && env.TESTS_HOLD == 'true'
         run: npm ci --no-audit --no-fund
       - name: Unit tests
         id: unit
-        if: env.SKIP == 'false'
+        if: env.SKIP == 'false' && env.TESTS_HOLD == 'true'
         continue-on-error: true
         run: npm test -- --reporter=default --reporter=junit --outputFile.junit=unit.xml
       - name: Report the test stage
-        if: env.SKIP == 'false'
+        if: env.SKIP == 'false' && env.TESTS_HOLD == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: >-
           node scripts/release.mjs stage test "${{ steps.unit.outcome }}" --suite "Unit tests=unit.xml"
-          --note "Unit tests only, run on GitHub, not on the test site. The full browser tests run separately on a temporary copy and don't hold a release; their results are on GitHub under Nightly end-to-end."
+          --note "Unit tests only, run on GitHub, not on the test site. The full browser tests run beside the version once it is live and never hold it."
 
       # ---- Stage 3: the exact version that will go live, at its own address. That address is behind Vercel's sign-in; the
       # checks get in with a pass GitHub signs for this run (smoke/fixtures.ts). It uses the live data, so they only read.
       - name: Final check starts
-        if: env.SKIP == 'false'
+        if: env.SKIP == 'false' && env.TESTS_HOLD == 'true'
         run: node scripts/release.mjs stage candidate running --site "$CANDIDATE_URL"
       # The browser is installed here, so a problem with it is a failed key-page check and not a failed release.
       - name: Final check
         id: candidate
-        if: env.SKIP == 'false'
+        if: env.SKIP == 'false' && env.TESTS_HOLD == 'true'
         continue-on-error: true
         env:
           SMOKE_URL: ${{ env.CANDIDATE_URL }}
@@ -123,20 +122,12 @@ jobs:
           done
           npx playwright install --with-deps chromium
           npx playwright test -c playwright.smoke.config.ts
-      # A failed key-page check stops the release only when the setting is on. Otherwise the change request says it failed,
-      # and the live check runs it again.
       - name: Report the final check
-        if: env.SKIP == 'false'
+        if: env.SKIP == 'false' && env.TESTS_HOLD == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           OUTCOME: ${{ steps.candidate.outcome }}
-        run: |
-          if [ "$OUTCOME" != "success" ] && [ "$BROWSER_TESTS_HOLD" != "true" ]; then
-            echo "::warning::The key-page check of the new version failed. The setting is off, so the release goes on."
-            node scripts/release.mjs stage candidate success --site "$CANDIDATE_URL" --note "Vercel built this version, but the key-page check of it FAILED or couldn't run. It is set not to stop a release, so this went on. See the run for what failed."
-          else
-            node scripts/release.mjs stage candidate "$OUTCOME" --site "$CANDIDATE_URL" --suite "Key-page check of the new version=test-results/candidate.json"
-          fi
+        run: node scripts/release.mjs stage candidate "$OUTCOME" --site "$CANDIDATE_URL" --suite "Key-page check of the new version=test-results/candidate.json"
 
       # ---- Stage 4: it goes live by itself, or waits for the founder's answer (release-approved.yml goes on from there).
       - name: May it go live?
@@ -148,31 +139,24 @@ jobs:
         if: env.GO == 'true'
         run: node scripts/release.mjs await-live
 
-      # ---- Stage 5: the live site.
-      - name: Live check starts
+      - name: It is live
         if: env.GO == 'true'
-        run: node scripts/release.mjs stage golive success && node scripts/release.mjs stage live running
-      - name: Live check
-        id: live
-        if: env.GO == 'true'
-        continue-on-error: true
+        run: node scripts/release.mjs stage golive success
+
+      # ---- Stage 5, the live site, runs on its own, so the next release doesn't wait for it.
+      - name: Start what runs beside it
+        if: env.BESIDE == 'true'
         env:
-          SMOKE_URL: ${{ env.LIVE_URL }}
-          SMOKE_REPORT: test-results/live.json
-        run: npx playwright test -c playwright.smoke.config.ts
-      - name: Report the live check
-        if: env.GO == 'true'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/release.mjs stage live "${{ steps.live.outcome }}" --site "$LIVE_URL" --suite "Checks of the live site=test-results/live.json"
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run release-tests.yml --repo "$GITHUB_REPOSITORY" --ref main -f sha="$RELEASE_SHA"
 
       - name: Say so if the run itself died
-        if: (failure() || cancelled()) && env.CHANGE_ID && env.SKIP == 'false' && env.REPORTED != 'true'
+        if: (failure() || cancelled()) && env.CHANGE_ID && env.SKIP == 'false' && env.REPORTED != 'true' && env.BESIDE == ''
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/release.mjs abort
       - name: Keep the reports
-        if: always() && env.SKIP == 'false'
+        if: always() && env.SKIP == 'false' && env.TESTS_HOLD == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: release-CHG-${{ env.CHANGE_ID }}-${{ github.run_id }}-${{ github.run_attempt }}

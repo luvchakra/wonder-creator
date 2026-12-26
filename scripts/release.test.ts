@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain JavaScript, shared with the other apps
 import { dataChange, founderCheck, jobSuite, readSuite, ticketsIn } from "./release.mjs";
@@ -21,6 +22,14 @@ describe("release pipeline", () => {
   it("reads Vitest's report", () => {
     const suite = readSuite("Unit tests", `<testsuites><testcase name="a &gt; b" time="1.2"/><testcase name="bad" time="0.9"><failure message="1 !== 2">stack</failure></testcase></testsuites>`);
     expect(suite).toMatchObject({ passed: 1, failed: 1, problems: [{ title: "bad", error: "1 !== 2" }] });
+  });
+
+  it("waits for a release only after merges that Vercel builds", () => {
+    const start = readFileSync(".github/workflows/release-start.yml", "utf8");
+    const ignored = JSON.parse(/paths-ignore: (\[.*\])/.exec(start)![1]) as string[];
+    const build = readFileSync("apps/web/scripts/vercel-ignore-build.sh", "utf8");
+    const skipped = /grep -qvE '\^\((.*)\)\|\\\.md\$'/.exec(build)![1].split("|").map((p) => p.replaceAll("\\", "").replace(/\/$/, "/**").replace(/\$$/, ""));
+    expect(ignored).toEqual([...skipped, "**.md"]);
   });
 
   it("leaves skipped jobs and the reporting jobs out of a pull request's checks", () => {
