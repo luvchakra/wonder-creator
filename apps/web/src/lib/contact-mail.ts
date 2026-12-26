@@ -23,6 +23,8 @@ export interface ContactMessage {
   topic: string;
   message: string;
   page?: string | null;
+  /** The email's heading, when it didn't come from the Contact page. */
+  title?: string;
 }
 
 /** Splits, trims, dedupes and validates a comma-separated address list. A `mailto:` prefix is fine; anything else invalid is dropped. */
@@ -126,7 +128,7 @@ export async function mailContactMessage(m: ContactMessage, env: Env = process.e
       subject: `[${brand.name} contact] ${oneLine(m.topic)} — ${oneLine(m.name)}`.slice(0, 200),
       ...mailLayout(
         {
-          title: "A message from the Contact page",
+          title: m.title ?? "A message from the Contact page",
           facts: [["From", `${oneLine(m.name)} <${m.email}>`], ["Topic", oneLine(m.topic)], m.page ? ["Sent from", oneLine(m.page)] : null],
           quote: m.message,
           note: `Reply to this email to answer ${m.email}.`,
