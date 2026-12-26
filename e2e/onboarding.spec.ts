@@ -42,7 +42,8 @@ test.describe("onboarding", () => {
     await page.goto("/me");
     await expect(page).toHaveURL(new RegExp(`/creators/${mine}$`));
     await expect(page.getByRole("heading", { name: "Maya Onboard" })).toBeVisible();
-    await expect(page.getByText(`@${mine}`)).toBeVisible();
+    // In the profile itself: for a few milliseconds the page also holds the hidden copy it was streamed in.
+    await expect(page.getByRole("region", { name: "Profile" }).getByText(`@${mine}`)).toBeVisible();
     expect((await page.request.put("/api/v1/creators/me/identity", { data: { disciplines: ["Poetry", "Filmmaking"], skills: [], interests: [] } })).ok()).toBe(true);
     expect((await page.request.put("/api/v1/creators/me/boundaries", { data: { preserve: ["My voice"], avoid: ["Rhyming couplets"], sensitive: [] } })).ok()).toBe(true);
     await page.goto("/memory");

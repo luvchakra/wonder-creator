@@ -27,6 +27,7 @@ password); links from an email that stand alone (email-off, a job application's 
 
 Help, About, Contact, Careers and the legal pages join the trail too. Sign in, Sign up, Forgot password and Account help
 use `plain`: always their home, never the trail, whose last page may need signing in. Signing out clears the trail.
+Signing in is a full load (`lib/enter-app.ts`), because these pages prefetch `/` as the signed-out landing page.
 
 ## How it decides
 

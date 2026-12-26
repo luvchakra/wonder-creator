@@ -1,14 +1,13 @@
 "use client";
 import { passwordProblem } from "@wonder/core";
 import { Button, Field, Input } from "@wonder/ui";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
+import { enterApp } from "@/lib/enter-app";
 import { createClient } from "@/lib/supabase/client";
 
 /** Choosing a new password after following a reset link (the link signed the creator in for this one purpose). */
 export default function ResetPasswordPage() {
-  const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -24,15 +23,14 @@ export default function ResetPasswordPage() {
     setBusy(true);
     // Two-step verification set up: the password can only be changed after the code, so that comes first.
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") return router.replace("/sign-in/verify?next=/reset-password");
+    if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") return enterApp("/sign-in/verify?next=/reset-password");
     try {
       await api("/api/v1/account/password/reset", { method: "POST", json: { next: password } });
     } catch (err) {
       setBusy(false);
       return setError(errorMessage(err));
     }
-    router.replace("/");
-    router.refresh();
+    enterApp("/");
   }
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>

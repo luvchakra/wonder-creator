@@ -2,9 +2,10 @@
 import { passwordProblem } from "@wonder/core";
 import { Button, Field, Input, useBrandText } from "@wonder/ui";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { FREE_AFTER, FREE_TITLE } from "@/lib/free-period";
+import { enterApp } from "@/lib/enter-app";
 import { createClient } from "@/lib/supabase/client";
 import { GoogleButton } from "./google-button";
 import { BackLink } from "@/components/back-link";
@@ -17,7 +18,6 @@ const RETURN_ERRORS: Record<string, string> = {
 
 export function AuthForm({ mode, google = false, free = false }: { mode: "sign-in" | "sign-up"; google?: boolean; free?: boolean }) {
   const rename = useBrandText();
-  const router = useRouter();
   const params = useSearchParams();
   const returnError = RETURN_ERRORS[params.get("error") ?? ""] ?? null;
   const [email, setEmail] = useState("");
@@ -52,8 +52,7 @@ export function AuthForm({ mode, google = false, free = false }: { mode: "sign-i
         await recordSecurityEvent("signed_up");
         // Proof of the notice they agreed to (GDPR Art. 7(1); DPDP §6). If this fails, /consent asks again.
         await recordSignUpConsent();
-        router.replace("/onboarding");
-        router.refresh();
+        return enterApp("/onboarding");
       }
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -68,11 +67,9 @@ export function AuthForm({ mode, google = false, free = false }: { mode: "sign-i
         // Two-step verification set up: the code comes next.
         const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
-          router.replace(`/sign-in/verify?next=${encodeURIComponent(safeNext)}`);
-          return;
+          return enterApp(`/sign-in/verify?next=${encodeURIComponent(safeNext)}`);
         }
-        router.replace(safeNext);
-        router.refresh();
+        return enterApp(safeNext);
       }
     }
     setBusy(false);

@@ -66,12 +66,13 @@ test.describe("About and Contact", () => {
     await form.getByLabel("About").selectOption("feedback");
     await form.getByLabel("Your message").fill("Short");
     await form.getByRole("button", { name: "Send message" }).click();
-    await expect(visitor.getByRole("status")).toHaveCount(0);
+    const done = visitor.getByRole("status").filter({ hasText: "Message sent" });
+    expect(await form.getByLabel("Your message").evaluate((el: HTMLTextAreaElement) => el.validity.tooShort)).toBe(true);
+    await expect(done).toHaveCount(0);
     expect(await adminSelect("contact_messages", `email=eq.${encodeURIComponent(email)}&select=id`)).toHaveLength(0);
 
     await form.getByLabel("Your message").fill(`The Contact page is lovely, ${tag}.\nOne small idea inside.`);
     await form.getByRole("button", { name: "Send message" }).click();
-    const done = visitor.getByRole("status").filter({ hasText: "Message sent" });
     await expect(done).toBeVisible();
     await expect(done).toContainText(`We’ll reply to ${email}`);
     const rows = await adminSelect<{ name: string; topic: string; message: string; page: string; notified_at: string | null; client_id: string }>("contact_messages", `email=eq.${encodeURIComponent(email)}&select=name,topic,message,page,notified_at,client_id`);
