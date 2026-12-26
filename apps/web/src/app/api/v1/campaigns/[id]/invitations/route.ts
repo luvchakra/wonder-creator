@@ -7,7 +7,7 @@ import { emailPeople } from "@/lib/people-mail";
 export const POST = withApi<{ id: string }>(
   async ({ db, creatorId, req }, { id }) => {
     const invited = await inviteToCampaign(db, id, await readJson(req));
-    emailPeople({ to: [invited], from: creatorId, kind: "invitations", subject: `campaign:${id}`, did: "invited you to a campaign", open: "See the invitation", path: `/campaigns/${id}` });
+    emailPeople({ to: [invited], from: creatorId, kind: "invitations", subject: `campaign:${id}`, did: "invited you to a campaign", open: "See the invitation", path: `/campaigns/${id}`, feature: "brand_work_enabled" });
     return { ok: true };
   },
   { rateLimit: 30 },

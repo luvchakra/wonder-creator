@@ -6,6 +6,8 @@ import { after } from "next/server";
 import { appOrigin, mailFailed, sendAppMail } from "./admin-mail";
 import { checkBudget } from "./api";
 import { smtpConfig } from "./contact-mail";
+import { audienceOf, flagsFor } from "./features";
+import type { Flag } from "./flags";
 import type { PeopleMailKind } from "./people-mail-options";
 import { platformEnv } from "./platform-connections";
 import { serviceClient, serviceConfigured } from "./supabase/service";
@@ -28,6 +30,8 @@ interface Notice {
   /** The button's words and where they go. */
   open: string;
   path: string;
+  /** The optional feature it opens: nobody is told about one that is switched off for them (docs/feature-flags.md). */
+  feature?: Flag;
 }
 
 /** An open conversation marks a new message read within ten seconds; the wait leaves those people alone. */
@@ -85,6 +89,10 @@ async function deliverOne(service: Db, env: Record<string, string | undefined>, 
   } catch (e) {
     await forget();
     throw e;
+  }
+  if (n.feature && !(await flagsFor(audienceOf(due.email)))[n.feature]) {
+    await forget();
+    return;
   }
   const query = new URLSearchParams({ c: to, k: n.kind, t: turnOffToken(to, n.kind) }).toString();
   const what = `${nameForMail(due.sender)} ${n.did}`;

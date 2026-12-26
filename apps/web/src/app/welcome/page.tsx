@@ -18,7 +18,7 @@ import {
   StudioScene,
 } from "@/components/landing/scenes";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
-import { flags } from "@/lib/features";
+import { flagsFor } from "@/lib/features";
 import { googleSourcesOffered } from "@/lib/sources";
 import { brandText } from "@/lib/branding";
 
@@ -65,7 +65,7 @@ export const revalidate = 300;
 export default async function WelcomePage() {
   const rename = await brandText();
   // Only what a creator will find inside (docs/feature-flags.md).
-  const on = await flags();
+  const on = await flagsFor("users");
   const world = WORLD.filter((w) => (w.key !== "dejavu" || on.dejavu_enabled) && (w.key !== "sources" || on.personal_sources_enabled));
   // Every row is full: with three cards they share one, with four the last is wide.
   const span = (i: number) => (world.length === 3 ? "lg:col-span-1" : world.length === 4 && i === 3 ? "lg:col-span-2" : world[i]!.span);

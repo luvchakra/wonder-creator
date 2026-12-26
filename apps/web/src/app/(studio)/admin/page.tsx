@@ -28,7 +28,7 @@ export default async function PlatformAdminPage() {
   const rename = await brandText();
   const service = serviceClient();
   const [reports, privacy, feedback, errors, ai, env, features] = await Promise.all([openReportCount(service), openPrivacyRequestCount(service), newFeedbackCount(service), openErrorCount(service), platformReadiness(), platformEnv(), switchableFeatures()]);
-  const off = features.filter((f) => !f.enabled).length;
+  const off = features.filter((f) => !f.users).length;
   const payments = paymentsReadiness(paymentsConfigFromEnv());
   const media = selectMediaProvider().configured;
   const mail = !!smtpConfig(env);
@@ -55,7 +55,7 @@ export default async function PlatformAdminPage() {
             <Row href="/admin/branding" icon={Palette} name="Branding" hint="The app’s name, logo, icon, tagline and colours, everywhere at once" />
           </Group>
           <Group title="What’s in the app">
-            <Row href="/admin/features" icon={ToggleRight} name="Feature flags" hint="Switch whole features on or off for everyone" waiting={off ? `${off} off` : "All on"} />
+            <Row href="/admin/features" icon={ToggleRight} name="Feature flags" hint="Switch whole features on or off, for admins and for users" waiting={off ? `${off} off for users` : "All on"} />
           </Group>
           <Group title="Keys and connections">
             <Row href="/admin/connections" icon={Plug} name="Platform connections" hint="The app’s own Gemini, YouTube, Instagram, video and email details" />

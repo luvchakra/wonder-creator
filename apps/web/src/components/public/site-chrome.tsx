@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { NavMemory } from "@/components/nav-memory";
 import { FreeNote } from "@/components/free-note";
-import { flags } from "@/lib/features";
+import { flagsFor } from "@/lib/features";
 import { careersOffered } from "@/lib/careers/wonderjobs";
 import { brandText } from "@/lib/branding";
 
@@ -77,7 +77,7 @@ async function CareersLink() {
 }
 
 export async function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
-  const [rename, on] = await Promise.all([brandText(), flags()]);
+  const [rename, on] = await Promise.all([brandText(), flagsFor("users")]);
   return (
     <footer className="relative z-10 border-t border-border-soft/80 bg-cream">
       <div className={cn("mx-auto grid gap-6 px-4 py-8 sm:grid-cols-[1.4fr_1fr_1fr] sm:px-6", signedIn ? "max-w-7xl" : "max-w-6xl")}>

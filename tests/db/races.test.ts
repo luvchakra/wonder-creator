@@ -67,6 +67,19 @@ describe("payments", () => {
     expect((await order(id)).status).toBe("paid");
   });
 
+  it("the money wins whichever report came first", async () => {
+    for (const kind of ["expired", "failed"]) {
+      const id = await openOrder();
+      expect(expectOk(await apply(id, { kind }))).toBe("applied");
+      expect(expectOk(await apply(id, { kind: "paid", amount: 100_000 })), kind).toBe("applied");
+      expect((await order(id)).status).toBe("paid");
+      expect(await balance(id)).toBe(1);
+      // And a late failure can't take it back.
+      expect(expectOk(await apply(id, { kind: "failed" }))).toBe("duplicate_state");
+      expect((await order(id)).status).toBe("paid");
+    }
+  });
+
   it("eight refunds asked for at once never promise more than was paid", async () => {
     const id = await paidOrder();
     const all = await Promise.all(Array.from({ length: 8 }, () => refund(id, 30_000)));

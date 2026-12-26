@@ -17,7 +17,7 @@ type Answered = Awaited<ReturnType<typeof respondToLicenseRequest>>;
 /** The other side hears of an answer: the requester of the owner's, the owner when their terms are accepted. */
 function tell(r: Answered, from: string, did: string) {
   const owner = from === r.owner_creator_id;
-  emailPeople({ to: [owner ? r.requester_creator_id : r.owner_creator_id], from, kind: "invitations", subject: `licence-answer:${r.id}:${r.status}`, did, open: "See the details", path: `/creations/${r.artifact_id}${owner ? "" : "?tab=rights"}` });
+  emailPeople({ to: [owner ? r.requester_creator_id : r.owner_creator_id], from, kind: "invitations", subject: `licence-answer:${r.id}:${r.status}`, did, open: "See the details", path: `/creations/${r.artifact_id}${owner ? "" : "?tab=rights"}`, feature: "licensing_enabled" });
   return { request: r };
 }
 

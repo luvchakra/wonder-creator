@@ -1965,13 +1965,13 @@ isOneToOne: false
                   ]
                 },"feature_flags": {
                   Row: {
-                    "enabled": boolean,"name": string,"updated_at": string,"updated_by": string | null
+                    "enabled": boolean,"enabled_for_admins": boolean | null,"name": string,"updated_at": string,"updated_by": string | null
                   }
                   Insert: {
-                    "enabled": boolean,"name": string,"updated_at"?: string,"updated_by"?: string | null
+                    "enabled": boolean,"enabled_for_admins"?: boolean | null,"name": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "enabled"?: boolean,"name"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "enabled"?: boolean,"enabled_for_admins"?: boolean | null,"name"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {

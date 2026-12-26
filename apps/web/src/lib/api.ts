@@ -6,7 +6,7 @@ import type { Db } from "@wonder/db";
 import { indexStaleSubjects } from "@wonder/creator-brain";
 import { after, NextResponse, type NextRequest } from "next/server";
 import { ZodError } from "zod";
-import { flagOn, requireFeature } from "./features";
+import { audienceOf, flagsFor, requireFeature } from "./features";
 import { mfaPending } from "./mfa";
 import { forgetNotifications } from "./notifications";
 import { routePattern } from "./app-errors/describe";
@@ -121,8 +121,6 @@ export function withApi<P = Record<string, string>>(
     const requestId = req.headers.get("x-request-id")?.slice(0, 64) || randomUUID();
     const started = Date.now();
     try {
-      const feature = opts.feature ?? apiFeature(req.nextUrl.pathname, req.method);
-      if (feature) requireFeature(await flagOn(feature));
       // Cross-site request protection for cookie-authenticated mutations: a foreign Origin, or a browser saying the
       // request came from another site (Fetch Metadata), is refused. Server-to-server callers (webhooks) send neither.
       if (req.method !== "GET" && req.method !== "HEAD") {
@@ -139,6 +137,9 @@ export function withApi<P = Record<string, string>>(
       const db = await createClient();
       const { data: claims } = await db.auth.getClaims();
       const userId = (claims?.claims?.sub as string | undefined) ?? "";
+      // A switched-off feature answers as if it weren't there, unless it is on for this caller (docs/feature-flags.md).
+      const feature = opts.feature ?? apiFeature(req.nextUrl.pathname, req.method);
+      if (feature) requireFeature((await flagsFor(audienceOf(claims?.claims?.email as string | undefined)))[feature]);
       if (!userId && !opts.public) throw new DomainError("unauthenticated", "Please sign in to continue.");
       if (userId) {
         const wait = noteUserCall(userId, req.nextUrl.pathname);
