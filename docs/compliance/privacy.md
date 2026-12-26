@@ -38,7 +38,7 @@ reviewed by counsel before launch, and the controller details below must be comp
 | Evidence of handling | Art. 5(2) | §8(1) | Server-written audit (`privacy_request.received`, `privacy_request.<status>`); clients can't write the `privacy_request.*` or `consent.*` audit namespaces |
 | Storage limitation | Art. 5(1)(e) | §8(7) | `app.run_retention()` daily from the job worker; each run audited as `retention.run` |
 | Security of processing | Art. 32 | §8(5) | `docs/security.md`, `/legal/security` |
-| Processors | Art. 28 | §8(2) | Subprocessor list; AI providers receive only the material the creator chooses, never for training |
+| Processors | Art. 28 | §8(2) | Subprocessor list; Included AI: what the creator brings in and makes, with the text of Materials and Creations sent automatically for search, never for training (Gemini: only while billing is on). Own key: the creator's agreement with the provider applies; a free Gemini key allows training, and Settings and Help say so |
 | Transfers | Arts. 44–49 | §16 | Adequacy/SCCs; no transfer to countries restricted by notification |
 | Cookies / ePrivacy | ePrivacy Art. 5(3) | — | Only strictly necessary auth cookies; no banner needed |
 | No solely automated decisions with legal effect | Art. 22 | — | AI never decides rights, commerce or account status (governance ceilings) |
@@ -49,7 +49,7 @@ reviewed by counsel before launch, and the controller details below must be comp
 |---|---|---|---|---|---|---|
 | Accounts & sign-in | Creators | Email, password hash, name, handle, MFA factors | Provide the service | Contract | Supabase | Life of account |
 | Creative workspace | Creators, people in their material | Materials, Creations, notes, voice, images, documents | Provide the service | Contract / consent | Supabase, Vercel | Until deleted |
-| CreativeMind | Creators | Chosen material, prompts, outputs | AI assistance on request | Contract / consent | Gemini or Anthropic (when configured) | Provider: per DPA (no training); ours: runs kept with the account, proposals 90 days |
+| CreativeMind | Creators | Chosen material, prompts, outputs | AI assistance on request | Contract / consent | Gemini or Anthropic (when configured) | Provider: per DPA (no training) on the platform's keys, the creator's own agreement on their key; ours: runs kept with the account, proposals 90 days |
 | Huddles | Creators | Live audio/video, chat, presence | Live collaboration | Contract | LiveKit (when configured) | Ephemeral; preserved items until deleted |
 | Community & messaging | Creators | Posts, replies, DMs, follows | Social features | Contract | Supabase | Until deleted (soft-deleted replies purged after 30 days) |
 | Payments & licensing | Creators, licensees | Amounts, status, provider ids, payer email | Licences, payouts, refunds, accounting | Contract, legal obligation | Stripe, Razorpay | Statutory (8 years India / up to 10 EU) |

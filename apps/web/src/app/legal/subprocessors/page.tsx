@@ -9,7 +9,7 @@ export default function SubprocessorsPage() {
       <h1>Subprocessors</h1>
       <p>
         These service providers process personal data for us, only to provide <AppName /> and only under written terms that require them to protect it. Providers marked &ldquo;when connected&rdquo; receive nothing
-        unless that feature is switched on for the service, and AI providers receive only what you choose to work on — never to train their models.
+        unless that feature is switched on for the service, and the AI included with <AppName /> receives what you bring in and make here, to help you with it and to make search work, never to train AI models. If you connect your own AI key, your agreement with that provider applies instead.
       </p>
       <div className="overflow-x-auto">
         <table>

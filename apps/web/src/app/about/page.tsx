@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const BELIEFS = [
   {
     title: "Your work stays yours",
-    body: "Materials and Creations are private until you choose to share them. We don't sell personal data, show third-party ads, or use your material to train AI models.",
+    body: "Materials and Creations are private until you choose to share them. We don't sell personal data, show third-party ads, or use your material to train AI models. If you connect your own AI key, that provider's terms apply to what it receives.",
     art: KIT.painted.lavenderSprig,
   },
   {
