@@ -13,8 +13,8 @@ if [ "${VERCEL_ENV:-}" != "production" ]; then
   exit 0
 fi
 prev="${VERCEL_GIT_PREVIOUS_SHA:-}"
-head="${VERCEL_GIT_COMMIT_SHA:-HEAD}" # release-start.yml asks this rule too, without that variable
-if [ -z "$prev" ] || ! git cat-file -e "$prev^{commit}" 2>/dev/null; then
+head="${VERCEL_GIT_COMMIT_SHA:-}"
+if [ -z "$prev" ] || [ -z "$head" ] || ! git cat-file -e "$prev^{commit}" 2>/dev/null; then
   echo "Previous deployment's commit unknown here — building."
   exit 1
 fi

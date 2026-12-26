@@ -79,8 +79,8 @@
   `WONDERCREATOR_SECURITY_CONTACT`).
 
 ## Supply chain & CI
-- `.github/workflows/security.yml`: `npm audit --omit=dev --audit-level=high`, gitleaks secret scanning (full
-  history), and weekly a Semgrep code scan. Dependabot for npm and GitHub
+- Every pull request (`ci.yml`): `npm audit --omit=dev --audit-level=high` and gitleaks on its own commits. Weekly
+  (`.github/workflows/security.yml`): both again, gitleaks on the full history, and a Semgrep code scan. Dependabot for npm and GitHub
   Actions (`.github/dependabot.yml`). Workflow tokens are `contents: read` by default.
 
 ## Privacy

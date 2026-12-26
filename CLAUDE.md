@@ -30,7 +30,7 @@ Contract: `docs/releases.md`. [26 Dec 2026]
 
 - In a pull request, `Fixes CREATOR-12` closes the ticket once live, `Refs CREATOR-12` only comments, and `Founder check:` plus steps is a note for the owner. Never put a ticket's text in the repository.
 - Releases never wait for the owner, except a change that could delete data or can't be undone. [26 Dec 2026]
-- Migrations reach live on merge, before the release: add first, remove in a later release. One that can lose data (drop, truncate, delete, rename, change of type, `set not null`): open the PR, and never merge it, or run it on live by hand, until its "Stored data" check is green (the owner's yes in the portal).
+- Migrations reach live on merge, before the release: add first, remove in a later release. One that can lose data (drop, truncate, delete, rename, change of type, `set not null`, an `update` or upsert that overwrites): open the PR, and never merge it, or run it on live by hand, until its "Stored data" check is green (the owner's yes in the portal). The check misses upserts: ask yourself.
 
 ## Commands and layout
 

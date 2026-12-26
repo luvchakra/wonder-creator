@@ -24,6 +24,13 @@ They are in the WonderApps portal: CI/CD › Wonder Creator › Tests. A change 
 
 With both test switches off a version goes live as soon as it is built. The nightly browser run is separate and stays on.
 
+A release starts **at the merge**, beside Vercel's build, so only the build itself is waited for. When tests can stop a release it
+starts once the version is built, because the tests need its address. If the merge doesn't start it, Vercel's signal does
+(`release-start.yml`).
+
+**The database goes first.** `migrations.yml` runs beside the release after the same merge. `scripts/await-migrations.mjs` keeps
+the gate closed until every migration up to that commit is on live. If one failed or was refused, the version is kept off.
+
 The portal gets a change request (`CHG-…`) for each version, with its tickets, test results and history. Reports carry
 GitHub's own signed identity, so there is no shared secret.
 
@@ -37,7 +44,8 @@ GitHub's own signed identity, so there is no shared secret.
 
 **Releases go live by themselves. Kunal is asked only when a change could delete data or can't be undone** (Kunal, 26 Dec
 2026: "remove all these dependencies on me, unless it can destroy the website"). In practice that is a migration that can
-lose or break stored data: drop, truncate, delete, rename, change of type, `set not null`. Spending money and sending
+lose or break stored data: drop, truncate, delete, rename, change of type, `set not null`, or an `update` of a column the same
+file didn't add. Spending money and sending
 messages to people are still Kunal's to decide, but they aren't part of a release.
 
 A version Vercel can't build stays off the site. A version that was on its way when the site was rolled back is kept off, and
@@ -53,9 +61,12 @@ goes out with the next release. Neither asks anyone.
 3. After a yes the check runs again by itself (`release-approved.yml`) or by hand. The release then asks nothing more. The yes covers
    those exact files: edit one and it is asked again.
 
-If one is merged anyway, `migrations.yml` refuses to run it: it asks `release.mjs may-migrate` before it touches the database, and
-again for every waiting file, so a later merge can't bring in an earlier unapproved one. Once it is approved and its check is green,
-run the workflow again. Don't open a trial pull request with a risky migration: it sends Kunal a real question.
+**An upsert that overwrites rows (`on conflict … do update`) isn't detected.** Look for one yourself, say so in the pull request, and
+get Kunal's yes before merging.
+
+If one is merged anyway, `migrations.yml` refuses to run it: it asks `release.mjs may-migrate` about every waiting file, so a later
+merge can't bring in an earlier unapproved one. The new version is kept off too. Once it is approved and its check is green, run
+Database migrations again and then Release, with that commit. Don't open a trial pull request with a risky migration: it sends Kunal a real question.
 
 A pull request opened before this check existed needs `main` merged into it, or its migration is refused.
 
@@ -75,8 +86,10 @@ keep working. One release adds the new column or table; a later one, when no liv
 ## When something is stuck
 
 - **A new version isn't going live.** The "Release gate" status on its commit says why. Pending: it is being tested, or waits for
-  an answer (then run `release-approved.yml` by hand from the Actions tab after the yes; GitHub can start its schedule hours late). Missing: `release.yml` didn't start. `release-start.yml` starts it 12 minutes after the merge; or run it by hand with the commit and the address Vercel gave the build.
-- **`release.yml` never starts.** Vercel must send GitHub its deployment events: `gitProviderOptions.disableRepositoryDispatchEvents`
+  an answer (then run `release-approved.yml` by hand from the Actions tab after the yes; GitHub can start its schedule hours late). Failed: Vercel couldn't build
+  it, or its database change wasn't applied. Missing: `release.yml` didn't start, and `release-start.yml` will start it; or run it
+  by hand with the commit (and the address Vercel gave the build, if tests come first).
+- **`release-start.yml` never hears from Vercel.** Vercel must send GitHub its deployment events: `gitProviderOptions.disableRepositoryDispatchEvents`
   is off on the live Vercel project.
 - **The portal is down.** Vercel › Deployments › the version › Promote skips the gate. For emergencies only.
 
