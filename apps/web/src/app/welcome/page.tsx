@@ -19,7 +19,6 @@ import {
 } from "@/components/landing/scenes";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
 import { flags } from "@/lib/features";
-import { FREE_AFTER, FREE_TITLE, freePeriodOn } from "@/lib/free-period";
 import { googleSourcesOffered } from "@/lib/sources";
 import { brandText } from "@/lib/branding";
 
@@ -95,11 +94,6 @@ export default async function WelcomePage() {
                 Explore <AppName /> <ArrowDown className="size-4" aria-hidden />
               </a>
             </div>
-            {freePeriodOn() ? (
-              <p className="mt-5 max-w-[30rem] text-[15px] leading-relaxed text-ink-muted">
-                <strong className="font-semibold text-ink">{FREE_TITLE}.</strong> {FREE_AFTER} Until then, enjoy it{on.feedback_enabled ? " and tell us what you think" : ""}.
-              </p>
-            ) : null}
           </div>
           <HeroScene dejavu={on.dejavu_enabled} />
         </section>
