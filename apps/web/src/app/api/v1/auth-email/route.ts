@@ -6,8 +6,11 @@ import { authMailSchema, sendAuthMail, siteThatSigned } from "@/lib/auth-mail";
 // A second try after a slow first one still fits.
 export const maxDuration = 60;
 
-/** Supabase gives up on an answer after 5 seconds, and the mailbox can take longer than that. */
-const ANSWER_MS = 3_500;
+/**
+ * How long to wait for bad news. Supabase gives up after 5 seconds and refuses the sign-up or reset; waking this function has
+ * taken 2.6 of them, and the mailbox takes 3 or more. So the email itself goes on in the background.
+ */
+const ANSWER_MS = 500;
 
 /**
  * POST /api/v1/auth-email — Supabase Auth's Send Email Hook: a sign-up, password reset or email change message to write and

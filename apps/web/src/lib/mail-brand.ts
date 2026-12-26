@@ -1,12 +1,13 @@
 import "server-only";
 import { DEFAULT_APP_NAME } from "@wonder/ui/app-name";
-import sharp from "sharp";
 import { EMAIL_LOGO_BOX, getBranding, readBrandFile } from "./branding";
 import { mailColors } from "./branding-rules";
 import { DEFAULT_MAIL_BRAND, type MailBrand } from "./mail-layout";
 
+/** Loaded only for an uploaded logo: the sign-in emails have to be answered fast (api/v1/auth-email). */
+const loadSharp = async () => (await import("sharp")).default;
 /** A larger picture puts a paperclip on the email in Gmail's list (docs/emails.md). */
-const smallForMail = (png: Buffer) => sharp(png).resize({ width: 96, withoutEnlargement: true }).png({ palette: true, compressionLevel: 9, effort: 10 }).toBuffer();
+const smallForMail = async (png: Buffer) => (await loadSharp())(png).resize({ width: 96, withoutEnlargement: true }).png({ palette: true, compressionLevel: 9, effort: 10 }).toBuffer();
 
 /** The uploaded logo's bytes, kept on this instance: a name holds its picture's hash, so it never goes stale. */
 let kept: { version: string; png: string } | null = null;
