@@ -2,73 +2,65 @@ import { AppName, BACKGROUNDS, KIT, KitArt, buttonClasses, cn } from "@wonder/ui
 import { ArrowDown, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  CommunityScene,
-  CreatorPageScene,
-  DejaVuScene,
-  FormatsScene,
-  HeroScene,
-  HuddleScene,
-  IdeasScene,
-  MaterialsScene,
-  MomentsScene,
-  PulseScene,
-  SourcesScene,
-  STEP_ICON,
-  StudioScene,
-} from "@/components/landing/scenes";
+import { CreatorPageScene, HeroScene, HuddleScene, MaterialsScene, PulseScene, RoomScene, SharedPieceScene, StudioScene, WritingScene } from "@/components/landing/scenes";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
 import { flagsFor } from "@/lib/features";
-import { googleSourcesOffered } from "@/lib/sources";
 import { brandText } from "@/lib/branding";
+import type { Flag } from "@/lib/flags";
 
 export async function generateMetadata(): Promise<Metadata> {
   const rename = await brandText();
   return {
     title: { absolute: rename("Wonder Creator — Everything begins with a little wonder") },
-    description: "A personal creative universe. Bring your thoughts, photographs, voice notes and memories together, and turn them into Creations worth sharing.",
+    description: "Keep your notes, photos and voice memos in one place, turn them into stories, carousels, audio and more, and share them when you’re ready.",
   };
 }
 
 /**
- * Public landing page (owner brief, 2 Oct 2026; docs/landing.md) — what signed-out visitors see at `/`. An expressive
- * surface: one dominant action (Start Creating), editorial type, product scenes drawn from the real app, quiet motion
- * that stops for reduced motion. Privacy, security and terms live in the footer, linking to the real pages.
+ * Public landing page (docs/landing.md) — what signed-out visitors see at `/`. It says what someone can do here and why
+ * it helps them, in everyday words, and claims only what works for them today. An expressive surface: one dominant action
+ * (Start Creating), editorial type, product scenes drawn from the real app, quiet motion that stops for reduced motion.
  */
 
-const WORLD = [
-  { key: "ideas", title: "Ideas", line: "The half-formed ones too. Keep them before they drift away.", Scene: IdeasScene, span: "lg:col-span-1" },
-  { key: "materials", title: "Materials", line: "Photos, voice memos, documents and links — private until you share.", Scene: MaterialsScene, span: "lg:col-span-2" },
-  { key: "moments", title: "Moments", line: "Everyday fragments in your Scrapbook, in the order they happened.", Scene: MomentsScene, span: "lg:col-span-1" },
-  { key: "dejavu", title: "DejaVu", line: "Threads you name — a place, a person, a feeling — across time.", Scene: DejaVuScene, span: "lg:col-span-1" },
-  { key: "sources", title: "Your sources", line: `${googleSourcesOffered() ? "Notes, photos, calendar and mail" : "Your notes and photos"}. Sync discovers; you decide what comes in.`, Scene: () => <SourcesScene google={googleSourcesOffered()} />, span: "lg:col-span-1" },
+const STEPS = [
+  { title: "Keep it", line: "Write a note, record your voice, or add photos, files and links. Everything is easy to find again, and private until you share it.", Scene: MaterialsScene },
+  { title: "Make it", line: "Start from something you kept or from a blank page. Your words are saved as you go, and you can go back to any version you kept.", Scene: WritingScene },
+  { title: "Share it", line: "Send a private link, or publish it on a page of its own. You choose who sees it, and you can take it down at any time.", Scene: SharedPieceScene },
 ] as const;
 
-const JOURNEY = [
-  { key: "capture", name: "Capture", line: "A note, a voice memo, a photo or a link — in a moment." },
-  { key: "discover", name: "Discover", line: "CreativeMind notices how your pieces connect. Suggestions only." },
-  { key: "explore", name: "Explore", line: "Look at a few directions before you choose one." },
-  { key: "create", name: "Create", line: "Bring sources into CreativeStudio and shape them on the canvas." },
-  { key: "refine", name: "Refine", line: "Every version kept. Compare, restore, keep going." },
-  { key: "share", name: "Share", line: "Publish to your Creator Page, or ask Pulse what they think." },
+const FORMATS = [
+  { name: "Writing", line: "Stories, poems and scripts you can hear read aloud." },
+  { name: "Carousel", line: "Your words, slide by slide, with a picture for each." },
+  { name: "Images", line: "A photo story with a line under every picture." },
+  { name: "Video", line: "A plan for your film, shot by shot, ready to shoot." },
+  { name: "Audio", line: "Record a song, a story or a podcast, and add music." },
+  { name: "Presentation", line: "Slides with speaker notes, to present or save as a PDF." },
 ] as const;
 
-const FORMATS = ["Writing", "Carousel", "Images", "Video", "Audio", "Presentation"] as const;
+const TOGETHER = [
+  { title: "Pulse", line: "Ask a question or get a second opinion on something you’re making.", Scene: PulseScene, art: KIT.painted.blossomSprig },
+  { title: "Creative Rooms", line: "Make a song, a podcast or a story with friends, or join people who share your interest.", Scene: RoomScene, art: KIT.painted.lavenderSprig },
+  { title: "Huddles", line: "Talk it through live. A Huddle ends when everyone leaves, and it isn’t recorded.", Scene: HuddleScene, art: KIT.painted.coralLeaves },
+] as const;
 
-const eyebrow = "text-[12px] font-semibold uppercase tracking-[0.18em] text-accent-ink";
-const h2 = "font-display text-[34px] leading-[1.05] tracking-[-0.01em] text-ink [text-wrap:balance] sm:text-[48px] lg:text-[56px]";
-const lede = "mt-3 max-w-[34rem] text-[16px] leading-relaxed text-ink-muted sm:text-[18px]";
+/** Extras a platform administrator can switch off (docs/feature-flags.md): each shows only while visitors would find it inside. */
+const EXTRAS: ReadonlyArray<{ flag: Flag; title: string; line: string }> = [
+  { flag: "video_books_enabled", title: "Teasers & videos", line: "Turn your story into a guide to its characters, places and shots, or look up what’s trending on a topic." },
+  { flag: "books_enabled", title: "Books", line: "Read your own books on a private shelf, and find free classics to add to it." },
+  { flag: "soundtrack_enabled", title: "CreativeRadio", line: "Pick a mood and have music on while you work." },
+  { flag: "dejavu_enabled", title: "DejaVu", line: "Name a place, a person or a feeling, and gather everything that belongs to it." },
+];
+
+const h2 = "font-display text-[32px] leading-[1.08] tracking-[-0.01em] text-ink [text-wrap:balance] sm:text-[44px]";
+const lede = "mt-3 max-w-[36rem] text-[16px] leading-relaxed text-ink-muted sm:text-[17px]";
+const section = "mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14";
 
 /** Rebuilt in the background at most every five minutes, so it follows Platform admin › Feature flags and the end of the free period. */
 export const revalidate = 300;
 
 export default async function WelcomePage() {
-  const rename = await brandText();
-  // Only what a creator will find inside (docs/feature-flags.md).
   const on = await flagsFor("users");
-  const world = WORLD.filter((w) => (w.key !== "dejavu" || on.dejavu_enabled) && (w.key !== "sources" || on.personal_sources_enabled));
-  // Every row is full: with three cards they share one, with four the last is wide.
-  const span = (i: number) => (world.length === 3 ? "lg:col-span-1" : world.length === 4 && i === 3 ? "lg:col-span-2" : world[i]!.span);
+  const extras = EXTRAS.filter((e) => on[e.flag]);
   return (
     <div className="relative min-h-dvh overflow-x-clip bg-cream text-ink">
       <KitArt art={KIT.texture.texturePaper} priority className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[140vh] w-full object-cover opacity-[0.35]" />
@@ -77,42 +69,37 @@ export default async function WelcomePage() {
 
       <main id="main" className="relative z-10">
         {/* 1 · Hero */}
-        <section aria-labelledby="hero-title" className="mx-auto grid max-w-6xl items-center gap-8 px-4 pb-16 pt-8 sm:px-6 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pb-24">
+        <section aria-labelledby="hero-title" className="mx-auto grid max-w-6xl items-center gap-6 px-4 pb-8 pt-6 sm:px-6 sm:pt-10 lg:grid-cols-[1.05fr_1fr] lg:pb-12">
           <div className="max-w-xl motion-safe:animate-[rise_600ms_ease-out_both]">
-            <p className={eyebrow}>A personal creative universe</p>
-            <h1 id="hero-title" className="mt-4 font-display text-[46px] leading-[0.98] tracking-[-0.02em] text-ink [text-wrap:balance] sm:text-[64px] lg:text-[76px]">
+            <h1 id="hero-title" className="font-display text-[44px] leading-[1] tracking-[-0.02em] text-ink [text-wrap:balance] sm:text-[60px] lg:text-[72px]">
               Everything begins with a little <em className="text-brand-gradient pr-1 italic">wonder</em>.
             </h1>
-            <p className="mt-5 max-w-[30rem] text-[17px] leading-relaxed text-ink-muted sm:text-[19px]">
-              A thought. A photograph. A forgotten memory. Bring the pieces of your world together and turn them into something extraordinary.
+            <p className="mt-4 max-w-[31rem] text-[17px] leading-relaxed text-ink-muted sm:text-[18px]">
+              Keep your notes, photos and voice memos in one place. When you’re ready, turn them into a story, a carousel, a podcast or something else you’re proud to share.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
               <Link href="/sign-up" data-primary-action className={cn(buttonClasses({ size: "lg" }), "px-7 shadow-[0_14px_30px_-12px_rgb(110_86_207/0.6)]")}>
                 Start Creating <ArrowRight className="size-4" aria-hidden />
               </Link>
-              <a href="#world" className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-ink-muted hover:text-ink">
-                Explore <AppName /> <ArrowDown className="size-4" aria-hidden />
+              <a href="#how" className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-ink-muted hover:text-ink">
+                See how it works <ArrowDown className="size-4" aria-hidden />
               </a>
             </div>
           </div>
-          <HeroScene dejavu={on.dejavu_enabled} />
+          <HeroScene />
         </section>
 
-        {/* 2 · Your world */}
-        <section id="world" aria-labelledby="world-title" className="relative scroll-mt-6">
-          <KitArt art={KIT.botanical.botanicalSprig3} sizes="14rem" className="pointer-events-none absolute -left-10 top-10 hidden w-48 opacity-60 lg:block" />
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-            <div className="max-w-2xl">
-              <p className={eyebrow}>Your world</p>
-              <h2 id="world-title" className={cn(h2, "mt-3")}>
-                Your world is full of <em className="italic">inspiration</em>.
-              </h2>
-              <p className={lede}>Ordinary days hold more than they seem. <AppName /> keeps the pieces, and helps you see them together.</p>
-            </div>
-            <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {world.map(({ key, title, line, Scene }, i) => (
-                <li key={key} className={cn("flex flex-col gap-3 rounded-[1.8rem] border border-white/80 bg-white/55 p-3 shadow-[0_24px_50px_-36px_rgb(76_60_120/0.45)] backdrop-blur-sm", span(i))}>
-                  <div className="h-48 sm:h-52">
+        {/* 2 · How it works */}
+        <section id="how" aria-labelledby="how-title" className="relative scroll-mt-4">
+          <KitArt art={KIT.botanical.botanicalSprig3} sizes="14rem" className="pointer-events-none absolute -left-16 top-6 hidden w-44 opacity-50 xl:block" />
+          <div className={section}>
+            <h2 id="how-title" className={h2}>
+              From a small idea to something <em className="italic">finished</em>.
+            </h2>
+            <ol className="mt-6 grid gap-4 md:grid-cols-3">
+              {STEPS.map(({ title, line, Scene }) => (
+                <li key={title} className="flex flex-col gap-3 rounded-[1.6rem] border border-white/80 bg-white/55 p-3 shadow-[0_24px_50px_-36px_rgb(76_60_120/0.45)] backdrop-blur-sm">
+                  <div className="h-40 sm:h-44">
                     <Scene />
                   </div>
                   <div className="px-1.5 pb-1.5">
@@ -121,108 +108,80 @@ export default async function WelcomePage() {
                   </div>
                 </li>
               ))}
-            </ul>
+            </ol>
           </div>
         </section>
 
-        {/* 3 · From inspiration to Creation */}
-        <section aria-labelledby="journey-title" className="relative isolate overflow-hidden bg-[linear-gradient(180deg,transparent_0%,#f6f0fb_18%,#fbf1ea_100%)]">
-          <KitArt art={KIT.wash.washLilacSky} className="pointer-events-none absolute -right-40 top-20 -z-10 w-[42rem] opacity-50" />
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-            <div className="max-w-2xl">
-              <p className={eyebrow}>The journey</p>
-              <h2 id="journey-title" className={cn(h2, "mt-3")}>
-                From inspiration to <em className="italic">Creation</em>.
+        {/* 3 · What you can make */}
+        <section aria-labelledby="make-title" className="relative isolate overflow-hidden bg-[linear-gradient(180deg,transparent_0%,#f6f0fb_18%,#fbf1ea_100%)]">
+          <KitArt art={KIT.wash.washLilacSky} className="pointer-events-none absolute -right-40 top-10 -z-10 w-[42rem] opacity-50" />
+          <div className={cn(section, "grid items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12")}>
+            <div>
+              <h2 id="make-title" className={h2}>
+                What will you <em className="italic">make</em>?
               </h2>
+              <dl aria-label="What you can make" className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                {FORMATS.map((f) => (
+                  <div key={f.name} className="border-t border-accent/15 pt-2.5">
+                    <dt className="font-display text-[19px] leading-tight text-ink">{f.name}</dt>
+                    <dd className="mt-0.5 text-[14px] leading-snug text-ink-muted">{f.line}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-5 max-w-[34rem] text-[15px] leading-relaxed text-ink-muted">
+                Stuck? <span className="font-medium text-ink">CreativeMind</span>, the AI helper, can suggest a direction or tidy a draft. Nothing changes until you say so.
+              </p>
             </div>
-            <ol className="relative mt-10 grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-6">
-              <span aria-hidden className="absolute left-[5%] right-[5%] top-[1.375rem] hidden h-px bg-gradient-to-r from-accent/10 via-accent/40 to-[#e8a58b]/40 lg:block" />
-              {JOURNEY.map((s, i) => {
-                const Icon = STEP_ICON[s.key];
-                return (
-                  <li key={s.key} className="relative flex gap-3 lg:flex-col lg:gap-3">
-                    <span className="relative grid size-11 shrink-0 place-items-center rounded-full border border-white bg-white text-accent-ink shadow-[0_10px_24px_-14px_rgb(76_60_120/0.6)]">
-                      <Icon className="size-[18px]" aria-hidden />
-                    </span>
-                    <div>
-                      <p className="text-[12px] tabular-nums text-ink-subtle">0{i + 1}</p>
-                      <h3 className="font-display text-[21px] leading-tight text-ink">{s.name}</h3>
-                      <p className="mt-1 text-[14px] leading-snug text-ink-muted">{s.line}</p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-
-            <div className="mt-14 grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
-              <div className="max-w-md">
-                <h3 className="font-display text-[28px] leading-tight text-ink sm:text-[36px]">
-                  CreativeStudio, with <em className="italic">CreativeMind</em> beside you.
-                </h3>
-                <p className="mt-3 text-[16px] leading-relaxed text-ink-muted">
-                  The canvas leads. Your sources stay one tap away. CreativeMind offers one useful connection at a time — and only works on what you choose to bring in.
-                </p>
-                <ul aria-label="Creation formats" className="mt-5 flex flex-wrap gap-2">
-                  {FORMATS.map((f) => (
-                    <li key={f} className="rounded-full border border-white bg-white/80 px-3.5 py-1.5 text-[13px] font-medium text-ink shadow-sm">
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-3 text-[13px] text-ink-subtle">Change the format as you go — your sources come with you.</p>
-              </div>
-              <StudioScene />
-            </div>
+            <StudioScene />
           </div>
         </section>
 
         {/* 4 · Together */}
-        <section aria-labelledby="together-title" className="relative">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-            <div className="max-w-2xl">
-              <p className={eyebrow}>Together</p>
-              <h2 id="together-title" className={cn(h2, "mt-3")}>
-                Creativity is better when <em className="italic">shared</em>.
-              </h2>
-              <p className={lede}>Ask for feedback, find people who love what you love, and talk it through live. No likes, no trending, no ranking — just people making things.</p>
-            </div>
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
-              {[
-                { title: "Pulse", kicker: "The open square", line: rename("Open Conversations across Wonder Creator: ask, offer a thought, discover someone's work."), Scene: PulseScene },
-                { title: "Creative Rooms", kicker: "Places you belong", line: "Make something with a few people, or open a Room to everyone who shares an interest, with topics to talk in.", Scene: CommunityScene },
-                { title: "Huddles", kicker: "Talk it through, live", line: "Small live sessions that start from a topic and end when everyone leaves.", Scene: HuddleScene },
-              ].map(({ title, kicker, line, Scene }) => (
-                <article key={title} className="flex flex-col gap-4 rounded-[1.8rem] bg-[linear-gradient(170deg,#ffffff_0%,#faf5ef_100%)] p-4 shadow-[0_24px_50px_-36px_rgb(76_60_120/0.45)] sm:p-5">
-                  <div>
-                    <p className="text-[12px] font-medium text-ink-subtle">{kicker}</p>
-                    <h3 className="font-display text-[26px] leading-tight text-ink">{title}</h3>
-                    <p className="mt-1.5 text-[14.5px] leading-snug text-ink-muted">{line}</p>
-                  </div>
-                  <div className="mt-auto">
-                    <Scene />
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
+        <section aria-labelledby="together-title" className={section}>
+          <h2 id="together-title" className={h2}>
+            Creativity is better when <em className="italic">shared</em>.
+          </h2>
+          <p className={lede}>Find people who enjoy what you enjoy. There are no likes and no rankings, so you can show unfinished work.</p>
+          <ul className="mt-6 grid gap-3 md:grid-cols-3 md:gap-4">
+            {TOGETHER.map(({ title, line, Scene, art }) => (
+              <li key={title} className="relative isolate flex flex-col gap-4 overflow-hidden rounded-[1.6rem] bg-[linear-gradient(170deg,#ffffff_0%,#faf5ef_100%)] p-4 shadow-[0_24px_50px_-36px_rgb(76_60_120/0.45)] sm:p-5">
+                <KitArt art={art} sizes="6rem" className="pointer-events-none absolute -bottom-3 -right-2 -z-10 h-24 w-auto opacity-60 md:hidden" />
+                <div className="pr-14 md:pr-0">
+                  <h3 className="font-display text-[23px] leading-tight text-ink">{title}</h3>
+                  <p className="mt-1 text-[14.5px] leading-snug text-ink-muted">{line}</p>
+                </div>
+                <div className="mt-auto hidden md:block">
+                  <Scene />
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
 
-        {/* 5 · Publish */}
-        <section aria-labelledby="publish-title" className="relative isolate overflow-hidden">
-          <KitArt art={KIT.wash.washPeach} className="pointer-events-none absolute -left-40 top-24 -z-10 w-[40rem] opacity-60" />
-          <KitArt art={KIT.painted.blossomSprig} sizes="10rem" className="pointer-events-none absolute right-6 top-10 -z-10 hidden w-32 opacity-80 lg:block" />
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-            <div className="max-w-2xl">
-              <p className={eyebrow}>CreatorPublish</p>
-              <h2 id="publish-title" className={cn(h2, "mt-3")}>
-                Give your Creations a <em className="italic">beautiful home</em>.
+        {/* 5 · Your own page, and the extras that are switched on */}
+        <section aria-labelledby="page-title" className="relative isolate overflow-hidden">
+          <KitArt art={KIT.wash.washPeach} className="pointer-events-none absolute -left-40 top-10 -z-10 w-[40rem] opacity-60" />
+          <div className={cn(section, "grid items-center gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12")}>
+            <div>
+              <h2 id="page-title" className={h2}>
+                A <em className="italic">beautiful home</em> for your work.
               </h2>
-              <p className={lede}>A public Creator Page in a template that suits your work, and each published Creation shown in its own form.</p>
+              <p className={lede}>Get a page of your own with one link to share. Pick one of five styles and choose exactly what appears on it.</p>
+              {extras.length > 0 ? (
+                <>
+                  <h3 className="mt-7 font-display text-[21px] text-ink">Also inside</h3>
+                  <dl className="mt-2 divide-y divide-accent/15 border-y border-accent/15">
+                    {extras.map((e) => (
+                      <div key={e.flag} className="py-2.5 sm:grid sm:grid-cols-[9.5rem_1fr] sm:gap-3">
+                        <dt className="text-[15px] font-medium text-ink">{e.title}</dt>
+                        <dd className="text-[14px] leading-snug text-ink-muted">{e.line}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </>
+              ) : null}
             </div>
-            <div className="mt-10 grid items-start gap-6 lg:grid-cols-[1.1fr_1fr]">
-              <CreatorPageScene />
-              <FormatsScene />
-            </div>
+            <CreatorPageScene />
           </div>
         </section>
 
@@ -230,13 +189,13 @@ export default async function WelcomePage() {
         <section aria-labelledby="final-title" className="relative isolate overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={BACKGROUNDS.pastelClouds} alt="" loading="lazy" width={1920} height={1080} className="absolute inset-0 -z-10 size-full object-cover" />
-          <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-cream via-cream/40 to-cream/70" />
-          <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:py-32">
-            <KitArt art={KIT.mark.sparklePurple} sizes="3rem" className="mx-auto h-10 w-auto" />
-            <h2 id="final-title" className="mt-4 font-display text-[40px] leading-[1.02] tracking-[-0.02em] text-ink [text-wrap:balance] sm:text-[64px]">
-              Your next Creation is <em className="text-brand-gradient pr-1 italic">waiting</em>.
+          <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-cream via-cream/50 to-cream/70" />
+          <div className="mx-auto max-w-3xl px-4 py-14 text-center sm:py-20">
+            <h2 id="final-title" className="font-display text-[36px] leading-[1.05] tracking-[-0.02em] text-ink [text-wrap:balance] sm:text-[54px]">
+              What’s on your <em className="text-brand-gradient pr-1 italic">mind</em>?
             </h2>
-            <Link href="/sign-up" className={cn(buttonClasses({ size: "lg" }), "mt-8 px-8 shadow-[0_14px_30px_-12px_rgb(110_86_207/0.6)]")}>
+            <p className="mx-auto mt-3 max-w-md text-[16px] leading-relaxed text-ink">Start with one line, a photo or a voice note. <AppName /> keeps it private until you decide otherwise.</p>
+            <Link href="/sign-up" className={cn(buttonClasses({ size: "lg" }), "mt-6 px-8 shadow-[0_14px_30px_-12px_rgb(110_86_207/0.6)]")}>
               Start Creating <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>

@@ -31,7 +31,7 @@ const BELIEFS = [
   },
   {
     title: "Feedback, not applause",
-    body: "No likes, no trending, no ranking. People ask for feedback, offer a thought, and make things together in Creative Rooms and Huddles.",
+    body: "No likes and no rankings. People ask for feedback, offer a thought, and make things together in Creative Rooms and Huddles.",
     art: KIT.painted.leafSprigSage,
   },
   {

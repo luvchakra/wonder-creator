@@ -17,12 +17,14 @@ test.describe("Landing page", () => {
       await visitor.goto("/");
       await expect(visitor).toHaveURL(/\/$/);
       await expect(visitor.getByRole("heading", { level: 1 })).toHaveText("Everything begins with a little wonder.");
-      for (const h of ["Your world is full of inspiration.", "From inspiration to Creation.", "Creativity is better when shared.", "Give your Creations a beautiful home.", "Your next Creation is waiting."]) {
+      for (const h of ["From a small idea to something finished.", "What will you make?", "Creativity is better when shared.", "A beautiful home for your work.", "What’s on your mind?"]) {
         await expect(visitor.getByRole("heading", { name: h })).toBeVisible();
       }
       // The real product, by its own names: Pulse and Creative Rooms are different things; the real formats.
-      for (const h of ["Pulse", "Creative Rooms", "Huddles", "DejaVu", "Moments", "Materials"]) await expect(visitor.getByRole("heading", { name: h, exact: true })).toBeVisible();
-      await expect(visitor.getByRole("list", { name: "Creation formats" }).getByRole("listitem")).toHaveText(["Writing", "Carousel", "Images", "Video", "Audio", "Presentation"]);
+      for (const h of ["Keep it", "Make it", "Share it", "Pulse", "Creative Rooms", "Huddles"]) await expect(visitor.getByRole("heading", { name: h, exact: true })).toBeVisible();
+      await expect(visitor.locator('dl[aria-label="What you can make"] dt')).toHaveText(["Writing", "Carousel", "Images", "Video", "Audio", "Presentation"]);
+      // The switchable features, all on in this suite, each say what they're for.
+      for (const t of ["Teasers & videos", "Books", "CreativeRadio", "DejaVu"]) await expect(visitor.getByRole("term").filter({ hasText: t })).toBeVisible();
       // One dominant action, no bottom navigation, nothing invented: no certifications, counts or testimonials.
       await expect(visitor.locator("[data-primary-action]")).toHaveCount(1);
       await expect(visitor.getByRole("navigation", { name: /bottom/i })).toHaveCount(0);
@@ -41,8 +43,8 @@ test.describe("Landing page", () => {
 
     // The secondary action scrolls on; the CTA starts sign-up.
     await visitor.goto("/");
-    await visitor.getByRole("link", { name: /Explore Wonder Creator/ }).click();
-    await expect(visitor).toHaveURL(/#world$/);
+    await visitor.getByRole("link", { name: /See how it works/ }).click();
+    await expect(visitor).toHaveURL(/#how$/);
     await visitor.getByRole("link", { name: "Start Creating" }).first().click();
     await expect(visitor).toHaveURL(/\/sign-up$/);
 

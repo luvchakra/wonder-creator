@@ -83,7 +83,7 @@ export async function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
       <div className={cn("mx-auto grid gap-6 px-4 py-8 sm:grid-cols-[1.4fr_1fr_1fr] sm:px-6", signedIn ? "max-w-7xl" : "max-w-6xl")}>
         <div>
           <Logo height={28} />
-          <p className="mt-2 max-w-xs text-[13px] leading-snug text-ink-muted">A personal creative universe, where ordinary days become Creations.</p>
+          <p className="mt-2 max-w-xs text-[13px] leading-snug text-ink-muted">Keep your ideas, make something from them, and share it when you’re ready.</p>
         </div>
         {COLUMNS.map((c) => (
           <nav key={c.label} aria-label={rename(c.label)} className="text-[13px]">
