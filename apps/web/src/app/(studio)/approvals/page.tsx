@@ -3,7 +3,7 @@ import { getAutonomy } from "@wonder/creator-identity";
 import { AUTONOMY_DOMAINS, AUTONOMY_LEVELS } from "@wonder/creator-identity/autonomy";
 import { EmptyState, PageTitle, SectionHeader, KIT } from "@wonder/ui";
 import { ChevronRight, Clock, Scale } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { RelativeTime } from "@/components/client-time";
 import { requireSession } from "@/lib/session";
 import { StateBadge } from "./shared";

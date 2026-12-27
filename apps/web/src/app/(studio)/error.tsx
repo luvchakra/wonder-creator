@@ -1,6 +1,6 @@
 "use client";
 import { Button } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 
 export default function StudioError({ retry }: { error: unknown; retry: () => void }) {
   return (

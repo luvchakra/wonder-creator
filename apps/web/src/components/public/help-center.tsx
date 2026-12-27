@@ -1,7 +1,7 @@
 "use client";
 import { AppName, KIT, KitArt, buttonClasses, cn } from "@wonder/ui";
 import { ArrowRight, ChevronDown, Compass, LifeBuoy, Mail, PenLine, Scale, Search, Send, ShieldCheck, Sparkles, Users, Wand2, X, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useMemo, useState } from "react";
 import type { HelpSection, HelpTopic } from "@/lib/help/types";
 import { searchHelp } from "@/lib/help/search";

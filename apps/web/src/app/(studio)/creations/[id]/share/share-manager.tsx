@@ -3,7 +3,7 @@ import type { ShareView } from "@wonder/creator-studio";
 import type { LivePublication } from "@wonder/creator-studio/publish";
 import { Badge, Button, ConfirmDialog, Field, Input, Select, Switch } from "@wonder/ui";
 import { Check, Copy, Link2, UserRound } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useState } from "react";
 import { RelativeTime } from "@/components/client-time";
 import { api, errorMessage } from "@/lib/client";

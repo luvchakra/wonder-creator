@@ -1,7 +1,7 @@
 "use client";
 import { cn } from "@wonder/ui";
 import { ArrowLeft, ChevronLeft, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { fromTarget, popTo, subscribeTrail, trailSnapshot, trailTarget } from "./nav-memory";

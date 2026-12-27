@@ -1,7 +1,7 @@
 "use client";
 import { AppName, Badge, Button, ConfirmDialog, Dialog, DialogContent, Field, Input, PageTitle, Segmented, Select, Textarea, buttonClasses, EmptyNote, KIT, useBrandText } from "@wonder/ui";
 import { ArrowUpRight, Globe, Webhook } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { LocalTime, RelativeTime } from "@/components/client-time";

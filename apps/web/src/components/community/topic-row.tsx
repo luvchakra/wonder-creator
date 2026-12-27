@@ -1,7 +1,7 @@
 import type { CommunityTopic } from "@wonder/creator-community";
 import { INTENT_LABEL } from "@wonder/creator-community/shared";
 import { cn } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { RelativeTime } from "@/components/client-time";
 
 /**

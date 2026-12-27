@@ -15,8 +15,8 @@ const named = (test: (source: string) => boolean) => routes.filter((r) => test(r
 describe("API routes", () => {
   it("are all found", () => expect(routes.length).toBeGreaterThan(200));
 
-  it("go through withApi, except the two background jobs and signed media links", () => {
-    expect(named((s) => !s.includes("withApi"))).toEqual(["v1/jobs/run", "v1/media/[id]", "v1/trend-runs/work"]);
+  it("go through withApi, except the two background jobs, signed media links and the version (written at build time)", () => {
+    expect(named((s) => !s.includes("withApi"))).toEqual(["v1/jobs/run", "v1/media/[id]", "v1/trend-runs/work", "version"]);
     expect(named((s) => s.includes("cronAuthorized(req)"))).toEqual(["v1/jobs/run", "v1/trend-runs/work"]);
   });
 
@@ -38,7 +38,6 @@ describe("API routes", () => {
       "v1/public/events",
       "v1/publications/[id]/metrics",
       "v1/shares/link/[token]/download",
-      "version",
     ]);
   });
 

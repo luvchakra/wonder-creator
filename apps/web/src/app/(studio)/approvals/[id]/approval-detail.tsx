@@ -3,7 +3,7 @@ import type { ApprovalView } from "@wonder/creator-brain";
 import { ARTIFACT_TYPES } from "@wonder/creator-studio/types";
 import { Button, Dialog, DialogContent, Field, Select, StickyActions, Textarea } from "@wonder/ui";
 import { Clock, Scale, ShieldCheck, Wallet } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RelativeTime } from "@/components/client-time";

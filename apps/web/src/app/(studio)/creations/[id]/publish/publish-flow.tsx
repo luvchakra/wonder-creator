@@ -1,7 +1,7 @@
 "use client";
 import { Badge, Button, ConfirmDialog, Field, Input, StickyActions, Textarea, cn, useBrandText } from "@wonder/ui";
 import { ArrowUpRight, Check, CircleAlert, Globe, Loader, Sparkles, Webhook } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LocalTime, RelativeTime } from "@/components/client-time";

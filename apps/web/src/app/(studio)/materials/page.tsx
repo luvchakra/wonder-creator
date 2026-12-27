@@ -1,7 +1,7 @@
 import { collectionCards, MATERIAL_FILTERS, materialCounts, signedUrlsFor, type MaterialFilter } from "@wonder/creator-library";
 import { BACKGROUNDS, Badge, EmptyState, PageTitle, buttonClasses, cn, KIT, chipBase } from "@wonder/ui";
 import { Layers, Lock, Plus } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { FeedList } from "@/components/materials/feed-list";
 import { LoadMore } from "@/components/materials/load-more";
 import { loadFeed, materialFilter } from "@/lib/materials-feed";

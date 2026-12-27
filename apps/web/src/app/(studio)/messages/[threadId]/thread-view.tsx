@@ -2,7 +2,7 @@
 import type { DirectMessage } from "@wonder/creator-projects";
 import { Button, Menu, MenuContent, MenuItem, MenuTrigger, cn, EmptyNote, KIT } from "@wonder/ui";
 import { MoreHorizontal, Tag } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RelativeTime } from "@/components/client-time";
 import { MessageComposer, type ComposerOption } from "@/components/message-composer";
@@ -48,7 +48,7 @@ export function ThreadView({ thread, about }: { thread: Thread; about: ComposerO
     }
   }, [thread.id]);
 
-  usePoll(refresh, POLL_MS);
+  usePoll(refresh, POLL_MS, true, { idleMs: 60_000 });
 
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "end" });

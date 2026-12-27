@@ -2,7 +2,7 @@ import { writingStyleOf } from "@wonder/creator-studio/pages";
 import { EXPERIENCE_LABEL, clock } from "@wonder/creator-studio/publish";
 import { KIT, Ornament, cn } from "@wonder/ui";
 import { ArrowLeft, Lock, MessagesSquare, Sparkles } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import type { PublicCard, PublicWorkView } from "@/lib/public-pages";
 import { smallPicture } from "@wonder/core/pictures";
 import { SaveReferenceButton, ShareButton, ViewBeacon } from "./beacons";

@@ -38,13 +38,16 @@ async function mirrorTrack(service: Db, t: Track, opts: MirrorOpts = {}): Promis
 }
 
 /** Mirror licensed tracks that aren't stored yet (server/cron only), a few at a time. Failures are logged and skipped. */
-export async function mirrorSoundtrack(service: Db, opts: MirrorOpts & { limit?: number; tracks?: readonly Track[] } = {}): Promise<{ mirrored: string[]; failed: string[] }> {
+export async function mirrorSoundtrack(service: Db, opts: MirrorOpts & { limit?: number; deadlineMs?: number; tracks?: readonly Track[] } = {}): Promise<{ mirrored: string[]; failed: string[] }> {
   const { data: have } = await service.from("soundtrack_files").select("track_id");
   const done = new Set((have ?? []).map((r) => r.track_id));
   const todo = (opts.tracks ?? TRACKS).filter((t) => !done.has(t.id)).slice(0, opts.limit ?? 3);
   const mirrored: string[] = [];
   const failed: string[] = [];
+  const stopAt = Date.now() + (opts.deadlineMs ?? 60_000);
   for (const t of todo) {
+    // A slow source must not use up the worker's time: the rest are copied on a later run, or on first play.
+    if (Date.now() >= stopAt) break;
     try {
       await mirrorTrack(service, t, opts);
       mirrored.push(t.id);

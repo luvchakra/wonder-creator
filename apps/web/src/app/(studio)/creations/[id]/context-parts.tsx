@@ -1,6 +1,6 @@
 import { cn } from "@wonder/ui";
 import { ArrowDown } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { MaterialVisual, type MaterialCardData } from "@/components/cards";
 
 /** Pieces of a Creation's surroundings, shared by the Creation view and the Context view (UI redesign §14, §16). */

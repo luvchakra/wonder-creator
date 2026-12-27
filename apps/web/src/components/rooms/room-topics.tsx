@@ -1,7 +1,7 @@
 import type { CommunityTopic, communityHuddles } from "@wonder/creator-community";
 import { EmptyState, KIT } from "@wonder/ui";
 import { AudioLines } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { RemoveTopicButton } from "@/components/community/community-actions";
 import { TopicRow } from "@/components/community/topic-row";
 

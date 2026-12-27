@@ -2,7 +2,7 @@ import { INTENT_LABEL, OPEN_TO_LABEL, helpHeadline, HELP_INTENTS } from "@wonder
 import { artifactType } from "@wonder/creator-studio/types";
 import { Avatar, cn } from "@wonder/ui";
 import { AudioLines, ChevronRight, Sparkles } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { RelativeTime } from "@/components/client-time";
 import type { CommunityCardView } from "@/lib/community";
 import { smallPicture } from "@wonder/core/pictures";

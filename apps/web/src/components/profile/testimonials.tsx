@@ -2,7 +2,7 @@
 import type { Testimonial } from "@wonder/creator-identity";
 import { Avatar, Button, ConfirmDialog, Dialog, DialogContent, KIT, KitArt, Switch, Textarea, cn } from "@wonder/ui";
 import { HeartHandshake, PenLine } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { RelativeTime } from "@/components/client-time";

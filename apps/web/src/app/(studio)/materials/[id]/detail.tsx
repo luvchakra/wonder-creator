@@ -3,7 +3,7 @@ import { RelativeTime } from "@/components/client-time";
 import { Badge, Button, Dialog, DialogContent, ErrorState, Field, Input, Select, TagInput, Textarea, buttonClasses } from "@wonder/ui";
 import { Archive, Download, ExternalLink, FolderPlus, Lock, RotateCcw, Trash2 } from "lucide-react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/client";

@@ -1,7 +1,7 @@
 "use client";
 import { Avatar, Badge, Button, Field, Input, PageTitle, Textarea, cn, EmptyNote, KIT } from "@wonder/ui";
 import { SlidersHorizontal, Sparkles } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";

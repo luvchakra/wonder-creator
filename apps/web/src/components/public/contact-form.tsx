@@ -1,7 +1,7 @@
 "use client";
 import { Button, Field, Input, Select, Textarea } from "@wonder/ui";
 import { Check } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRef, useState, type FormEvent } from "react";
 import { CONTACT_TOPICS, CONTACT_TOPIC_LABEL, type ContactTopic } from "@/lib/contact-topics";
 import { api, errorMessage } from "@/lib/client";

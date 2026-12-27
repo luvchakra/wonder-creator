@@ -18,37 +18,43 @@ export async function updateSession(request: NextRequest) {
   request.headers.set(ASKED_PATH_HEADER, `${request.nextUrl.pathname}${request.nextUrl.search}`);
   let response = NextResponse.next({ request });
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value),
-          );
-          response = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options),
-          );
-        },
-      },
-    },
-  );
-
-  // Don't run code between createServerClient and getClaims(): it would
-  // make session refresh bugs hard to track down.
-  const { data } = await supabase.auth.getClaims();
+  // Nobody is signed in without this cookie (it may be split: `….0`, `….1`), so visitors and crawlers skip the session work.
+  const signedIn = request.cookies.getAll().some((c) => /^sb-.+-auth-token(\.\d+)?$/.test(c.name)) && (await refresh());
 
   // Signed-out visitors to `/` see the public landing page; signed-in creators get their Home at the same URL.
-  if (!data?.claims && request.nextUrl.pathname === "/") {
+  if (!signedIn && request.nextUrl.pathname === "/") {
     const landing = NextResponse.rewrite(new URL("/welcome", request.url), { request });
     response.cookies.getAll().forEach((c) => landing.cookies.set(c));
     return landing;
   }
 
   return response;
+
+  async function refresh(): Promise<boolean> {
+    const supabase = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+      {
+        cookies: {
+          getAll() {
+            return request.cookies.getAll();
+          },
+          setAll(cookiesToSet) {
+            cookiesToSet.forEach(({ name, value }) =>
+              request.cookies.set(name, value),
+            );
+            response = NextResponse.next({ request });
+            cookiesToSet.forEach(({ name, value, options }) =>
+              response.cookies.set(name, value, options),
+            );
+          },
+        },
+      },
+    );
+
+    // Don't run code between createServerClient and getClaims(): it would
+    // make session refresh bugs hard to track down.
+    const { data } = await supabase.auth.getClaims();
+    return Boolean(data?.claims);
+  }
 }

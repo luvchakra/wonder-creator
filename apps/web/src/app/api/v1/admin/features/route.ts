@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { readJson, withApi } from "@/lib/api";
 import { isSwitchable } from "@/lib/feature-switches";
@@ -20,6 +21,8 @@ export const POST = withApi(
     await requirePlatformAdmin(db);
     const { name, audience, enabled } = body.parse(await readJson(req, 2_000));
     await switchFeature(creatorId, name, audience, enabled);
+    // The landing page names the extras that are on, and is otherwise kept for an hour.
+    revalidatePath("/welcome");
     return { features: await switchableFeatures() };
   },
   { rateLimit: 60 },

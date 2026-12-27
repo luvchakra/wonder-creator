@@ -1,7 +1,7 @@
 import { AppName, BACKGROUNDS, KIT, KitArt, buttonClasses, cn } from "@wonder/ui";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { CreatorPageScene, HeroScene, HuddleScene, MaterialsScene, PulseScene, RoomScene, SharedPieceScene, StudioScene, WritingScene } from "@/components/landing/scenes";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
 import { flagsFor } from "@/lib/features";
@@ -55,8 +55,8 @@ const h2 = "font-display text-[32px] leading-[1.08] tracking-[-0.01em] text-ink 
 const lede = "mt-3 max-w-[36rem] text-[16px] leading-relaxed text-ink-muted sm:text-[17px]";
 const section = "mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14";
 
-/** Rebuilt in the background at most every five minutes, so it follows Platform admin › Feature flags and the end of the free period. */
-export const revalidate = 300;
+/** Rebuilt in the background at most once an hour (the end of the free period), and at once when a feature is switched. */
+export const revalidate = 3600;
 
 export default async function WelcomePage() {
   const on = await flagsFor("users");

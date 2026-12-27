@@ -1,7 +1,7 @@
 import { artifactType, sharedWithMe } from "@wonder/creator-studio";
 import { EmptyState, PageTitle, KIT } from "@wonder/ui";
 import { ChevronRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { RelativeTime } from "@/components/client-time";
 import { requireSession } from "@/lib/session";
 import { BackLink } from "@/components/back-link";

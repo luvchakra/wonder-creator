@@ -2,10 +2,11 @@
 import { navIconClass } from "./nav-icon";
 import { Popover, PopoverContent, PopoverTrigger, Spinner } from "@wonder/ui";
 import { AlertCircle, Bell, Brain, KeyRound, Loader, Scale, Send, Share2, UserPlus, Users, UsersRound, MessageCircle, MessageCircleQuestion, FilePenLine, Quote, Signature } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errorMessage, lastWriteAt } from "@/lib/client";
+import { setUnread } from "@/lib/unread-count";
 import { usePoll } from "@/lib/use-poll";
 import { RelativeTime } from "./client-time";
 
@@ -16,6 +17,7 @@ interface Item {
   detail: string | null;
   href: string;
   at: string;
+  count?: number;
 }
 
 const ICON = { proposal: Brain, join_request: UserPlus, huddle_invite: Users, intake_failed: AlertCircle, run_active: Loader, run_unfinished: AlertCircle, license_request: Scale, license_response: Scale, shared_with_you: Share2, crew_invite: UsersRound, crew_question: MessageCircleQuestion, proposal_review: FilePenLine, proposal_decided: FilePenLine, collaborator_added: UserPlus, rights_claim: Scale, message: MessageCircle, testimonial: Quote, testimonial_shown: Quote, song_signoff: Signature, handed_over: KeyRound, publication_sent: Send, publication_failed: AlertCircle } as const;
@@ -34,6 +36,7 @@ export function NotificationsButton() {
       const res = await api<{ notifications: Item[] }>(`/api/v1/notifications${opts.fresh ? "?fresh=1" : ""}`);
       loadedAt.current = Date.now();
       setItems(res.notifications);
+      setUnread(res.notifications);
       setError(null);
     } catch (e) {
       setError(errorMessage(e));
@@ -46,8 +49,8 @@ export function NotificationsButton() {
     const first = setTimeout(() => (Date.now() - loadedAt.current > 15_000 || lastWriteAt() > loadedAt.current) && void load({ fresh: lastWriteAt() > loadedAt.current }), 0);
     return () => clearTimeout(first);
   }, [load, pathname]);
-  // The slow poll pauses while the tab is hidden and catches up when it returns.
-  usePoll(() => load(), POLL_MS);
+  // The slow poll pauses while the tab is hidden, nearly stops while nobody is using the page, and catches up after either.
+  usePoll(() => load(), POLL_MS, true, { idleMs: 10 * 60_000 });
 
   const count = items?.length ?? 0;
   const label = count ? `Notifications, ${count} waiting` : "Notifications";

@@ -10,7 +10,7 @@ import { RightsPanel } from "./rights-panel";
 import { TasksPanel } from "./tasks-panel";
 import { PartsPanel, type PartsData } from "./parts-panel";
 import { useFeature } from "@/components/features";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArtifactCard, MaterialCard, type ArtifactCardData, type MaterialCardData } from "@/components/cards";

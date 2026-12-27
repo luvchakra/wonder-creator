@@ -1,7 +1,7 @@
 "use client";
 import { Button, Dialog, DialogContent, Field, Input, Switch, Textarea, buttonClasses, KIT } from "@wonder/ui";
 import { Radio, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CreatorPicker, type PickedCreator } from "@/components/creator-picker";

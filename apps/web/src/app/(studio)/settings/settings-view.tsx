@@ -4,7 +4,7 @@ import { CONTACT_PREFERENCES, EXCLUSIVITY, RATE_VISIBILITY, WORK_MODES } from "@
 import { DISCIPLINES, EXPERIMENTATION, FORMALITY, LANGUAGES, SUGGESTED_AVOID, SUGGESTED_PRESERVE, TONES, VISUAL_STYLES, WRITING_STYLES } from "@wonder/creator-identity/vocabulary";
 import { AppName, Avatar, Button, ChoiceChip, ConfirmDialog, Field, Input, Select, Switch, TagInput, Textarea, buttonClasses, cn } from "@wonder/ui";
 import { BadgeCheck, BookOpen, Brain, FolderSync, Handshake, KeyRound, Palette, Plug, Shield, SlidersHorizontal, Sparkles, UserRound } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { TESTIMONIALS_FROM, TESTIMONIALS_FROM_HINT, TESTIMONIALS_FROM_LABEL, type TestimonialsFrom } from "@wonder/creator-identity/testimonials-options";

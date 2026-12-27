@@ -1,7 +1,7 @@
 "use client";
 import { Badge, Button, buttonClasses, ConfirmDialog, Dialog, DialogContent, Field, Input, Menu, MenuContent, MenuItem, MenuTrigger, SectionHeader, Select, Textarea, cn, EmptyNote, KIT } from "@wonder/ui";
 import { Bot, MoreHorizontal, UserPlus } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RelativeTime } from "@/components/client-time";

@@ -2,7 +2,7 @@
 import { RelativeTime } from "@/components/client-time";
 import { Button, Card, Input, Textarea, cn } from "@wonder/ui";
 import { Camera, Check, CircleAlert, CloudUpload, FileText, Link2, Loader2, Mic, PenLine, ShieldAlert, Video } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useCallback, useRef, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 import type { IntakeView } from "@/lib/intake-view";

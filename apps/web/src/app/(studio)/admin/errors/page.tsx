@@ -1,5 +1,5 @@
 import { EmptyNote, PageTitle, chipBase, cn } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { MarkFixed } from "@/components/app-errors/mark-fixed";
 import { TestAlert } from "@/components/app-errors/test-alert";
 import { BackLink } from "@/components/back-link";

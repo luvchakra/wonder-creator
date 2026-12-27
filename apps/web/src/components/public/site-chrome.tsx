@@ -1,5 +1,5 @@
 import { AppName, cn, DEFAULT_APP_NAME, Logo } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Suspense } from "react";
 import { NavMemory } from "@/components/nav-memory";
 import { FreeNote } from "@/components/free-note";

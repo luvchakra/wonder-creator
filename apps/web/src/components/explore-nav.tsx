@@ -1,5 +1,5 @@
 import { cn } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { flagOn } from "@/lib/features";
 
 /**

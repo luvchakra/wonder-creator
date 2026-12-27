@@ -18,6 +18,7 @@ import { purgeEmailNotices } from "@/lib/people-mail";
 import { remindOfDueRequests } from "@/lib/privacy-requests/service";
 import { platformEnv } from "@/lib/platform-connections";
 import { serviceClient } from "@/lib/supabase/service";
+import { isTestSite } from "@/lib/test-site";
 import { trendDeps } from "@/lib/trends";
 
 export const maxDuration = 300;
@@ -86,8 +87,6 @@ async function run(req: NextRequest) {
       results.push({ id: job.id, ok: false });
     }
   }
-  // Mirror licensed Soundtrack files into storage, a few per run (hash-checked; see @wonder/creator-soundtrack).
-  const soundtrack = await mirrorSoundtrack(service, { limit: 10 }).catch(() => ({ mirrored: [], failed: [] }));
   // Backfill semantic-search embeddings (missing or stale after edits) across creators.
   const indexed = await indexStaleSubjects(service, await platformProvider(), { limit: 100 }).catch((e) => {
     log("error", "jobs.index_failed", { error: e instanceof Error ? e.message.slice(0, 200) : "unknown" });
@@ -121,6 +120,9 @@ async function run(req: NextRequest) {
   const reconciliation = await service.rpc("run_reconciliation");
   if (reconciliation.error) log("error", "jobs.reconciliation_failed", { error: reconciliation.error.message.slice(0, 200) });
   else if (Number((reconciliation.data as { exceptions?: number } | null)?.exceptions) > 0) log("warn", "finance.reconciliation_exceptions", { result: reconciliation.data });
+  // Mirror licensed Soundtrack files into storage, a few per run (hash-checked; see @wonder/creator-soundtrack). Last,
+  // because a slow source once used up the whole run (27 Dec 2026). The test site copies a song only when it's played.
+  const soundtrack = isTestSite() ? { mirrored: [] } : await mirrorSoundtrack(service, { limit: 3 }).catch(() => ({ mirrored: [] }));
   return NextResponse.json({ staleParticipants: cleaned.data ?? 0, jobs: results, indexed, publications: published.results, publicationsLeft: published.left, soundtrack: soundtrack.mirrored.length, sources: sources.ran, trendsPending: trends.pending, trendMediaRemoved, youtubeExpired, retention: retention.data ?? null, reconciliation: reconciliation.data ?? null });
 }
 

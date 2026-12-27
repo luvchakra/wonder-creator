@@ -1,6 +1,6 @@
 import { getCrew, myClosedInvitation } from "@wonder/creator-projects";
 import { EmptyState, buttonClasses } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { avatarUrls } from "@/lib/avatars";
 import { requireSession } from "@/lib/session";

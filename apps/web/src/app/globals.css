@@ -147,3 +147,22 @@
     break-after: avoid;
   }
 }
+
+/* A page is on its way (components/link.tsx). Only when it takes a moment, so quick ones show nothing. */
+html[data-opening]::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: 3px;
+  background: var(--color-accent);
+  transform-origin: left;
+  animation: opening 4s cubic-bezier(0.1, 0.7, 0.2, 1) 150ms both;
+}
+@keyframes opening {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(0.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-opening]::before { animation: none; opacity: 0.6; }
+}

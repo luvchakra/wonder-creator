@@ -3,7 +3,7 @@ import { EXPORT_FORMATS, exportFormatsFor } from "@wonder/creator-studio/exports
 import { LOOK_LABEL, LOOKS, ORNAMENT_KEYS, WRITING_KINDS, writingStyleOf, type CreationLook, type OrnamentKey } from "@wonder/creator-studio/pages";
 import { artifactType } from "@wonder/creator-studio/types";
 import { Button, Dialog, DialogContent, KIT, KitArt, ORNAMENT_LABEL, Ornament, Segmented, Switch, buttonClasses, cn } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";

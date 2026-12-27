@@ -38,7 +38,7 @@ import {
   chipBase,
 } from "@wonder/ui";
 import { Check, ChevronRight, CircleAlert, Compass, Download, ExternalLink, Eye, GitBranch, History, Layers, MoreHorizontal, PenLine, Radio, RotateCcw, Send, Share2, Shield, Sparkles, Trash2, Users, Wand2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useFeature, useFeatures } from "@/components/features";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";

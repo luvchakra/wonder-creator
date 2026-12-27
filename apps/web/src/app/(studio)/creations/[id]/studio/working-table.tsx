@@ -2,7 +2,7 @@
 import { RIGHTS_HINT, RIGHTS_LABEL, USAGE_LABEL, canInsert, materialActionsFor, type MaterialAction, type RightsState, type WorkingSetView, type WorkingSource } from "@wonder/creator-studio/working-set";
 import { AppName, Dialog, DialogContent, KIT, cn, useBrandText } from "@wonder/ui";
 import { ChevronDown, ChevronRight, Columns2, Compass, Eye, Image as ImageIcon, ImagePlus, Loader2, MessagesSquare, PenLine, Pin, Plus, RefreshCw, Scissors, Search, Settings2, Sparkles, Type } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useSoundtrack } from "@/components/soundtrack/audio-provider";
 import { useFeature } from "@/components/features";

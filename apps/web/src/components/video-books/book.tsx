@@ -4,7 +4,7 @@ import { BOOK_SECTIONS, SECTION, cardNumbers, lengthLabel, videoKind, type BookS
 import { Button, ConfirmDialog, ErrorState, IconButton, Input, KIT, KitArt, Menu, MenuContent, MenuItem, MenuTrigger, Skeleton, buttonClasses, chipBase, cn } from "@wonder/ui";
 import { BookOpen, Clapperboard, Download, Loader2, MoreHorizontal, Pencil, Plus, Sparkles, Star, Trash2, Volume2 } from "lucide-react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { BackLink } from "@/components/back-link";

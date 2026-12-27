@@ -1,6 +1,6 @@
 import { listCampaigns } from "@wonder/creator-projects";
 import { Badge, EmptyState, KIT, PageTitle } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { flagOn } from "@/lib/features";
 import { requireSession } from "@/lib/session";

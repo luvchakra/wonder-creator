@@ -3,7 +3,7 @@ import { MIX_GAIN, heardEarlier, mixTrackOf, offsetLabel, type ListenTrack, type
 import { clockOf } from "@wonder/creator-studio/audio";
 import { DictatedTextarea, Button, Dialog, DialogContent, KIT, KitArt, Menu, MenuContent, MenuItem, MenuTrigger, buttonClasses, cn } from "@wonder/ui";
 import { Download, ExternalLink, MessageSquarePlus, Minus, MoreHorizontal, Pause, Play, Plus, Volume2, VolumeX } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BackLink } from "@/components/back-link";

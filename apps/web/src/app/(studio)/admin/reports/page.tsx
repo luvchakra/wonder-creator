@@ -1,5 +1,5 @@
 import { EmptyNote, PageTitle } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { BackLink } from "@/components/back-link";
 import { RelativeTime } from "@/components/client-time";
 import { PaletteScope } from "@/components/creative-palette";

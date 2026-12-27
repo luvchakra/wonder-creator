@@ -1,7 +1,7 @@
 import type { OpenConversation } from "@wonder/creator-community";
 import { AvatarStack, cn } from "@wonder/ui";
 import { ArrowRight, HandHelping, HeartHandshake, MessageCircle, Share2, Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import type { ReactNode } from "react";
 import { RelativeTime } from "@/components/client-time";
 import type { PublicCard } from "@/lib/public-pages";

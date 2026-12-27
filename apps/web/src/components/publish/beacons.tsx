@@ -1,6 +1,6 @@
 "use client";
 import { Bookmark, BookmarkCheck, Check, Share2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 import { sharedLink } from "@/lib/member-source";

@@ -3,7 +3,7 @@ import type { CreatorPageTemplateId, TemplateSettings } from "@wonder/creator-st
 import { PAGE_SECTION_LABEL, type PageSection } from "@wonder/creator-studio/publish";
 import { Button, Input, Switch, Textarea, cn } from "@wonder/ui";
 import { ArrowDown, ArrowUp, ExternalLink, Plus, Star, Trash2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useFeature } from "@/components/features";
 import { useRouter } from "next/navigation";
 import { useState } from "react";

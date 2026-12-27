@@ -1,7 +1,7 @@
 "use client";
 import { cn } from "@wonder/ui";
 import { Clapperboard, Feather, FileText, Lightbulb, ListChecks, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useFeature } from "@/components/features";
 import { useState } from "react";
 import { TransformDialog, type TransformSource } from "../view";

@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { jobFacts } from "@/lib/careers/format";
 import { careersJobs, careersOffered } from "@/lib/careers/wonderjobs";
 import { viewerIsPlatformAdmin } from "./admin-reason";

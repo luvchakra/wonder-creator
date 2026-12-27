@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/link";
 import { api } from "@/lib/client";
 
 export type CommunityKind = "conversation" | "conversation_reply" | "scrapbook_entry";

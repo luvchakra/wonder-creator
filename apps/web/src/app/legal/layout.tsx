@@ -1,5 +1,5 @@
 import { KIT, KitArt, Logo } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import type { ReactNode } from "react";
 import { BackLink } from "@/components/back-link";
 import { NavMemory } from "@/components/nav-memory";

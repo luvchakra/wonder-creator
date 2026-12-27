@@ -2,7 +2,7 @@ import { selectMediaProvider } from "@wonder/creator-huddle/media";
 import { paymentsConfigFromEnv, paymentsReadiness } from "@wonder/creator-payments";
 import { Badge, PageTitle } from "@wonder/ui";
 import { Briefcase, ChevronRight, FileLock2, Flag, Inbox, Palette, Plug, Scale, TriangleAlert, ToggleRight, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { BackLink } from "@/components/back-link";
 import { PaletteScope } from "@/components/creative-palette";
 import { openErrorCount } from "@/lib/app-errors/service";

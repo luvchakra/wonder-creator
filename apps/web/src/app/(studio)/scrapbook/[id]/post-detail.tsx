@@ -2,7 +2,7 @@
 import { REPLY_POLICIES, type ScrapbookPost } from "@wonder/creator-library/scrapbook-options";
 import { Avatar, Button, ConfirmDialog, Dialog, DialogContent, Field, Menu, MenuContent, MenuItem, MenuTrigger, Select, Textarea, buttonClasses } from "@wonder/ui";
 import { MoreHorizontal } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RelativeTime } from "@/components/client-time";

@@ -2,7 +2,7 @@
 import { passwordProblem } from "@wonder/core";
 import { NOTICE_VERSION } from "@wonder/creator-identity/privacy-options";
 import { Button, Field, Input, useBrandText } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { enterApp } from "@/lib/enter-app";

@@ -1,6 +1,6 @@
 import { cn } from "@wonder/ui";
 import { ChevronRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 
 /**
  * Home is a simple list of full-width rows (owner, 10 Dec 2026: "top 4 are good, make all other sections like this").

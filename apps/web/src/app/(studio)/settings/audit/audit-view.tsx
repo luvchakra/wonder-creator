@@ -1,7 +1,7 @@
 "use client";
 import { Badge, Button, Dialog, DialogContent, EmptyState, Field, Input, buttonClasses, cn, chipBase } from "@wonder/ui";
 import { Download, SlidersHorizontal } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useState } from "react";
 import { RelativeTime } from "@/components/client-time";
 import type { AuditEntry } from "@/lib/audit";

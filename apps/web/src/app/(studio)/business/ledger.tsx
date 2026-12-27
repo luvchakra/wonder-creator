@@ -3,7 +3,7 @@ import { BUSINESS_KINDS, STATUS_LABEL, formatMoney, kindLabel, summarize, type B
 import { localDay } from "@/components/client-time";
 import { Badge, Button, Dialog, DialogContent, EmptyState, Field, Input, Menu, MenuContent, MenuItem, MenuTrigger, Select, Switch, Textarea, chipBase, cn, useBrandText } from "@wonder/ui";
 import { Check, MoreHorizontal, Plus, RotateCcw, StickyNote, Trash2, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useMemo, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 import { BackLink } from "@/components/back-link";

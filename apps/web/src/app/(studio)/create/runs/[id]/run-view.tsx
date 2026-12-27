@@ -2,7 +2,7 @@
 import type { RunProgress } from "@wonder/creator-brain";
 import { Button, ErrorState, buttonClasses, cn } from "@wonder/ui";
 import { ArrowUpRight, Check, CircleAlert, CircleDashed, CircleSlash, MessageCircle } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";

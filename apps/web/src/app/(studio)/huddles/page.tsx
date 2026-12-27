@@ -3,7 +3,7 @@ import { LocalDate } from "@/components/client-time";
 import { selectMediaProvider } from "@wonder/creator-huddle/media";
 import { BACKGROUNDS, BrandBackground, EmptyState, PageTitle } from "@wonder/ui";
 import { ChevronRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ExploreNav } from "@/components/explore-nav";
 import { LiveHuddleCard } from "@/components/huddle/live-card";
 import { after } from "next/server";

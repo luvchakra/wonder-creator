@@ -1,7 +1,7 @@
 "use client";
 import { Button, Field, Input, Textarea, useAppBrand } from "@wonder/ui";
 import { CheckCircle2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRef, useState } from "react";
 import { LIMITS, type FieldErrors } from "@/lib/careers/apply";
 import { consentText } from "@/lib/careers/format";

@@ -1,6 +1,6 @@
 import { listDejaVus } from "@wonder/creator-moments";
 import { EmptyState, buttonClasses } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { requireSession } from "@/lib/session";
 import { flagOn } from "@/lib/features";
 import { notFound } from "next/navigation";

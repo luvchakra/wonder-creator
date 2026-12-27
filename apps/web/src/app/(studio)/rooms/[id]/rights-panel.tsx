@@ -14,7 +14,7 @@ import {
 } from "@wonder/creator-projects/options";
 import { Badge, Button, Dialog, DialogContent, Field, Input, SectionHeader, Select, Textarea, cn, EmptyNote, KIT } from "@wonder/ui";
 import { Scale } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LocalTime } from "@/components/client-time";

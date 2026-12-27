@@ -6,7 +6,7 @@ import { canMessage } from "@wonder/creator-projects";
 import { PROFILE_SHELVES, type ProfileShelf } from "@wonder/creator-studio/types";
 import { Avatar, BACKGROUNDS, BrandBackground, chipBase, cn } from "@wonder/ui";
 import { Briefcase, Globe2, MapPin, PenLine, Sparkles } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { PaletteScope } from "@/components/creative-palette";
