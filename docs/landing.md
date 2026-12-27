@@ -3,33 +3,33 @@
 Owner brief, 2 Oct 2026: "Redesign the Wonder Creator Landing Page". What signed-out visitors see at `/` (the proxy
 rewrites to `/welcome`). Signed-in creators still get Home.
 
+Kunal, 27 Dec 2026: up to date, compact and recent; no extra information; not too technical or pitchy, "not an investor
+page"; "tell how the features or the application is valuable for the end customer and user".
+
 ## Direction
 
-A personal creative universe, not a software brochure: warm cream with paper grain, lavender and peach washes,
-Playfair Display for statements (italic for the one word that carries the feeling) and Inter for everything else. One
-dominant action, **Start Creating** (`/sign-up`), plus a quiet "Explore Wonder Creator" link. No bottom navigation.
+Warm cream with paper grain, lavender and peach washes, Playfair Display for statements (italic for the one word that
+carries the feeling) and Inter for everything else. Everyday words: say what someone can do and why it helps them. One
+dominant action, **Start Creating** (`/sign-up`), plus a quiet "See how it works" link. No bottom navigation.
 
 ## Sections
 
-1. **Hero** — "Everything begins with a little *wonder*." A note, a photograph, a voice memo and a DejaVu thread
-   drift toward one finished Creation (a carousel).
-2. **Your world** — Ideas, Materials, Moments, DejaVu and your sources (Personal Sources), each as a small product
-   scene with one line.
-3. **The journey** — Capture → Discover → Explore → Create → Refine → Share, then CreativeStudio with CreativeMind
-   (Sources, one insight, *Use together*) and the real formats: Writing · Carousel · Images · Video · Audio ·
-   Presentation.
-4. **Together** — Pulse (the open square: Open Conversations), Creative Rooms (make something together, or meet around an interest), Huddles
-   (live, ephemeral). No likes, trending or ranking.
-5. **CreatorPublish** — a public Creator Page and published Creations in their own forms (poem, video, audio,
-   carousel).
-6. **Final call** — "Your next Creation is *waiting*." with Start Creating.
-7. **Footer** — Wonder Creator links; Trust: Privacy notice, Security, Terms, Data & subprocessors (the real pages);
-   About and Contact; copyright.
+1. **Hero** — "Everything begins with a little *wonder*." What the app does in two sentences; a note, a photograph and a
+   voice memo drift toward one finished Creation.
+2. **How it works** — Keep it, Make it, Share it.
+3. **What will you make?** — the six formats with a line each, the Studio, and what CreativeMind helps with. Video is a
+   shot-by-shot plan: no video service is connected, so never show or promise a finished film.
+4. **Together** — Pulse, Creative Rooms, Huddles. No likes or rankings. Product scenes from `md`; painted cards on a phone.
+5. **A beautiful home for your work** — the Creator Page (marked "Example page"), then **Also inside**: Teasers & videos,
+   Books, CreativeRadio and DejaVu, each only while its **Users** switch is on (`feature-flags.md`). Books doesn't
+   mention Kindle until sending is confirmed on a real one.
+6. **Final call** — "What's on your *mind*?" with Start Creating.
+7. **Footer** — app links; Trust: Privacy notice, Security, Terms, Data & subprocessors (the real pages); the small
+   free-use line; copyright.
 
 ## Rules
 
-* Only real features and real names. DejaVu is a thread the creator names; CreativeMind suggestions are only
-  suggestions. Sample names and lines in scenes are illustrative and never presented as testimonials or real work.
+* Only what works for users today, by its real name. CreativeMind suggestions are only suggestions. Sample names and lines in scenes are illustrative and never presented as testimonials or real work.
 * No certifications, compliance claims, usage numbers or testimonials. Privacy and security live in the footer.
 * Approved art only: the Vector Kit logo, washes, painted botanicals, paper texture and supplied photographs.
 * Motion: a gentle drift on the hero pieces and one rise on the headline; nothing when reduced motion is set.
