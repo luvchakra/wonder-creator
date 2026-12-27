@@ -2,7 +2,7 @@
 import { CREW_ACCESS_HELP, CREW_ACCESS_LABEL, CREW_STATUS_LABEL, ROLE_SUGGESTIONS, type CrewAccess, type CrewStatus } from "@wonder/creator-projects/options";
 import { Avatar, Badge, Button, ConfirmDialog, Dialog, DialogContent, Field, Input, Menu, MenuContent, MenuItem, MenuTrigger, SectionHeader, Select, Textarea, buttonClasses, cn } from "@wonder/ui";
 import { MoreHorizontal, UserPlus, Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LocalTime, RelativeTime } from "@/components/client-time";

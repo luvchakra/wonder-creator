@@ -1,7 +1,7 @@
 import { PROFILE_SHELVES, type ProfileShelf } from "@wonder/creator-studio/types";
 import { KIT, KitArt, chipBase, cn } from "@wonder/ui";
 import { AudioLines, Feather, Film, GalleryHorizontalEnd, ImageIcon, Layers, Lock, PenLine } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { smallPicture } from "@wonder/core/pictures";
 import { Waveform, surface } from "./shared";
 

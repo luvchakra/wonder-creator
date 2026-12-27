@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { turnOffTokenValid } from "@/lib/people-mail";
 import { isPeopleMailKind } from "@/lib/people-mail-options";
 import { TurnOff } from "./turn-off";

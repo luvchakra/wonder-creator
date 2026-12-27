@@ -2,7 +2,7 @@
 import { REPLY_POLICIES, SCRAPBOOK_KINDS, type ScrapbookPost } from "@wonder/creator-library/scrapbook-options";
 import { Button, Dialog, DialogContent, EmptyState, Field, Select, Textarea, cn, chipBase } from "@wonder/ui";
 import { ChevronDown, Lock, Paperclip, Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ScrapbookPostCard } from "@/components/scrapbook-post";

@@ -2,7 +2,7 @@ import type { ScrapbookPost } from "@wonder/creator-library";
 import { momentFace, type MomentFace } from "@wonder/creator-library/scrapbook-options";
 import { KIT, KitArt, cn } from "@wonder/ui";
 import { AudioLines, FileText, Film, Image as ImageIcon, Link2, Lock, Palette, Quote, Sparkles, StickyNote } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { RelativeTime } from "@/components/client-time";
 import { smallPicture } from "@wonder/core/pictures";
 import { MomentAudio } from "./client";

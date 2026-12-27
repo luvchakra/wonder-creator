@@ -223,7 +223,8 @@ Contract and measurements: `docs/performance.md`. Requests cost time here, not q
 - Measure before optimising (`pg_stat_statements`, a timed function run as a creator). A performance PR records dependent stages or requests per page before and after; a database PR records the advisor result.
 - JavaScript: sheets, canvases and panels load with `next/dynamic`. List pages stay ≤200 KB gzipped. Heavy libraries (the Huddle media client, zod outside forms, the browser Supabase client) never ride on every page. A client component never imports server-only data.
 - Images: sized for where they show; every image has `width` and `height` or an aspect ratio. The one above the fold is `fetchPriority="high"`; the rest are `loading="lazy"` and `decoding="async"`.
-- Polling is one fetch path: `apps/web/src/lib/use-poll.ts`.
+- Polling is one fetch path: `apps/web/src/lib/use-poll.ts`; give a poll that can wait `idleMs`.
+- Links come from `@/components/link`, never `next/link`: Next's own fetches every page a link is visible for. `npm run usage` shows how much of Vercel's free allowance is used (`docs/performance.md` › Server use). [27 Dec 2026]
 
 ## Build slots and deployments
 

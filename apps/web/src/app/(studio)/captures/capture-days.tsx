@@ -1,7 +1,7 @@
 "use client";
 import { cn } from "@wonder/ui";
 import { Mic, Pause, Play, Trash2, Video } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRef, useState } from "react";
 import { useNow } from "@/components/client-time";
 import { clock, useVoice, type CaptureItem } from "@/components/home/my-captures";

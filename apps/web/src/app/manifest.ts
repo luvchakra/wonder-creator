@@ -1,14 +1,13 @@
 import { APP_ICONS, KIT } from "@wonder/ui";
 import type { MetadataRoute } from "next";
-import { headers } from "next/headers";
 import { getBranding } from "@/lib/branding";
 import { brandFile, DEFAULTS } from "@/lib/branding-rules";
+import { appOrigin } from "@/lib/contact-mail";
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
-  // This deployment's own address: the manifest lists itself as a related app (below), which needs an absolute URL.
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
+  // The app's own address: the manifest lists itself as a related app (below), which needs an absolute URL. Not read from
+  // the request, so the file is made once and kept until the brand changes (every visit asks for it).
+  const origin = (appOrigin(process.env) || "http://localhost:3000").replace(/\/$/, "");
   const { name, shortName, description, icon, values } = await getBranding();
   const background = values.backgroundColor ?? DEFAULTS.backgroundColor;
   const own = icon && ((size: string) => brandFile(`icon-${icon.version}-${size}`));
@@ -24,7 +23,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     theme_color: background,
     // Lets a browser tab ask "is this app installed here?" (getInstalledRelatedApps), so the install banner stays away
     // once it is. The web app itself stays the preferred way in (docs/install-banner.md).
-    related_applications: [{ platform: "webapp", url: `${proto}://${host}/manifest.webmanifest` }],
+    related_applications: [{ platform: "webapp", url: `${origin}/manifest.webmanifest` }],
     prefer_related_applications: false,
     // Home screen (owner, 4 Oct 2026: white lines and a small, soft icon): full-bleed "maskable" icons that Android
     // shapes itself instead of shrinking a rounded icon onto a white plate; the rounded ones stay for everything else.

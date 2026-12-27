@@ -1,7 +1,7 @@
 "use client";
 import { Button, Menu, MenuContent, MenuItem, MenuTrigger, SectionHeader, cn, EmptyNote, KIT } from "@wonder/ui";
 import { MoreHorizontal, Paperclip, Tag, Video } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RelativeTime } from "@/components/client-time";
@@ -74,7 +74,7 @@ export function CrewChat({
     }
   }, [crewId]);
 
-  usePoll(refresh, POLL_MS);
+  usePoll(refresh, POLL_MS, true, { idleMs: 60_000 });
 
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "end" });

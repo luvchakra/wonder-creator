@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { publicHelpTopics } from "@/lib/help/public";
 import { BackLink } from "@/components/back-link";
 

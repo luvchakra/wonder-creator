@@ -2,7 +2,7 @@
 import { normalizeDejaVuName, type DejaVu } from "@wonder/creator-moments/shared";
 import { Dialog, DialogContent, KIT, cn } from "@wonder/ui";
 import { Check, Plus, Search, Sparkles, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 import { useFeature } from "@/components/features";

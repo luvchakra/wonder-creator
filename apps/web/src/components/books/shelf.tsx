@@ -2,7 +2,7 @@
 import { Button, ConfirmDialog, Dialog, DialogContent, Field, Input, KIT, KitArt, Menu, MenuContent, MenuItem, MenuTrigger, cn } from "@wonder/ui";
 import { BookOpen, Check, CircleAlert, Loader2, MoreHorizontal, Pencil, Plus, Search, Send, Trash2, Upload, X } from "lucide-react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import Link from "@/components/link";
 import { type Ref, useCallback, useEffect, useId, useRef, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 import { cacheForget } from "@/lib/books/local-cache";

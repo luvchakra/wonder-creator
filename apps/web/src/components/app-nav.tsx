@@ -1,7 +1,7 @@
 "use client";
 import { Avatar, ContextStrip, KIT, KitArt, Logo, cn, Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, useBrandText } from "@wonder/ui";
 import { Brain, FolderKanban, LifeBuoy, LogOut, Megaphone, MessageSquareHeart, ShieldCheck, Wallet, NotebookPen, Send, Settings } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useFeatures } from "./features";
 import { useState } from "react";

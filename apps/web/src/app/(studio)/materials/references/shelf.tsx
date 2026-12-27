@@ -1,7 +1,7 @@
 "use client";
 import { Button, ConfirmDialog, Dialog, DialogContent, EmptyState, Field, IconButton, Input, PageTitle, Select, TagInput, Textarea, buttonClasses, cn, BACKGROUNDS, KIT } from "@wonder/ui";
 import { Plus, Trash2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { MaterialVisual, type MaterialCardData } from "@/components/cards";

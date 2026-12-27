@@ -3,7 +3,7 @@ import type { TrendOutputView, TrendRunView } from "@wonder/creator-brain";
 import { LocalDate } from "@/components/client-time";
 import { AppName, Badge, Button, buttonClasses, ConfirmDialog, ErrorState, Skeleton, cn, useBrandText } from "@wonder/ui";
 import { Check, ChevronRight, Copy, Download, ExternalLink } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { BackLink } from "@/components/back-link";

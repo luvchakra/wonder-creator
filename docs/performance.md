@@ -175,7 +175,7 @@ for a small version.
 
 ### Next
 
-* **The bell's first data from the server** (Home already renders it) and one combined shell poll instead of two.
+* **The bell's first data from the server** (Home already renders it) and one combined shell poll instead of two (the poll: done 27 Dec 2026, below).
 * **`Cache-Control: private` on low-churn GETs** (settings, destinations, consents) once an invalidation rule exists.
 * **More round trips** the audit listed and this review left: `createArtifact` (≈ 9 in a row), the song, complete, People,
   Community and Context pages, `workingSetView`, `listConversations`' per-card Material counts, the `materialCounts`/
@@ -284,3 +284,29 @@ Moved to **[`docs/testing.md`](testing.md)** (owner, 16 Oct 2026: fast pull requ
 request runs typecheck, lint on the changed files, the unit tests related to them, and build on one machine, in a minute or two; `main` runs
 the whole lint and every unit test; the full end-to-end suite runs every night (`e2e-nightly.yml`), never on PRs or merges,
 and risky changes run their specs locally first (`npm run e2e:local`). The earlier `e2e` label is gone.
+
+## Server use (27 Dec 2026)
+
+Vercel's free plan allows 4 hours of processor time in any 30 days, for every project in the account together, and pauses
+them all when it runs out. `npm run usage` shows what is used and the pace, and fails from 50% or when it would run out within a
+month (in the cloud session put `VERCEL_TOKEN=placeholder` in front: the network adds the real one). A scheduled check runs it every
+day. `npx vercel billing usage --group-by project --scope wonder-team4` splits it by project. Per route, Vercel keeps only the last 30 minutes on this plan:
+`npx vercel metrics vercel.function_invocation.function_cpu_time_ms --group-by route --aggregation sum --since 29m --project wonder-creator --scope wonder-team4`.
+
+Measured before the changes: 0.47 of 4 hours (live 0.32, WonderJobs 0.11, test site 0.04). The live app had 5 creators: the use
+was our own building and checking. One signed-in page cost about 1.1 seconds, because Next's link asks the server for every
+page it can see a link to: about 17 requests in advance, against 3 for the page itself.
+
+* **Links** come from `@/components/link`, never `next/link` (a lint rule). They fetch a page when the pointer, a finger or
+  the focus reaches them, not when they scroll into view. A tap that has to wait shows a thin line at the top.
+* **The proxy** (`src/proxy.ts`) is about 20 ms on every request it covers. Addresses that are the same for everyone stay out of
+  it, and a request without a session cookie skips the session work. `/api/v1` stays in: a tab that only polls needs its session kept.
+* **The top bar asks once a minute, once.** The bell's list carries the unread messages too (`lib/unread-count.ts`).
+* **Polls rest when nobody is there.** `idleMs` in `usePoll`: after five minutes without a touch, the bell asks every ten minutes
+  and chats every minute, and the next touch brings them back at once. Huddles never rest.
+* **Made once, not per request:** `/api/version` (the release asks every 3 seconds), the manifest (until the brand changes),
+  the landing page (hourly, and at once when a feature is switched), `/favicon.ico` (an hour).
+* **The daily job** gives music copying one minute at most and does it last. On the test site a slow source had used the whole
+  five minutes, so the clean-up after it never ran. The test site no longer copies music in advance.
+* **Still made per request, on purpose:** Contact and the Privacy notice show details an administrator can change, and must never be
+  behind. They are rarely opened.

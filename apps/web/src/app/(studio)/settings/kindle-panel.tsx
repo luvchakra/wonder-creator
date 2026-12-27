@@ -1,7 +1,7 @@
 "use client";
 import { Button, Field, Input, Switch } from "@wonder/ui";
 import { Check, Copy } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 import { kindleAddress } from "@/lib/books/formats";

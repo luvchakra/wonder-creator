@@ -1,7 +1,7 @@
 "use client";
 import { Avatar, cn } from "@wonder/ui";
 import { Check, Search, Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useState } from "react";
 import { RelativeTime } from "@/components/client-time";
 

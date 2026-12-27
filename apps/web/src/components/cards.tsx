@@ -2,7 +2,7 @@ import { relativeTime, smallPicture } from "@wonder/core";
 import { artifactType } from "@wonder/creator-studio/types";
 import { BACKGROUNDS, Badge, cn } from "@wonder/ui";
 import { AudioLines, FileText, Film, Globe, Lightbulb, Mic, PlayCircle } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 
 export interface MaterialCardData {
   id: string;

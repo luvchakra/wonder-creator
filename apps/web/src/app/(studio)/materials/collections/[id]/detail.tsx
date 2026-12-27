@@ -1,7 +1,7 @@
 "use client";
 import { Badge, Button, ConfirmDialog, Dialog, DialogContent, EmptyState, ErrorState, Field, Input, Textarea, buttonClasses, cn } from "@wonder/ui";
 import { Archive, ArrowDown, ArrowUp, ImageIcon, Lock, MessageCircle, Pencil, Plus, Search, Sparkles, Trash2, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MaterialVisual, type MaterialCardData } from "@/components/cards";

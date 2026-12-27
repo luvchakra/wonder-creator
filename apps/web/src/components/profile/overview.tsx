@@ -2,7 +2,7 @@ import type { BrandSummary, PublicCollaborationProfile } from "@wonder/creator-i
 import { EXCLUSIVITY, WORK_MODES } from "@wonder/creator-identity/collaboration-options";
 import { KIT, KitArt, cn } from "@wonder/ui";
 import { BookmarkPlus, Briefcase, ChevronDown, HeartHandshake, Layers, UserRound } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import type { ReactNode } from "react";
 import { smallPicture } from "@wonder/core/pictures";
 import type { ProfileCreation } from "./creations";

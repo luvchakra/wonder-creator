@@ -1,7 +1,7 @@
 import { KIT, KitArt } from "@wonder/ui";
 import { Flag, LifeBuoy, Mail, ShieldCheck, UserRoundCheck } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import type { ReactNode } from "react";
 import { ContactForm } from "@/components/public/contact-form";
 import { SiteFooter, SiteHeader, contactLink } from "@/components/public/site-chrome";

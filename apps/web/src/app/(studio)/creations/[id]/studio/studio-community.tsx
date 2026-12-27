@@ -2,7 +2,7 @@
 import type { WorkingSetView } from "@wonder/creator-studio/working-set";
 import { Button, Dialog, DialogContent, Input, KIT, Menu, MenuContent, MenuItem, MenuTrigger, Textarea, cn } from "@wonder/ui";
 import { ArrowLeft, Check, ChevronRight, MessagesSquare, MoreHorizontal } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RelativeTime } from "@/components/client-time";

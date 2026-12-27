@@ -1,7 +1,7 @@
 import { participantLine } from "@wonder/creator-huddle/lifecycle";
 import { AvatarStack, LiveBadge, buttonClasses, cn } from "@wonder/ui";
 import { Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 
 export interface LiveCardData {
   huddleId: string;

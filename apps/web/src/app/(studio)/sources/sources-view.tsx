@@ -1,7 +1,7 @@
 "use client";
 import { AppName, Button, KIT, KitArt, buttonClasses, cn } from "@wonder/ui";
 import { ArrowRight, ChevronRight, Loader2, RefreshCw, Search, ShieldCheck } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { RelativeTime } from "@/components/client-time";

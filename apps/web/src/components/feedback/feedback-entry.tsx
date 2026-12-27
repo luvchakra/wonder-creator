@@ -1,7 +1,7 @@
 "use client";
 import { cn } from "@wonder/ui";
 import { MessageSquareHeart } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { useFeature } from "@/components/features";
 import { ROW_CLASS, RowContent } from "@/components/home/home-row";

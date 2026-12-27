@@ -1,5 +1,5 @@
 import { chipBase, cn } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 
 /** Waiting or dealt with: the two lists of an administrators' inbox. */
 export function InboxTabs({ path, param, open, done, showDone }: { path: string; param: string; open: string; done: string; showDone: boolean }) {

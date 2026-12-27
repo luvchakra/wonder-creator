@@ -1,7 +1,7 @@
 import { AppName, BACKGROUNDS, KIT, KitArt, buttonClasses, cn } from "@wonder/ui";
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
 import { BackLink } from "@/components/back-link";
 import { brandText } from "@/lib/branding";

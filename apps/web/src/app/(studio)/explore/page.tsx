@@ -2,7 +2,7 @@ import { signedUrlsFor } from "@wonder/creator-library";
 import { artifactType } from "@wonder/creator-studio/types";
 import { BACKGROUNDS, EmptyState, Input, LiveBadge, PageTitle, buttonClasses, cn, KIT, chipBase } from "@wonder/ui";
 import { BookMarked, ChevronRight, Layers, MessageCircle, Search, SlidersHorizontal, Sparkles, UserRound, UsersRound } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { MaterialCard } from "@/components/cards";
 import { EMPTY_RESULTS, isSearchable, MATERIAL_KINDS, parseSearch, SEARCH_WHEN, topTags, unifiedSearch, type SearchTab, type SearchWhen } from "@/lib/search";
 import { requireSession } from "@/lib/session";

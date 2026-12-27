@@ -4,7 +4,7 @@ import { artifactType } from "@wonder/creator-studio/types";
 import { Badge, Button, ErrorState, buttonClasses, cn } from "@wonder/ui";
 import { ArrowUpRight, Check, CircleAlert, Lightbulb, MessageSquarePlus, Sparkles, X } from "lucide-react";
 import { AUTONOMY_DOMAINS } from "@wonder/creator-identity/autonomy";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MaterialVisual, type MaterialCardData } from "@/components/cards";

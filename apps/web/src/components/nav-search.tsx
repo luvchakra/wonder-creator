@@ -1,7 +1,7 @@
 "use client";
 import { LiveBadge, Spinner, cn } from "@wonder/ui";
 import { ArrowRight, FileText, Layers, MessageCircle, Search, Sparkles, UserRound, UsersRound, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api, errorMessage } from "@/lib/client";

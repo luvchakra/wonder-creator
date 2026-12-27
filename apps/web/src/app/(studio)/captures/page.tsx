@@ -1,5 +1,5 @@
 import { KIT, PageTitle, chipBase, cn } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { BackLink } from "@/components/back-link";
 import { CAPTURE_KINDS, CAPTURE_KIND_LABEL, recentCaptures, type CaptureKind } from "@/lib/captures";
 import { requireSession } from "@/lib/session";

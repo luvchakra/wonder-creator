@@ -2,7 +2,7 @@
 import type { BookStart, TrendRunSummary } from "@wonder/creator-brain";
 import { lengthLabel, videoKind } from "@wonder/creator-studio/video-book";
 import { KIT, KitArt, cn } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useState } from "react";
 import { RUN_LABEL } from "@/lib/trend-labels";
 import type { BookSummary } from "@/lib/video-books/types";

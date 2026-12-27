@@ -1,5 +1,5 @@
 import { AppName } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { contactLink } from "@/components/public/site-chrome";
 import { operator } from "@/lib/legal";
 import { LegalDocument, type LegalSection } from "../legal-document";

@@ -2,7 +2,7 @@ import type { TemplateSettings } from "@wonder/creator-studio/creator-page";
 import { clock, type PageSection } from "@wonder/creator-studio/publish";
 import { Avatar, KIT, KitArt, cn } from "@wonder/ui";
 import { AudioLines, ExternalLink, Film, GalleryHorizontalEnd, Link2, MapPin, MessagesSquare, Play, Quote, StickyNote } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Fragment, type ReactNode } from "react";
 import { Waveform } from "@/components/profile/shared";
 import type { PublicCard, PublicCreatorPage } from "@/lib/public-pages";

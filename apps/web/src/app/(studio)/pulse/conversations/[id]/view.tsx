@@ -4,7 +4,7 @@ import { CONVERSATION_VISIBILITIES, INTENT_LABEL, VISIBILITY_LABEL, catchUpLine,
 import type { DejaVu } from "@wonder/creator-moments/shared";
 import { Avatar, Button, Dialog, DialogContent, KIT, Menu, MenuContent, MenuItem, MenuTrigger, Textarea, useBrandText } from "@wonder/ui";
 import { ArrowLeft, AudioLines, Ban, Bookmark, Flag, Lock, MoreHorizontal, Paperclip, Pencil, PenTool, Sparkles, Trash2, Unlock, Users, VolumeX } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RelativeTime } from "@/components/client-time";

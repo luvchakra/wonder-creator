@@ -1,7 +1,7 @@
 import { openShareLink } from "@wonder/creator-studio";
 import { EmptyState, Logo } from "@wonder/ui";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { SharedPieceView } from "@/components/shared-piece";
 import { createClient } from "@/lib/supabase/server";
 import { brandText } from "@/lib/branding";

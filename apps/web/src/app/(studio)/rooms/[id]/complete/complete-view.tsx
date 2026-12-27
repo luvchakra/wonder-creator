@@ -3,7 +3,7 @@ import type { completionReview } from "@wonder/creator-projects";
 import { PROJECT_STATUS_LABEL, TASK_STATUS_LABEL, type ProjectStatus } from "@wonder/creator-projects/options";
 import { Badge, Button, ConfirmDialog, Field, Input, Select, Textarea, cn } from "@wonder/ui";
 import { CircleAlert, CircleCheck } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LocalTime } from "@/components/client-time";

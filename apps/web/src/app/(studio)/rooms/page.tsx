@@ -3,7 +3,7 @@ import { signedUrlsFor } from "@wonder/creator-library";
 import { listProjects, myCrewInvites, myPartInvites, PROJECT_STATUSES, PROJECT_STATUS_LABEL, type ProjectStatus } from "@wonder/creator-projects";
 import { Search } from "lucide-react";
 import { BACKGROUNDS, EmptyState, PageTitle, cn, chipBase, KIT } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { LocalTime } from "@/components/client-time";
 import { CommunitiesList } from "@/components/community/communities-list";
 import { TopicRow } from "@/components/community/topic-row";

@@ -3,7 +3,7 @@ import { clockOf } from "@wonder/creator-studio/audio";
 import { PART_KINDS, PART_KIND_LABEL, type ListenTrack, type Mix, type PartEventView, type PartKind, type PartView, type SongAgreement } from "@wonder/creator-projects/parts-options";
 import { Avatar, Button, Dialog, DialogContent, Field, Input, KIT, KitArt, Menu, MenuContent, MenuItem, MenuTrigger, buttonClasses, cn } from "@wonder/ui";
 import { ChevronRight, MoreHorizontal, Pause, Play, Plus, SlidersHorizontal } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { RelativeTime } from "@/components/client-time";

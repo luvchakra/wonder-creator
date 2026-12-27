@@ -2,7 +2,7 @@
 import type { HuddleSummary } from "@wonder/creator-huddle";
 import { Avatar, Button, EmptyState, Field, Textarea, buttonClasses } from "@wonder/ui";
 import { Radio, Sparkles } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LocalTime } from "@/components/client-time";

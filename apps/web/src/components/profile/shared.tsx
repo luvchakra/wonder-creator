@@ -1,6 +1,6 @@
 import { cn } from "@wonder/ui";
 import { ChevronRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import type { ReactNode } from "react";
 
 /** One flat Profile surface (compact-density §5): 10–12px padding, no card-inside-card. */

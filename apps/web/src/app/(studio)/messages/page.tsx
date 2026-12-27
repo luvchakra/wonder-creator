@@ -1,6 +1,6 @@
 import { listThreads, unreadMessages } from "@wonder/creator-projects";
 import { EmptyState, KIT, KitArt, buttonClasses } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { MessagesList, type MessageRow } from "@/components/messages/messages-list";
 import { avatarUrls } from "@/lib/avatars";
 import { requireSession } from "@/lib/session";

@@ -2,7 +2,7 @@
 import type { PartContext } from "@wonder/creator-projects/parts-options";
 import { Button, Dialog, DialogContent, ErrorState, Field, Input, KIT, Textarea } from "@wonder/ui";
 import { Layers } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useId, useState } from "react";
 import { TextDiff } from "@/components/text-diff";
 import { api, errorMessage } from "@/lib/client";

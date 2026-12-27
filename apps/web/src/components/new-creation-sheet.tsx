@@ -2,7 +2,7 @@
 import { creationPath } from "@wonder/creator-studio/pages";
 import { MODE_DEFAULT_TYPE, OUTPUT_MODES, type OutputMode } from "@wonder/creator-studio/working-set";
 import { Dialog, DialogContent, KIT, KitArt } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useFeatures } from "@/components/features";

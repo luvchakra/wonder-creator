@@ -2,7 +2,7 @@
 import { CONSENT_HINT, CONSENT_LABEL, REQUEST_KINDS, REQUEST_LABEL, REQUEST_STATUS_LABEL, type PrivacyRequestKind } from "@wonder/creator-identity/privacy-options";
 import { LocalDate } from "@/components/client-time";
 import { Button, Field, Switch, Textarea, useBrandText } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
 import { useFeature } from "@/components/features";

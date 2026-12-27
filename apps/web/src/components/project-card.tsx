@@ -1,6 +1,6 @@
 import { PROJECT_ITEM_LABEL, PROJECT_STATUS_LABEL, type ProjectCard as ProjectCardData, type ProjectItemKind } from "@wonder/creator-projects/options";
 import { Badge, cn } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { CommunityArt } from "@/components/community/community-art";
 import { PRIVACY_LABEL } from "@wonder/creator-community/shared";
 import { Globe, Link2 } from "lucide-react";

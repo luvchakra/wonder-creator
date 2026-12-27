@@ -16,6 +16,8 @@ export interface Notification {
   detail: string | null;
   href: string;
   at: string;
+  /** How many unread messages it stands for (`message` only): the top bar adds them up. */
+  count?: number;
   /** The person behind it, when there is one (Home shows their avatar). */
   actor?: { id: string | null; name: string };
 }
@@ -96,8 +98,8 @@ export async function listNotifications(db: Db, creatorId: string): Promise<Noti
     const n = `${u.unread} new ${u.unread === 1 ? "message" : "messages"}`;
     out.push(
       u.kind === "crew"
-        ? { id: `crew-chat:${u.id}`, kind: "message", title: `${n} in ${u.title}`, detail: u.latestAuthor ? `Latest from ${u.latestAuthor}` : null, href: `/rooms/${u.projectId}?tab=chat`, at: u.latestAt }
-        : { id: `dm:${u.id}`, kind: "message", title: `${u.title} sent you ${u.unread === 1 ? "a message" : n}`, detail: null, href: `/messages/${u.id}`, at: u.latestAt, actor: { id: null, name: u.title } },
+        ? { id: `crew-chat:${u.id}`, kind: "message", title: `${n} in ${u.title}`, detail: u.latestAuthor ? `Latest from ${u.latestAuthor}` : null, href: `/rooms/${u.projectId}?tab=chat`, at: u.latestAt, count: u.unread }
+        : { id: `dm:${u.id}`, kind: "message", title: `${u.title} sent you ${u.unread === 1 ? "a message" : n}`, detail: null, href: `/messages/${u.id}`, at: u.latestAt, count: u.unread, actor: { id: null, name: u.title } },
     );
   }
   for (const c of claims.data ?? []) {

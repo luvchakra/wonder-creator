@@ -22,7 +22,7 @@ import {
 } from "@wonder/ui";
 import { Bookmark, Flag, MessageCircle, UserPlus, Mic, MicOff, MoreHorizontal, PhoneOff, Send, UserMinus, Users, Video, VideoOff, X } from "lucide-react";
 import type { Room as LkRoom, Track } from "livekit-client";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { LocalTime, useNow } from "@/components/client-time";
 import { CreatorPicker } from "@/components/creator-picker";

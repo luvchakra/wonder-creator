@@ -1,6 +1,6 @@
 import { COMMUNITY_FILTERS, COMMUNITY_FILTER_LABEL, communityFeed, type CommunityFilter } from "@wonder/creator-community";
 import { EmptyState, cn } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Suspense } from "react";
 import { CommunityCardItem } from "@/components/community/cards";
 import { NewConversationButton } from "@/components/community/new-conversation";

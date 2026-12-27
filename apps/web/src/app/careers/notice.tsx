@@ -1,5 +1,5 @@
 import { buttonClasses } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 
 /** One calm message with one way on: the careers pages' empty, unavailable and not-set-up states. */
 export function CareersNotice({ title, body, action }: { title: string; body?: React.ReactNode; action?: { href: string; label: string } }) {

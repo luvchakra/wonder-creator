@@ -2,7 +2,7 @@
 import { artifactType } from "@wonder/creator-studio/types";
 import { BACKGROUNDS, Badge, Button, EmptyState, ErrorState, buttonClasses, cn } from "@wonder/ui";
 import { Check, Sparkles } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MaterialVisual, type MaterialCardData } from "@/components/cards";

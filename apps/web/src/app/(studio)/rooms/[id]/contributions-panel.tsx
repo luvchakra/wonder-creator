@@ -2,7 +2,7 @@
 import { ATTRIBUTION_LABEL, CONTRIBUTION_KINDS, CONTRIBUTION_KIND_LABEL, RIGHTS_RELATIONSHIP_LABEL, type ContributionKind } from "@wonder/creator-projects/options";
 import { Badge, Button, Dialog, DialogContent, Field, Input, Menu, MenuContent, MenuItem, MenuTrigger, SectionHeader, Segmented, Select, Textarea, buttonClasses, cn, EmptyNote, KIT } from "@wonder/ui";
 import { Download, MoreHorizontal, Plus } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LocalTime } from "@/components/client-time";

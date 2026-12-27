@@ -2,7 +2,7 @@ import { signedUrlsFor } from "@wonder/creator-library";
 import { roomChoices } from "@wonder/creator-projects";
 import { lineageGraph } from "@wonder/creator-studio";
 import { Avatar, cn, chipBase } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { avatarUrls } from "@/lib/avatars";
 import { requireSession } from "@/lib/session";

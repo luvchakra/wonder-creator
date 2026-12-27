@@ -1,5 +1,5 @@
 import { BACKGROUNDS, BrandBackground, buttonClasses } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 
 export default function NotFound() {
   return (

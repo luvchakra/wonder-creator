@@ -1,7 +1,7 @@
 import type { CommunityListItem } from "@wonder/creator-community";
 import { PRIVACY_LABEL } from "@wonder/creator-community/shared";
 import { ChevronRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { RelativeTime } from "@/components/client-time";
 import { CommunityAvatar } from "./community-art";
 

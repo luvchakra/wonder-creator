@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
+import Link from "@/components/link";
 import { descriptionBlocks, jobFacts, jobPostingJsonLd } from "@/lib/careers/format";
 import { careersJob } from "@/lib/careers/wonderjobs";
 import { CareersNotice } from "../notice";

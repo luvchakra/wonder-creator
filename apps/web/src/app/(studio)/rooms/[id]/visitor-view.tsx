@@ -2,7 +2,7 @@ import { communityHuddles, communityMembers, communityTopics, PRIVACY_LABEL, typ
 import type { Db } from "@wonder/db";
 import { Avatar, buttonClasses, cn } from "@wonder/ui";
 import { Globe, Link2, Lock } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { BackLink } from "@/components/back-link";
 import { CommunityArt, CommunityAvatar } from "@/components/community/community-art";
 import { JoinCommunityButton } from "@/components/community/community-actions";

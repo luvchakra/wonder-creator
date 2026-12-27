@@ -2,7 +2,7 @@
 import { MOMENT_FILTERS, MOMENT_FILTER_LABEL, momentHref, periodOf, type DejaVu, type MomentFilter } from "@wonder/creator-moments/shared";
 import { Button, Dialog, DialogContent, EmptyState, Input, KIT, Menu, MenuContent, MenuItem, MenuTrigger, buttonClasses, cn } from "@wonder/ui";
 import { Archive, FileText, Image as ImageIcon, Mic, MoreHorizontal, PenLine, PenTool, SlidersHorizontal, Sparkles, Video, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";

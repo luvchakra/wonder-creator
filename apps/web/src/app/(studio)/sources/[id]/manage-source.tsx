@@ -2,7 +2,7 @@
 import type { Provider } from "@wonder/creator-sources";
 import { AppName, Button, ConfirmDialog, KIT, KitArt, Segmented, Switch, useBrandText } from "@wonder/ui";
 import { Lock, RefreshCw, Trash2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RelativeTime } from "@/components/client-time";

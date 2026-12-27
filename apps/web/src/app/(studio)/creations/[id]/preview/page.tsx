@@ -1,5 +1,5 @@
 import { creationPath } from "@wonder/creator-studio";
-import Link from "next/link";
+import Link from "@/components/link";
 import { BackLink } from "@/components/back-link";
 import { notFound, redirect } from "next/navigation";
 import { PublishedWorkPage } from "@/components/publish/work-page";

@@ -83,4 +83,24 @@ describe("startPolling", () => {
     await vi.advanceTimersByTimeAsync(3100);
     expect(task).toHaveBeenCalledTimes(3);
   });
+
+  it("rests while nobody uses the page, and runs at once when they do", async () => {
+    let at = Date.now();
+    let touch = () => {};
+    const activity = { lastAt: () => at, subscribe: (l: () => void) => ((touch = l), () => {}) };
+    const task = vi.fn();
+    const stop = startPolling(task, 60_000, { idleMs: 600_000 }, fakeDocument(), activity);
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(task).toHaveBeenCalledTimes(5);
+    await vi.advanceTimersByTimeAsync(9 * 60_000);
+    expect(task).toHaveBeenCalledTimes(5);
+    at = Date.now();
+    touch();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(task).toHaveBeenCalledTimes(6);
+    touch();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(task).toHaveBeenCalledTimes(7);
+    stop();
+  });
 });

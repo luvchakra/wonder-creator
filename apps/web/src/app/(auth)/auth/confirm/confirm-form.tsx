@@ -1,7 +1,7 @@
 "use client";
 import { NOTICE_VERSION } from "@wonder/creator-identity/privacy-options";
 import { Button } from "@wonder/ui";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useState } from "react";
 import { enterApp } from "@/lib/enter-app";
 import { recordSignUpConsent } from "@/lib/sign-up-consent";
