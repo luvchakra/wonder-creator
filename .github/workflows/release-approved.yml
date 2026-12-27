@@ -27,6 +27,14 @@ jobs:
       approved: ${{ steps.next.outputs.APPROVED }}
     steps:
       - uses: actions/checkout@v7
+        id: code
+        continue-on-error: true
+        timeout-minutes: 1 # GitHub's download sometimes hangs for minutes: give up and ask again
+        with:
+          persist-credentials: false
+      - if: steps.code.outcome != 'success'
+        uses: actions/checkout@v7
+        timeout-minutes: 3
         with:
           persist-credentials: false
       - id: next
@@ -54,8 +62,17 @@ jobs:
       LIVE_URL: https://creator.wonderapps.biz
     steps:
       - uses: actions/checkout@v7
+        id: code
+        continue-on-error: true
+        timeout-minutes: 1 # GitHub's download sometimes hangs for minutes: give up and ask again
         with:
           fetch-depth: 0 # which merge changed the database last
+          persist-credentials: false
+      - if: steps.code.outcome != 'success'
+        uses: actions/checkout@v7
+        timeout-minutes: 3
+        with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Is the database ready for it?
         env:

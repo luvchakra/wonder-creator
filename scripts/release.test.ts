@@ -34,6 +34,9 @@ describe("release pipeline", () => {
     expect(dataChange("alter table a drop constraint b;")).toEqual([]);
     expect(dataChange("create function f() returns void language sql as $$ delete from a $$;")).toEqual([]);
     expect(dataChange("create function f() returns void language sql as $$ delete from a $$; select f();")).toHaveLength(1);
+    const tidy = "create function f(int) returns void language sql as $$ delete from a $$; ";
+    expect(dataChange(`${tidy}do $x$ begin execute 'select f(1)'; end $x$;`)).toHaveLength(1);
+    expect(dataChange(`${tidy}do $x$ declare n text; begin foreach n in array array['f(int)'] loop execute format('revoke all on function %s from public', n); end loop; end $x$;`)).toEqual([]);
     expect(dataChange("merge into a using c on a.id = c.id when matched then update set b = c.b;")).toHaveLength(1);
   });
 
