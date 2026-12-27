@@ -28,7 +28,8 @@ export default defineConfig({
     ...(process.env.SMOKE_CHANNEL && { channel: process.env.SMOKE_CHANNEL }),
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    // Each page is opened once, on a phone: every check uses some of the hosting allowance.
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testMatch: /service\.spec\.ts/ },
     { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /pages\.spec\.ts/ },
   ],
 });

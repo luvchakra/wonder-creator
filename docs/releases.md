@@ -27,7 +27,7 @@ With both test switches off a version goes live as soon as it is built. The nigh
 A release starts **at the merge**, beside Vercel's build, so only the build itself is waited for. When tests can stop a release it
 starts once the version is built, because the tests need its address. If the merge doesn't start it, Vercel's signal does
 (`release-start.yml`). Each helper is started once, by the release itself: `release-tests.yml` when the version is live, and
-`release-start.yml` when a release is left for later. `release-approved.yml` looks every ten minutes for a start that got lost.
+`release-start.yml` when a release is left for later. `release-approved.yml` looks every hour for a start that got lost.
 
 **The database goes first.** `migrations.yml` runs beside the release after the same merge. `scripts/await-migrations.mjs` keeps
 the gate closed until every migration up to that commit is on live. If one failed or was refused, the version is kept off.

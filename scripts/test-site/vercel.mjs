@@ -108,13 +108,14 @@ export async function deploy(ref = "main") {
         meta: { ref, commit: sha },
       },
     });
-  // Vercel answers a first try with the files it doesn't hold yet; only those are sent.
+  // Vercel answers a first try with the files it doesn't hold yet; only those are sent, two at a time: more at
+  // once makes its bot protection refuse them.
   let d = await create().catch(async (e) => {
     const missing = new Set(e.body?.error?.code === "missing_files" ? e.body.error.missing : []);
     if (!missing.size) throw e;
     const send = [...new Map(files.filter((f) => missing.has(f.sha)).map((f) => [f.sha, f])).values()];
     console.log(`sending ${send.length} file(s)`);
-    await each(send, 12, (f) => vercel("/v2/files", { method: "POST", raw: f.data, headers: { "x-vercel-digest": f.sha } }));
+    await each(send, 2, (f) => vercel("/v2/files", { method: "POST", raw: f.data, headers: { "x-vercel-digest": f.sha } }));
     return create();
   });
   console.log(`building ${ref} (${sha.slice(0, 7)}): ${d.id}`);
