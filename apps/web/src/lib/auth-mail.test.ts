@@ -2,8 +2,9 @@ import { createHmac, randomBytes } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sendAppMail = vi.fn(async (..._: unknown[]) => true);
+const sendOwnerMail = vi.fn(async (..._: unknown[]) => true);
 vi.mock("server-only", () => ({}));
-vi.mock("./admin-mail", () => ({ sendAppMail, FOR_ADMINS: {}, alertRecipients: (e: Record<string, string>) => [e.WONDERCREATOR_PLATFORM_ADMIN_EMAILS] }));
+vi.mock("./admin-mail", () => ({ sendAppMail, sendOwnerMail, FOR_ADMINS: {} }));
 let env: Record<string, string | undefined> = {};
 vi.mock("./platform-connections", () => ({ platformEnv: async () => env }));
 const { authMails, authMailSchema, sendAuthMail, siteThatSigned, tellUndelivered, TEST_SITE, undeliveredSchema } = await import("./auth-mail");
@@ -75,7 +76,9 @@ describe("sending", () => {
   it("one that never went out is told to the administrators, and only them", async () => {
     expect(undeliveredSchema.safeParse(asked("signup")).success).toBe(false);
     expect(await tellUndelivered(undeliveredSchema.parse({ undelivered: 2 }).undelivered, "live")).toBe(true);
-    expect(sendAppMail.mock.calls[0]!.slice(1, 3)).toEqual([["owner@example.com"], "An account email couldn’t be sent"]);
+    expect(sendOwnerMail.mock.calls[0]![0]).toBe("account-email-failed");
+    expect(sendOwnerMail.mock.calls[0]![2]).toBe("An account email couldn’t be sent");
+    expect(sendAppMail).not.toHaveBeenCalled();
   });
   it("the test site's emails link to it, say so, and reach only the administrators' own mailboxes", async () => {
     await sendAuthMail(asked("signup", {}, { email: "Owner+try@example.com" }), "test");

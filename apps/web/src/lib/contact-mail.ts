@@ -4,13 +4,15 @@ import nodemailer from "nodemailer";
 import { DEFAULT_APP_NAME } from "@wonder/ui/app-name";
 import { mailBrand } from "./mail-brand";
 import { mailLayout } from "./mail-layout";
+import { ownerRecipients } from "./owner-emails";
 
 /**
  * Tells the team when someone sends a message from /contact (owner, 8 Oct 2026: "implement similar to WonderJobs").
  * The message is already saved before this runs; this only mails it on, through the operator's own mailbox over SMTP —
  * the same one WonderJobs uses (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, e.g. GoDaddy's
  * smtpout.secureserver.net with connect@wonderapps.biz). It goes to `CONTACT_NOTIFY_EMAILS` (comma-separated) or, when
- * that isn't set, to the inbox shown on the Contact page (`WONDERCREATOR_CONTACT_EMAIL`). Without SMTP settings it says
+ * that isn't set, to the inbox shown on the Contact page (`WONDERCREATOR_CONTACT_EMAIL`), unless the owner typed another
+ * address in the WonderApps portal (owner-emails.ts). Without SMTP settings it says
  * so in the server log instead of pretending to deliver. Never throws: a mail failure never fails the sender's message.
  */
 
@@ -18,6 +20,8 @@ import { mailLayout } from "./mail-layout";
 type Env = Record<string, string | undefined>;
 
 export interface ContactMessage {
+  /** Which of the owner's emails this is (owner-emails.ts). */
+  id: "contact-message" | "feedback";
   name: string;
   email: string;
   topic: string;
@@ -107,15 +111,17 @@ export function smtpTransport(smtp: SmtpConfig, socketTimeout = 10_000) {
 }
 
 export async function mailContactMessage(m: ContactMessage, env: Env = process.env): Promise<MailResult> {
-  const recipients = contactRecipients(env);
-  if (!recipients.length) return { attempted: false, sent: false, recipients: [], reason: "no inbox configured" };
+  const own = contactRecipients(env);
+  if (!own.length) return { attempted: false, sent: false, recipients: [], reason: "no inbox configured" };
 
   const smtp = smtpConfig(env);
   if (!smtp) {
     // No mailbox connected: say so honestly. The sender's name, address and words stay out of the logs.
-    console.info("[contact] not emailed (SMTP_HOST, SMTP_USER and SMTP_PASS not all set)", { recipients: recipients.length, topic: m.topic });
-    return { attempted: true, sent: false, recipients, reason: "no mailbox connected" };
+    console.info("[contact] not emailed (SMTP_HOST, SMTP_USER and SMTP_PASS not all set)", { recipients: own.length, topic: m.topic });
+    return { attempted: true, sent: false, recipients: own, reason: "no mailbox connected" };
   }
+  const recipients = await ownerRecipients(m.id, own, env);
+  if (!recipients) return { attempted: false, sent: false, recipients: [], reason: "switched off in the WonderApps portal" };
 
   const brand = await mailBrand();
   const transport = smtpTransport(smtp);

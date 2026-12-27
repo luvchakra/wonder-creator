@@ -5,7 +5,7 @@ import { report, type ReportContext } from "@wonder/creator-huddle";
 import { after } from "next/server";
 import { z } from "zod";
 import { auditAdmin } from "../admin-audit";
-import { alertRecipients, FOR_ADMINS, mailFailed, sendAppMail } from "../admin-mail";
+import { FOR_ADMINS, mailFailed, sendOwnerMail } from "../admin-mail";
 import { checkBudget } from "../api";
 import { platformEnv } from "../platform-connections";
 import { REMOVABLE, REPORT_ABOUT, REPORT_ACTIONS, REPORT_REASON_LABEL, type ReportAction, type ReportStatus } from "./options";
@@ -25,9 +25,9 @@ export async function fileReport(db: Db, creatorId: string, contextType: ReportC
       await checkBudget(`report-mail:${creatorId}`, 5);
       await checkBudget("report-mail", 30);
       const env = await platformEnv();
-      await sendAppMail(
+      await sendOwnerMail(
+        "new-report",
         env,
-        alertRecipients(env),
         `New report: ${reason}`,
         { title: `Someone reported a ${REPORT_ABOUT[contextType]}`, facts: [["Reason", reason]], action: { label: "Open Platform admin › Reports", path: "/admin/reports" }, footer: FOR_ADMINS },
         mailFailed,

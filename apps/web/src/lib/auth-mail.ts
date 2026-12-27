@@ -2,7 +2,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { DomainError, log } from "@wonder/core";
 import { z } from "zod";
-import { alertRecipients, FOR_ADMINS, sendAppMail } from "./admin-mail";
+import { FOR_ADMINS, sendAppMail, sendOwnerMail } from "./admin-mail";
 import { parseEmailList, smtpConfig } from "./contact-mail";
 import type { MailBody } from "./mail-layout";
 import { platformEnv } from "./platform-connections";
@@ -74,9 +74,9 @@ export const undeliveredSchema = z.object({ undelivered: z.number().int().positi
 export async function tellUndelivered(seen: number, site: AuthMailSite): Promise<boolean> {
   const env = await platformEnv();
   const where = site === "test" ? "Test site: " : "";
-  return sendAppMail(
+  return sendOwnerMail(
+    "account-email-failed",
     site === "test" ? { ...env, WONDERCREATOR_APP_ORIGIN: TEST_SITE } : env,
-    alertRecipients(env),
     `${where}An account email couldn’t be sent`,
     {
       title: "An account email couldn’t be sent.",
