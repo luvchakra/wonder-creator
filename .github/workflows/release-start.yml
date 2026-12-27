@@ -1,17 +1,16 @@
 # Makes sure that every merge gets its release. release.yml starts at the merge itself; this is the second way: Vercel's signal
-# that a version is built starts it when nothing else has, or when its tests come first and need the address. If both signals
-# fail, the portal tells the founder after 25 minutes. See docs/releases.md.
+# that a version is built starts it when nothing else has, or when its tests come first and need the address. release.yml
+# also starts this when it leaves a release for later, and release-approved.yml for a merge nothing has started. If all of that
+# fails, the portal tells the founder after 25 minutes. See docs/releases.md.
 name: Release start
 
 on:
-  push:
-    branches: [main]
   repository_dispatch:
     types: [vercel.deployment.ready, vercel.deployment.error, vercel.deployment.failed]
   workflow_dispatch:
     inputs:
       sha:
-        description: "Commit that was just merged to main (full)"
+        description: "Commit on main whose release hasn't started (full)"
         required: true
 
 permissions:
@@ -39,7 +38,7 @@ jobs:
       actions: write # starts release.yml
       id-token: write # proves to the portal which repository this is
     env:
-      RELEASE_SHA: ${{ github.event.client_payload.git.sha || inputs.sha || github.sha }}
+      RELEASE_SHA: ${{ github.event.client_payload.git.sha || inputs.sha }}
       CANDIDATE_URL: ${{ github.event.client_payload.url }}
       FAILED: ${{ github.event.action == 'vercel.deployment.error' || github.event.action == 'vercel.deployment.failed' }}
       VERCEL_CONFIG: apps/web/vercel.json # it holds the rule for merges Vercel builds nothing for (docs, tests, CI files)
