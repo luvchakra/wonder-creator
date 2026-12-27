@@ -24,6 +24,11 @@ describe("release pipeline", () => {
     expect(dataChange("alter table a drop column b;")).toHaveLength(1);
     expect(dataChange("revoke truncate on a from b;")).toEqual([]);
     expect(dataChange("update a set b = 1;")).toHaveLength(1);
+    expect(dataChange("insert into a (id, b) values (1, 2) on conflict (id) do update set b = excluded.b;")).toHaveLength(1);
+    expect(dataChange("insert into a (id) values (1) on conflict do nothing;")).toEqual([]);
+    expect(dataChange("create table a (id int, b int); insert into a values (1, 2) on conflict (id) do update set b = 2;")).toEqual([]);
+    expect(dataChange("create table if not exists a (id int, b int); insert into a values (1, 2) on conflict (id) do update set b = 2;")).toHaveLength(1);
+    expect(dataChange("merge into a using c on a.id = c.id when matched then update set b = c.b;")).toHaveLength(1);
   });
 
   it("keeps a version off the site until the database it needs is ready", () => {

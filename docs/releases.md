@@ -26,7 +26,8 @@ With both test switches off a version goes live as soon as it is built. The nigh
 
 A release starts **at the merge**, beside Vercel's build, so only the build itself is waited for. When tests can stop a release it
 starts once the version is built, because the tests need its address. If the merge doesn't start it, Vercel's signal does
-(`release-start.yml`).
+(`release-start.yml`). Each helper is started once, by the release itself: `release-tests.yml` when the version is live, and
+`release-start.yml` when a release is left for later. `release-approved.yml` looks every ten minutes for a start that got lost.
 
 **The database goes first.** `migrations.yml` runs beside the release after the same merge. `scripts/await-migrations.mjs` keeps
 the gate closed until every migration up to that commit is on live. If one failed or was refused, the version is kept off.
@@ -44,9 +45,8 @@ GitHub's own signed identity, so there is no shared secret.
 
 **Releases go live by themselves. Kunal is asked only when a change could delete data or can't be undone** (Kunal, 26 Dec
 2026: "remove all these dependencies on me, unless it can destroy the website"). In practice that is a migration that can
-lose or break stored data: drop, truncate, delete, rename, change of type, `set not null`, or an `update` of a column the same
-file didn't add. Spending money and sending
-messages to people are still Kunal's to decide, but they aren't part of a release.
+lose or break stored data: drop, truncate, delete, rename, change of type, `set not null`, or an `update` or upsert that
+overwrites a column or table the same file didn't add. Spending money and sending messages to people are still Kunal's to decide, but they aren't part of a release.
 
 A version Vercel can't build stays off the site. A version that was on its way when the site was rolled back is kept off, and
 goes out with the next release. Neither asks anyone.
@@ -61,8 +61,8 @@ goes out with the next release. Neither asks anyone.
 3. After a yes the check runs again by itself (`release-approved.yml`) or by hand. The release then asks nothing more. The yes covers
    those exact files: edit one and it is asked again.
 
-**An upsert that overwrites rows (`on conflict … do update`) isn't detected.** Look for one yourself, say so in the pull request, and
-get Kunal's yes before merging.
+An insert that overwrites rows already there (`on conflict … do update`, `merge`) asks too. Tables and columns made in the same
+file don't count, but `create table if not exists` does, because the table may be there already.
 
 If one is merged anyway, `migrations.yml` refuses to run it: it asks `release.mjs may-migrate` about every waiting file, so a later
 merge can't bring in an earlier unapproved one. The new version is kept off too. Once it is approved and its check is green, run

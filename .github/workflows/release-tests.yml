@@ -4,37 +4,30 @@
 name: Release tests
 
 on:
-  workflow_dispatch: # by release.yml, once the version is live
+  workflow_dispatch: # by release.yml or release-approved.yml, once the version is live
     inputs:
       sha:
         description: "Commit on main that is live (full)"
         required: true
-  repository_dispatch: # when the live version was switched in another way, such as a rollback
-    types: [vercel.deployment.promoted]
 
 permissions:
   contents: read
 
 # One queue per version: a newer release never cancels or delays the tests of the one before.
 concurrency:
-  group: release-tests-${{ inputs.sha || github.event.client_payload.git.sha || github.run_id }}
+  group: release-tests-${{ inputs.sha }}
   cancel-in-progress: false
 
 jobs:
   beside:
     name: Beside the release
-    if: >-
-      github.event_name == 'workflow_dispatch' || (
-        github.event.client_payload.project.name == 'wonder-creator' &&
-        github.event.client_payload.environment == 'production' &&
-        github.event.client_payload.git.sha)
     runs-on: ubuntu-latest
     timeout-minutes: 90 # the whole browser suite takes about 30
     permissions:
       contents: read
       id-token: write # proves to the portal which repository this is
     env:
-      RELEASE_SHA: ${{ inputs.sha || github.event.client_payload.git.sha }}
+      RELEASE_SHA: ${{ inputs.sha }}
       LIVE_URL: https://creator.wonderapps.biz
       PLAYWRIGHT_CHROMIUM_PATH: ""
     steps:
