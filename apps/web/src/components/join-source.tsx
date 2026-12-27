@@ -21,10 +21,11 @@ export function JoinSourceKeeper({ on }: { on: boolean }) {
       return;
     }
     // Not before they have read and agreed to the Privacy notice, which says this is saved.
-    if (!kept || pathname === "/consent") return;
+    // Nor on the sign-in pages: while the two-step code is still to come, the server refuses everything.
+    if (!kept || pathname === "/consent" || pathname.startsWith("/sign-in")) return;
     fetch("/api/v1/account/source", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(kept) })
       .then((r) => {
-        if (r.status < 500 && r.status !== 429) keepJoinSource(null);
+        if (r.status < 500 && r.status !== 429 && r.status !== 401) keepJoinSource(null);
       })
       .catch(() => undefined);
   }, [on, pathname]);
