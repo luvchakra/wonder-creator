@@ -8,11 +8,15 @@ import { imageWorkerDeps } from "@/lib/images";
 import { platformProvider } from "@/lib/platform-ai";
 import { runSyncJobs } from "@wonder/creator-sources/server";
 import { connectors } from "@/lib/sources";
+import { alertRecipients } from "@/lib/admin-mail";
 import { purgeAppErrors } from "@/lib/app-errors/service";
 import { flagsFor } from "@/lib/features";
+import { contactRecipients } from "@/lib/contact-mail";
 import { cronAuthorized } from "@/lib/cron-auth";
+import { publishOwnerEmails } from "@/lib/owner-emails";
 import { purgeEmailNotices } from "@/lib/people-mail";
 import { remindOfDueRequests } from "@/lib/privacy-requests/service";
+import { platformEnv } from "@/lib/platform-connections";
 import { serviceClient } from "@/lib/supabase/service";
 import { trendDeps } from "@/lib/trends";
 
@@ -110,6 +114,9 @@ async function run(req: NextRequest) {
   if (retention.error) log("error", "jobs.retention_failed", { error: retention.error.message.slice(0, 200) });
   // The promised 30 days: administrators hear of privacy requests due within a week or late.
   await remindOfDueRequests(service).catch((e) => log("error", "jobs.privacy_reminder_failed", { error: e instanceof Error ? e.name : "unknown" }));
+  // The owner's emails, for the list in the WonderApps portal (docs/emails.md › Emails to the owner).
+  const env = await platformEnv();
+  await publishOwnerEmails({ admins: alertRecipients(env), contact: contactRecipients(env) }, env);
   // Financial controls: reconcile ledger, orders, refunds, business records and provider events — docs/compliance/financial-controls.md.
   const reconciliation = await service.rpc("run_reconciliation");
   if (reconciliation.error) log("error", "jobs.reconciliation_failed", { error: reconciliation.error.message.slice(0, 200) });

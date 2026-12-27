@@ -6,7 +6,7 @@ import type { Db } from "@wonder/db";
 import { after } from "next/server";
 import { z } from "zod";
 import { auditAdmin } from "../admin-audit";
-import { alertRecipients, FOR_ADMINS, mailFailed, sendAppMail } from "../admin-mail";
+import { FOR_ADMINS, mailFailed, sendAppMail, sendOwnerMail } from "../admin-mail";
 import { checkBudget } from "../api";
 import { platformEnv } from "../platform-connections";
 
@@ -27,9 +27,9 @@ export async function filePrivacyRequestAndTell(db: Db, creatorId: string, raw: 
     try {
       await checkBudget(`privacy-mail:${creatorId}`, 5);
       const env = await platformEnv();
-      await sendAppMail(
+      await sendOwnerMail(
+        "privacy-request",
         env,
-        alertRecipients(env),
         `Privacy request to answer by ${day(saved.due_at)}`,
         { title: "Someone made a privacy request", facts: [["What they asked", REQUEST_LABEL[saved.kind as PrivacyRequestKind]], ["Answer by", day(saved.due_at)]], action: OPEN_PAGE, footer: FOR_ADMINS },
         mailFailed,
@@ -138,9 +138,9 @@ export async function remindOfDueRequests(service: Db, now = Date.now()): Promis
   if (!data.length) return 0;
   const late = data.filter((r) => Date.parse(r.due_at) < now).length;
   const env = await platformEnv();
-  await sendAppMail(
+  await sendOwnerMail(
+    "privacy-request-due",
     env,
-    alertRecipients(env),
     late ? "Privacy requests are late" : "Privacy requests are due soon",
     {
       title: late ? "Privacy requests are late" : "Privacy requests are due soon",

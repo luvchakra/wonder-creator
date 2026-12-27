@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { isDomainError, log } from "@wonder/core";
 import { after } from "next/server";
-import { alertRecipients, alertsByEmail, FOR_ADMINS, sendAppMail } from "../admin-mail";
+import { alertRecipients, alertsByEmail, FOR_ADMINS, sendOwnerMail } from "../admin-mail";
 import { platformEnv } from "../platform-connections";
 import { serviceClient, serviceConfigured } from "../supabase/service";
 import { failureOf, failureTitle, pageRoute, type AppFailure } from "./describe";
@@ -16,9 +16,9 @@ export { alertRecipients, alertsByEmail };
 
 export async function mailAlert(f: AppFailure, seen: number, env: Record<string, string | undefined>): Promise<boolean> {
   const title = failureTitle(f.event, f.detail);
-  return sendAppMail(
+  return sendOwnerMail(
+    "app-error",
     env,
-    alertRecipients(env),
     `${title}${f.route ? `: ${f.route}` : ""}`,
     {
       title,

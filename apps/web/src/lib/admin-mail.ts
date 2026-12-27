@@ -4,13 +4,14 @@ import { log } from "@wonder/core";
 import { appOrigin, contactRecipients, fromNamed, parseEmailList, smtpConfig, smtpTransport } from "./contact-mail";
 import { mailBrand } from "./mail-brand";
 import { mailLayout, type MailBody } from "./mail-layout";
+import { ownerRecipients, type OwnerEmailId } from "./owner-emails";
 
 export { appOrigin };
 
 /** Emails to the people who run Wonder Creator (App errors, reports, privacy requests), and the one way the app sends a short note. */
 type Env = Record<string, string | undefined>;
 
-/** Who is told: the platform administrators, else whoever gets Contact messages. */
+/** Who is told unless the WonderApps portal says otherwise (`sendOwnerMail`): the platform administrators, else whoever gets Contact messages. */
 export function alertRecipients(env: Env): string[] {
   const admins = parseEmailList(env.WONDERCREATOR_PLATFORM_ADMIN_EMAILS);
   return admins.length ? admins : contactRecipients(env);
@@ -40,6 +41,14 @@ export async function sendAppMail(env: Env, to: string[], subject: string, body:
   } finally {
     transport.close();
   }
+}
+
+/** Sends one email to the people who run the app, at the addresses set for it in the WonderApps portal (owner-emails.ts). True when it went out, or
+ * is switched off there: nothing is left to do. */
+export async function sendOwnerMail(id: OwnerEmailId, env: Env, subject: string, body: MailBody, onFailure: (error: string) => void): Promise<boolean> {
+  if (!smtpConfig(env)) return false;
+  const to = await ownerRecipients(id, alertRecipients(env), env);
+  return to === null || sendAppMail(env, to, subject, body, onFailure);
 }
 
 /** A failed alert is itself something to act on (it shows in App errors). */

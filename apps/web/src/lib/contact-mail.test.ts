@@ -23,7 +23,7 @@ describe("who is told", () => {
   });
 });
 
-const message = { name: "Asha Rao", email: "visitor@example.com", topic: "feedback", message: "The Contact page is lovely.\nOne small idea inside.", page: "/contact" };
+const message = { id: "contact-message" as const, name: "Asha Rao", email: "visitor@example.com", topic: "feedback", message: "The Contact page is lovely.\nOne small idea inside.", page: "/contact" };
 
 describe("contact messages over the operator's own mailbox (SMTP)", () => {
   afterEach(() => vi.restoreAllMocks());

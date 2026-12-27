@@ -46,7 +46,7 @@ export const POST = withApi(
 
     const id = saved.data.id;
     after(async () => {
-      const sent = await mailContactMessage({ name: b.name, email: b.email, topic: b.topic, message: b.message, page: b.page }, await platformEnv());
+      const sent = await mailContactMessage({ id: "contact-message", name: b.name, email: b.email, topic: b.topic, message: b.message, page: b.page }, await platformEnv());
       if (sent.sent) {
         const done = await service.from("contact_messages").update({ notified_at: new Date().toISOString() }).eq("id", id);
         if (done.error) log("warn", "contact.notified_at_failed", { requestId });

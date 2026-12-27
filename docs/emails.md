@@ -27,6 +27,22 @@ link, four characters from the middle of its own token, too few to be any use. E
   provider means changing those records first.
 - Plain words: no capitals, exclamation marks or urgency.
 
+## Emails to the owner
+
+Kunal, 27 Dec 2026: one page in the WonderApps portal lists every email the apps send him, with an address box for each: "if I
+update the email address there, the recipient should change". Code: `apps/web/src/lib/owner-emails.ts`; tests beside it.
+
+- `OWNER_EMAILS` holds each one: app errors, a failed account email, reports, privacy requests and their reminder, Contact
+  messages and feedback. A new email to the administrators gets an entry there and goes out with `sendOwnerMail`.
+- Just before sending, the app asks the portal who gets it. An empty answer means the owner switched it off. No answer within
+  four seconds, an error, or an answer that isn't all addresses: the app's own setting is used
+  (`WONDERCREATOR_PLATFORM_ADMIN_EMAILS`, or `CONTACT_NOTIFY_EMAILS` / `WONDERCREATOR_CONTACT_EMAIL` for messages).
+- The portal hears which email is going out, never what it says or who it is about. Each question counts as one email there.
+- Its answer is only where to send. Who is an administrator still comes only from `WONDERCREATOR_PLATFORM_ADMIN_EMAILS`.
+- The daily job sends the portal the list. Account emails and the test email are on it without a box: they go to the account,
+  or to the address typed. Emails to creators never ask the portal.
+- `PORTAL_EMAIL_KEY` is a secret on the live Vercel project only; the portal knows just its SHA-256. Without it nothing is asked.
+
 ## The sign-in emails
 
 Sign-up, password reset and email change go out like every other email, so they carry the logo and follow Platform admin ›
