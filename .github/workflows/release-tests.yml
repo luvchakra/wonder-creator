@@ -50,12 +50,7 @@ jobs:
           cache: npm
       - name: Install
         if: env.RUN_TESTS == 'true' || env.RUN_LIVE == 'true'
-        run: |
-          npm ci --no-audit --no-fund
-          for f in /etc/apt/sources.list.d/*; do
-            if grep -q packages.microsoft.com "$f"; then sudo mv "$f" "$RUNNER_TEMP/"; fi
-          done
-          npx playwright install --with-deps chromium
+        run: npm ci --no-audit --no-fund
 
       # ---- The live site. Live data, so these checks only read.
       - name: Live check
@@ -64,6 +59,7 @@ jobs:
         continue-on-error: true
         env:
           SMOKE_URL: ${{ env.LIVE_URL }}
+          SMOKE_CHANNEL: chrome # already on the machine, so no browser is downloaded
           SMOKE_REPORT: release-reports/live.json
         run: npx playwright test -c playwright.smoke.config.ts
       - name: Report the live check
@@ -78,6 +74,13 @@ jobs:
         if: always() && env.RUN_TESTS == 'true'
         continue-on-error: true
         run: npm test -- --reporter=default --reporter=junit --outputFile.junit=release-reports/unit.xml
+      - name: Browser for the tests
+        if: always() && env.RUN_TESTS == 'true'
+        run: |
+          for f in /etc/apt/sources.list.d/*; do
+            if grep -q packages.microsoft.com "$f"; then sudo mv "$f" "$RUNNER_TEMP/"; fi
+          done
+          npx playwright install --with-deps chromium
       - name: Browser tests
         id: e2e
         if: always() && env.RUN_TESTS == 'true'
