@@ -64,6 +64,13 @@ goes out with the next release. Neither asks anyone.
 An insert that overwrites rows already there (`on conflict … do update`, `merge`) asks too. Tables and columns made in the same
 file don't count, but `create table if not exists` does, because the table may be there already.
 
+The check reads the SQL in the pull request, including `DO` blocks, functions the same file creates and runs, and SQL written as
+text inside them. **It can't see what a function already in the database does.** If a migration calls one that could change or
+remove stored rows, say so in the pull request and wait for Kunal's yes before it is merged.
+
+Write `grant` and `revoke` as plain statements. In a `DO` block that loops over function names, the check takes the names for calls
+and asks Kunal for nothing.
+
 If one is merged anyway, `migrations.yml` refuses to run it: it asks `release.mjs may-migrate` about every waiting file, so a later
 merge can't bring in an earlier unapproved one. The new version is kept off too. Once it is approved and its check is green, run
 Database migrations again and then Release, with that commit. Don't open a trial pull request with a risky migration: it sends Kunal a real question.

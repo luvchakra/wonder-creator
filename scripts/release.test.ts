@@ -28,6 +28,12 @@ describe("release pipeline", () => {
     expect(dataChange("insert into a (id) values (1) on conflict do nothing;")).toEqual([]);
     expect(dataChange("create table a (id int, b int); insert into a values (1, 2) on conflict (id) do update set b = 2;")).toEqual([]);
     expect(dataChange("create table if not exists a (id int, b int); insert into a values (1, 2) on conflict (id) do update set b = 2;")).toHaveLength(1);
+    expect(dataChange("alter table a drop b;")).toHaveLength(1);
+    expect(dataChange("alter table a rename b to c;")).toHaveLength(1);
+    expect(dataChange("alter table a alter b type text;")).toHaveLength(1);
+    expect(dataChange("alter table a drop constraint b;")).toEqual([]);
+    expect(dataChange("create function f() returns void language sql as $$ delete from a $$;")).toEqual([]);
+    expect(dataChange("create function f() returns void language sql as $$ delete from a $$; select f();")).toHaveLength(1);
     expect(dataChange("merge into a using c on a.id = c.id when matched then update set b = c.b;")).toHaveLength(1);
   });
 

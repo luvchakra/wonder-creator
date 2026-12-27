@@ -21,7 +21,12 @@ export default defineConfig({
   globalTimeout: 5 * 60_000,
   outputDir: "test-results/smoke",
   reporter: [["list"], ["json", { outputFile: process.env.SMOKE_REPORT || "test-results/smoke.json" }]],
-  use: { baseURL: process.env.SMOKE_URL, launchOptions: chromiumPath ? { executablePath: chromiumPath } : {} },
+  use: {
+    baseURL: process.env.SMOKE_URL,
+    launchOptions: chromiumPath ? { executablePath: chromiumPath } : {},
+    // GitHub's machines come with Chrome (SMOKE_CHANNEL=chrome).
+    ...(process.env.SMOKE_CHANNEL && { channel: process.env.SMOKE_CHANNEL }),
+  },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /pages\.spec\.ts/ },
