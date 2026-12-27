@@ -37,6 +37,8 @@ test.describe("Creative Room parts: credits & shares", () => {
     const invite = page.getByRole("dialog", { name: "Invite to Voice" });
     await invite.getByLabel("Find a creator").fill(`@${mira.handle}`);
     await invite.getByRole("button", { name: `Invite ${mira.name}` }).click();
+    // Saved, so the singer can open the Room.
+    await expect(invite).toBeHidden();
     await b.goto(room);
     await b.getByRole("button", { name: "Accept" }).click();
     await b.getByRole("region", { name: "The work" }).getByRole("button", { name: "Start Voice" }).click();

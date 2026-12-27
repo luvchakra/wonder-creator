@@ -17,7 +17,7 @@ whose record is missing, count as `unknown`.
 2. **Email sign-up** sends them with the sign-up itself, as `join_source`. A trigger on `auth.users` saves them and takes
    them out of the account's details at once, because those end up in the sign-in cookie.
 3. **Google sign-in** comes back in the same tab. After they have agreed to the Privacy notice, the keeper sends the values
-   once to `POST /api/v1/account/source`.
+   once to `POST /api/v1/account/source`. Never from the sign-in pages: until the two-step code is entered the server refuses it.
 4. `app.save_member_source` is the only writer. It checks every value again, and saves only for an account made in the last 24
    hours that has no record. A failure never stops or slows a sign-up.
 

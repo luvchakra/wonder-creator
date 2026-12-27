@@ -33,7 +33,8 @@ test.describe("share, download and export", () => {
     await page.getByLabel("Name (optional)").fill("For the editor");
     await page.getByRole("button", { name: "Create link" }).click();
     const link = await page.getByLabel("Link", { exact: true }).inputValue();
-    expect(link).toMatch(/\/s\/[A-Za-z0-9_-]{20,}$/);
+    // With the tags that say a member shared it (docs/member-sources.md).
+    expect(link).toMatch(/\/s\/[A-Za-z0-9_-]{20,}\?utm_source=share&utm_medium=member&utm_campaign=creation$/);
     await expect(page.getByRole("list").filter({ hasText: "For the editor" })).toContainText("can download");
 
     // Someone signed out opens it: the piece, and downloads, but nothing else.
