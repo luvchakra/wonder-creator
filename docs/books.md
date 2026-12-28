@@ -164,24 +164,26 @@ on the margin like page 1; Escape toggles the controls. The page-turn zones are 
 
 ## Send to Kindle
 
-**By the creator's own Amazon account (everyone, nothing to set up)** — owner, 25 Dec 2026: "how will this feature
-work for other users? do they need to approve in amazon … think of another way" and "show the send to kindle button
-to all, then setting it up should be few clicks (preferably one)".
+**One press, by email** — owner, 28 Dec 2026: "i want it to directly use the email approach only, and open the window
+only if there is problem with email setup to send to kindle". ⋯ › **Send to Kindle** emails the book straight away when
+a Kindle address is saved and the mailbox is connected; the cover shows Sending, then Sent or Not sent. The sheet
+(`components/books/send-to-kindle.tsx`) opens only:
 
-* ⋯ › **Send to Kindle** on any cover opens a small sheet (`components/books/send-to-kindle.tsx`). It asks
-  `GET /api/v1/books/{id}/file` for a ten-minute signed link that downloads the book under its title (RLS read first).
-* **Phone** (coarse pointer and `navigator.canShare({files})`: iPhone Safari, Android Chrome): the file is fetched
-  while the sheet opens, so **Open the share menu** calls `navigator.share` straight from the tap. The creator picks
-  the Kindle app and taps Send. Books over 60 MB, or a failed share, fall back to the computer way.
-* **Computer** (and any browser without file sharing): **Download and open Amazon** downloads the book and opens
-  `https://www.amazon.com/sendtokindle` in a new tab; the creator drops the file in, signed in to Amazon.
-* Amazon takes EPUB, PDF, RTF and text this way, up to 200 MB. Word files and bigger books get Download only, with
-  the reason. Nothing is recorded: the app can't know whether the book arrived, so it claims nothing.
-* No Amazon approval step: the book travels under the creator's own Amazon sign-in.
+* **To set up**, when no address is saved: the sender to approve in Amazon (with Copy and a link to Manage Your Content
+  and Devices), then the Kindle address. **Save and send** saves it and sends this book.
+* **When a send fails**: at once if the server refuses (no address, not connected, too large), or when the poll sees a
+  book this page sent come back failed. It says why, with Try again. "Not sent · Try again" under a cover opens it too.
+* **Not there?** beside "Sent to Kindle": Amazon drops mail from unapproved senders without telling the sender (it tells
+  the account holder once, error E014), and may ask the account holder to *Verify your Kindle document* within 48
+  hours. The app can't see either, so the sheet explains both and offers Send it again.
+* Every sheet offers **Amazon's own way** (25 Dec 2026), shown at once when email can't work (no mailbox, or over the
+  email limit): on a phone the share menu with the book attached (Kindle app), on a computer a download plus
+  `https://www.amazon.com/sendtokindle`. `GET /api/v1/books/{id}/file` gives a ten-minute signed link. Amazon takes
+  EPUB, PDF, RTF and text that way, up to 200 MB; Word files and bigger books get Download only.
 
-**By email (optional, for creators who set it up in Settings)** — the earlier way, kept. Only creators with a saved
-Kindle address and a connected mailbox see its states under covers, automatic sending, and "Or email it to …" in the
-sheet. The shelf no longer invites setup; Settings › Books & Kindle does.
+What the app can tell: no address, no mailbox, over the size limit, and the mailbox refusing the message. What it
+can't: whether Amazon accepted the sender, asked for verification, or failed to convert the book (Amazon emails the
+account holder about those).
 
 * The creator saves their **Send to Kindle address** once (`@kindle.com`, `@free.kindle.com`, `@kindle.cn`; checked in
   the app and by a database constraint). They can remove it, or turn off automatic sending.

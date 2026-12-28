@@ -8,6 +8,7 @@ import { api, errorMessage } from "@/lib/client";
 import { cacheForget } from "@/lib/books/local-cache";
 import { BOOK_ACCEPT, BOOK_MAX_BYTES, BOOKS_PER_UPLOAD, FORMATS_IN_WORDS, FORMAT_LABEL, chooseBooks, READABLE, kindleErrorMessage, sizeLabel } from "@/lib/books/formats";
 import type { Book, KindleSettings } from "@/lib/books/service";
+import type { SheetReason } from "./send-to-kindle";
 import { droppedFiles } from "@/lib/books/drop";
 import { uploadBook } from "@/lib/books/upload";
 import { usePoll } from "@/lib/use-poll";
@@ -32,7 +33,8 @@ const pct = (p: number) => `${Math.max(1, Math.round(p * 100))}%`;
 /** A touch screen with no mouse: nothing to drag from, so Add books goes straight to the picker. */
 const touchOnly = () => typeof window !== "undefined" && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 
-export function Shelf({ initial, next: initialNext, reading, kindle }: { initial: Book[]; next: string | null; reading: Book | null; kindle: KindleSettings }) {
+export function Shelf({ initial, next: initialNext, reading, kindle: initialKindle }: { initial: Book[]; next: string | null; reading: Book | null; kindle: KindleSettings }) {
+  const [kindle, setKindle] = useState(initialKindle);
   const [books, setBooks] = useState(initial);
   const [next, setNext] = useState(initialNext);
   const [pending, setPending] = useState<Pending[]>([]);
@@ -44,7 +46,11 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
   const [busy, setBusy] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const [finding, setFinding] = useState(false);
-  const [sendingBook, setSendingBook] = useState<Book | null>(null);
+  // The Send to Kindle sheet opens only to set emailing up, to say why a send failed, or when a book hasn't arrived.
+  const [sheet, setSheet] = useState<{ book: Book; reason: SheetReason } | null>(null);
+  const emailing = !!(kindle.email && kindle.sender);
+  // Books this page sent: if one comes back failed, the sheet opens with why.
+  const justSent = useRef(new Set<string>());
   const [findOpened, setFindOpened] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const depth = useRef(0);
@@ -112,6 +118,12 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
       const fresh = await api<{ books: Book[] }>("/api/v1/books");
       const byId = new Map(fresh.books.map((b) => [b.id, b]));
       setBooks((all) => all.map((b) => (byId.has(b.id) ? { ...b, kindle: byId.get(b.id)!.kindle } : b)));
+      for (const id of [...justSent.current]) {
+        const b = byId.get(id);
+        if (!b || b.kindle.status === "sending") continue;
+        justSent.current.delete(id);
+        if (b.kindle.status === "failed") setSheet((s) => s ?? { book: b, reason: { kind: "failed", error: b.kindle.error } });
+      }
     },
     4000,
     sending,
@@ -120,13 +132,17 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
 
   const send = async (b: Book) => {
     setBooks((all) => all.map((x) => (x.id === b.id ? { ...x, kindle: { ...x.kindle, status: "sending", error: null } } : x)));
+    justSent.current.add(b.id);
     try {
       await api(`/api/v1/books/${b.id}/kindle`, { method: "POST" });
     } catch (e) {
-      setProblems((p) => [...p, `${b.title}: ${errorMessage(e)}`]);
+      justSent.current.delete(b.id);
       setBooks((all) => all.map((x) => (x.id === b.id ? b : x)));
+      setSheet({ book: b, reason: { kind: "failed", error: null, message: errorMessage(e) } });
     }
   };
+  /** One press: email it when emailing is set up; otherwise open the sheet to set it up (or use Amazon's way). */
+  const sendToKindle = (b: Book) => (emailing ? void send(b) : setSheet({ book: b, reason: { kind: "setup" } }));
 
   const more = async () => {
     if (!next) return;
@@ -239,7 +255,7 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
             </li>
           ))}
           {books.map((b, i) => (
-            <BookCard key={b.id} book={b} priority={i < 6} kindle={kindle} onSend={() => setSendingBook(b)} onRetry={() => void send(b)} onEdit={() => setEditing(b)} onRemove={() => setRemoving(b)} />
+            <BookCard key={b.id} book={b} priority={i < 6} kindle={kindle} onSend={() => sendToKindle(b)} onProblem={() => setSheet({ book: b, reason: { kind: "failed", error: b.kindle.error } })} onMissing={() => setSheet({ book: b, reason: { kind: "missing" } })} onEdit={() => setEditing(b)} onRemove={() => setRemoving(b)} />
           ))}
         </ul>
       )}
@@ -258,7 +274,7 @@ export function Shelf({ initial, next: initialNext, reading, kindle }: { initial
         </div>
       ) : null}
 
-      {sendingBook ? <SendToKindle key={sendingBook.id} book={sendingBook} kindle={kindle} onClose={() => setSendingBook(null)} onEmail={(b) => void send(b)} /> : null}
+      {sheet ? <SendToKindle key={sheet.book.id} book={sheet.book} kindle={kindle} reason={sheet.reason} onClose={() => setSheet(null)} onEmail={(b) => void send(b)} onSaved={setKindle} /> : null}
       {findOpened ? <FindBooks open={finding} onOpenChange={setFinding} onAdded={(book) => setBooks((all) => [book, ...all.filter((b) => b.id !== book.id)])} /> : null}
       <AddBooks open={choosing} onOpenChange={setChoosing} dragging={dragging} onFiles={(f) => void add(f)} />
       <EditBook
@@ -307,7 +323,25 @@ function ContinueReading({ book }: { book: Book }) {
   );
 }
 
-function BookCard({ book, priority, kindle, onSend, onRetry, onEdit, onRemove }: { book: Book; priority: boolean; kindle: KindleSettings; onSend: () => void; onRetry: () => void; onEdit: () => void; onRemove: () => void }) {
+function BookCard({
+  book,
+  priority,
+  kindle,
+  onSend,
+  onProblem,
+  onMissing,
+  onEdit,
+  onRemove,
+}: {
+  book: Book;
+  priority: boolean;
+  kindle: KindleSettings;
+  onSend: () => void;
+  onProblem: () => void;
+  onMissing: () => void;
+  onEdit: () => void;
+  onRemove: () => void;
+}) {
   // The emailed state (Sending, Sent, Not sent) only means something to a creator who set up emailing.
   const emailing = !!(kindle.email && kindle.sender);
   const k = book.kindle;
@@ -347,13 +381,21 @@ function BookCard({ book, priority, kindle, onSend, onRetry, onEdit, onRemove }:
         {k.status === "sent" ? (
           <>
             <Check className="size-3.5 shrink-0 text-success-ink" aria-hidden /> <span className="text-success-ink">Sent to Kindle</span>
+            {emailing ? (
+              <>
+                <span aria-hidden>·</span>
+                <button type="button" onClick={onMissing} className="relative text-ink-subtle underline decoration-border underline-offset-2 before:absolute before:-inset-x-1 before:-inset-y-3 before:content-[''] hover:text-accent-ink">
+                  Not there?
+                </button>
+              </>
+            ) : null}
           </>
         ) : k.status === "sending" ? (
           <>
             <Loader2 className="size-3.5 shrink-0 motion-safe:animate-spin" aria-hidden /> <span role="status">Sending to Kindle…</span>
           </>
         ) : k.status === "failed" && emailing ? (
-          <button type="button" onClick={onRetry} title={kindleErrorMessage(k.error, kindle.maxBytes)} className="relative inline-flex items-center gap-1 text-left text-danger before:absolute before:-inset-x-1 before:-inset-y-3 before:content-[''] hover:underline">
+          <button type="button" onClick={onProblem} title={kindleErrorMessage(k.error, kindle.maxBytes)} className="relative inline-flex items-center gap-1 text-left text-danger before:absolute before:-inset-x-1 before:-inset-y-3 before:content-[''] hover:underline">
             <CircleAlert className="size-3.5 shrink-0" aria-hidden />
             <span>
               Not sent · <span className="font-medium">Try again</span>
