@@ -6,6 +6,7 @@ import type { Db } from "@wonder/db";
 import { mailFailed, sendAppMail } from "./admin-mail";
 import { checkBudget } from "./api";
 import { smtpConfig } from "./contact-mail";
+import { doorClosed } from "./doors";
 import { platformEnv } from "./platform-connections";
 import { serviceClient } from "./supabase/service";
 
@@ -37,8 +38,10 @@ async function checkPassword(db: Db, email: string, password: string | undefined
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
   const check = await verifier.auth.signInWithPassword({ email, password });
-  await record(db, !check.error, action, "password");
-  if (check.error) throw new DomainError("step_up_required", "That password isn't right.", { details });
+  // While sign-in is closed (docs/coming-soon.md) the auth server refuses the session, but only once the password is right.
+  const ok = !check.error || doorClosed(check.error.message);
+  await record(db, ok, action, "password");
+  if (!ok) throw new DomainError("step_up_required", "That password isn't right.", { details });
   // End the verification session right away; it was only a proof of the password.
   await verifier.auth.signOut({ scope: "local" }).catch(() => undefined);
 }

@@ -4,6 +4,10 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { CreatorPageScene, HeroScene, HuddleScene, MaterialsScene, PulseScene, RoomScene, SharedPieceScene, StudioScene, WritingScene } from "@/components/landing/scenes";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
+import { canJoin, COMING_SOON } from "@/lib/doors";
+import { doors } from "@/lib/doors-server";
+import { ClosedButton } from "@/components/public/closed-button";
+import { WaitlistForm } from "@/components/public/waitlist-form";
 import { flagsFor } from "@/lib/features";
 import { brandText } from "@/lib/branding";
 import type { Flag } from "@/lib/flags";
@@ -59,7 +63,8 @@ const section = "mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14";
 export const revalidate = 3600;
 
 export default async function WelcomePage() {
-  const on = await flagsFor("users");
+  const [on, open] = await Promise.all([flagsFor("users"), doors()]);
+  const joining = canJoin(open);
   const extras = EXTRAS.filter((e) => on[e.flag]);
   return (
     <div className="relative min-h-dvh overflow-x-clip bg-cream text-ink">
@@ -78,13 +83,22 @@ export default async function WelcomePage() {
               Keep your notes, photos and voice memos in one place. When you’re ready, turn them into a story, a carousel, a podcast or something else you’re proud to share.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Link href="/sign-up" data-primary-action className={cn(buttonClasses({ size: "lg" }), "px-7 shadow-[0_14px_30px_-12px_rgb(110_86_207/0.6)]")}>
-                Start Creating <ArrowRight className="size-4" aria-hidden />
-              </Link>
+              {joining ? (
+                <Link href="/sign-up" data-primary-action className={cn(buttonClasses({ size: "lg" }), "px-7 shadow-[0_14px_30px_-12px_rgb(110_86_207/0.6)]")}>
+                  Start Creating <ArrowRight className="size-4" aria-hidden />
+                </Link>
+              ) : (
+                <ClosedButton className="px-7">Start Creating · {COMING_SOON}</ClosedButton>
+              )}
               <a href="#how" className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-ink-muted hover:text-ink">
                 See how it works <ArrowDown className="size-4" aria-hidden />
               </a>
             </div>
+            {joining ? null : (
+              <div id="waitlist" className="mt-5 max-w-md scroll-mt-6">
+                <WaitlistForm primary />
+              </div>
+            )}
           </div>
           <HeroScene />
         </section>
@@ -195,9 +209,18 @@ export default async function WelcomePage() {
               What’s on your <em className="text-brand-gradient pr-1 italic">mind</em>?
             </h2>
             <p className="mx-auto mt-3 max-w-md text-[16px] leading-relaxed text-ink">Start with one line, a photo or a voice note. <AppName /> keeps it private until you decide otherwise.</p>
-            <Link href="/sign-up" className={cn(buttonClasses({ size: "lg" }), "mt-6 px-8 shadow-[0_14px_30px_-12px_rgb(110_86_207/0.6)]")}>
-              Start Creating <ArrowRight className="size-4" aria-hidden />
-            </Link>
+            {joining ? (
+              <Link href="/sign-up" className={cn(buttonClasses({ size: "lg" }), "mt-6 px-8 shadow-[0_14px_30px_-12px_rgb(110_86_207/0.6)]")}>
+                Start Creating <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            ) : (
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+                <ClosedButton className="px-8">Start Creating · {COMING_SOON}</ClosedButton>
+                <a href="#waitlist" className="inline-flex min-h-11 items-center text-[15px] font-medium text-accent-ink hover:underline">
+                  Join the waitlist
+                </a>
+              </div>
+            )}
           </div>
         </section>
       </main>

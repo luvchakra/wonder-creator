@@ -3,6 +3,7 @@ import { NOTICE_VERSION } from "@wonder/creator-identity/privacy-options";
 import { Button } from "@wonder/ui";
 import Link from "@/components/link";
 import { useState } from "react";
+import { doorClosed, SIGN_IN_CLOSED } from "@/lib/doors";
 import { enterApp } from "@/lib/enter-app";
 import { recordSignUpConsent } from "@/lib/sign-up-consent";
 import { createClient } from "@/lib/supabase/client";
@@ -36,7 +37,7 @@ const COPY = {
 
 export function ConfirmForm({ token, kind }: { token: string | null; kind: keyof typeof COPY | null }) {
   const copy = COPY[kind ?? "signup"];
-  const [problem, setProblem] = useState<"expired" | "retry" | null>(token && kind ? null : "expired");
+  const [problem, setProblem] = useState<"expired" | "retry" | "closed" | null>(token && kind ? null : "expired");
   const [busy, setBusy] = useState(false);
   const [halfway, setHalfway] = useState(false);
 
@@ -47,6 +48,10 @@ export function ConfirmForm({ token, kind }: { token: string | null; kind: keyof
     const supabase = createClient();
     const { data, error } = await supabase.auth.verifyOtp({ token_hash: token, type: kind });
     if (error) {
+      if (doorClosed(error.message)) {
+        setProblem("closed");
+        return setBusy(false);
+      }
       // The link is spent or too old, or (no status, busy, server trouble) it may still work in a moment.
       const spent = error.status !== undefined && error.status >= 400 && error.status < 500 && error.status !== 429;
       setProblem(spent ? "expired" : "retry");
@@ -85,14 +90,14 @@ export function ConfirmForm({ token, kind }: { token: string | null; kind: keyof
     <div className="space-y-4">
       <div>
         <h1 className="font-display text-3xl text-ink">{copy.title}</h1>
-        {problem === "expired" ? null : <p className="mt-1.5 text-ink-muted">{copy.body}</p>}
+        {problem === "expired" || problem === "closed" ? null : <p className="mt-1.5 text-ink-muted">{copy.body}</p>}
       </div>
       {problem ? (
         <p role="alert" className="text-sm text-danger">
-          {problem === "expired" ? copy.expired : "That didn't work just now. Try again in a minute."}
+          {problem === "closed" ? SIGN_IN_CLOSED : problem === "expired" ? copy.expired : "That didn't work just now. Try again in a minute."}
         </p>
       ) : null}
-      {problem === "expired" ? (
+      {problem === "closed" ? null : problem === "expired" ? (
         <Link href={copy.retry.href} className="inline-flex min-h-11 items-center font-medium text-accent-ink underline-offset-4 hover:underline">
           {copy.retry.label}
         </Link>

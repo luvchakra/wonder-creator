@@ -1,12 +1,14 @@
 import { selectMediaProvider } from "@wonder/creator-huddle/media";
 import { paymentsConfigFromEnv, paymentsReadiness } from "@wonder/creator-payments";
 import { Badge, PageTitle } from "@wonder/ui";
-import { Briefcase, ChevronRight, FileLock2, Flag, Inbox, Palette, Plug, Scale, TriangleAlert, ToggleRight, type LucideIcon } from "lucide-react";
+import { Briefcase, ChevronRight, DoorOpen, FileLock2, Flag, Inbox, Palette, Plug, Scale, TriangleAlert, ToggleRight, UserPlus, type LucideIcon } from "lucide-react";
 import Link from "@/components/link";
 import { BackLink } from "@/components/back-link";
 import { PaletteScope } from "@/components/creative-palette";
 import { openErrorCount } from "@/lib/app-errors/service";
 import { smtpConfig } from "@/lib/contact-mail";
+import { canJoin } from "@/lib/doors";
+import { doors } from "@/lib/doors-server";
 import { switchableFeatures } from "@/lib/features";
 import { newFeedbackCount } from "@/lib/feedback/service";
 import { openReportCount } from "@/lib/moderation/service";
@@ -15,6 +17,7 @@ import { platformEnv } from "@/lib/platform-connections";
 import { openPrivacyRequestCount } from "@/lib/privacy-requests/service";
 import { requireAdminSession } from "@/lib/session";
 import { serviceClient } from "@/lib/supabase/service";
+import { waitlistCount } from "@/lib/waitlist";
 import { brandText } from "@/lib/branding";
 
 export const metadata = { title: "Platform admin", robots: { index: false, follow: false } };
@@ -27,7 +30,7 @@ export default async function PlatformAdminPage() {
   await requireAdminSession();
   const rename = await brandText();
   const service = serviceClient();
-  const [reports, privacy, feedback, errors, ai, env, features] = await Promise.all([openReportCount(service), openPrivacyRequestCount(service), newFeedbackCount(service), openErrorCount(service), platformReadiness(), platformEnv(), switchableFeatures()]);
+  const [reports, privacy, feedback, errors, ai, env, features, open, waiting] = await Promise.all([openReportCount(service), openPrivacyRequestCount(service), newFeedbackCount(service), openErrorCount(service), platformReadiness(), platformEnv(), switchableFeatures(), doors(), waitlistCount(service)]);
   const off = features.filter((f) => !f.users).length;
   const payments = paymentsReadiness(paymentsConfigFromEnv());
   const media = selectMediaProvider().configured;
@@ -49,12 +52,14 @@ export default async function PlatformAdminPage() {
             <Row href="/admin/reports" icon={Flag} name="Reports" hint="People and posts someone asked you to look at" waiting={reports ? `${reports} waiting` : null} />
             <Row href="/admin/privacy-requests" icon={FileLock2} name="Privacy requests" hint="Questions about personal data, each with a date to answer by" waiting={privacy ? `${privacy} waiting` : null} />
             <Row href="/admin/feedback" icon={Inbox} name="Feedback inbox" hint="What creators say about the app" waiting={feedback ? `${feedback} new` : null} />
+            <Row href="/admin/waitlist" icon={UserPlus} name="Waitlist" hint="People to tell when sign-up opens" waiting={waiting ? `${waiting} waiting` : null} />
             <Row href="/admin/errors" icon={TriangleAlert} name="App errors" hint="What broke for people" waiting={errors ? `${errors} open` : null} />
           </Group>
           <Group title="Look and name">
             <Row href="/admin/branding" icon={Palette} name="Branding" hint="The app’s name, logo, icon, tagline and colours, everywhere at once" />
           </Group>
           <Group title="What’s in the app">
+            <Row href="/admin/sign-in" icon={DoorOpen} name="Sign-in and sign-up" hint="Open them to everyone, or show Coming soon" waiting={canJoin(open) ? "Open" : open.sign_in ? "Sign-up closed" : "Coming soon"} />
             <Row href="/admin/features" icon={ToggleRight} name="Feature flags" hint="Switch whole features on or off, for admins and for users" waiting={off ? `${off} off for users` : "All on"} />
           </Group>
           <Group title="Keys and connections">

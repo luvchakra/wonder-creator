@@ -1,6 +1,7 @@
 import { audit, log } from "@wonder/core";
 import { NextResponse, type NextRequest } from "next/server";
 import { describeRequest } from "@/lib/device";
+import { doorClosed } from "@/lib/doors";
 import { createClient } from "@/lib/supabase/server";
 import { OAUTH_NEXT_COOKIE } from "@/lib/oauth-next";
 
@@ -28,6 +29,7 @@ async function handle(req: NextRequest) {
   const providerError = req.nextUrl.searchParams.get("error");
   if (providerError) {
     log("info", "auth.oauth_returned_error", { error: providerError.slice(0, 60) });
+    if (doorClosed(req.nextUrl.searchParams.get("error_description"))) return NextResponse.redirect(new URL("/sign-in?error=closed", req.url));
     return NextResponse.redirect(new URL("/sign-in?error=oauth", req.url));
   }
   if (code) {
@@ -43,6 +45,8 @@ async function handle(req: NextRequest) {
       }
       return NextResponse.redirect(new URL(next, req.url));
     }
+    // Not an administrator, and sign-in isn't open yet (docs/coming-soon.md).
+    if (doorClosed(error.message)) return NextResponse.redirect(new URL("/sign-in?error=closed", req.url));
     log("warn", "auth.code_exchange_failed", { code: error.code ?? "unknown" });
     return NextResponse.redirect(new URL(`/sign-in?error=${via === "google" ? "oauth" : "link"}`, req.url));
   }

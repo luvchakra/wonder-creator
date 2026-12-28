@@ -4,6 +4,9 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
 import { BackLink } from "@/components/back-link";
+import { canJoin, COMING_SOON } from "@/lib/doors";
+import { doors } from "@/lib/doors-server";
+import { ClosedButton } from "@/components/public/closed-button";
 import { brandText } from "@/lib/branding";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -41,7 +44,8 @@ const BELIEFS = [
   },
 ] as const;
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const joining = canJoin(await doors());
   return (
     <div className="relative min-h-dvh overflow-x-clip bg-cream text-ink">
       <KitArt art={KIT.texture.texturePaper} priority className="pointer-events-none absolute inset-x-0 top-0 h-[120vh] w-full object-cover opacity-[0.35]" />
@@ -86,9 +90,18 @@ export default function AboutPage() {
               Start with a single line, a photo or a <em className="italic">voice note</em>.
             </h2>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
-              <Link href="/sign-up" className={cn(buttonClasses({ size: "lg" }), "px-7")}>
-                Start Creating <ArrowRight className="size-4" aria-hidden />
-              </Link>
+              {joining ? (
+                <Link href="/sign-up" className={cn(buttonClasses({ size: "lg" }), "px-7")}>
+                  Start Creating <ArrowRight className="size-4" aria-hidden />
+                </Link>
+              ) : (
+                <>
+                  <ClosedButton className="px-7">Start Creating · {COMING_SOON}</ClosedButton>
+                  <Link href="/sign-up" className="inline-flex min-h-11 items-center text-[15px] font-medium text-accent-ink hover:underline">
+                    Join the waitlist
+                  </Link>
+                </>
+              )}
               <Link href="/contact" className="inline-flex min-h-11 items-center text-[15px] font-medium text-ink-muted hover:text-ink hover:underline">
                 Get in touch
               </Link>

@@ -12,6 +12,8 @@ Warm cream with paper grain, lavender and peach washes, Playfair Display for sta
 carries the feeling) and Inter for everything else. Everyday words: say what someone can do and why it helps them. One
 dominant action, **Start Creating** (`/sign-up`), plus a quiet "See how it works" link. No bottom navigation.
 
+While sign-up is closed (`coming-soon.md`), its buttons are grey and say "Start Creating · Coming soon".
+
 ## Sections
 
 1. **Hero** — "Everything begins with a little *wonder*." What the app does in two sentences; a note, a photograph and a
