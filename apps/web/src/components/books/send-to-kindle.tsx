@@ -1,19 +1,22 @@
 "use client";
-import { Button, Dialog, DialogContent, KIT } from "@wonder/ui";
-import { CircleAlert, Download, Loader2, Mail, Share } from "lucide-react";
+import { Button, Dialog, DialogContent, Field, Input, KIT } from "@wonder/ui";
+import { Check, ChevronDown, CircleAlert, Copy, Download, Loader2, Mail, Share } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/client";
-import type { BookFormat } from "@/lib/books/formats";
+import { kindleAddress, kindleErrorMessage, type BookFormat, type KindleError } from "@/lib/books/formats";
 import type { Book, KindleSettings } from "@/lib/books/service";
 
 /**
- * Send to Kindle for everyone, with nothing to set up (owner, 25 Dec 2026): the creator hands the book to Amazon
- * themselves, signed in to their own Amazon account, so no sender has to be approved there. On a phone the share menu
- * opens with the book attached (pick the Kindle app); on a computer the book downloads and Amazon's Send to Kindle page
- * opens beside it. The email way stays for anyone who set it up in Settings. Nothing here claims the book arrived.
+ * Send to Kindle (docs/books.md). Owner, 28 Dec 2026: "directly use the email approach only, and open the window only if
+ * there is problem with email setup". One press emails the book when a Kindle address is saved and the mailbox is
+ * connected; this sheet opens only to set that up, to say why a send failed, or when a sent book hasn't arrived. Each
+ * of those also offers Amazon's own way (25 Dec 2026): the share menu on a phone, or download + Amazon's page, which
+ * needs no approval. Nothing here claims the book arrived.
  */
 
 export const AMAZON_SEND_TO_KINDLE = "https://www.amazon.com/sendtokindle";
+/** Manage Your Content and Devices, where Personal Document Settings (the approved list, the Kindle address) live. */
+export const AMAZON_DEVICES = "https://www.amazon.com/mycd";
 /** What Amazon's own Send to Kindle takes (its help pages, Dec 2026). Word files are not on the list. */
 const AMAZON_TAKES: readonly BookFormat[] = ["epub", "pdf", "rtf", "txt"];
 /** Amazon's Send to Kindle page takes files up to 200 MB. */
@@ -36,14 +39,158 @@ function canShareFile(name: string, mime: string): boolean {
   }
 }
 
-export function SendToKindle({ book, kindle, onClose, onEmail }: { book: Book | null; kindle: KindleSettings; onClose: () => void; onEmail: (b: Book) => void }) {
+/** Why the sheet is open: nothing set up yet, a send that failed, or a sent book that hasn't turned up. */
+export type SheetReason = { kind: "setup" } | { kind: "failed"; error: KindleError | null; message?: string } | { kind: "missing" };
+
+export function SendToKindle({
+  book,
+  kindle,
+  reason,
+  onClose,
+  onEmail,
+  onSaved,
+}: {
+  book: Book;
+  kindle: KindleSettings;
+  reason: SheetReason;
+  onClose: () => void;
+  onEmail: (b: Book) => void;
+  onSaved: (k: KindleSettings) => void;
+}) {
+  const mailbox = !!kindle.sender;
+  const error = reason.kind === "failed" ? reason.error : null;
+  // Email can't help these: no mailbox, or a book over Amazon's email limit. Then Amazon's way is the way.
+  const emailCanWork = mailbox && error !== "not_connected" && error !== "too_large" && book.sizeBytes <= kindle.maxBytes;
+  const needsAddress = !kindle.email || error === "no_address";
+  const [amazon, setAmazon] = useState(!emailCanWork);
+
+  const send = () => {
+    onEmail(book);
+    onClose();
+  };
+
+  return (
+    <Dialog open onOpenChange={(o) => (o ? null : onClose())}>
+      <DialogContent title="Send to Kindle" description={book.title} art={KIT.painted.lavenderSprig}>
+        <div className="space-y-3 px-4 pb-4 pt-1 sm:px-5 sm:pb-5">
+          {reason.kind === "failed" ? (
+            <p role="alert" className="flex items-start gap-2 text-[14px] text-ink">
+              <CircleAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden /> {reason.message ?? kindleErrorMessage(error, kindle.maxBytes)}
+            </p>
+          ) : null}
+
+          {!emailCanWork ? (
+            <p className="text-[14px] text-ink-muted">
+              {!mailbox || error === "not_connected" ? "Emailing books isn’t connected yet. Send it with Amazon’s own way instead:" : "This book is too large to email. Send it with Amazon’s own way instead:"}
+            </p>
+          ) : needsAddress ? (
+            <EmailSetup kindle={kindle} onSaved={(k) => (onSaved(k), send())} />
+          ) : reason.kind === "missing" ? (
+            <>
+              <p className="text-[14px] text-ink-muted">It was emailed to {kindle.email}. Amazon delivers within minutes, and quietly drops books from senders you haven&rsquo;t approved.</p>
+              <ApproveSender sender={kindle.sender!} />
+              <p className="text-[13px] text-ink-muted">
+                If Amazon emailed you &ldquo;Verify your Kindle document&rdquo;, press <span className="font-medium text-ink">Verify Request</span> in it within 48 hours. Your Kindle needs to be online.
+              </p>
+              <Button className="w-full" onClick={send}>
+                <Mail className="size-4" aria-hidden /> Send it again
+              </Button>
+            </>
+          ) : (
+            <>
+              <ApproveSender sender={kindle.sender!} />
+              <Button className="w-full" onClick={send}>
+                <Mail className="size-4" aria-hidden /> Try again
+              </Button>
+            </>
+          )}
+
+          {amazon ? (
+            <AmazonWay book={book} />
+          ) : (
+            <button type="button" onClick={() => setAmazon(true)} className="relative inline-flex min-h-11 items-center gap-1.5 text-[13px] text-ink-muted hover:text-accent-ink">
+              <ChevronDown className="size-3.5" aria-hidden /> Or use Amazon&rsquo;s own way, with nothing to approve
+            </button>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** The one step in Amazon: approve the address books come from. Shown with Copy and a link to the page. */
+function ApproveSender({ sender }: { sender: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="rounded-xl border border-[#f1dfb8] bg-warning-soft/60 px-3 py-2.5">
+      <p className="text-[13px] text-ink-muted">
+        In Amazon, open{" "}
+        <a href={AMAZON_DEVICES} target="_blank" rel="noopener noreferrer" className="font-medium text-accent-ink underline underline-offset-2">
+          Manage Your Content and Devices
+        </a>{" "}
+        › Preferences › Personal Document Settings, and add this address to the <span className="font-medium text-ink">Approved Personal Document E-mail List</span>:
+      </p>
+      <div className="mt-2 flex min-h-11 items-center gap-2 rounded-lg border border-border-soft bg-surface px-3">
+        <code className="min-w-0 flex-1 truncate text-[13.5px] text-ink">{sender}</code>
+        <button
+          type="button"
+          onClick={() => void navigator.clipboard?.writeText(sender).then(() => (setCopied(true), setTimeout(() => setCopied(false), 2000)))}
+          className="relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium text-accent-ink before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] hover:bg-accent-softer"
+        >
+          {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
+          <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** First time: approve the sender in Amazon, then type the Kindle address once. Saving sends this book. */
+function EmailSetup({ kindle, onSaved }: { kindle: KindleSettings; onSaved: (k: KindleSettings) => void }) {
+  const [email, setEmail] = useState(kindle.email ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const save = async () => {
+    const typed = email.trim().toLowerCase();
+    if (!kindleAddress(typed)) return setError("That doesn’t look like a Kindle address. It ends in @kindle.com.");
+    setBusy(true);
+    setError(null);
+    try {
+      onSaved(await api<KindleSettings>("/api/v1/books/kindle", { method: "PUT", json: { email: typed } }));
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      <p className="text-[14px] text-ink-muted">Set this up once, and every book after goes to your Kindle in one press.</p>
+      <ApproveSender sender={kindle.sender!} />
+      <Field label="Your Kindle address" htmlFor="kindle-address" error={error} hint="On the same Amazon page, under Send-to-Kindle E-Mail Settings. It ends in @kindle.com.">
+        <Input id="kindle-address" type="email" inputMode="email" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="yourname@kindle.com" value={email} maxLength={254} onChange={(e) => setEmail(e.target.value)} />
+      </Field>
+      <Button type="submit" className="w-full" loading={busy} disabled={!email.trim()}>
+        <Mail className="size-4" aria-hidden /> Save and send
+      </Button>
+    </form>
+  );
+}
+
+/** Amazon's own way: the share menu on a phone, or download + Amazon's page. Fetches the file only once shown. */
+function AmazonWay({ book }: { book: Book }) {
   const [state, setState] = useState<State>({ step: "loading" });
   const [done, setDone] = useState<string | null>(null);
   const [shareFailed, setShareFailed] = useState(false);
 
   useEffect(() => {
-    if (!book) return;
-    // Mounted once per book (keyed by the shelf), so the state starts fresh for each.
+        // Mounted once per book (keyed by the shelf), so the state starts fresh for each.
     let live = true;
     (async () => {
       try {
@@ -68,7 +215,6 @@ export function SendToKindle({ book, kindle, onClose, onEmail }: { book: Book | 
   const tooBig = !!book && book.sizeBytes > AMAZON_MAX_BYTES;
   const takes = ready ? AMAZON_TAKES.includes(ready.info.format) && !tooBig : true;
   const share = !!ready?.file && !shareFailed;
-  const emailReady = !!(kindle.email && kindle.sender);
 
   const download = (info: FileInfo, openAmazon: boolean) => {
     const a = document.createElement("a");
@@ -93,9 +239,7 @@ export function SendToKindle({ book, kindle, onClose, onEmail }: { book: Book | 
   };
 
   return (
-    <Dialog open={!!book} onOpenChange={(o) => (o ? null : onClose())}>
-      <DialogContent title="Send to Kindle" description={book?.title} art={KIT.painted.lavenderSprig}>
-        <div className="space-y-3 px-4 pb-4 pt-1 sm:px-5 sm:pb-5">
+        <div className="space-y-3">
           {state.step === "loading" ? (
             <p role="status" className="flex min-h-11 items-center gap-2 text-[14px] text-ink-muted">
               <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden /> Getting the book ready…
@@ -142,20 +286,6 @@ export function SendToKindle({ book, kindle, onClose, onEmail }: { book: Book | 
             </p>
           ) : null}
 
-          {emailReady && book && takes ? (
-            <button
-              type="button"
-              onClick={() => {
-                onEmail(book);
-                onClose();
-              }}
-              className="relative inline-flex min-h-11 items-center gap-1.5 text-[13px] text-ink-muted hover:text-accent-ink"
-            >
-              <Mail className="size-3.5" aria-hidden /> Or email it to {kindle.email}
-            </button>
-          ) : null}
         </div>
-      </DialogContent>
-    </Dialog>
   );
 }

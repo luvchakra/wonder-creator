@@ -38,7 +38,7 @@ the gap listed) · **In progress** (being built, or waiting to merge) · **Not s
 | 24 | Domain events | Done | Immutable `domain_events`, reserved lifecycle events emitted only by the database, idempotent consumer table |
 
 ## Asset dependencies (owner action)
-- Send to Kindle: since 25 Dec 2026 anyone sends from a book's menu by their own Amazon account (share menu → Kindle app, or Amazon's Send to Kindle page), with nothing to approve. Still to do: one real send from a phone and a computer. Emailing stays optional in Settings and still needs the sender approved in Amazon.
+- Send to Kindle: since 28 Dec 2026 one press emails the book. Still to do: approve the sender address in Amazon once, then confirm one book arrives.
 - Official vector logo files and a dark-background logo variant (current logo files are raster crops of the board).
 - Full-resolution originals of the background set.
 
@@ -300,7 +300,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Books: Find a book | Done | 10 Dec 2026 |
 | Scheduling, calendar and Careers gaps | Done | 25 Dec 2026. The daily run sends every scheduled post that is due, first, and rescues interrupted ones; the creator sees when a post will really go out and is told how it went. Gmail and Google Calendar are hidden until the Google client is set, and the Careers link until a career-site key is saved. Tests: `tests/db/publishing.test.ts`, `publishing-run.test.ts`, `e2e/publishing.spec.ts` |
 | Deleting an account: hand over shared spaces, and confirm without a password | Done | 24 Dec 2026, migration 110. The owner chooses, for each Creative Room or Community other people are in, who takes it over or that it is deleted. Someone who joined with Google confirms with an emailed code wherever a password was demanded (deletion, licences, ownership, refunds, setting a password). `docs/security.md`. Tests: `tests/db/account-deletion.test.ts`, `apps/web/src/lib/step-up.test.ts`, `e2e/account-deletion.spec.ts` |
-| Books: Send to Kindle | Partial | Built 6 Dec 2026. 25 Dec 2026: Send to Kindle for everyone with no setup (phone share menu → Kindle app; computer: download + Amazon's Send to Kindle page). Not yet tried on a real phone or computer with a Kindle. Emailing stays optional in Settings |
+| Books: Send to Kindle | Partial | Built 6 Dec 2026. 28 Dec 2026: one press emails the book; the window opens only to set up (approve the sender, type the Kindle address), when a send fails, or via Not there?; Amazon's own way inside it. Tested against a local mail server only; no book confirmed on a real Kindle yet |
 | Next.js security upgrade | Done | 6 Dec 2026 |
 | Trend Kit: scripts and videos from what's trending | Partial | Built 6 Dec 2026. Scripts were written live on 25 Dec 2026, after the fix of 24 Dec. Finding trends is free and stops there; writing scripts, videos and thumbnails are separate steps marked paid, with the cost (25 Dec 2026, migration 120). A topic uses one or two YouTube searches, none if searched in the last day (25 Dec 2026, migration 121). YouTube's video details are removed after 30 days. Still open: no live video has been made, because no video model is set, and Instagram isn't searched: Meta must first approve the app and verify the business (`docs/trend-kit.md` › Discovery). Since 28 Dec 2026 the pages say results come from YouTube only. Tests: `tests/db/trend-runs.test.ts`, `e2e/trends.spec.ts` |
 | Home: a menu of plain rows | Done | 12 Dec 2026. Replaces the 21 Oct 2026 doors |
