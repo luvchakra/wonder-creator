@@ -1,6 +1,6 @@
 # P0 progress
 
-Last updated: 27 December 2026
+Last updated: 28 December 2026
 
 How this is counted: every table row below is one item. The total is the number of rows; finished is the rows whose
 Status starts with **Done**. The WonderApps portal reads the date and the Status column, so keep both as they are. A gap
@@ -302,7 +302,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | Deleting an account: hand over shared spaces, and confirm without a password | Done | 24 Dec 2026, migration 110. The owner chooses, for each Creative Room or Community other people are in, who takes it over or that it is deleted. Someone who joined with Google confirms with an emailed code wherever a password was demanded (deletion, licences, ownership, refunds, setting a password). `docs/security.md`. Tests: `tests/db/account-deletion.test.ts`, `apps/web/src/lib/step-up.test.ts`, `e2e/account-deletion.spec.ts` |
 | Books: Send to Kindle | Partial | Built 6 Dec 2026. 25 Dec 2026: Send to Kindle for everyone with no setup (phone share menu → Kindle app; computer: download + Amazon's Send to Kindle page). Not yet tried on a real phone or computer with a Kindle. Emailing stays optional in Settings |
 | Next.js security upgrade | Done | 6 Dec 2026 |
-| Trend Kit: scripts and videos from what's trending | Partial | Built 6 Dec 2026. Scripts were written live on 25 Dec 2026, after the fix of 24 Dec. Finding trends is free and stops there; writing scripts, videos and thumbnails are separate steps marked paid, with the cost (25 Dec 2026, migration 120). A topic uses one or two YouTube searches, none if searched in the last day (25 Dec 2026, migration 121). YouTube's video details are removed after 30 days. Still open: no live video has been made, because no video model is set, and Instagram isn't connected. Tests: `tests/db/trend-runs.test.ts`, `e2e/trends.spec.ts` |
+| Trend Kit: scripts and videos from what's trending | Partial | Built 6 Dec 2026. Scripts were written live on 25 Dec 2026, after the fix of 24 Dec. Finding trends is free and stops there; writing scripts, videos and thumbnails are separate steps marked paid, with the cost (25 Dec 2026, migration 120). A topic uses one or two YouTube searches, none if searched in the last day (25 Dec 2026, migration 121). YouTube's video details are removed after 30 days. Still open: no live video has been made, because no video model is set, and Instagram isn't searched: Meta must first approve the app and verify the business (`docs/trend-kit.md` › Discovery). Since 28 Dec 2026 the pages say results come from YouTube only. Tests: `tests/db/trend-runs.test.ts`, `e2e/trends.spec.ts` |
 | Home: a menu of plain rows | Done | 12 Dec 2026. Replaces the 21 Oct 2026 doors |
 | Teasers & videos | Done (provider-gated) | 23 Dec 2026. Not yet tried with live AI |
 | Teasers & videos and Trending as one feature | Done | 25 Dec 2026. One row on Home and in Create, two ways to start, one list; a trending script can be planned as a reference book. Old links still work. No migration. Tests: `to-book.test.ts`, `e2e/trends.spec.ts`, `e2e/video-books.spec.ts` |

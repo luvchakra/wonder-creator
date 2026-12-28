@@ -3,6 +3,7 @@ import { AppName, BACKGROUNDS, Button, Input } from "@wonder/ui";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client";
+import { onlySearched } from "@/lib/trend-labels";
 
 export interface TrendsConnected {
   youtube: boolean;
@@ -13,7 +14,7 @@ export interface TrendsConnected {
 
 /**
  * Starting from what's trending (docs/trend-kit.md): the topic box. What isn't connected is said plainly before anything
- * starts: no trends without YouTube or Instagram; scripts but no videos without video creation.
+ * starts: which platforms are searched; scripts but no videos without video creation.
  */
 export function TrendSearch({ connected }: { connected: TrendsConnected }) {
   const router = useRouter();
@@ -37,7 +38,7 @@ export function TrendSearch({ connected }: { connected: TrendsConnected }) {
   }
 
   const notes = [
-    !canSearch ? "YouTube and Instagram aren't connected yet, so trends can't be found." : !connected.youtube ? "YouTube isn't connected: only Instagram is searched." : !connected.instagram ? "Instagram isn't connected: only YouTube is searched." : null,
+    canSearch ? onlySearched(connected) : "Searching for trends isn't connected, so none can be found.",
     canSearch && !connected.video ? "Video creation isn't connected: you can have scripts, captions and tags written, but no videos." : null,
   ].filter(Boolean) as string[];
 

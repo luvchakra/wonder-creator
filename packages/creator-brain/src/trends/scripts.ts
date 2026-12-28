@@ -91,7 +91,7 @@ export type TrendKit = z.infer<typeof TrendKitSchema>;
 export type ReelScript = z.infer<typeof ReelScriptSchema>;
 export type VideoScript = z.infer<typeof VideoScriptSchema>;
 
-export const TREND_KIT_SYSTEM = `You are Wonder Creator's short-form video producer. A creator gave a topic. You are shown the videos trending on that topic on YouTube and Instagram (titles, descriptions, tags, lengths, views).
+export const TREND_KIT_SYSTEM = `You are Wonder Creator's short-form video producer. A creator gave a topic. You are shown the videos trending on that topic, each with the platform it is on (titles, descriptions, tags, lengths, views).
 
 1. Study HOW they are made: the hook, pacing and cut rhythm, framing and camera, on-screen text, narration voice, music feel and sound effects, captions and hashtags. Write that down as the style.
 2. Write three NEW Reels (vertical 9:16, exactly ${REEL_SCENES} scenes each: the first scene is ${FIRST_CLIP_S} seconds and each later one ${EXTEND_CLIP_S} seconds, about ${clipSeconds(REEL_SCENES)} seconds in all) and one NEW YouTube video (horizontal 16:9, exactly ${VIDEO_SCENES} scenes, the same timing, about ${clipSeconds(VIDEO_SCENES)} seconds), made the same way.

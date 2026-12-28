@@ -10,7 +10,7 @@ import { BackLink } from "@/components/back-link";
 import { YouTubeIcon } from "@/components/youtube";
 import { api, errorMessage } from "@/lib/client";
 import { restCost, scriptsCost, type StepCost, type TrendWriter } from "@/lib/trend-costs";
-import { IN_PROGRESS, RENDER_LABEL, RUN_LABEL, runError } from "@/lib/trend-labels";
+import { IN_PROGRESS, missingPlatformNote, RENDER_LABEL, RUN_LABEL, runError, searchedPlatforms } from "@/lib/trend-labels";
 import { usePoll } from "@/lib/use-poll";
 
 interface Connected {
@@ -111,6 +111,7 @@ export function TrendRun({ initial, connected, writer }: { initial: TrendRunView
   }
 
   const reelsLeft = run.outputs.filter((o) => o.sequence > 0);
+  const missingNote = missingPlatformNote(run.sourceStatus);
   const readyCount = reelsLeft.filter((o) => o.renderStatus === "ready" || o.renderStatus === "removed").length;
 
   return (
@@ -176,6 +177,7 @@ export function TrendRun({ initial, connected, writer }: { initial: TrendRunView
                 <p className="text-[12px] text-ink-subtle">Only the way they’re made is used. Their words, footage, music and people are never copied; music is original, in the same feel.</p>
               </div>
           ) : null}
+          {run.trends.length && missingNote ? <p className="px-3 pb-2 text-[12.5px] text-ink-muted">{missingNote}</p> : null}
           {run.trends.length ? (
               <ul className="divide-y divide-border-soft border-t border-border-soft">
                 {run.trends.map((t) => (
@@ -236,11 +238,12 @@ function CostNote({ id, cost }: { id: string; cost: StepCost }) {
 
 function StatusPanel({ run, connected, writer, asking, onWrite, confirming, onConfirm, readyCount, total }: { run: TrendRunView; connected: Connected; writer: TrendWriter; asking: boolean; onWrite: () => void; confirming: boolean; onConfirm: () => void; readyCount: number; total: number }) {
   const first = run.outputs.find((o) => o.sequence === 0);
+  const searched = searchedPlatforms(connected);
   const box = "rounded-2xl border border-border-soft bg-[image:var(--gradient-card)] p-3 shadow-[var(--shadow-card)] sm:p-4";
   if (run.status === "discovering" || run.status === "writing") {
     return (
       <div className={box} aria-live="polite">
-        <p className="text-[14px] text-ink">{run.status === "writing" ? "Learning how they're made and writing your scripts…" : "Finding what's trending on YouTube and Instagram…"}</p>
+        <p className="text-[14px] text-ink">{run.status === "writing" ? "Learning how they're made and writing your scripts…" : `Finding what's trending${searched ? ` on ${searched}` : ""}…`}</p>
         <div className="mt-3 space-y-2" aria-hidden>
           <Skeleton className="h-4 w-3/4" />
           <Skeleton className="h-4 w-1/2" />

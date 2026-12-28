@@ -3,7 +3,7 @@
 Since 25 Dec 2026 this is one of the two ways to start in **Teasers & videos** (`docs/video-books.md` › Two ways to start),
 not a feature of its own.
 
-A creator gives a topic. Wonder Creator finds the videos trending on that topic on YouTube and Instagram: **that is free
+A creator gives a topic. Wonder Creator finds the videos trending on that topic on YouTube (and on Instagram, once it is connected; it never has been, 28 Dec 2026): **that is free
 and stops there** (owner, 25 Dec 2026). If the creator then asks for it, a separate step clearly marked as paid learns how
 they are made, writes three Reels and one YouTube video in that style and makes the first Reel. The rest is made only
 after the creator confirms. Everything is kept as a **run** for the topic. The creator downloads the files
@@ -35,7 +35,7 @@ them there when prices or default models change). The app itself charges nobody.
 
 | Step | Uses | Rough cost | Who is billed |
 | --- | --- | --- | --- |
-| Find trends | YouTube and Instagram search | nothing | nobody |
+| Find trends | YouTube search, and Instagram once connected | nothing | nobody |
 | Write scripts | The creator's own key when CreativeMind uses it, else the app's | Anthropic US$0.10–0.50; Gemini under US$0.10 | the key's owner |
 | Reel 1 (with the scripts) | The app's video key | about US$1.50–12, by video model | Wonder Creator |
 | The rest | The app's video key | about US$6–50, by video model | Wonder Creator |
@@ -62,7 +62,14 @@ that, YouTube refuses and the page says it didn't answer. A higher limit is free
   by one `videos.list` for views, duration and tags. Live streams and videos over 20 minutes are left out. Ordered by
   YouTube's own view count: its policies (III.E.4.h) don't allow a score worked out from its numbers. Up to 6 Shorts-length and 4 regular videos.
 - **Instagram**: Graph API hashtag search → `top_media`, Reels only. It needs an Instagram professional account
-  connected to a Meta app; Instagram allows 30 different hashtags per account per week. The topic becomes one hashtag.
+  connected to a Meta app. Before live data comes back, Meta must approve the app for `instagram_basic` and the
+  **Instagram Public Content Access** feature (App Review), which needs business verification and possibly a further
+  contract (Meta's docs, read 28 Dec 2026). Meta's allowed uses are hashtag campaigns, brand sentiment, contests, customer
+  support and audience management; finding trends isn't named, so approval isn't certain. One account serves the whole
+  app and may ask for 30 different hashtags in any 7 days: about 30 new topics a week for everyone. The topic becomes one
+  hashtag, and results carry no view counts.
+- The page names only the platforms that are searched (`searchedPlatforms`, `onlySearched`), and a finished list says when
+  a platform isn't in it and why (`missingPlatformNote`).
 - Each YouTube result shows YouTube's own icon (`YouTubeIcon`) inside its link to YouTube, as its branding rules require.
 - A platform without credentials is `not_connected`, said on the page. No scraping, no invented trends (invariant 7).
 - Only public metadata is kept (title, link, channel, views, length, date, tags, the first 400 characters of the
