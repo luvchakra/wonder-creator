@@ -31,6 +31,7 @@ describe("parseChatText", () => {
     ]);
   });
   it("reads headings, rules, code and both kinds of list", () => {
+    expect(parseChatText("## Idea ##")).toEqual([{ kind: "heading", inline: ["Idea"] }]);
     expect(parseChatText("## Idea\n---\n1. one\n\n2. two\n   more\n   - in\n- a\n* b\n```\n*raw*\n```").map((b) => b.kind)).toEqual(["heading", "rule", "list", "list", "code"]);
     expect(parseChatText("2. one\n\n3. two\n   more")).toEqual([{ kind: "list", ordered: true, start: 2, items: [{ depth: 0, inline: ["one"] }, { depth: 0, inline: ["two\nmore"] }] }]);
   });
@@ -42,6 +43,8 @@ describe("parseChatText", () => {
   it("stays quick on hostile text", () => {
     const t = performance.now();
     parseChatText("*a ".repeat(4000) + "**b ".repeat(4000) + "_c ".repeat(4000));
+    parseChatText("[".repeat(20000));
+    parseChatText(`# a${" ".repeat(20000)}b`);
     expect(performance.now() - t).toBeLessThan(1500);
   });
 });

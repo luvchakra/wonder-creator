@@ -15,8 +15,9 @@ export type Block =
 
 // Code first (its contents are literal), then an escaped mark, links, bold, italic. `_` only at word edges, so
 // snake_case survives; `*` needs text right inside it, so "2 * 3" does.
+// Every stretch has a limit, so a long answer full of unclosed marks can't hold the page up.
 const MARK =
-  /`([^`\n]+)`|\\([\\`*_#>~[\]()-])|!?\[([^\]\n]*)\]\((\S+?)\)|\*\*(?=\S)([\s\S]+?)(?<=\S)\*\*(?!\*)|(?<![\p{L}\p{N}_])__(?=\S)([\s\S]+?)(?<=\S)__(?![\p{L}\p{N}_])|\*(?=[^\s*])([\s\S]*?[^\s*]|[\s\S]*?\*\*)\*(?!\*)|(?<![\p{L}\p{N}_])_(?=[^\s_])([\s\S]*?[^\s_])_(?![\p{L}\p{N}_])/gu;
+  /`([^`\n]{1,800})`|\\([\\`*_#>~[\]()-])|!?\[([^\]\n]{0,300})\]\((\S{1,2000}?)\)|\*\*(?=\S)([\s\S]{1,800}?)(?<=\S)\*\*(?!\*)|(?<![\p{L}\p{N}_])__(?=\S)([\s\S]{1,800}?)(?<=\S)__(?![\p{L}\p{N}_])|\*(?=[^\s*])([\s\S]{0,800}?[^\s*]|[\s\S]{0,800}?\*\*)\*(?!\*)|(?<![\p{L}\p{N}_])_(?=[^\s_])([\s\S]{0,800}?[^\s_])_(?![\p{L}\p{N}_])/gu;
 
 export function parseInline(text: string): Inline[] {
   const out: Inline[] = [];
@@ -41,7 +42,7 @@ export function parseInline(text: string): Inline[] {
   return out;
 }
 
-const HEADING = /^ {0,3}#{1,6}\s+(.+?)\s*#*$/;
+const HEADING = /^ {0,3}#{1,6}\s+(\S.*)$/;
 const RULE = /^ {0,3}([-*_])(?:\s*\1){2,}\s*$/;
 const QUOTE = /^ {0,3}> ?/;
 const ITEM = /^(\s*)(?:[-*+•]|(\d{1,3})[.)])\s+(.*)$/;
@@ -76,7 +77,7 @@ export function parseChatText(source: string): Block[] {
     const heading = HEADING.exec(line);
     if (heading) {
       flush();
-      blocks.push({ kind: "heading", inline: parseInline(heading[1]!) });
+      blocks.push({ kind: "heading", inline: parseInline(heading[1]!.trimEnd().replace(/\s#+$/, "").trimEnd()) });
       continue;
     }
     if (QUOTE.test(line)) {
