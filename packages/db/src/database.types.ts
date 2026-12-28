@@ -4630,6 +4630,19 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"waitlist": {
+                  Row: {
+                    "created_at": string,"email": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"email": string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -5484,6 +5497,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "artifact_type": string,"creator_name": string,"expires_at": string,"share_id": string,"shared_at": string,"title": string
             }[]
+                           },
+"sign_in_admins_set":
+{ Args: { "p_emails": (string)[] }; Returns: undefined
                            },
 "sign_off_publication":
 { Args: { "p_artifact": string,"p_decision": string,"p_note"?: string }; Returns: undefined

@@ -5,6 +5,7 @@ import { Button, Field, Input, useBrandText } from "@wonder/ui";
 import Link from "@/components/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { doorClosed, SIGN_IN_CLOSED } from "@/lib/doors";
 import { enterApp } from "@/lib/enter-app";
 import { keepJoinSource, keptJoinSource } from "@/lib/member-source";
 import { recordSignUpConsent } from "@/lib/sign-up-consent";
@@ -16,9 +17,11 @@ import { BackLink } from "@/components/back-link";
 const RETURN_ERRORS: Record<string, string> = {
   oauth: "Google sign-in didn't finish. Try again, or use your email.",
   link: "That link has expired or was already used. Sign in again.",
+  closed: SIGN_IN_CLOSED,
 };
 
-export function AuthForm({ mode, google = false }: { mode: "sign-in" | "sign-up"; google?: boolean }) {
+/** `joining`: new accounts are open. `admin`: the administrators' own way in while sign-in is closed (docs/coming-soon.md). */
+export function AuthForm({ mode, google = false, joining = true, admin = false }: { mode: "sign-in" | "sign-up"; google?: boolean; joining?: boolean; admin?: boolean }) {
   const rename = useBrandText();
   const params = useSearchParams();
   const returnError = RETURN_ERRORS[params.get("error") ?? ""] ?? null;
@@ -65,7 +68,8 @@ export function AuthForm({ mode, google = false }: { mode: "sign-in" | "sign-up"
         // Only said when the password was right, so it gives nothing away about someone else's account.
         const { error: resendError } = await supabase.auth.resend({ type: "signup", email });
         setNotice(resendError ? "Your email isn't confirmed yet. Open the link we emailed you, or try again in a minute for a new one." : "Your email isn't confirmed yet. We've emailed you a new link.");
-      } else if (error) setError("That email and password don't match. Try again.");
+      } else if (doorClosed(error?.message)) setError(SIGN_IN_CLOSED);
+      else if (error) setError("That email and password don't match. Try again.");
       else {
         await recordSecurityEvent("signed_in");
         const safeNext = safeNextOf(params.get("next"));
@@ -82,10 +86,10 @@ export function AuthForm({ mode, google = false }: { mode: "sign-in" | "sign-up"
 
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
-      <BackLink plain home="/" homeLabel="Home" className="-mb-2" />
+      <BackLink plain home={admin ? "/sign-in" : "/"} homeLabel={admin ? "Sign in" : "Home"} className="-mb-2" />
       <div>
-        <h1 className="font-display text-3xl text-ink">{mode === "sign-in" ? "Welcome back" : rename("Welcome to Wonder Creator")}</h1>
-        <p className="mt-1.5 text-ink-muted">{mode === "sign-in" ? "Pick up where you left off." : "A place to think, create and bring your creative ideas to life."}</p>
+        <h1 className="font-display text-3xl text-ink">{admin ? "Administrator sign-in" : mode === "sign-in" ? "Welcome back" : rename("Welcome to Wonder Creator")}</h1>
+        <p className="mt-1.5 text-ink-muted">{admin ? "For the people who run this app. Everyone else can come in soon." : mode === "sign-in" ? "Pick up where you left off." : "A place to think, create and bring your creative ideas to life."}</p>
       </div>
       {google ? (
         <>
@@ -142,8 +146,16 @@ export function AuthForm({ mode, google = false }: { mode: "sign-in" | "sign-up"
       <Button type="submit" size="lg" className="w-full" loading={busy}>
         {mode === "sign-in" ? "Sign in" : "Let's begin →"}
       </Button>
+      {admin ? null : (
       <p className="text-center text-sm text-ink-muted">
-        {mode === "sign-in" ? (
+        {mode === "sign-in" && !joining ? (
+          <>
+            New accounts are coming soon.{" "}
+            <Link href="/sign-up" className="font-medium text-accent-ink underline-offset-4 hover:underline">
+              Join the waitlist
+            </Link>
+          </>
+        ) : mode === "sign-in" ? (
           <>
             New here?{" "}
             <Link href="/sign-up" className="font-medium text-accent-ink underline-offset-4 hover:underline">
@@ -159,6 +171,7 @@ export function AuthForm({ mode, google = false }: { mode: "sign-in" | "sign-up"
           </>
         )}
       </p>
+      )}
     </form>
   );
 }

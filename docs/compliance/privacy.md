@@ -75,6 +75,7 @@ reviewed by counsel before launch, and the controller details below must be comp
 | Rate-limit counters | 1 day |
 | Privacy requests | 3 years after closure |
 | Contact messages (`contact_messages`) | 12 months after creation |
+| Waitlist addresses (`waitlist`) | 12 months after joining. Taken off sooner in Platform admin › Waitlist |
 | Which item an email was about (`email_notices`; `purgeEmailNotices` in the daily job) | 30 days after it was sent |
 | App errors (`app_errors`: the kind of failure, where, how often; no creator, no content) | 90 days after last seen |
 | Payment/ledger records | Statutory period (handled by the financial controls, not this job) |

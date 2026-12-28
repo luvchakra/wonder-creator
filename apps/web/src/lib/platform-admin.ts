@@ -7,12 +7,15 @@ import type { Db } from "@wonder/db";
  * they may change). Who they are is server configuration, never data a session can write:
  * `WONDERCREATOR_PLATFORM_ADMIN_EMAILS`, a comma-separated list of sign-in emails. With none set, nobody is one.
  */
-export function isPlatformAdminEmail(email: string | null | undefined, env: Record<string, string | undefined> = process.env): boolean {
-  const list = (env.WONDERCREATOR_PLATFORM_ADMIN_EMAILS ?? "")
+export function platformAdminEmails(env: Record<string, string | undefined> = process.env): string[] {
+  return (env.WONDERCREATOR_PLATFORM_ADMIN_EMAILS ?? "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
-  return !!email && list.includes(email.trim().toLowerCase());
+}
+
+export function isPlatformAdminEmail(email: string | null | undefined, env: Record<string, string | undefined> = process.env): boolean {
+  return !!email && platformAdminEmails(env).includes(email.trim().toLowerCase());
 }
 
 /** The signed-in user's email, when they are a platform administrator; null otherwise (signed out included). */

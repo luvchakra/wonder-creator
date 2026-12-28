@@ -27,6 +27,7 @@ Not in the repository (project `dgyjzyyhayctcdrpgyji`, Authentication):
 | Setting | Value | Why |
 |---|---|---|
 | Send Email Hook | `pg-functions://postgres/app/send_auth_email`, on | The app sends the emails |
+| Before User Created and Custom Access Token hooks | `pg-functions://postgres/app/before_user_created` and `pg-functions://postgres/app/before_sign_in`, on | "Coming soon" for sign-in and sign-up (`coming-soon.md`) |
 | SMTP | The mailbox saved in Platform admin › Platform connections › Email | For when the hook is off. Without it, Supabase only emails its own team members, 2 an hour. Saving a new mailbox or password in the app does not change this copy: update both |
 | Site URL | `https://creator.wonderapps.biz` | All lowercase. The email links start with it |
 | Redirect URLs | `https://creator.wonderapps.biz/auth/callback**` | All lowercase: the match is case-sensitive. Google sign-in and older links return here |

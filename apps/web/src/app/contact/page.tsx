@@ -8,6 +8,7 @@ import { SiteFooter, SiteHeader, contactLink } from "@/components/public/site-ch
 import { grievanceOfficer } from "@/lib/legal";
 import { freshPlatformEnv } from "@/lib/platform-connections";
 import { BackLink } from "@/components/back-link";
+import { doors } from "@/lib/doors-server";
 import { brandText } from "@/lib/branding";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -65,7 +66,7 @@ function Address({ to }: { to: { href: string; label: string } }) {
 }
 
 export default async function ContactPage() {
-  const rename = await brandText();
+  const [rename, open] = await Promise.all([brandText(), doors()]);
   const general = contactLink(process.env.WONDERCREATOR_CONTACT_EMAIL);
   const privacy = contactLink(process.env.WONDERCREATOR_PRIVACY_CONTACT);
   const security = contactLink(process.env.WONDERCREATOR_SECURITY_CONTACT);
@@ -134,7 +135,7 @@ export default async function ContactPage() {
           <Channel icon={<Flag className="size-5" />} title={rename("Something wrong on Wonder Creator")}>
             <p>Report a post, a reply or a conversation from its More menu. You can mute or block someone from their profile or a conversation, and they won&rsquo;t reach you again.</p>
           </Channel>
-          {!general ? (
+          {!general && open.sign_in ? (
             <Channel icon={<UserRoundCheck className="size-5" />} title="Already creating?">
               <p>
                 Sign in to make a privacy request or report something — both reach us directly.{" "}

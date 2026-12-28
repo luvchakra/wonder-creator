@@ -3,6 +3,8 @@ import Link from "@/components/link";
 import { Suspense } from "react";
 import { NavMemory } from "@/components/nav-memory";
 import { FreeNote } from "@/components/free-note";
+import { ADMIN_SIGN_IN, canJoin, COMING_SOON } from "@/lib/doors";
+import { doors } from "@/lib/doors-server";
 import { flagsFor } from "@/lib/features";
 import { careersOffered } from "@/lib/careers/wonderjobs";
 import { brandText } from "@/lib/branding";
@@ -14,7 +16,7 @@ import { brandText } from "@/lib/branding";
  * studio and the footer links to Help itself.
  */
 export async function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
-  const rename = await brandText();
+  const [rename, open] = await Promise.all([brandText(), signedIn ? null : doors()]);
   return (
     <header className="relative z-20">
       <div className={cn("mx-auto flex items-center justify-between gap-3 px-4 pt-[max(env(safe-area-inset-top),1rem)] sm:px-6", signedIn ? "max-w-7xl" : "max-w-6xl")}>
@@ -25,6 +27,10 @@ export async function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
           <Link href="/" className="inline-flex min-h-11 items-center rounded-full px-3 text-[14px] font-medium text-ink hover:bg-white/60">
             Open <AppName />
           </Link>
+        ) : !open?.sign_in ? (
+          <button type="button" disabled className="inline-flex min-h-11 items-center text-[14px]">
+            <span className="rounded-full bg-[#e4e0da] px-3 py-1.5 font-medium text-[#5c5866]">Sign in · {COMING_SOON}</span>
+          </button>
         ) : (
           <Link href="/sign-in" className="inline-flex min-h-11 items-center rounded-full px-3 text-[14px] font-medium text-ink hover:bg-white/60">
             Sign in
@@ -71,13 +77,24 @@ function FooterLink({ href, label }: { href: string; label: string }) {
   );
 }
 
+/** A way in whose door is closed (docs/coming-soon.md): its name, grey, and not a link. */
+function FooterClosed({ label }: { label: string }) {
+  return (
+    <li className="flex min-h-9 items-center text-ink-subtle">
+      {label} · {COMING_SOON}
+    </li>
+  );
+}
+
 /** Only once jobs can be listed (docs/careers.md): until a key is saved, there is nothing behind the link. */
 async function CareersLink() {
   return (await careersOffered()) ? <FooterLink href="/careers" label="Careers" /> : null;
 }
 
 export async function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
-  const [rename, on] = await Promise.all([brandText(), flagsFor("users")]);
+  const [rename, on, open] = await Promise.all([brandText(), flagsFor("users"), doors()]);
+  // Someone signed in is already through them.
+  const closed = (href: string) => !signedIn && ((href === "/sign-up" && !canJoin(open)) || (href === "/sign-in" && !open.sign_in));
   return (
     <footer className="relative z-10 border-t border-border-soft/80 bg-cream">
       <div className={cn("mx-auto grid gap-6 px-4 py-8 sm:grid-cols-[1.4fr_1fr_1fr] sm:px-6", signedIn ? "max-w-7xl" : "max-w-6xl")}>
@@ -94,10 +111,14 @@ export async function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
                   <Suspense key={href} fallback={null}>
                     <CareersLink />
                   </Suspense>
+                ) : closed(href) ? (
+                  <FooterClosed key={href} label={label} />
                 ) : (
                   <FooterLink key={href} href={href} label={label} />
                 ),
               )}
+              {/* The administrators' own way in, while there is no other. */}
+              {c.label === DEFAULT_APP_NAME && !signedIn && !open.sign_in ? <FooterLink href={ADMIN_SIGN_IN} label="Administrator sign-in" /> : null}
             </ul>
           </nav>
         ))}
