@@ -13,6 +13,9 @@ export interface ComposerPayload {
   inputMode: "text" | "voice";
 }
 
+/** Text put in the composer from outside. With `add` it goes in front of what is there, with any files: a send that failed. */
+export type ComposerSeed = { key: number; text: string } & ({ add?: false } | ({ add: true } & Partial<Omit<ComposerPayload, "message" | "inputMode">>));
+
 /**
  * The universal composer: one surface for thoughts, voice, files, links and photos.
  * It never asks the creator to choose an "artifact type" first.
@@ -26,8 +29,10 @@ export function Composer({
   className,
   prompt,
   seed,
+  clearOnSend,
 }: {
-  onSubmit: (p: ComposerPayload) => Promise<void> | void;
+  /** Resolve to `false` when it wasn't sent, and what was written stays. */
+  onSubmit: (p: ComposerPayload) => Promise<void | false> | void;
   busy?: boolean;
   placeholder?: string;
   compact?: boolean;
@@ -35,19 +40,27 @@ export function Composer({
   className?: string;
   prompt?: string;
   /** Text to put in the composer from outside (e.g. a tapped example). A new `key` replaces the text again. */
-  seed?: { text: string; key: number } | null;
+  seed?: ComposerSeed | null;
+  /** Empty the composer the moment it is sent (a chat shows the message itself). The parent puts it back with `seed` if sending fails. */
+  clearOnSend?: boolean;
 }) {
   const [text, setText] = useState(prompt ?? "");
-  // A new seed replaces the text (adjusting state while rendering, not in an effect).
-  const [seenSeed, setSeenSeed] = useState(seed?.key ?? null);
-  if (seed && seed.key !== seenSeed) {
-    setSeenSeed(seed.key);
-    setText(seed.text);
-  }
   const [files, setFiles] = useState<File[]>([]);
   const [photos, setPhotos] = useState<File[]>([]);
   const [voiceNotes, setVoiceNotes] = useState<File[]>([]);
   const [urls, setUrls] = useState<string[]>([]);
+  // A new seed is taken in while rendering, not in an effect.
+  const [seenSeed, setSeenSeed] = useState(seed?.key ?? null);
+  if (seed && seed.key !== seenSeed) {
+    setSeenSeed(seed.key);
+    if (seed.add) {
+      setText((t) => [seed.text, t].filter((x) => x.trim()).join("\n\n"));
+      setFiles((x) => [...(seed.files ?? []), ...x]);
+      setPhotos((x) => [...(seed.photos ?? []), ...x]);
+      setVoiceNotes((x) => [...(seed.voiceNotes ?? []), ...x]);
+      setUrls((x) => [...new Set([...(seed.urls ?? []), ...x])]);
+    } else setText(seed.text);
+  }
   const [linkDraft, setLinkDraft] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
   const [voiceUsed, setVoiceUsed] = useState(false);
@@ -79,7 +92,11 @@ export function Composer({
     if (!canSend) return;
     const payload: ComposerPayload = { message: text.trim(), files, urls, voiceNotes, photos, inputMode: voiceUsed ? "voice" : "text" };
     dictation.stop();
-    await onSubmit(payload);
+    if (clearOnSend) clear();
+    if ((await onSubmit(payload)) !== false && !clearOnSend) clear();
+  }
+
+  function clear() {
     setText("");
     setFiles([]);
     setPhotos([]);

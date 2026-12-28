@@ -1,14 +1,15 @@
 "use client";
 import { RelativeTime } from "@/components/client-time";
 import { artifactType } from "@wonder/creator-studio/types";
-import { Badge, Button, ErrorState, buttonClasses, cn } from "@wonder/ui";
+import { Badge, Button, ErrorState, PaperDock, buttonClasses, cn } from "@wonder/ui";
 import { ArrowUpRight, Check, CircleAlert, Lightbulb, MessageSquarePlus, Sparkles, X } from "lucide-react";
 import { AUTONOMY_DOMAINS } from "@wonder/creator-identity/autonomy";
 import Link from "@/components/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MaterialVisual, type MaterialCardData } from "@/components/cards";
-import { Composer, type ComposerPayload } from "@/components/composer";
+import { ChatText } from "@/components/chat-text";
+import { Composer, type ComposerPayload, type ComposerSeed } from "@/components/composer";
 import { api, errorMessage } from "@/lib/client";
 import { PENDING_TURN_KEY, sendToCreator, type PendingTurn } from "@/lib/send";
 import { IntentCard, type IntentPayload } from "./intent-card";
@@ -36,19 +37,7 @@ interface Direction {
 /** Starters on the empty state; tapping one fills the composer. */
 const EXAMPLES = ["Turn these notes into a poem.", "Use these photographs and create a visual treatment.", "I don't know what this should become.", "Take the poem we made yesterday and make lyrics."];
 
-export function Talk({
-  conversations,
-  conversation,
-  initialMessages,
-  materials: initialMaterials,
-  preselectedMaterialIds,
-  focusArtifact,
-  focusCollection,
-  project,
-  prompt,
-  creatorName,
-  offline,
-}: {
+interface TalkProps {
   conversations: Array<{ id: string; title: string; updatedAt: string }>;
   conversation: { id: string; title: string } | null;
   initialMessages: TalkMessage[];
@@ -61,7 +50,33 @@ export function Talk({
   prompt?: string;
   creatorName: string;
   offline: boolean;
-}) {
+}
+
+/**
+ * A fresh screen for each conversation, except when a new one gets its id from its first answer: that is still the
+ * same screen, and what the creator is typing meanwhile must stay.
+ */
+export function Talk(props: TalkProps) {
+  const id = props.conversation?.id ?? null;
+  const [screen, setScreen] = useState<{ id: string | null; key: number; started: string | null }>({ id, key: 0, started: null });
+  if (id !== screen.id) setScreen({ id, key: id && id === screen.started ? screen.key : screen.key + 1, started: null });
+  return <Conversation key={screen.key} {...props} onStarted={(started) => setScreen((s) => ({ ...s, started }))} />;
+}
+
+function Conversation({
+  conversations,
+  conversation,
+  initialMessages,
+  materials: initialMaterials,
+  preselectedMaterialIds,
+  focusArtifact,
+  focusCollection,
+  project,
+  prompt,
+  creatorName,
+  offline,
+  onStarted,
+}: TalkProps & { onStarted: (conversationId: string) => void }) {
   const router = useRouter();
   const params = useSearchParams();
   const [messages, setMessages] = useState(initialMessages);
@@ -74,8 +89,11 @@ export function Talk({
   const [retried, setRetried] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   // A tapped example, put into the composer (a new key each tap so the same one can be picked again).
-  const [seed, setSeed] = useState<{ text: string; key: number } | null>(null);
+  // Or a message that couldn't be sent, put back.
+  const [seed, setSeed] = useState<ComposerSeed | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The connection dropped after the work began: it goes on without this page, so the message isn't offered again.
+  const [lostRun, setLostRun] = useState<string | null>(null);
   const [notices, setNotices] = useState<string[]>([]);
   const [attached, setAttached] = useState<string[]>(preselectedMaterialIds);
   const [artifactCtx, setArtifactCtx] = useState(focusArtifact);
@@ -84,24 +102,41 @@ export function Talk({
   const [projectCtx, setProjectCtx] = useState(project);
   const bottomRef = useRef<HTMLDivElement>(null);
   const ran = useRef(false);
-
+  const here = useRef(true);
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages.length, progress.length]);
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
 
+  // The end of the page, below the composer: that is where the composer rests under the last message, covering nothing.
+  useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bottomRef.current?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "end" });
+  }, [messages.length, progress.length, busy, activeRun, error, lostRun]);
+
+  /** The creator's message, in the chat before anything is sent. */
+  const showSent = useCallback((sent: { content: string; materialIds: string[] }) => {
+    setMessages((m) => [
+      ...m.filter((x) => !x.id.startsWith("tmp-")),
+      { id: `tmp-${Date.now()}`, role: "creator", kind: "text", content: sent.content, payload: {}, createdAt: new Date().toISOString(), materialIds: sent.materialIds },
+    ]);
+  }, []);
+
+  /** Resolves to false when the message didn't reach CreativeMind, so the caller can give it back. */
   const runTurn = useCallback(
-    async (body: Record<string, unknown>, optimistic?: { content: string; materialIds: string[] }, endpoint = "/api/v1/conversations/turn") => {
+    async (body: Record<string, unknown>, optimistic?: { content: string; materialIds: string[] }, endpoint = "/api/v1/conversations/turn"): Promise<boolean> => {
       setBusy(true);
       setError(null);
+      setLostRun(null);
       setProgress([]);
       setActiveRun(null);
       setStopping(false);
-      if (optimistic) {
-        setMessages((m) => [
-          ...m,
-          { id: `tmp-${Date.now()}`, role: "creator", kind: "text", content: optimistic.content, payload: {}, createdAt: new Date().toISOString(), materialIds: optimistic.materialIds },
-        ]);
-      }
+      if (optimistic) showSent(optimistic);
+      let run: string | null = null;
+      let refused = false;
+      let finished = false;
       try {
         const res = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ conversationId, ...body }) });
         if (!res.ok || !res.body) {
@@ -128,8 +163,15 @@ export function Talk({
               messages?: Array<{ id: string; role: "creator" | "brain"; kind: string; content: string; payload: Record<string, unknown>; created_at: string }>;
             };
             if (ev.type === "progress" && ev.label) setProgress((p) => (p.at(-1) === ev.label ? p : [...p, ev.label!]));
-            if (ev.type === "run" && ev.runId) setActiveRun(ev.runId);
-            if (ev.type === "error") throw new Error(ev.message);
+            if (ev.type === "run" && ev.runId) {
+              run = ev.runId;
+              setActiveRun(ev.runId);
+            }
+            if (ev.type === "error") {
+              refused = true;
+              throw new Error(ev.message);
+            }
+            if (ev.type === "done") finished = true;
             if (ev.type === "done" && !ev.conversationId && ev.messages?.length === 0) router.refresh();
             if (ev.type === "done" && ev.conversationId) {
               setConversationId(ev.conversationId);
@@ -145,20 +187,36 @@ export function Talk({
                   materialIds: x.role === "creator" ? (optimistic?.materialIds ?? []) : [],
                 })),
               ]);
-              if (!params.get("c") || params.get("c") !== ev.conversationId) router.replace(`/create?c=${ev.conversationId}`, { scroll: false });
+              // Someone who has moved on to another conversation or page isn't pulled back to this one.
+              if (!here.current) continue;
+              // A Creation opened from its page is the subject of the first message only.
+              if (!conversationId) setArtifactCtx(null);
+              if (params.get("c") !== ev.conversationId) {
+                onStarted(ev.conversationId);
+                router.replace(`/create?c=${ev.conversationId}`, { scroll: false });
+              }
             }
           }
         }
+        if (!finished) throw new Error("The connection dropped before CreativeMind could answer.");
+        return true;
       } catch (e) {
+        if (finished) return true;
+        if (run && !refused) {
+          setMessages((m) => m.map((x) => (x.id.startsWith("tmp-") ? { ...x, id: x.id.replace("tmp-", "sent-") } : x)));
+          setLostRun(run);
+          return true;
+        }
         setMessages((m) => m.filter((x) => !x.id.startsWith("tmp-")));
         setError(errorMessage(e));
+        return false;
       } finally {
         setBusy(false);
         setProgress([]);
         setActiveRun(null);
       }
     },
-    [conversationId, params, router],
+    [conversationId, params, router, showSent, onStarted],
   );
 
   // Continue a turn started from the Home composer.
@@ -177,7 +235,9 @@ export function Talk({
       runTurn(
         { message: p.message, materialIds: p.materialIds, inputMode: p.inputMode },
         { content: p.message || `Shared ${p.materialIds.length} piece${p.materialIds.length === 1 ? "" : "s"} of material`, materialIds: p.materialIds },
-      ),
+      ).then((sent) => {
+        if (!sent) giveBack({ text: p.message }, p.materialIds);
+      }),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -192,34 +252,50 @@ export function Talk({
     }
   }
 
+  /** A message that couldn't be sent goes back into the composer, in front of anything typed since. */
+  function giveBack(what: { text: string } & Partial<Pick<ComposerPayload, "files" | "photos" | "voiceNotes" | "urls">>, materialIds: string[]) {
+    setSeed({ ...what, add: true, key: Date.now() });
+    setAttached((a) => [...new Set([...materialIds, ...a])]);
+  }
+
   async function submit(p: ComposerPayload) {
-    setError(null);
     const ids = [...attached];
+    const shared = (n: number) => p.message || `Shared ${n} piece${n === 1 ? "" : "s"} of material`;
+    // Said at once: the message is in the chat and the composer is empty while files go up and CreativeMind works.
+    setBusy(true);
+    setError(null);
+    setLostRun(null);
+    setNotices([]);
+    setAttached([]);
+    showSent({ content: shared(ids.length + p.files.length + p.photos.length + p.voiceNotes.length + p.urls.length), materialIds: ids });
     const rejected: string[] = [];
+    // What hasn't been brought in yet; anything that has is kept as Material, so it is never uploaded twice.
+    const left = { files: p.files, photos: p.photos, voiceNotes: p.voiceNotes, urls: p.urls };
     try {
-      for (const [files, kind] of [
-        [p.files, undefined],
-        [p.photos, "camera"],
-        [p.voiceNotes, "voice"],
+      for (const [part, kind] of [
+        ["files", undefined],
+        ["photos", "camera"],
+        ["voiceNotes", "voice"],
+        ["urls", undefined],
       ] as const) {
-        if (!files.length) continue;
-        const r = await sendToCreator({ files: [...files], kind });
+        if (!left[part].length) continue;
+        const r = await sendToCreator(part === "urls" ? { urls: left.urls } : { files: left[part], kind });
         ids.push(...r.accepted.map((a) => a.materialId).filter((x): x is string => !!x));
         rejected.push(...r.rejected.map((x) => `${x.name}: ${x.message}`));
-      }
-      if (p.urls.length) {
-        const r = await sendToCreator({ urls: p.urls });
-        ids.push(...r.accepted.map((a) => a.materialId).filter((x): x is string => !!x));
-        rejected.push(...r.rejected.map((x) => `${x.name}: ${x.message}`));
+        left[part] = [];
       }
     } catch (e) {
+      await refreshMaterials(ids);
+      setMessages((m) => m.filter((x) => !x.id.startsWith("tmp-")));
+      setNotices(rejected);
       setError(errorMessage(e));
+      giveBack({ text: p.message, ...left }, ids);
+      setBusy(false);
       return;
     }
     setNotices(rejected);
     await refreshMaterials(ids);
-    setAttached([]);
-    await runTurn(
+    const sent = await runTurn(
       {
         message: p.message,
         materialIds: ids,
@@ -228,14 +304,16 @@ export function Talk({
         collectionId: conversationId ? null : (collectionCtx?.id ?? null),
         projectId: conversationId ? null : (projectCtx?.id ?? null),
       },
-      { content: p.message || `Shared ${ids.length} piece${ids.length === 1 ? "" : "s"} of material`, materialIds: ids },
+      { content: shared(ids.length), materialIds: ids },
     );
+    if (!sent) giveBack({ text: p.message }, ids);
   }
 
   const empty = messages.length === 0;
 
   return (
-    <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-[250px_1fr]">
+    // The bottom room `main` keeps for the Palette moves into the composer's own dock, so the chat can't show through it.
+    <div className="-mb-[calc(var(--palette-clearance)+env(safe-area-inset-bottom)+1rem)] grid gap-6 [&>*]:min-w-0 lg:grid-cols-[250px_1fr]">
       <aside className="hidden lg:block" aria-label="Conversations">
         <Link href="/create" className={buttonClasses({ className: "w-full justify-start" })}>
           <MessageSquarePlus className="size-4" aria-hidden /> New conversation
@@ -266,7 +344,7 @@ export function Talk({
         </ul>
       </aside>
 
-      <section className="flex min-h-[70dvh] min-w-0 flex-col" aria-label="meTalk">
+      <section className="flex min-h-[calc(100dvh-var(--nav-height)-1px-1.5rem)] min-w-0 flex-col" aria-label="meTalk">
         <BackLink home="/" homeLabel="Home" className="self-start" />
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h1 className="font-display text-2xl text-ink sm:text-3xl">{conversation?.title ?? (empty ? "meTalk" : "New conversation")}</h1>
@@ -383,8 +461,15 @@ export function Talk({
             </li>
           ) : null}
         </ol>
-        <div ref={bottomRef} />
 
+        {lostRun ? (
+          <p role="status" className="mt-4 rounded-2xl bg-warning-soft px-4 py-2 text-sm text-warning-ink">
+            The connection dropped, but CreativeMind has your message and is still working.{" "}
+            <Link href={`/create/runs/${lostRun}`} className="inline-flex min-h-11 items-center font-medium underline">
+              See how it&apos;s going
+            </Link>
+          </p>
+        ) : null}
         {error ? <ErrorState className="mt-4" title="That didn't go through" body={`${error} Nothing you shared was lost.`} /> : null}
         {notices.length ? (
           <ul className="mt-3 space-y-1 rounded-2xl bg-warning-soft px-4 py-2 text-sm text-warning-ink">
@@ -394,7 +479,9 @@ export function Talk({
           </ul>
         ) : null}
 
-        <div className="sticky bottom-[calc(var(--palette-clearance)+0.5rem)] mt-5">
+        {/* Rests at the bottom of the screen on the page's own paper, down to the edge: messages end above it, never behind or below it. */}
+        <div className="sticky bottom-0 isolate z-10 -mx-4 mt-2 px-4 pb-[calc(var(--palette-clearance)+env(safe-area-inset-bottom)+0.5rem)] pt-3 sm:mx-0 sm:px-0">
+          <PaperDock />
           {artifactCtx || attached.length || (collectionCtx && !conversationId) || projectCtx ? (
             <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
               {projectCtx && conversationId ? (
@@ -455,8 +542,9 @@ export function Talk({
               ))}
             </div>
           ) : null}
-          <Composer onSubmit={submit} busy={busy} compact placeholder="Tell me what you'd like to explore…" prompt={prompt} seed={seed} />
+          <Composer onSubmit={submit} busy={busy} compact clearOnSend placeholder="Tell me what you'd like to explore…" prompt={prompt} seed={seed} />
         </div>
+        <div ref={bottomRef} />
       </section>
     </div>
   );
@@ -493,7 +581,7 @@ function MessageView({
     return (
       <li className="flex justify-end">
         <div className="max-w-[min(34rem,90%)]">
-          {m.content ? <div className="rounded-2xl rounded-br-md bg-accent-soft px-4 py-3 text-[15px] leading-relaxed text-ink">{m.content}</div> : null}
+          {m.content ? <div className="rounded-2xl rounded-br-md bg-accent-soft whitespace-pre-wrap break-words px-4 py-3 text-[15px] leading-relaxed text-ink">{m.content}</div> : null}
           {m.materialIds.length ? (
             <ul className="mt-2 flex flex-wrap justify-end gap-2" aria-label="Attached material">
               {m.materialIds.slice(0, 6).map((id) =>
@@ -524,7 +612,7 @@ function MessageView({
             <CircleAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden /> {m.content}
           </p>
         ) : (
-          <p className="mt-1 whitespace-pre-wrap text-[15px] leading-relaxed text-ink">{m.content}</p>
+          <ChatText text={m.content} className="mt-1" />
         )}
 
         {m.kind === "understanding" && Array.isArray(p.themes) ? (
