@@ -41,10 +41,24 @@ saved, so change its words too.
 `campaign`, `landing`, `members`. The portal's role can read this view and nothing behind it, and the public API can't reach
 the schema.
 
-Left out: unconfirmed and deleted accounts, reserved test domains (`example.com`, `.test` and the like), and the ids in
-`wonderapps_dashboard.excluded_accounts` (`account_id` is a creator's or a sign-in's id; never an email address).
-Platform administrators are named in the server's settings, which the database can't see, so **add a new administrator's id
-to that table by hand**.
+Unconfirmed and deleted accounts don't count, nor does anyone in the list below.
+
+## Who is left out
+
+Kunal, 28 December 2026: no number on the portal may include test accounts, or accounts used for development. One list,
+`wonderapps_dashboard.left_out` (`id`, `kind`), says who that is, by both the sign-in's and the creator's id:
+
+- reserved test domains (`example.com`, `.test` and the like);
+- addresses matching a pattern in `wonderapps_dashboard.own_addresses`: `LIKE` patterns in lower case, readable by nobody but
+  the database's owner. **Type them only into the live database, never into this repository**;
+- ids in `wonderapps_dashboard.excluded_accounts` (`account_id` is a creator's or a sign-in's id; never an email address), for
+  accounts the first two miss. Platform administrators are named in the server's settings, which the database can't see, so
+  **add a new administrator's id to that table by hand**, unless a pattern already covers it.
+
+The view above follows it. So do the app tables the portal counts, through the row policy `wonderapps_dashboard_read` on each:
+WonderApps' shared script `leave-out-own-accounts.sql`, run on the live database as its owner, writes those policies. Run it
+again whenever the portal's role script was run, or the portal is given another table.
+`select * from wonderapps_dashboard.left_out_check` lists the tables still counted whole; it should be empty.
 
 ## Tests
 
