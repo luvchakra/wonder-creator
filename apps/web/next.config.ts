@@ -51,6 +51,11 @@ const nextConfig: NextConfig = {
     "@wonder/creator-projects",
   ],
   serverExternalPackages: ["unpdf", "livekit-server-sdk"],
+  // Vercel runs on glibc Linux, so sharp's copies for musl and WebAssembly are never loaded there, yet every function
+  // would carry them, and Vercel stores each function with each deployment it keeps (docs/performance.md › Server use).
+  outputFileTracingExcludes: {
+    "/**": ["linuxmusl-x64", "libvips-linuxmusl-x64", "wasm32"].map((kind) => `../../node_modules/@img/sharp-${kind}/**/*`),
+  },
   // Types are checked once, by CI's own `npm run typecheck` step, and nothing reaches main without it passing — so CI
   // and Vercel builds don't check them a second time (about 40% of a build). Local `next build` still does.
   typescript: { ignoreBuildErrors: Boolean(process.env.CI || process.env.VERCEL) },

@@ -32,7 +32,8 @@ unit() {
   xargs -d '\n' -a "$present" npx vitest related --run --project unit --passWithNoTests
 }
 # Help is for signed-in creators (docs/help.md): none of its text may land in a public file of the build.
-build() { npm run build && node scripts/check-help-private.mjs; }
+# And no large library may ride along in every server function (docs/performance.md).
+build() { npm run build && node scripts/check-help-private.mjs && node scripts/check-function-size.mjs; }
 
 declare -A pids
 lint > "$logs/lint" 2>&1 & pids[lint]=$!
