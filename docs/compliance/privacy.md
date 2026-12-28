@@ -74,6 +74,7 @@ reviewed by counsel before launch, and the controller details below must be comp
 | Capture receipts (idempotency) | 90 days |
 | Rate-limit counters | 1 day |
 | Privacy requests | 3 years after closure |
+| Pilot users (`pilot_users`) | With the account; 30 days for an address that never signed in |
 | Contact messages (`contact_messages`) | 12 months after creation |
 | Waitlist addresses (`waitlist`) | 12 months after joining. Taken off sooner in Platform admin › Waitlist |
 | Which item an email was about (`email_notices`; `purgeEmailNotices` in the daily job) | 30 days after it was sent |

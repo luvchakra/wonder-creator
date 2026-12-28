@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { adminClient, anonClient, cleanupTestCreators, loose } from "./helpers";
 
@@ -10,6 +11,10 @@ const password = `pw-${randomUUID()}1`;
 const boss = `doors-boss-${randomUUID()}@wonder.test`;
 const member = `doors-member-${randomUUID()}@wonder.test`;
 
+const sql = (q: string) => {
+  const container = execFileSync("docker", ["ps", "--filter", "name=supabase_db_", "--format", "{{.Names}}"]).toString().trim().split("\n")[0]!;
+  execFileSync("docker", ["exec", container, "psql", "-U", "supabase_admin", "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-tAc", q], { stdio: ["ignore", "pipe", "pipe"] });
+};
 const set = async (name: "sign_in_open" | "sign_up_open", enabled: boolean) => expect((await flags.from("feature_flags").upsert({ name, enabled }, { onConflict: "name" })).error).toBeNull();
 const account = async (email: string) => {
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { display_name: "Door" } });
@@ -89,5 +94,66 @@ describe("the waitlist", () => {
     expect((await loose(anonClient()).from("waitlist").insert({ email: "a@b.co" })).error?.code).toBe("42501");
     expect((await loose(anonClient()).from("waitlist").select("email")).error?.code).toBe("42501");
     for (const bad of ["=cmd()@b.co", "A@b.co", "a,b@c.co", "nobody"]) expect((await list.insert({ email: bad })).error?.code, bad).toBe("23514");
+  });
+});
+
+describe("pilot users", () => {
+  const db = loose(admin);
+  const invites: string[] = [];
+  const invite = async (v: Record<string, unknown> = {}) => {
+    const token = randomUUID().replaceAll("-", "");
+    const { data, error } = await db.from("pilot_invites").insert({ token, name: "Test pilots", ...v }).select("id").single();
+    expect(error).toBeNull();
+    invites.push((data as unknown as { id: string }).id);
+    return token;
+  };
+  const place = async (token: string, email: string) => (await db.rpc("pilot_invite_use", { p_token: token, p_email: email })).data;
+  const someone = () => `pilot-${randomUUID()}@wonder.test`;
+  afterAll(async () => {
+    await db.from("pilot_users").delete().in("invite_id", invites);
+    sql(`delete from public.pilot_invites where id in (${invites.map((i) => `'${i}'`).join(",")})`);
+  });
+
+  it("join by a link while the doors are closed, and sign in later, even with a new address", async () => {
+    await set("sign_in_open", false);
+    const email = someone();
+    expect((await join(email)).error?.message).toMatch(/^Coming soon\./);
+    expect(await place(await invite(), ` ${email.toUpperCase()}`)).toBe("ok");
+    const joined = await join(email);
+    expect(joined.error).toBeNull();
+    expect((await signIn(email)).data.session).not.toBeNull();
+    const { data } = await db.from("pilot_users").select("user_id").eq("email", email).single();
+    expect(data).toEqual({ user_id: joined.data.user!.id });
+    // The place is the account's, so a new address keeps it, and nobody else gets in with the old one.
+    const moved = someone();
+    expect((await admin.auth.admin.updateUserById(joined.data.user!.id, { email: moved, email_confirm: true })).error).toBeNull();
+    expect((await signIn(moved)).data.session).not.toBeNull();
+    expect((await join(email)).error?.message).toMatch(/^Coming soon\./);
+    // Taken off the pilot: the next sign-in is refused.
+    await db.from("pilot_users").delete().eq("email", email);
+    expect((await signIn(moved)).error?.message).toMatch(/^Coming soon\./);
+  });
+
+  it("a deleted account leaves no trace of the pilot", async () => {
+    const email = someone();
+    await place(await invite(), email);
+    const id = (await join(email)).data.user!.id;
+    await admin.auth.admin.deleteUser(id);
+    expect((await db.from("pilot_users").select("email").eq("email", email)).data).toEqual([]);
+  });
+
+  it("a link that is off, over or unknown lets nobody in", async () => {
+    expect(await place(await invite({ active: false }), someone())).toBe("off");
+    expect(await place(await invite({ ends_at: new Date(Date.now() - 1000).toISOString() }), someone())).toBe("ended");
+    expect(await place("x".repeat(24), someone())).toBe("off");
+  });
+
+  it("keeps the limit when everyone comes at once; the same person twice takes one place", async () => {
+    const token = await invite({ max_people: 3 });
+    const first = someone();
+    const answers = await Promise.all([first, first, ...Array.from({ length: 6 }, someone)].map((e) => place(token, e)));
+    expect(answers.filter((a) => a === "full").length).toBeGreaterThanOrEqual(4);
+    const { count } = await db.from("pilot_users").select("email, pilot_invites!inner(token)", { count: "exact", head: true }).eq("pilot_invites.token", token);
+    expect(count).toBe(3);
   });
 });

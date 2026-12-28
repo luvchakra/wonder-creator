@@ -2934,6 +2934,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"pilot_invites": {
+                  Row: {
+                    "active": boolean,"created_at": string,"ends_at": string | null,"id": string,"max_people": number | null,"name": string,"token": string
+                  }
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"ends_at"?: string | null,"id"?: string,"max_people"?: number | null,"name": string,"token": string
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"ends_at"?: string | null,"id"?: string,"max_people"?: number | null,"name"?: string,"token"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"pilot_users": {
+                  Row: {
+                    "created_at": string,"email": string,"invite_id": string,"user_id": string | null
+                  }
+                  Insert: {
+                    "created_at"?: string,"email": string,"invite_id": string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string,"invite_id"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pilot_users_invite_id_fkey"
+      columns: ["invite_id"]
+isOneToOne: false
+      referencedRelation: "pilot_invites"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"platform_branding": {
                   Row: {
                     "background_color": string | null,"description": string | null,"highlight_color": string | null,"icon": Json | null,"id": boolean,"logo": Json | null,"main_color": string | null,"name": string | null,"short_name": string | null,"tagline": string | null,"text_color": string | null,"updated_at": string,"updated_by": string | null
@@ -5352,6 +5384,14 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"pilot_invite_counts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "invite_id": string,"people": number
+            }[]
+                           },
+"pilot_invite_use":
+{ Args: { "p_email": string,"p_token": string }; Returns: string
+                           },
 "platform_connection_clear":
 { Args: { "p_creator": string,"p_name": string }; Returns: undefined
                            },

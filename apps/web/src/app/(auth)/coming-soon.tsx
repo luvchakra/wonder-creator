@@ -4,6 +4,7 @@ import { BackLink } from "@/components/back-link";
 import { ClosedButton } from "@/components/public/closed-button";
 import { WaitlistForm } from "@/components/public/waitlist-form";
 import { ADMIN_SIGN_IN, COMING_SOON, SIGN_IN_CLOSED } from "@/lib/doors";
+import { PILOT_SIGN_IN } from "@/lib/pilot-options";
 import { withWayBack } from "@/lib/asked-path";
 
 /** What stands where a form was while its door is closed: the buttons, grey, and the administrators' own way in. */
@@ -34,9 +35,14 @@ export function ComingSoon({ mode, google, signIn, next, refused = false }: { mo
             </Link>
           </>
         ) : (
-          <Link href={withWayBack(ADMIN_SIGN_IN, next ?? null)} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
-            Administrator sign-in
-          </Link>
+          <span className="flex flex-wrap justify-center gap-x-5">
+            <Link href={withWayBack(PILOT_SIGN_IN, next ?? null)} className="inline-flex min-h-11 items-center font-medium text-accent-ink underline-offset-4 hover:underline">
+              Pilot sign-in
+            </Link>
+            <Link href={withWayBack(ADMIN_SIGN_IN, next ?? null)} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+              Administrator sign-in
+            </Link>
+          </span>
         )}
       </p>
     </div>

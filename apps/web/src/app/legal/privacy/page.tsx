@@ -61,6 +61,7 @@ export default async function PrivacyNoticePage() {
                   <tr><td>Product emails</td><td>News about features — only if you turn it on</td><td>Consent</td></tr>
                   <tr><td>A message you send us from the Contact page: your name, email address, what it&rsquo;s about, your words, and the page and browser you sent it from</td><td>Answering you</td><td>Legitimate interests (GDPR 6(1)(f)); DPDP §7(i)</td></tr>
                   <tr><td>Your email address, if you join the waitlist before you can create an account</td><td>Telling you when it opens, and nothing else</td><td>Consent (GDPR 6(1)(a); DPDP §6)</td></tr>
+                  <tr><td>If you join by an invite link before we open: your email address and which link it was</td><td>Letting you in, and knowing who is trying the app early</td><td>Contract; consent</td></tr>
                   <tr><td>Feedback you send from inside the app, and reports you make about content or people, which our administrators read together with the item reported</td><td>Improving the product; keeping people safe</td><td>Legitimate interests; DPDP §7(i)</td></tr>
                   <tr><td>What a source you connect lets us read (see &ldquo;Connected accounts and Google data&rdquo;)</td><td>Suggesting what you could bring in</td><td>Consent</td></tr>
                   <tr><td>Books you add, your place in them, and your Kindle address if you give one</td><td>Your private shelf, reader and sending to Kindle</td><td>Contract</td></tr>
@@ -149,6 +150,7 @@ export default async function PrivacyNoticePage() {
               <li>Privacy requests: kept for 3 years after they&rsquo;re closed, as proof they were handled.</li>
               <li>Messages you send from the Contact page: 12 months, then deleted. Ask us to delete one sooner and we will.</li>
               <li>An email address on the waitlist: 12 months at most, then deleted. Ask us to take it off sooner and we will.</li>
+              <li>Which invite link you joined by: until you delete your account. An address typed on an invite page that never signs in: 30 days.</li>
               <li>Feedback you send from Give feedback, with the page you came from: until you delete your account. Ask us to delete it sooner and we will.</li>
             </ul>
         </>
@@ -232,7 +234,7 @@ export default async function PrivacyNoticePage() {
     <LegalDocument
       title="Privacy notice"
       intro={rename("Wonder Creator is a place to make things. What you make, and what you bring in to make it, belongs to you. This notice explains what personal data we process, why, for how long, who receives it, and the rights you have under the EU/UK General Data Protection Regulation (GDPR) and India’s Digital Personal Data Protection Act, 2023 (DPDP).")}
-      changed="This version adds the waitlist: if someone without an account leaves their email address there, we keep it to tell them when they can join. Nothing else has changed, and it doesn’t affect your account."
+      changed="This version adds the waitlist: if someone without an account leaves their email address there, we keep it to tell them when they can join. For someone who joins by an invite link, we keep which link it was. Nothing else has changed, and it doesn’t affect your account."
       sections={sections}
     />
   );
