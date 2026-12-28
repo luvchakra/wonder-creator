@@ -46,6 +46,7 @@ export function MeTalkSheet({ open, onOpenChange }: { open: boolean; onOpenChang
     } catch (e) {
       setError(errorMessage(e));
       setBusy(false);
+      return false;
     }
   }
 

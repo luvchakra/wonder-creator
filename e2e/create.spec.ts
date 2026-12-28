@@ -120,4 +120,66 @@ test.describe("creating with CreativeMind", () => {
     await page.getByRole("search", { name: "Search" }).getByRole("textbox", { name: "Search" }).fill(`nothing${uid()}`);
     await expect(page.getByRole("search", { name: "Search" }).getByText(/Nothing found for/)).toBeVisible();
   });
+
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 1280, height: 800 },
+  ]) {
+    test(`meTalk at ${size.width}px: a sent message shows at once, the composer empties and covers nothing, answers are formatted`, async ({ page }) => {
+      await page.setViewportSize(size);
+      const answer = `**Line underneath**\n\n> *The tide keeps our names*\n> and gives them back.\n\n1. Square, with the line below\n2. Tall, with room above\n\n${"A longer thought about the picture. ".repeat(60)}\n\nWhich one?`;
+      const row = (id: string, role: string, content: string) => ({ id, role, kind: "text", content, payload: {}, created_at: new Date().toISOString() });
+      let release = () => {};
+      let turn = 0;
+      await page.route("**/api/v1/conversations/turn", async (route) => {
+        const said = (route.request().postDataJSON() as { message: string }).message;
+        const n = ++turn;
+        await new Promise<void>((r) => (release = r));
+        if (n === 3) return route.fulfill({ contentType: "application/x-ndjson", body: `${JSON.stringify({ type: "error", message: "CreativeMind is busy." })}\n` });
+        const done = { type: "done", conversationId: "00000000-0000-4000-8000-000000000001", messages: [row(`c${n}`, "creator", said), row(`b${n}`, "brain", answer)] };
+        return route.fulfill({ contentType: "application/x-ndjson", body: `${JSON.stringify(done)}\n` });
+      });
+      await page.goto("/create");
+      const talk = page.getByRole("region", { name: "meTalk" });
+      const box = talk.getByLabel("What are you thinking about?");
+      const send = talk.getByRole("button", { name: "Send", exact: true });
+      const working = talk.getByRole("status").filter({ hasText: "CreativeMind is working" });
+
+      await box.fill("Make a picture of the jetty");
+      await send.click();
+      await expect(talk.getByText("Make a picture of the jetty")).toBeVisible();
+      await expect(working).toBeVisible();
+      await expect(box).toHaveValue("");
+      // The next message can be written meanwhile, and stays when the conversation gets its own address.
+      await box.fill("go with 2, 1:1, text under it");
+      release();
+      await expect(talk.getByText("Which one?")).toBeVisible();
+      await expect(page).toHaveURL(/create\?c=/);
+      await expect(box).toHaveValue("go with 2, 1:1, text under it");
+      await expect(talk.locator("strong", { hasText: "Line underneath" })).toBeVisible();
+      await expect(talk.locator("blockquote em")).toHaveText("The tide keeps our names");
+      await expect(talk.getByText("**")).toHaveCount(0);
+
+      await send.click();
+      await expect(box).toHaveValue("");
+      // Message, then the working bubble, then the composer, and nothing overlaps.
+      await expect
+        .poll(async () => {
+          const [m, w, c] = await Promise.all([talk.getByText("go with 2, 1:1, text under it").boundingBox(), working.boundingBox(), box.boundingBox()]);
+          return !!m && !!w && !!c && m.y > 0 && m.y + m.height <= w.y && w.y + w.height <= c.y && c.y + c.height < size.height;
+        })
+        .toBe(true);
+      release();
+      await expect(talk.getByText("Which one?")).toHaveCount(2);
+
+      // A send that fails gives the words back, in front of anything typed since.
+      await box.fill("Third message");
+      await send.click();
+      await expect(talk.getByText("Third message")).toBeVisible();
+      await box.fill("and more");
+      release();
+      await expect(talk.getByText("CreativeMind is busy.")).toBeVisible();
+      await expect(box).toHaveValue("Third message\n\nand more");
+    });
+  }
 });
