@@ -53,7 +53,7 @@ const SOURCE: HelpSection[] = [
         body: [
           "Until 31 March 2027, Wonder Creator doesn’t charge you to use it. Enjoy it[[feedback_enabled: and tell us what works and what doesn’t]].",
           "Any payment plans will be published after that date.",
-          "[[trends_enabled:When you make videos from what’s trending, some buttons say (paid). That means the AI behind that step costs money, not that Wonder Creator charges you. If you use your own AI key, its provider bills you; otherwise Wonder Creator pays.]]",
+          "[[video_books_enabled:When you make videos from what’s trending, some buttons say (paid). That means the AI behind that step costs money, not that Wonder Creator charges you. If you use your own AI key, its provider bills you; otherwise Wonder Creator pays.]]",
         ],
         notes: ["[[licensing_enabled:Licence fees are separate: they’re what one creator pays another to use their work, on the terms the owner sets.]]"],
         links: [{ label: "Contact", href: "/contact" }],
@@ -381,7 +381,7 @@ const SOURCE: HelpSection[] = [
         keywords: ["trending", "trend", "reel", "reels", "youtube", "instagram", "shorts", "topic", "script", "caption", "hashtags", "tags", "thumbnail", "download", "viral", "free", "paid", "cost", "price"],
         steps: [
           "On Home, choose Teasers & videos (or open Create from the Palette and choose “Plan a teaser or video”), then From what’s trending.",
-          "Type a topic and choose Find trends. Wonder Creator lists what is trending on that topic on YouTube and Instagram. This is free, and it stops there.",
+          "Type a topic and choose Find trends. Wonder Creator lists what is trending on that topic. Which platforms it looks on is written on the page. This is free, and it stops there.",
           "To go further, choose Write scripts (paid). What it uses and roughly what it costs is written above the button. CreativeMind studies how those videos are made (the hook, the pacing, the look, the voice and the music) and writes three new Reels and one YouTube video in that style. If video creation is connected, the first Reel is made too, and the button says so.",
           "Look at what you have. If you’re happy, choose Make the rest (paid) for the other two Reels, the YouTube video and two thumbnails for it. Without video creation the button is Make two thumbnails (paid) instead. Nothing more is made until you say so.",
           "Choose Download on each video, then upload it yourself on Instagram or YouTube. Under each one is what to paste when you upload: one caption with its hashtags for a Reel; a title, a description and tags for the YouTube video. Each has a Copy button.",
@@ -393,7 +393,7 @@ const SOURCE: HelpSection[] = [
           "Only the way trending videos are made is used. Their words, footage, music and people are never copied. The music is original, in the same feel.",
           "Each topic is kept, with its scripts, captions, tags and thumbnails. The list of YouTube videos it was based on is removed after 30 days, as YouTube asks; search the topic again to see a new one. The videos made for you are removed about a day after you first download them, or after 7 days if you never do.",
           "Wonder Creator doesn’t post for you here: you upload the files yourself.",
-          "If YouTube or Instagram shows “isn’t connected”, that platform isn’t searched. If video creation isn’t connected, you can still have the scripts, captions and tags, but no videos.",
+          "If the page says results come from YouTube only, Instagram isn’t searched and there’s nothing for you to set up. If video creation isn’t connected, you can still have the scripts, captions and tags, but no videos.",
           "You can search up to 10 topics a day, and have scripts written for up to 5.",
         ],
         links: [{ label: "Start from what’s trending", href: "/video-books?start=trending" }],

@@ -23,9 +23,9 @@ const GROUPS: { page?: Page; title: string; hint: string; items: { name: Name; l
   },
   {
     title: "Instagram",
-    hint: "Finds trending Reels on Instagram. Optional: YouTube alone is enough to start.",
+    hint: "Optional. Until both are saved, trends come from YouTube only and the page says so. Meta must first approve the app for Instagram's public posts and check your business. Instagram then allows about 30 new topics a week for the whole app.",
     items: [
-      { name: "instagram_access_token", label: "Access token", placeholder: "Long-lived token", help: "From a Meta app with Instagram Graph API access, for an Instagram professional account." },
+      { name: "instagram_access_token", label: "Access token", placeholder: "Long-lived token", help: "From your Meta app, once Meta has approved it for “Instagram Public Content Access” and “instagram_basic”." },
       { name: "instagram_user_id", label: "Account id", placeholder: "1784…", help: "The numeric id of that Instagram professional account." },
     ],
   },

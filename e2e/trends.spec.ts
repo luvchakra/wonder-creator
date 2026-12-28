@@ -17,6 +17,8 @@ test.describe("Teasers & videos, from what's trending", () => {
     await page.getByRole("link", { name: new RegExp(topic) }).click();
     await expect(page.getByRole("heading", { name: topic })).toBeVisible();
     await expect(page.getByRole("link", { name: /Tea in 10 seconds/ })).toBeVisible();
+    // Only YouTube was searched, and the list says so rather than leaving Instagram to be waited for.
+    await expect(page.getByText("These are from YouTube only. Instagram isn't searched.")).toBeVisible();
     expect(await adminSelect("trend_outputs", `creator_id=eq.${creatorId}&select=id`)).toEqual([]);
 
     // The practice model is free, and the page says so rather than calling it paid.
