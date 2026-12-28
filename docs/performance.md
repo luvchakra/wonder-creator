@@ -310,3 +310,18 @@ page it can see a link to: about 17 requests in advance, against 3 for the page 
   five minutes, so the clean-up after it never ran. The test site no longer copies music in advance.
 * **Still made per request, on purpose:** Contact and the Privacy notice show details an administrator can change, and must never be
   behind. They are rarely opened.
+
+### Function storage (28 Dec 2026)
+
+Vercel also allows 10 GB for the functions of every version it keeps, stored once per region, and a daily maximum adds up
+over the month. Over it, Vercel deletes older versions at once and may refuse new ones; the live version and the last three
+Ready ones on production are always kept, so Roll back keeps working. `npm run usage:storage` estimates it: the usage report leaves it out,
+and only Vercel's dashboard has the real figure (Usage, Deployment Storage, Functions Storage).
+
+One version took about 329 MB. `instrumentation.ts` reports errors, which emails the administrators, which loaded `sharp`
+(three copies of it) to shrink an uploaded logo. Vercel adds what `instrumentation.ts` reaches to every function, the proxy's
+in eight regions included. Now about 67 MB in a local `vercel build`:
+
+* **Nothing large may be reachable from `instrumentation.ts`**, lazily imported or not. `scripts/check-function-size.mjs` fails the build check above 6 MB.
+* **Only the glibc copy of `sharp`** is packed, in the routes that use it (`outputFileTracingExcludes` in `next.config.ts`).
+* **Every different `maxDuration` makes another function.** Reuse 60, 120 or 300 rather than adding a value.

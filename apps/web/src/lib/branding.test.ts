@@ -72,9 +72,9 @@ describe("uploaded pictures", () => {
     const { files, width, height } = await logoFiles(await picture(1600, 400, "#0a7d4f"));
     expect([width, height]).toEqual([1200, 300]);
     const email = sharp(files["-email"]!);
-    expect(await size(files["-email"]!)).toEqual([352, 88]);
+    expect(await size(files["-email"]!)).toEqual([96, 24]);
     expect((await email.stats()).isOpaque).toBe(true);
-    expect(files["-email"]!.length).toBeLessThan(40_000);
+    expect(files["-email"]!.length).toBeLessThan(3_000);
   });
   it("are refused as a logo when far too small or tall", async () => {
     await expect(logoFiles(await picture(60, 20, "#000"))).rejects.toThrow(/too small/);

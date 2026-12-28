@@ -5,7 +5,7 @@ import { inspectUpload } from "@wonder/core/server";
 import { revalidateTag } from "next/cache";
 import sharp from "sharp";
 import { auditAdmin } from "./admin-audit";
-import { BRANDING_COLUMNS, BRANDING_TAG, BUCKET, EMAIL_LOGO_BOX, readRow, rememberBranding, resolveBranding, type Branding, type BrandingRow } from "./branding";
+import { BRANDING_COLUMNS, BRANDING_TAG, BUCKET, readRow, rememberBranding, resolveBranding, type Branding, type BrandingRow } from "./branding";
 import { colorProblem, type BrandValues } from "./branding-rules";
 import { serviceClient } from "./supabase/service";
 
@@ -64,6 +64,7 @@ export const BRAND_PICTURES = ["logo", "icon"] as const;
 export type BrandPicture = (typeof BRAND_PICTURES)[number];
 export const BRAND_PICTURE_MAX_BYTES = 4 * 1024 * 1024;
 
+const EMAIL_LOGO_WIDTH = 96;
 const PNG = { compressionLevel: 9, palette: true, quality: 95 } as const;
 const open = (bytes: Uint8Array) => sharp(bytes, { failOn: "error", limitInputPixels: 40_000_000 }).rotate();
 
@@ -73,10 +74,12 @@ export async function logoFiles(bytes: Uint8Array): Promise<{ files: Record<stri
   const { width, height } = page.info;
   if (height < 40 || width < 40) throw new DomainError("validation", "That logo is too small to look sharp. Use one at least 120 pixels high.");
   if (width / height > 12 || height / width > 2) throw new DomainError("validation", "That picture's shape doesn't work as a logo. Use one that is wider than it is tall.");
+  // Small, because a larger picture puts a paperclip on the email in Gmail's list (docs/emails.md). Made here, not when an
+  // email is sent: the error alert is part of every function, and would pack sharp into each (docs/performance.md).
   const email = await sharp(page.data)
-    .resize({ width: EMAIL_LOGO_BOX.width * 2, height: EMAIL_LOGO_BOX.height * 2, fit: "inside", withoutEnlargement: true })
+    .resize({ width: EMAIL_LOGO_WIDTH, withoutEnlargement: true })
     .flatten({ background: "#ffffff" })
-    .png(PNG)
+    .png({ palette: true, compressionLevel: 9, effort: 10 })
     .toBuffer();
   return { files: { "": page.data, "-email": email }, width, height };
 }
