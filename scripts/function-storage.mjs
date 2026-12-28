@@ -25,6 +25,18 @@ export function storedBytes(builds) {
   return [...functions.values()].reduce((sum, n) => sum + n, 0);
 }
 
+/** Every version kept, newest first. Vercel lists at most 100 at a time and says where the next page starts. */
+export async function everyVersion(page) {
+  const all = [];
+  let until;
+  do {
+    const { deployments, pagination } = await page(until);
+    all.push(...deployments);
+    until = pagination?.next;
+  } while (until);
+  return all;
+}
+
 /** Vercel often refuses a request and answers the same one a little later. */
 async function read(path) {
   for (let turn = 1; ; turn++) {
@@ -42,7 +54,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
   const { projects } = await read(`/v9/projects?teamId=${team}&limit=100`);
   const rows = [];
   for (const project of projects) {
-    const { deployments } = await read(`/v6/deployments?teamId=${team}&projectId=${project.id}&limit=100&state=READY`);
+    const deployments = await everyVersion((until) => read(`/v6/deployments?teamId=${team}&projectId=${project.id}&limit=100&state=READY${until ? `&until=${until}` : ""}`));
     const ends = [...new Set([deployments[0]?.uid, deployments.at(-1)?.uid].filter(Boolean))];
     let each = 0;
     for (const id of ends) each = Math.max(each, storedBytes(await read(`/v11/deployments/${id}/builds?teamId=${team}`)));
