@@ -43,6 +43,8 @@ test.describe("Crew workspace", () => {
     await share.getByRole("radio", { name: "Material" }).click();
     await share.getByLabel(renNote).check();
     await share.getByRole("button", { name: "Add 1" }).click();
+    // Saved, so the owner's page has it.
+    await expect(share).toBeHidden();
     await a.reload();
     await expect(a.getByRole("region", { name: "Shared by the crew" })).toContainText(renNote);
     await expect(a.getByRole("region", { name: "Shared by the crew" })).toContainText(`Shared by ${ren.name}`);

@@ -189,9 +189,12 @@ test.describe("CreativeRadio", () => {
     expect(b.x).toBeLessThan(24);
     await trigger.click();
     const first = page.getByRole("dialog", { name: "Creative Palette" }).locator("[data-palette-item]").first();
-    const f = (await first.boundingBox())!;
-    expect(f.y).toBeGreaterThanOrEqual(b.y + b.height - 2);
-    expect(Math.abs(f.x - b.x)).toBeLessThanOrEqual(12);
+    // Opened this soon after a reload, the general leaves can still be giving way to the page's own.
+    await expect(async () => {
+      const f = (await first.boundingBox())!;
+      expect(f.y).toBeGreaterThanOrEqual(b.y + b.height - 2);
+      expect(Math.abs(f.x - b.x)).toBeLessThanOrEqual(12);
+    }).toPass({ timeout: 5000 });
     // The X closes it (and doesn't reopen it).
     await page.getByRole("button", { name: "Close Creative Palette" }).click();
     await expect(page.getByRole("dialog", { name: "Creative Palette" })).toHaveCount(0);
