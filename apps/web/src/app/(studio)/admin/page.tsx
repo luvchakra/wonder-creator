@@ -1,7 +1,7 @@
 import { selectMediaProvider } from "@wonder/creator-huddle/media";
 import { paymentsConfigFromEnv, paymentsReadiness } from "@wonder/creator-payments";
 import { Badge, PageTitle } from "@wonder/ui";
-import { Briefcase, ChevronRight, DoorOpen, FileLock2, Flag, Inbox, Palette, Plug, Scale, TriangleAlert, ToggleRight, UserPlus, type LucideIcon } from "lucide-react";
+import { Briefcase, ChevronRight, DoorOpen, FileLock2, Flag, Inbox, Palette, Plug, Scale, TriangleAlert, Ticket, ToggleRight, UserPlus, type LucideIcon } from "lucide-react";
 import Link from "@/components/link";
 import { BackLink } from "@/components/back-link";
 import { PaletteScope } from "@/components/creative-palette";
@@ -60,6 +60,7 @@ export default async function PlatformAdminPage() {
           </Group>
           <Group title="What’s in the app">
             <Row href="/admin/sign-in" icon={DoorOpen} name="Sign-in and sign-up" hint="Open them to everyone, or show Coming soon" waiting={canJoin(open) ? "Open" : open.sign_in ? "Sign-up closed" : "Coming soon"} />
+            <Row href="/admin/invites" icon={Ticket} name="Pilot invites" hint="Links that let chosen people in while it says Coming soon" />
             <Row href="/admin/features" icon={ToggleRight} name="Feature flags" hint="Switch whole features on or off, for admins and for users" waiting={off ? `${off} off for users` : "All on"} />
           </Group>
           <Group title="Keys and connections">

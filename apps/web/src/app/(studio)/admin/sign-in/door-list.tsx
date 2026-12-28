@@ -2,6 +2,7 @@
 import { Switch } from "@wonder/ui";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { PILOT_SIGN_IN } from "@/lib/pilot-options";
 import { api, errorMessage } from "@/lib/client";
 import { ADMIN_SIGN_IN, COMING_SOON, DOORS, type Door, type Doors } from "@/lib/doors";
 
@@ -56,7 +57,7 @@ export function DoorList({ initial }: { initial: Doors }) {
         ))}
       </ul>
       <p className="mt-2 text-[13px] text-ink-muted">
-        You and other administrators can always sign in, at <span className="font-medium text-ink">{ADMIN_SIGN_IN}</span>. People who are signed in now stay signed in. Pages that need no account stay as they are.
+        You and other administrators can always sign in, at <span className="font-medium text-ink">{ADMIN_SIGN_IN}</span>. Pilot users can too, at <span className="font-medium text-ink">{PILOT_SIGN_IN}</span>. People who are signed in now stay signed in. Pages that need no account stay as they are.
       </p>
       <p role="status" className="sr-only">
         {said}

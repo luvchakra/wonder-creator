@@ -16,7 +16,7 @@ export default async function DoorsPage() {
       <PaletteScope context={{ page: "settings", strip: { label: "Sign-in and sign-up" } }} />
       <div className="mx-auto max-w-3xl lg:max-w-none">
         <BackLink home="/admin" homeLabel="Platform admin" />
-        <PageTitle title="Sign-in and sign-up" subtitle="While one is off, its buttons are grey and say Coming soon, and nobody but an administrator gets through." className="mb-3" />
+        <PageTitle title="Sign-in and sign-up" subtitle="While one is off, its buttons are grey and say Coming soon, and nobody but administrators and pilot users gets through." className="mb-3" />
         <DoorList initial={open} />
       </div>
     </>

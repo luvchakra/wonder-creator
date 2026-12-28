@@ -39,7 +39,7 @@ const SOURCE: HelpSection[] = [
           "If you’re asked to confirm your email, open the message we sent and choose Confirm email address. The link works once, for an hour.",
           "On the welcome screen, give your name and a handle, then choose Enter your studio. Your handle becomes part of your public address: 3 to 30 lowercase letters, numbers or underscores.",
         ],
-        notes: ["If the buttons are grey and say Coming soon, new accounts aren’t open yet. Leave your email address on that page to join the waitlist. Everything else about you — a photo, a bio, your disciplines, languages, tone and style — is asked later, in Settings, when it matters. Nothing else is required to begin."],
+        notes: ["If the buttons are grey and say Coming soon, new accounts aren’t open yet. Leave your email address on that page to join the waitlist. If someone sent you an invite link, open it to create your account. Everything else about you — a photo, a bio, your disciplines, languages, tone and style — is asked later, in Settings, when it matters. Nothing else is required to begin."],
         links: [
           { label: "Start Creating", href: "/sign-up" },
           { label: "Sign in", href: "/sign-in" },
@@ -94,7 +94,7 @@ const SOURCE: HelpSection[] = [
           "To change the email you sign in with, go to Settings, then Privacy & Security, and choose Change email. We check it’s you, then send a link to your old address and your new one. Open both within an hour. Until then, nothing changes. If you use Continue with Google, you still sign in with the same Google account.",
         ],
         notes: [
-          "If Sign in is grey and says Coming soon, sign-in isn’t open yet. If you were already signed in, you stay signed in.",
+          "If Sign in is grey and says Coming soon, sign-in isn’t open yet. If you joined by an invite link, choose Pilot sign-in there. If you were already signed in, you stay signed in.",
           "Turning two-step verification off needs a verified session, so you’ll be asked for a code first.",
           "Deleting your account, and a few other important actions, ask for your password again to make sure it’s you. If you joined with Google and have no password, we email you a code instead.",
         ],

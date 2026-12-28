@@ -12,10 +12,11 @@ import { createClient } from "@/lib/supabase/client";
  * its Redirect URLs list, and otherwise sends the browser to the Site URL (`/?code=…`) where no session gets made. Where
  * to go afterwards travels in a short-lived cookie the callback reads (and clears) instead of in the address.
  */
-export function GoogleButton({ next, onError }: { next: string; onError: (message: string) => void }) {
+export function GoogleButton({ next, onError, before }: { next: string; onError: (message: string) => void; before?: () => Promise<boolean> }) {
   const [busy, setBusy] = useState(false);
   async function go() {
     setBusy(true);
+    if (before && !(await before())) return setBusy(false);
     const secure = window.location.protocol === "https:" ? "; Secure" : "";
     document.cookie = `${OAUTH_NEXT_COOKIE}=${encodeURIComponent(next)}; Path=/auth; Max-Age=600; SameSite=Lax${secure}`;
     const { error } = await createClient().auth.signInWithOAuth({
