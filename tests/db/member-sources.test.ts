@@ -135,11 +135,33 @@ describe("the portal's view", () => {
     sql(`delete from wonderapps_dashboard.excluded_accounts where account_id in ('${a.creatorId}', '${b.userId}')`);
   });
 
+  it("leaves out our own addresses in either case, by both ids, and nobody whose address only looks similar", async () => {
+    const c = campaign();
+    const domain = `own-${randomUUID()}.dev`;
+    const [plain, plus, similar] = [await member(c), await member(c), await member(c)];
+    sql(`update auth.users set email = 'Maker@${domain}' where id = '${plain.userId}'; update auth.users set email = 'maker+try1@${domain}' where id = '${plus.userId}'; update auth.users set email = 'maker2@${domain}' where id = '${similar.userId}'`);
+    for (const m of [plain, plus, similar]) m.confirm();
+    const leftOut = () => sql(`select kind || ' ' || id from wonderapps_dashboard.left_out where id in (${[plain, plus, similar].flatMap((m) => [`'${m.userId}'`, `'${m.creatorId}'`]).join(", ")})`).split("\n").filter(Boolean).sort();
+    expect(total(c)).toBe("3");
+    expect(leftOut()).toEqual([]);
+    sql(`insert into wonderapps_dashboard.own_addresses (pattern) values ('maker@${domain}'), ('maker+%@${domain}')`);
+    try {
+      expect(total(c)).toBe("1");
+      expect(leftOut()).toEqual([plain, plus].flatMap((m) => [`creator ${m.creatorId}`, `sign-in ${m.userId}`]).sort());
+      expect(sql("select count(*) from wonderapps_dashboard.left_out where id is null")).toBe("0");
+    } finally {
+      sql(`delete from wonderapps_dashboard.own_addresses where pattern like '%@${domain}'`);
+    }
+    expect(() => sql("insert into wonderapps_dashboard.own_addresses (pattern) values ('Maker@wonder-members.dev')")).toThrow(/own_addresses_pattern_check/);
+  });
+
   it("is all the portal's role can read, and the public API can't reach it", async () => {
     expect(() => asPortal("select * from public.member_sources")).toThrow(/permission denied for table member_sources/);
     expect(() => asPortal("select * from wonderapps_dashboard.excluded_accounts")).toThrow(/permission denied for table excluded_accounts/);
+    expect(() => asPortal("select * from wonderapps_dashboard.own_addresses")).toThrow(/permission denied for table own_addresses/);
     expect(() => asPortal("select * from auth.users")).toThrow(/permission denied for schema auth|permission denied for table users/);
     for (const role of ["anon", "authenticated", "service_role"]) expect(() => sql(`set role ${role}; select * from wonderapps_dashboard.new_members_by_source`)).toThrow(/permission denied for schema wonderapps_dashboard/);
+    for (const role of ["anon", "authenticated", "service_role"]) expect(() => sql(`set role ${role}; select * from wonderapps_dashboard.left_out`)).toThrow(/permission denied for schema wonderapps_dashboard/);
     expect((await loose(admin).schema("wonderapps_dashboard").from("new_members_by_source").select("*")).error).not.toBeNull();
   });
 });
