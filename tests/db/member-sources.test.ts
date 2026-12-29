@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { afterAll, describe, expect, it } from "vitest";
+import { NOTICE_VERSION } from "../../packages/creator-identity/src/privacy-options";
 import { adminClient, anonClient, cleanupTestCreators, createTestCreator, expectDenied, expectOk, loose } from "./helpers";
 
-/** docs/member-sources.md (CREATOR-84): saved once, checked by the database, and read by the portal as totals only. */
+/** docs/member-sources.md (CREATOR-84): saved once, checked by the database, and read by the portal as totals only; and the portal's list of members. */
 const admin = adminClient();
 const rows = loose(admin);
 const extra: string[] = [];
@@ -163,5 +164,107 @@ describe("the portal's view", () => {
     for (const role of ["anon", "authenticated", "service_role"]) expect(() => sql(`set role ${role}; select * from wonderapps_dashboard.new_members_by_source`)).toThrow(/permission denied for schema wonderapps_dashboard/);
     for (const role of ["anon", "authenticated", "service_role"]) expect(() => sql(`set role ${role}; select * from wonderapps_dashboard.left_out`)).toThrow(/permission denied for schema wonderapps_dashboard/);
     expect((await loose(admin).schema("wonderapps_dashboard").from("new_members_by_source").select("*")).error).not.toBeNull();
+  });
+});
+
+describe("the portal's list of members", () => {
+  const COLUMNS = ["id", "name", "email", "joined_at", "last_seen_at", "sign_in_method", "source", "plan", "status", "details"];
+  type Row = { id: string; name: string | null; email: string; source: string | null; plan: string | null; status: string; sign_in_method: string | null; last_seen_at: string | null; details: Record<string, unknown> };
+  const asPortal = (q: string) => sql(`set role wonderapps_dashboard; ${q}`).split("\n").slice(1).join("\n");
+  const row = (userId: string) => {
+    const out = asPortal(`select to_jsonb(l) from wonderapps_dashboard.users_list l where id = '${userId}'`);
+    return out ? (JSON.parse(out) as Row) : null;
+  };
+  /** A member with an ordinary address; `.test` ones are left out on purpose. */
+  async function listed(label: string) {
+    const c = await createTestCreator(label);
+    const email = `${randomUUID()}@wonder-members.dev`;
+    sql(`update auth.users set email = '${email}' where id = '${c.userId}'`);
+    return { ...c, email };
+  }
+  const answer = (creatorId: string, purpose: string, granted: boolean, version = NOTICE_VERSION) =>
+    sql(`insert into public.consent_records (creator_id, purpose, notice_version, granted, method) values ('${creatorId}', '${purpose}', '${version}', ${granted}, 'settings')`);
+
+  it("has the ten agreed columns and one row per account", async () => {
+    const m = await listed("listOne");
+    expect(sql("select string_agg(column_name, ',' order by ordinal_position) from information_schema.columns where table_schema = 'wonderapps_dashboard' and table_name = 'users_list'").split(",")).toEqual(COLUMNS);
+    expect(asPortal("select count(*) = count(distinct id) from wonderapps_dashboard.users_list")).toBe("t");
+    answer(m.creatorId, "privacy_notice", true);
+    const r = row(m.userId)!;
+    expect(r).toMatchObject({ id: m.userId, email: m.email, plan: null, sign_in_method: "Email" });
+    expect(r.details).toMatchObject({ Role: "Member", "Email confirmed": true, "Joined by pilot invite": false });
+    for (const v of Object.values(r.details)) expect(["string", "number", "boolean"]).toContain(typeof v);
+  });
+
+  it("keeps who someone is blank until they agree to a notice that says our team sees it", async () => {
+    const m = await listed("listNotice");
+    sql(`update public.creators set handle = 'l${randomUUID().slice(0, 8)}' where id = '${m.creatorId}'; insert into public.creator_languages (creator_id, value, position) values ('${m.creatorId}', 'Hindi', 0)`);
+    const blank = () => {
+      const r = row(m.userId)!;
+      expect(r).toMatchObject({ id: m.userId, name: null, email: null });
+      for (const k of ["Handle", "Languages", "Creative fields"]) expect(r.details).not.toHaveProperty(k);
+    };
+    blank();
+    answer(m.creatorId, "privacy_notice", true, "2026-12-28");
+    blank();
+    answer(m.creatorId, "privacy_notice", true);
+    expect(row(m.userId)).toMatchObject({ name: "listNotice", email: m.email, details: { Languages: "Hindi" } });
+    answer(m.creatorId, "privacy_notice", false);
+    blank();
+  });
+
+  it("follows the account's state", async () => {
+    const m = await listed("listState");
+    sql(`update public.creators set onboarding_step = 'complete' where id = '${m.creatorId}'`);
+    expect(row(m.userId)!.status).toBe("Active");
+    sql(`update public.creators set onboarding_step = 'about' where id = '${m.creatorId}'`);
+    expect(row(m.userId)!.status).toBe("Setting up");
+    sql(`update auth.users set email_confirmed_at = null where id = '${m.userId}'`);
+    expect(row(m.userId)!.status).toBe("Email not confirmed");
+    sql(`update auth.users set banned_until = now() + interval '1 day' where id = '${m.userId}'`);
+    expect(row(m.userId)!.status).toBe("Blocked");
+    sql(`update auth.users set deleted_at = now() where id = '${m.userId}'`);
+    expect(row(m.userId)).toBeNull();
+    sql(`update auth.users set deleted_at = null where id = '${m.userId}'`);
+  });
+
+  it("counts what someone made only while their latest answer allows usage measures", async () => {
+    const m = await listed("listCounts");
+    const counts = ["Creations", "Materials", "Published works", "Creative Rooms started", "Huddles started", "CreativeMind chats"];
+    for (const k of counts) expect(row(m.userId)!.details).not.toHaveProperty(k);
+    answer(m.creatorId, "product_analytics", true);
+    for (const k of counts) expect(row(m.userId)!.details).toHaveProperty(k, 0);
+    answer(m.creatorId, "product_analytics", false);
+    for (const k of counts) expect(row(m.userId)!.details).not.toHaveProperty(k);
+  });
+
+  it("doesn't say where a named person came from: the Privacy notice allows that for totals only", async () => {
+    const m = await listed("listSource");
+    await m.client.rpc("record_member_source", args(YT));
+    expect(await saved(m.creatorId)).toEqual(YT);
+    expect(row(m.userId)!.source).toBeNull();
+  });
+
+  it("leaves out test addresses and accounts on the list, by either id", async () => {
+    const [a, b, c] = [await createTestCreator("listTest"), await listed("listOut"), await listed("listOut2")];
+    expect(row(a.userId)).toBeNull();
+    expect(row(b.userId)).not.toBeNull();
+    sql(`insert into wonderapps_dashboard.excluded_accounts (account_id, note) values ('${b.creatorId}', 'test'), ('${c.userId}', 'test')`);
+    try {
+      expect([row(b.userId), row(c.userId)]).toEqual([null, null]);
+    } finally {
+      sql(`delete from wonderapps_dashboard.excluded_accounts where account_id in ('${b.creatorId}', '${c.userId}')`);
+    }
+  });
+
+  it("is readable by the portal alone, belongs to postgres, and opens nothing behind it", async () => {
+    expect(sql("select pg_get_userbyid(relowner) from pg_class where oid = 'wonderapps_dashboard.users_list'::regclass")).toBe("postgres");
+    for (const role of ["anon", "authenticated", "service_role"]) {
+      expect(() => sql(`set role ${role}; select * from wonderapps_dashboard.users_list`)).toThrow(/permission denied/);
+      expect(sql(`select has_table_privilege('${role}', 'wonderapps_dashboard.users_list', 'select')`)).toBe("f");
+    }
+    for (const right of ["insert", "update", "delete"]) expect(sql(`select has_table_privilege('wonderapps_dashboard', 'wonderapps_dashboard.users_list', '${right}')`)).toBe("f");
+    for (const t of ["creators", "consent_records", "pilot_users", "creator_visits"]) expect(() => asPortal(`select * from public.${t}`)).toThrow(/permission denied/);
+    expect((await loose(admin).schema("wonderapps_dashboard").from("users_list").select("*")).error).not.toBeNull();
   });
 });
