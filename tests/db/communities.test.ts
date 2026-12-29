@@ -10,7 +10,7 @@ import { adminClient, cleanupTestCreators, createTestCreator, expectDenied, expe
 const admin = adminClient();
 let owner: TestCreator; // Priya, the community's owner
 let maya: TestCreator; // joins, becomes a moderator
-let kunal: TestCreator; // joins
+let arjun: TestCreator; // joins
 let stranger: TestCreator; // never joins
 let blocked: TestCreator; // blocked by the owner
 let community: string;
@@ -28,7 +28,7 @@ const topic = async (c: TestCreator, title: string, visibility: "community" | "l
   expectOk(await c.client.from("open_conversations").insert({ creator_id: c.creatorId, title, intent: "discuss", visibility }).select("id").single()).id as string;
 
 beforeAll(async () => {
-  [owner, maya, kunal, stranger, blocked] = await Promise.all(["cOwner", "cMaya", "cKunal", "cStranger", "cBlocked"].map((l) => createTestCreator(l)));
+  [owner, maya, arjun, stranger, blocked] = await Promise.all(["cOwner", "cMaya", "cArjun", "cStranger", "cBlocked"].map((l) => createTestCreator(l)));
   community = await room(owner, "Poetry & Spoken Word", "discoverable");
   privateRoom = await room(owner, "Coastal Voices");
   expectOk(await owner.client.from("creator_blocks").insert({ blocker_creator_id: owner.creatorId, blocked_creator_id: blocked.creatorId }).select("blocker_creator_id"));
@@ -68,12 +68,12 @@ describe("Communities — joining and leaving", () => {
   it("anyone may join with one call; the crew appears with the owner as owner; joining twice is harmless", async () => {
     const crew = expectOk(await maya.client.rpc("community_join", { p_project: community }));
     expectOk(await maya.client.rpc("community_join", { p_project: community }));
-    expectOk(await kunal.client.rpc("community_join", { p_project: community }));
+    expectOk(await arjun.client.rpc("community_join", { p_project: community }));
     const members = expectOk(await stranger.client.rpc("community_members", { p_project: community }));
     expect(members.map((m) => [m.creator_id, m.access])).toEqual([
       [owner.creatorId, "owner"],
       [maya.creatorId, "member"],
-      [kunal.creatorId, "member"],
+      [arjun.creatorId, "member"],
     ]);
     // Members are crew members: they can now read the room like any crew.
     expect(expectOk(await maya.client.from("projects").select("id").eq("id", community))).toHaveLength(1);
@@ -83,13 +83,13 @@ describe("Communities — joining and leaving", () => {
   });
 
   it("members can leave and come back; someone removed by the hosts stays out", async () => {
-    const crew = expectOk(await kunal.client.rpc("community_card", { p_project: community }))[0]!.crew_id!;
-    expectOk(await kunal.client.rpc("crew_leave", { p_crew: crew }));
-    expect(expectOk(await kunal.client.from("projects").select("id").eq("id", community))).toEqual([]);
-    expectOk(await kunal.client.rpc("community_join", { p_project: community }));
-    expectOk(await owner.client.rpc("crew_remove", { p_crew: crew, p_creator: kunal.creatorId }));
-    expectDenied(await kunal.client.rpc("community_join", { p_project: community }), "42501");
-    expect(expectOk(await kunal.client.from("projects").select("id").eq("id", community))).toEqual([]);
+    const crew = expectOk(await arjun.client.rpc("community_card", { p_project: community }))[0]!.crew_id!;
+    expectOk(await arjun.client.rpc("crew_leave", { p_crew: crew }));
+    expect(expectOk(await arjun.client.from("projects").select("id").eq("id", community))).toEqual([]);
+    expectOk(await arjun.client.rpc("community_join", { p_project: community }));
+    expectOk(await owner.client.rpc("crew_remove", { p_crew: crew, p_creator: arjun.creatorId }));
+    expectDenied(await arjun.client.rpc("community_join", { p_project: community }), "42501");
+    expect(expectOk(await arjun.client.from("projects").select("id").eq("id", community))).toEqual([]);
   });
 
   it("blocked pairs never see each other in the member list", async () => {
@@ -131,21 +131,21 @@ describe("Communities — topics and posts", () => {
 
   it("the owner and moderators remove posts and topics in their community; members can't", async () => {
     const crew = expectOk(await owner.client.rpc("community_card", { p_project: community }))[0]!.crew_id!;
-    const kunalBack = await createTestCreator("cMember2");
-    expectOk(await kunalBack.client.rpc("community_join", { p_project: community }));
+    const arjunBack = await createTestCreator("cMember2");
+    expectOk(await arjunBack.client.rpc("community_join", { p_project: community }));
     const spammer = await createTestCreator("cSpammer");
     expectOk(await spammer.client.rpc("community_join", { p_project: community }));
     const reply = expectOk(await spammer.client.from("open_conversation_replies").insert({ conversation_id: mayaTopic, creator_id: spammer.creatorId, body: "Buy followers here" }).select("id").single()).id;
-    expectDenied(await kunalBack.client.rpc("open_conversation_remove_reply", { p_reply: reply }), "42501");
-    expectDenied(await kunalBack.client.rpc("community_remove_topic", { p_project: community, p_conversation: mayaTopic }), "42501");
+    expectDenied(await arjunBack.client.rpc("open_conversation_remove_reply", { p_reply: reply }), "42501");
+    expectDenied(await arjunBack.client.rpc("community_remove_topic", { p_project: community, p_conversation: mayaTopic }), "42501");
     // Maya is the topic's author, so she could already remove posts in it; promote someone else to moderator to test hosts.
-    expectOk(await owner.client.rpc("crew_set_role", { p_crew: crew, p_creator: kunalBack.creatorId, p_access: "admin" }));
-    expectOk(await kunalBack.client.rpc("open_conversation_remove_reply", { p_reply: reply, p_reason: "spam" }));
+    expectOk(await owner.client.rpc("crew_set_role", { p_crew: crew, p_creator: arjunBack.creatorId, p_access: "admin" }));
+    expectOk(await arjunBack.client.rpc("open_conversation_remove_reply", { p_reply: reply, p_reason: "spam" }));
     expect(expectOk(await admin.from("open_conversation_replies").select("removed_at").eq("id", reply).single()).removed_at).not.toBeNull();
     const audit = expectOk(await admin.from("audit_logs").select("metadata").eq("object_id", reply).eq("action", "community.reply_removed").single());
     expect((audit.metadata as { by: string }).by).toBe("community_host");
     // Taking a topic out of the community keeps the topic with its author.
-    expectOk(await kunalBack.client.rpc("community_remove_topic", { p_project: community, p_conversation: mayaTopic, p_reason: "off topic" }));
+    expectOk(await arjunBack.client.rpc("community_remove_topic", { p_project: community, p_conversation: mayaTopic, p_reason: "off topic" }));
     expect(expectOk(await stranger.client.from("open_conversation_links").select("id").eq("project_id", community))).toEqual([]);
     expect(expectOk(await maya.client.from("open_conversations").select("id").eq("id", mayaTopic))).toHaveLength(1);
   });

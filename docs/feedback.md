@@ -30,7 +30,7 @@ found and the API refuses. Nothing sent is lost: the inbox below stays.
 If sending fails, the words stay in the form. One id per piece of feedback (`client_id`) makes a double tap or a retry land
 once; changing the words makes it a new piece.
 
-**Free until 31 March 2027** (Kunal, 25 Dec 2026; "keep this free message subtle not in middle of pages", 26 Dec). One small
+**Free until 31 March 2027** (owner, 25 Dec 2026; "keep this free message subtle not in middle of pages", 26 Dec). One small
 line at the foot of Home, sign-up and the public pages (`components/free-note.tsx`): free until then, any payment plans
 published after that, feedback welcome. Never a card or in the middle of a page. The words and the date are in
 `apps/web/src/lib/free-period.ts`; it goes by itself when the day is over. With feedback switched off it doesn't ask for any.

@@ -11,6 +11,7 @@ Contracts live in `docs/`; read the linked one before changing an area. This fil
 - Keep going. Ask only for owner-only decisions, credentials, or anything destructive or irreversible.
 - On finishing a task (merged, or blocked on something only the owner can do), send one `PushNotification` line: what's done and what the owner must act on. Also when an owner decision blocks work. [4 Oct 2026]
 - Ship via PRs, one per finished piece of work: CI green on the current head, no conflict, no open blocking review finding → squash-merge yourself → reset the working branch from `main` → notify. Never push straight to `main`. Dependabot PRs merge only when the owner names them. [15–16 Oct 2026]
+- The repository is public: never write the owner's name in a PR title or text, commit message, code, comment, test, migration or doc. Say "the owner", or `(owner, <date>)` for a decision, and leave the "Requested by" line out of PR texts (keep the other attribution lines). Account names stay only where something needs them to work. [29 Dec 2026]
 - Before opening or merging a PR, check for an open issue "End-to-end tests failing on main" and the latest nightly run. Fix a red nightly first (see Build slots).
 
 ## Token economy

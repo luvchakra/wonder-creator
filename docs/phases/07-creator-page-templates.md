@@ -1107,7 +1107,7 @@ Conceptual:
 Example:
 
 ```text
-wondercreator.com/kunal
+wondercreator.com/arjun
 ```
 
 Do not encode template ID in public URL.

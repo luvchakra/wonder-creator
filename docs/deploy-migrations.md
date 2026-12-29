@@ -4,7 +4,7 @@ Migrations in `supabase/migrations/` are applied to production by the **Database
 (`.github/workflows/migrations.yml`) whenever they reach `main` (or when run by hand from the Actions tab).
 
 - Before it applies anything it checks that "Stored data" was green on the pull request that brought each waiting file. A
-  migration that can lose data needs Kunal's yes before the merge (`docs/releases.md` › Database changes that can lose data).
+  migration that can lose data needs the owner's yes before the merge (`docs/releases.md` › Database changes that can lose data).
 - Each file production hasn't seen is applied in filename order, in one transaction, and recorded in
   `app.applied_migrations` (filename, time, SHA-256). Files already recorded are skipped, so re-runs are safe.
 - The release after the same merge waits for this workflow, so new code never goes live before its migration (`docs/releases.md`).

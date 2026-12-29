@@ -55,7 +55,7 @@ describe("the page model", () => {
           { id: "1", name: "moon", description: null, count: 0, coverUrl: null },
           { id: "2", name: "railways", description: null, count: 3, coverUrl: null },
         ],
-        links: [{ label: "Site", url: "https://kunal.me" }],
+        links: [{ label: "Site", url: "https://example.com" }],
       }),
     );
     expect(m.dejavus.map((d) => d.name)).toEqual(["railways"]);

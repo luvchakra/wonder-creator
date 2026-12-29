@@ -1,6 +1,6 @@
 # "Coming soon" for sign-in and sign-up
 
-Kunal, 28 Dec 2026: "show coming soon for signup and sign in for users, grey out the buttons, give option in platform admin
+The owner, 28 Dec 2026: "show coming soon for signup and sign in for users, grey out the buttons, give option in platform admin
 to enable them back. only for platform admin keep option open to login and use it as user or admin".
 
 **Platform admin › Sign-in and sign-up** (`/admin/sign-in`) has a switch for each. Both are audited (`admin.door_switched`).
@@ -22,7 +22,7 @@ to enable them back. only for platform admin keep option open to login and use i
 
 ## The waitlist
 
-Asked for in WonderApps and allowed by Kunal, 28 Dec 2026: "an easy option to join the waitlist". While sign-up is closed, the
+Asked for in WonderApps and allowed by the owner, 28 Dec 2026: "an easy option to join the waitlist". While sign-up is closed, the
 landing page, `/sign-in` and `/sign-up` have one email field and one button (`components/public/waitlist-form.tsx`).
 
 - `POST /api/v1/waitlist` saves the address and the time in `public.waitlist` (server only), and answers the same for an address
@@ -33,7 +33,7 @@ landing page, `/sign-in` and `/sign-up` have one email field and one button (`co
 
 ## Pilot users
 
-Asked for in WonderApps and allowed by Kunal, 28 Dec 2026: "the platform admin can create invite links for pilot users, who can
+Asked for in WonderApps and allowed by the owner, 28 Dec 2026: "the platform admin can create invite links for pilot users, who can
 then sign up normally as pilot users".
 
 - **Platform admin › Pilot invites** (`/admin/invites`): make a link (who it's for, and if wanted the most people and a last

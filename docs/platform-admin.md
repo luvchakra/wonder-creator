@@ -1,6 +1,6 @@
 # Platform admin and Settings
 
-Two places, two permissions (Kunal, 25 Dec 2026: "two different pages, different permissions", for every setting).
+Two places, two permissions (owner, 25 Dec 2026: "two different pages, different permissions", for every setting).
 
 | | Settings (`/settings`) | Platform admin (`/admin`) |
 |---|---|---|

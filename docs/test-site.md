@@ -1,6 +1,6 @@
 # The test site
 
-A lasting copy of Wonder Creator to try things on before they reach real people (Kunal, 25 Dec 2026: set it up now, keep it
+A lasting copy of Wonder Creator to try things on before they reach real people (owner, 25 Dec 2026: set it up now, keep it
 ready). It has its own address, its own database and only made-up people.
 
 | | Live | Test |
@@ -19,7 +19,7 @@ Every page of the test site has a "Test site · made-up data only" strip (`WONDE
 
 **Today** changes still go straight to live when their pull request is merged. The test site doesn't change that.
 
-**When Kunal says to start testing first** (before launch): a change is put on the test site from its branch, Kunal tries it
+**When the owner says to start testing first** (before launch): a change is put on the test site from its branch, the owner tries it
 there, and only then is it merged, which puts it live. Migrations are tried on the test database the same way.
 
 ## Keeping it up to date
@@ -56,7 +56,7 @@ administrator already there. At the first sign-in they agree to the terms and ch
 ## Rules
 
 - Made-up data only. Never copy live data here.
-- Nothing that costs money. Don't save a paid AI key, a mailbox, or a payment key on the test site without Kunal's yes.
+- Nothing that costs money. Don't save a paid AI key, a mailbox, or a payment key on the test site without the owner's yes.
 - Nothing is sent to real people. A new account's address is never written to.
 
 ## What it costs

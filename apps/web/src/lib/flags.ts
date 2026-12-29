@@ -43,7 +43,7 @@ export const FLAGS = Object.keys(FLAG_STAGE) as Flag[];
 export type Flags = Record<Flag, boolean>;
 
 /**
- * Off until switched on (Kunal, 25 Dec 2026: "keep the minimum useful features"). Nothing a creator made is deleted
+ * Off until switched on (owner, 25 Dec 2026: "keep the minimum useful features"). Nothing a creator made is deleted
  * while one is off; it all comes back with the switch.
  */
 export const OPTIONAL_FLAGS = [

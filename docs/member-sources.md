@@ -1,6 +1,6 @@
 # Where new members come from
 
-CREATOR-84 (Kunal, 27 Dec 2026, for every WonderApps app): "if new users join the apps, keep track of the source from where
+CREATOR-84 (owner, 27 Dec 2026, for every WonderApps app): "if new users join the apps, keep track of the source from where
 they are coming". The codes, tags, order and view follow one spec shared by all six apps. Never rename them; only add.
 
 ## What is saved
@@ -45,7 +45,7 @@ Unconfirmed and deleted accounts don't count, nor does anyone in the list below.
 
 ## Who is left out
 
-Kunal, 28 December 2026: no number on the portal may include test accounts, or accounts used for development. One list,
+The owner, 28 December 2026: no number on the portal may include test accounts, or accounts used for development. One list,
 `wonderapps_dashboard.left_out` (`id`, `kind`), says who that is, by both the sign-in's and the creator's id:
 
 - reserved test domains (`example.com`, `.test` and the like);
@@ -62,7 +62,7 @@ again whenever the portal's role script was run, or the portal is given another 
 
 ## The list of members
 
-Kunal, 29 December 2026, for the portal's Users page: a list of users with what is known about each, in pages.
+The owner, 29 December 2026, for the portal's Users page: a list of users with what is known about each, in pages.
 `wonderapps_dashboard.users_list` (migration 135) has one row per account: `id` (the sign-in's), `name`, `email`, `joined_at`,
 `last_seen_at` (last visit to Home or last sign-in, whichever is later), `sign_in_method`, `source`, `plan`, `status` and
 `details` (plain labels and simple values). The columns are shared by every WonderApps app: never rename them. It leaves out
@@ -71,7 +71,7 @@ deleted accounts and everyone in the list above. Accounts whose email isn't conf
 Only the portal's role can read it, and it can read nothing behind it. Never add passwords, keys, codes, sign-in links, card
 details, IP addresses, or anything a person wrote or keeps in the app.
 
-What the Privacy notice allows (Kunal, 29 December 2026: the fewest words needed for the dashboard to show the list):
+What the Privacy notice allows (owner, 29 December 2026: the fewest words needed for the dashboard to show the list):
 
 - Name, email address, handle, languages and creative fields stay blank until the person agrees to the notice of 29 December
   2026 or a later one, the first to say that our team sees them there.

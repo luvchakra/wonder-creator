@@ -76,7 +76,7 @@ jobs:
           tar xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" git --no-banner --redact --log-opts="$BASE..HEAD" .
 
-  # Red while the pull request has a database change that can lose stored data and Kunal hasn't approved it in the WonderApps
+  # Red while the pull request has a database change that can lose stored data and the owner hasn't approved it in the WonderApps
   # portal. Never merge past it: a merged migration reaches the live database at once (docs/deploy-migrations.md).
   # It then waits for the other checks to show them in the portal (docs/releases.md); that never turns it red. It installs
   # nothing, because it can prove to the portal who it is. Forks can't, so it doesn't run for them.

@@ -1,7 +1,7 @@
 # Branding
 
 Platform admin › Branding (`/admin/branding`) sets how the app presents itself, for everyone: name, short name, tagline,
-description, four colours, logo and icon (Kunal, 25 Dec 2026: "the entire application can be managed from one place as far as
+description, four colours, logo and icon (owner, 25 Dec 2026: "the entire application can be managed from one place as far as
 branding is concerned"). An empty field means the original. With nothing set, the app looks exactly as it was designed.
 
 ## Where it lives

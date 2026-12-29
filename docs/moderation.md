@@ -1,6 +1,6 @@
 # Reports and privacy requests: the administrators' side
 
-Kunal, 24 Dec 2026: reports about people and posts, and privacy requests, were saved but nobody was told and nothing listed
+The owner, 24 Dec 2026: reports about people and posts, and privacy requests, were saved but nobody was told and nothing listed
 them. Both pages are for platform administrators only (`WONDERCREATOR_PLATFORM_ADMIN_EMAILS`); anyone else gets "not found",
 page and API alike. Settings shows how many wait.
 

@@ -72,7 +72,7 @@ test.describe("Creator Page templates", () => {
     expect((await page.request.post(`/api/v1/dejavus/${dv}/moments`, { data: { entityType: "creation", entityId: poem } })).ok()).toBe(true);
     const moments: string[] = [];
     for (const body of ["that kind of a day", "“Same sky, different chapter.”", "So much to do, so less time!"]) moments.push((await (await page.request.post("/api/v1/scrapbook", { data: { body } })).json()).id);
-    expect((await page.request.patch("/api/v1/creator-page", { data: { isPublished: true, headline: "Stories, places and everyday moments that stay with us.", publicDejaVuIds: [dv], publicMomentIds: moments, links: [{ label: "kunal.me", url: "https://kunal.me" }] } })).ok()).toBe(true);
+    expect((await page.request.patch("/api/v1/creator-page", { data: { isPublished: true, headline: "Stories, places and everyday moments that stay with us.", publicDejaVuIds: [dv], publicMomentIds: moments, links: [{ label: "example.com", url: "https://example.com" }] } })).ok()).toBe(true);
 
     // Sparse: one creation, nothing else.
     const sparsePage = await (await browser.newContext()).newPage();

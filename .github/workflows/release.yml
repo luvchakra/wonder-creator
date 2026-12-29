@@ -3,7 +3,7 @@
 #
 # Vercel builds each merge to main but keeps it off creator.wonderapps.biz until the commit status "Release gate" is green
 # (a required deployment check on the project). This starts at the merge, beside that build, so the gate is usually open before
-# the build is done. When the app's switches in the WonderApps portal say its tests may stop a release (off by default; Kunal,
+# the build is done. When the app's switches in the WonderApps portal say its tests may stop a release (off by default; owner,
 # 26 Dec 2026) it starts once the version is built, because the tests need its address (release-start.yml).
 name: Release
 

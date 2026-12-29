@@ -3,7 +3,7 @@ import { FREE_AFTER, FREE_TITLE, freePeriodOn } from "@/lib/free-period";
 
 /**
  * That the app is free for now, as one small line at the foot of a page: never a card, a banner or in the middle of the
- * content (Kunal, 26 Dec 2026). On the server only, so the date is the server's. `feedback` is whether it's switched on.
+ * content (owner, 26 Dec 2026). On the server only, so the date is the server's. `feedback` is whether it's switched on.
  */
 export function FreeNote({ feedback, className }: { feedback: boolean; className?: string }) {
   if (!freePeriodOn()) return null;
