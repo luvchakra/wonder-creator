@@ -112,6 +112,7 @@ export default async function PrivacyNoticePage() {
               A small set of providers process data for us under contract — hosting, database, email, AI, live media and payments. They&rsquo;re listed, with what they receive and where, on our{" "}
               <Link href="/legal/subprocessors" className="underline">subprocessors page</Link>. Card and bank details are entered on the payment provider&rsquo;s own pages and never reach our servers.
             </p>
+            <p>Our team sees your account details, such as your name, email address and when you last used the app, in the WonderApps dashboard, to run the app and look after accounts.</p>
             <p>Some features reach other services when you use them, and send only what the feature needs:</p>
             <ul>
               <li>links you paste are fetched to show a preview, and videos play from YouTube&rsquo;s privacy-enhanced player;</li>
@@ -234,7 +235,7 @@ export default async function PrivacyNoticePage() {
     <LegalDocument
       title="Privacy notice"
       intro={rename("Wonder Creator is a place to make things. What you make, and what you bring in to make it, belongs to you. This notice explains what personal data we process, why, for how long, who receives it, and the rights you have under the EU/UK General Data Protection Regulation (GDPR) and India’s Digital Personal Data Protection Act, 2023 (DPDP).")}
-      changed="This version adds the waitlist: if someone without an account leaves their email address there, we keep it to tell them when they can join. For someone who joins by an invite link, we keep which link it was. Nothing else has changed, and it doesn’t affect your account."
+      changed="This version adds one sentence: our team sees your account details, such as your name and email address, in the WonderApps dashboard. Nothing else has changed."
       sections={sections}
     />
   );

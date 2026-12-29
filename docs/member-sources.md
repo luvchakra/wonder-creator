@@ -60,28 +60,7 @@ WonderApps' shared script `leave-out-own-accounts.sql`, run on the live database
 again whenever the portal's role script was run, or the portal is given another table.
 `select * from wonderapps_dashboard.left_out_check` lists the tables still counted whole; it should be empty.
 
-## The list of members
-
-Kunal, 29 December 2026, for the portal's Users page: a list of users with what is known about each, in pages.
-`wonderapps_dashboard.users_list` (migration 135) has one row per account: `id` (the sign-in's), `name`, `email`, `joined_at`,
-`last_seen_at` (last visit to Home or last sign-in, whichever is later), `sign_in_method`, `source`, `plan`, `status` and
-`details` (plain labels and simple values). The columns are shared by every WonderApps app: never rename them. It leaves out
-deleted accounts and everyone in the list above. Accounts whose email isn't confirmed are in it, with that status.
-
-Only the portal's role can read it, and it can read nothing behind it. Never add passwords, keys, codes, sign-in links, card
-details, IP addresses, or anything a person wrote or keeps in the app.
-
-Left out until the Privacy notice allows it:
-
-- `source` is always empty: the notice says where someone came from is used *only* to see which posts and pages help.
-- The counts of what someone made show only while they say yes to usage measures (Settings › Privacy): the notice says those
-  are used only if they turn them on.
-- The notice also doesn't say in so many words that the people running the app see each member's name, email address, last
-  visit and profile details in the WonderApps portal. Say so there before sign-up opens to everyone.
-
-`plan` is always empty: the app has no plans.
-
 ## Tests
 
-`lib/member-source.test.ts` (the rules), `tests/db/member-sources.test.ts` (saving, access, the views),
+`lib/member-source.test.ts` (the rules), `tests/db/member-sources.test.ts` (saving, access, the view),
 `e2e/member-sources.spec.ts` (in a browser). Google's own screen can't run in tests; a first sign-in in the same tab stands in.
