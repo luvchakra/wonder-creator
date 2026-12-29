@@ -9,13 +9,13 @@ import { adminClient, anonClient, cleanupTestCreators, createArtifact, createTes
 const admin = adminClient();
 let priya: TestCreator; // receives testimonials
 let maya: TestCreator; // worked with Priya (shared crew)
-let kunal: TestCreator; // stranger who can see Priya's profile
+let arjun: TestCreator; // stranger who can see Priya's profile
 let blocked: TestCreator; // blocked by Priya
 let hidden: TestCreator; // private profile
 
 beforeAll(async () => {
-  [priya, maya, kunal, blocked, hidden] = await Promise.all(["tPriya", "tMaya", "tKunal", "tBlocked", "tHidden"].map((l) => createTestCreator(l)));
-  await Promise.all([priya, maya, kunal, blocked].map((c) => admin.from("creators").update({ visibility: "public" }).eq("id", c.creatorId)));
+  [priya, maya, arjun, blocked, hidden] = await Promise.all(["tPriya", "tMaya", "tArjun", "tBlocked", "tHidden"].map((l) => createTestCreator(l)));
+  await Promise.all([priya, maya, arjun, blocked].map((c) => admin.from("creators").update({ visibility: "public" }).eq("id", c.creatorId)));
   await admin.from("creators").update({ handle: `tpriya${Date.now().toString(36)}` }).eq("id", priya.creatorId);
   expectOk(await hidden.client.from("creators").update({ visibility: "private" }).eq("id", hidden.creatorId).select("id"));
   expectOk(await priya.client.from("creator_blocks").insert({ blocker_creator_id: priya.creatorId, blocked_creator_id: blocked.creatorId }).select("blocker_creator_id"));
@@ -29,81 +29,81 @@ const mine = async (c: TestCreator, to: TestCreator) => expectOk(await c.client.
 
 describe("Testimonials — writing", () => {
   it("anyone who can see the profile may write one; it waits as pending, seen only by the two of them", async () => {
-    const id = expectOk(await kunal.client.rpc("testimonial_write", { p_to: priya.creatorId, p_body: "Priya hears the line before it is written. Working beside her sharpens everyone." }));
-    expect((await mine(kunal, priya))?.status).toBe("pending");
+    const id = expectOk(await arjun.client.rpc("testimonial_write", { p_to: priya.creatorId, p_body: "Priya hears the line before it is written. Working beside her sharpens everyone." }));
+    expect((await mine(arjun, priya))?.status).toBe("pending");
     expect(expectOk(await priya.client.rpc("testimonials_of", { p_creator: priya.creatorId })).map((t) => t.id)).toContain(id);
     // Not public yet: a third person sees nothing.
     expect(expectOk(await maya.client.rpc("testimonials_of", { p_creator: priya.creatorId })).map((t) => t.id)).not.toContain(id);
     expect(expectOk(await maya.client.from("creator_testimonials").select("id").eq("id", id))).toEqual([]);
     // Too short, and writing about yourself, are refused.
-    expectDenied(await kunal.client.rpc("testimonial_write", { p_to: priya.creatorId, p_body: "Nice." }));
+    expectDenied(await arjun.client.rpc("testimonial_write", { p_to: priya.creatorId, p_body: "Nice." }));
     expectDenied(await priya.client.rpc("testimonial_write", { p_to: priya.creatorId, p_body: "I am wonderful, truly, in every way." }), "42501");
     // Direct writes are closed: only the functions change testimonials.
-    expectDenied(await loose(kunal.client).from("creator_testimonials").insert({ from_creator_id: kunal.creatorId, to_creator_id: maya.creatorId, body: "Straight into the table, no approval." }));
-    expectNoRowsAffected(await loose(kunal.client).from("creator_testimonials").update({ status: "shown" }).eq("id", id).select("id"));
-    expect((await mine(kunal, priya))?.status).toBe("pending");
+    expectDenied(await loose(arjun.client).from("creator_testimonials").insert({ from_creator_id: arjun.creatorId, to_creator_id: maya.creatorId, body: "Straight into the table, no approval." }));
+    expectNoRowsAffected(await loose(arjun.client).from("creator_testimonials").update({ status: "shown" }).eq("id", id).select("id"));
+    expect((await mine(arjun, priya))?.status).toBe("pending");
   });
 
   it("someone blocked, or someone who can't see the profile, can't write; a private profile takes none", async () => {
     expectDenied(await blocked.client.rpc("testimonial_write", { p_to: priya.creatorId, p_body: "You will never read this, and that is fair enough." }), "42501");
-    expectDenied(await kunal.client.rpc("testimonial_write", { p_to: hidden.creatorId, p_body: "A private person deserves their privacy, always." }), "42501");
+    expectDenied(await arjun.client.rpc("testimonial_write", { p_to: hidden.creatorId, p_body: "A private person deserves their privacy, always." }), "42501");
   });
 
-  it("worked together is derived: the setting 'people I worked with' lets Maya write and keeps Kunal out", async () => {
+  it("worked together is derived: the setting 'people I worked with' lets Maya write and keeps Arjun out", async () => {
     expectOk(await priya.client.rpc("testimonials_setting", { p_from: "worked_with" }));
-    expectDenied(await kunal.client.rpc("testimonial_write", { p_to: priya.creatorId, p_body: "Rewriting while the door is closed to strangers." }), "42501");
+    expectDenied(await arjun.client.rpc("testimonial_write", { p_to: priya.creatorId, p_body: "Rewriting while the door is closed to strangers." }), "42501");
     expectOk(await maya.client.rpc("testimonial_write", { p_to: priya.creatorId, p_body: "We cut the harbour film together; Priya finds the quiet shot every time." }));
     expect((await mine(maya, priya))?.worked_together).toBe(true);
-    expect((await mine(kunal, priya))?.worked_together).toBe(false);
+    expect((await mine(arjun, priya))?.worked_together).toBe(false);
     // Off: nobody new may write; existing ones stay.
     expectOk(await priya.client.rpc("testimonials_setting", { p_from: "off" }));
     expectDenied(await maya.client.rpc("testimonial_write", { p_to: priya.creatorId, p_body: "Even a collaborator waits when the door is shut." }), "42501");
     expectDenied(await priya.client.rpc("testimonials_setting", { p_from: "everyone" }));
     expectOk(await priya.client.rpc("testimonials_setting", { p_from: "anyone" }));
     // A member can't change someone else's setting.
-    expectNoRowsAffected(await loose(kunal.client).from("creators").update({ testimonials_from: "off" }).eq("id", priya.creatorId).select("id"));
+    expectNoRowsAffected(await loose(arjun.client).from("creators").update({ testimonials_from: "off" }).eq("id", priya.creatorId).select("id"));
   });
 
   it("a shared context must really be shared; a Creation one contributed to counts as working together", async () => {
     const piece = await createArtifact(priya, { title: "Harbour, early" });
-    expectDenied(await kunal.client.rpc("testimonial_write", { p_to: priya.creatorId, p_body: "Claiming a Creation I never touched should fail.", p_context_type: "artifact", p_context_id: piece }), "22023");
-    expectOk(await priya.client.from("artifact_contributors").insert({ artifact_id: piece, contributor_creator_id: kunal.creatorId, role: "Editor", added_by_creator_id: priya.creatorId }));
-    expectOk(await kunal.client.rpc("testimonial_write", { p_to: priya.creatorId, p_body: "Editing Harbour, early with Priya: every note landed somewhere useful.", p_context_type: "artifact", p_context_id: piece }));
-    const t = await mine(kunal, priya);
+    expectDenied(await arjun.client.rpc("testimonial_write", { p_to: priya.creatorId, p_body: "Claiming a Creation I never touched should fail.", p_context_type: "artifact", p_context_id: piece }), "22023");
+    expectOk(await priya.client.from("artifact_contributors").insert({ artifact_id: piece, contributor_creator_id: arjun.creatorId, role: "Editor", added_by_creator_id: priya.creatorId }));
+    expectOk(await arjun.client.rpc("testimonial_write", { p_to: priya.creatorId, p_body: "Editing Harbour, early with Priya: every note landed somewhere useful.", p_context_type: "artifact", p_context_id: piece }));
+    const t = await mine(arjun, priya);
     expect(t).toMatchObject({ status: "pending", context_label: "Harbour, early", worked_together: true });
   });
 });
 
 describe("Testimonials — the receiver decides", () => {
   it("show puts it on the profile for anyone who can see it; hide takes it back; only the receiver decides", async () => {
-    const t = (await mine(kunal, priya))!;
-    expectDenied(await kunal.client.rpc("testimonial_decide", { p_id: t.id, p_action: "show" }), "P0002");
+    const t = (await mine(arjun, priya))!;
+    expectDenied(await arjun.client.rpc("testimonial_decide", { p_id: t.id, p_action: "show" }), "P0002");
     expectDenied(await maya.client.rpc("testimonial_decide", { p_id: t.id, p_action: "show" }), "P0002");
     expectOk(await priya.client.rpc("testimonial_decide", { p_id: t.id, p_action: "show" }));
     const seen = expectOk(await maya.client.rpc("testimonials_of", { p_creator: priya.creatorId }));
     expect(seen.map((x) => x.id)).toContain(t.id);
     const row = seen.find((x) => x.id === t.id)!;
-    expect(row).toMatchObject({ from_name: "tKunal", status: "shown", on_creator_page: false });
+    expect(row).toMatchObject({ from_name: "tArjun", status: "shown", on_creator_page: false });
     expect(JSON.stringify(row)).not.toMatch(/count|likes|score/);
     // The blocked person never sees Priya's testimonials; the hidden profile's viewer rules still apply.
     expect(expectOk(await blocked.client.rpc("testimonials_of", { p_creator: priya.creatorId }))).toEqual([]);
     expectOk(await priya.client.rpc("testimonial_decide", { p_id: t.id, p_action: "hide" }));
     expect(expectOk(await maya.client.rpc("testimonials_of", { p_creator: priya.creatorId })).map((x) => x.id)).not.toContain(t.id);
-    expect((await mine(kunal, priya))?.status).toBe("hidden");
+    expect((await mine(arjun, priya))?.status).toBe("hidden");
     expectDenied(await priya.client.rpc("testimonial_decide", { p_id: t.id, p_action: "delete" }), "22023");
   });
 
   it("a rewrite goes back to pending; a withdrawal leaves the profile at once and can't be shown", async () => {
-    const t = (await mine(kunal, priya))!;
+    const t = (await mine(arjun, priya))!;
     expectOk(await priya.client.rpc("testimonial_decide", { p_id: t.id, p_action: "show" }));
-    expectOk(await kunal.client.rpc("testimonial_write", { p_to: priya.creatorId, p_body: "Second thoughts, kinder and more exact: Priya listens first, then cuts." }));
-    expect((await mine(kunal, priya))).toMatchObject({ status: "pending", context_type: null });
+    expectOk(await arjun.client.rpc("testimonial_write", { p_to: priya.creatorId, p_body: "Second thoughts, kinder and more exact: Priya listens first, then cuts." }));
+    expect((await mine(arjun, priya))).toMatchObject({ status: "pending", context_type: null });
     expectOk(await priya.client.rpc("testimonial_decide", { p_id: t.id, p_action: "show" }));
-    expectOk(await kunal.client.rpc("testimonial_withdraw", { p_to: priya.creatorId }));
+    expectOk(await arjun.client.rpc("testimonial_withdraw", { p_to: priya.creatorId }));
     expect(expectOk(await maya.client.rpc("testimonials_of", { p_creator: priya.creatorId })).map((x) => x.id)).not.toContain(t.id);
     expect(expectOk(await priya.client.rpc("testimonials_of", { p_creator: priya.creatorId })).map((x) => x.id)).not.toContain(t.id);
     expectDenied(await priya.client.rpc("testimonial_decide", { p_id: t.id, p_action: "show" }), "42501");
-    expectDenied(await kunal.client.rpc("testimonial_withdraw", { p_to: priya.creatorId }), "P0002");
+    expectDenied(await arjun.client.rpc("testimonial_withdraw", { p_to: priya.creatorId }), "P0002");
     // Every decision is in the audit log.
     const actions = expectOk(await admin.from("audit_logs").select("action").eq("object_id", t.id)).map((a) => a.action);
     expect(actions).toEqual(expect.arrayContaining(["testimonial.written", "testimonial.shown", "testimonial.hidden", "testimonial.rewritten", "testimonial.withdrawn"]));

@@ -210,7 +210,7 @@ describe("logs and passwords", () => {
   });
   it.each(["", "short1", "1234567890", "abcdefghijk", "PassWord123", `a1${"x".repeat(127)}`, "пароль12345"])("%j is refused as a password", (p) => expect(passwordProblem(p)).not.toBeNull());
   it("a password holding the email's name is refused; a short name isn't held against it", () => {
-    expect(passwordProblem("KUNAL-tides-42", { email: "kunal@example.com" })).toContain("email");
+    expect(passwordProblem("ARJUN-tides-42", { email: "arjun@example.com" })).toContain("email");
     expect(passwordProblem("al-tides-and-42", { email: "al@example.com" })).toBeNull();
   });
 });

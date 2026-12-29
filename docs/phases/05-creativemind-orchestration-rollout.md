@@ -652,10 +652,10 @@ AI failure must degrade gracefully.
 ### Scenario B — Community → Help → Collaboration
 
 1. Priya creates Looking For conversation.
-2. Community surfaces it to Kunal.
+2. Community surfaces it to Arjun.
 3. Home says `You could help`.
-4. Kunal sees two private Materials may fit.
-5. Kunal explicitly chooses one to share.
+4. Arjun sees two private Materials may fit.
+5. Arjun explicitly chooses one to share.
 6. Conversation becomes Huddle.
 7. Huddle becomes Creative Room.
 8. Resulting Creation retains lineage.

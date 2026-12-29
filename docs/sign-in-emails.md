@@ -1,6 +1,6 @@
 # Sign-up, password reset and email change messages
 
-Supabase Auth keeps the accounts and makes the links. The app writes and sends the emails (CREATOR-83, Kunal, 26 Dec 2026):
+Supabase Auth keeps the accounts and makes the links. The app writes and sends the emails (CREATOR-83, owner, 26 Dec 2026):
 Supabase's **Send Email Hook** calls `app.send_auth_email` in the database, which hands each one to `POST /api/v1/auth-email`
 (`apps/web/src/lib/auth-mail.ts`). That sends it from the mailbox in Platform admin › Platform connections, in the look and branding every email has (`docs/emails.md`).
 

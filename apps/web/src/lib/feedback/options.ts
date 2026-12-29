@@ -1,6 +1,6 @@
 /** Feedback on Wonder Creator (docs/feedback.md): the choices and rules the page, the API and the inbox share. Browser-safe. */
 
-/** What the feature is called wherever people see it (Kunal, 29 Dec 2026). */
+/** What the feature is called wherever people see it (owner, 29 Dec 2026). */
 export const FEEDBACK_NAME = "Feedback / complaints";
 
 export const FEEDBACK_KINDS = ["feature", "how_it_works", "idea", "issue", "complaint", "comment"] as const;

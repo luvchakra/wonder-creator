@@ -1,10 +1,10 @@
 # Feature flags
 
-Kunal, 25 Dec 2026: keep only the minimum useful features for creators and communities in the app. Whatever is half
+The owner, 25 Dec 2026: keep only the minimum useful features for creators and communities in the app. Whatever is half
 finished, not designed well enough or not very useful is off by default, and can be switched on later.
 
 **Platform admin › Feature flags** (`/admin/features`, platform administrators only) lists every switchable feature with
-what it does and why it starts on or off. Each has two switches (Kunal, 26 Dec 2026): **Admins**, for platform administrators,
+what it does and why it starts on or off. Each has two switches (owner, 26 Dec 2026): **Admins**, for platform administrators,
 and **Users**, for everyone else, so a feature can be tried on the live site before anyone else sees it. They are
 independent. A switch reaches the people it is for within about half a minute, and is audited (`admin.feature_switched`).
 

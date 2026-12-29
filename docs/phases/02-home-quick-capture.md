@@ -77,7 +77,7 @@ Primary content:
 Use when nothing important happened.
 
 ```text
-Good afternoon, Kunal
+Good afternoon, Arjun
 
 Nothing needs your attention.
 
@@ -99,7 +99,7 @@ Recommended mobile structure:
 │ Wonder Creator    3 things new │
 ├────────────────────────────────┤
 
- Good evening, Kunal
+ Good evening, Arjun
 
  CONTINUE
  ┌──────────────────────────────┐

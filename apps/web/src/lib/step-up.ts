@@ -52,7 +52,7 @@ export function codeHash(userId: string, action: string, code: string, key = pro
   return createHmac("sha256", key).update(`step-up:${userId}:${action}:${code}`).digest("hex");
 }
 
-/** "kunal@example.com" → "k•••@example.com": enough to know which inbox to open. */
+/** "arjun@example.com" → "k•••@example.com": enough to know which inbox to open. */
 export const maskEmail = (email: string) => email.replace(/^(.)[^@]*/, "$1•••");
 
 async function checkCode(db: Db, userId: string, email: string, proof: string | undefined, action: string) {

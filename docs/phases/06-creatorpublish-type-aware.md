@@ -221,7 +221,7 @@ This should feel like an editorial reading experience, not a document preview.
 Example:
 
 ```text
-Kunal Chakraborty
+Arjun Mehta
 
 The Last Platform
 A story about waiting.
@@ -393,7 +393,7 @@ Example:
 
             Monsoon Window
 
-                 Kunal
+                 Arjun
 
              Mumbai · 2026
 ```
@@ -470,7 +470,7 @@ Example:
 
 A Life Between Trains
 
-Kunal Chakraborty
+Arjun Mehta
 Short film · 4:32
 
 [ Play ]
@@ -515,7 +515,7 @@ Example:
 
              Platform 3
 
-               Kunal
+               Arjun
 
              ▶ 02:14
        ━━━━━━━●━━━━━━━━
@@ -973,7 +973,7 @@ A published work should have a stable slug/URL.
 Conceptual:
 
 ```text
-wonder.app/kunal/a-life-in-moments
+wonder.app/arjun/a-life-in-moments
 ```
 
 Updating the published revision must not change the URL.

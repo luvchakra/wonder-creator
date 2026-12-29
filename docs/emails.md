@@ -1,6 +1,6 @@
 # How emails look
 
-CREATOR-08 (Kunal, 25 Dec 2026: "format it nicely"). Code: `apps/web/src/lib/mail-layout.ts`; tests `mail-layout.test.ts`.
+CREATOR-08 (owner, 25 Dec 2026: "format it nicely"). Code: `apps/web/src/lib/mail-layout.ts`; tests `mail-layout.test.ts`.
 
 Every email has one look: the logo, a title, a few lines, at most one button, and a small footer that says why it came. The
 caller passes a `MailBody` (words only) to `sendAppMail`, never HTML. The same words go out as plain text beside it. A book
@@ -17,7 +17,7 @@ link, four characters from the middle of its own token, too few to be any use. E
 
 ## Staying out of spam
 
-- Nothing loads from the web, so no mail app asks "show images?", even the first time (Kunal, 25 Dec 2026: "so that none of
+- Nothing loads from the web, so no mail app asks "show images?", even the first time (owner, 25 Dec 2026: "so that none of
   the emails face this issue"). The logo travels inside the email, with no file name, so it isn't listed as an attachment.
 - Every link starts with the app's address. No link shorteners or trackers, no hidden preview text, no scripts, and the HTML
   stays under 10 KB. Tests hold all of this, for every place that sends and every template file.
@@ -29,7 +29,7 @@ link, four characters from the middle of its own token, too few to be any use. E
 
 ## Emails to the owner
 
-Kunal, 27 Dec 2026: one page in the WonderApps portal lists every email the apps send him, with an address box for each: "if I
+The owner, 27 Dec 2026: one page in the WonderApps portal lists every email the apps send the owner, with an address box for each: "if I
 update the email address there, the recipient should change". Code: `apps/web/src/lib/owner-emails.ts`; tests beside it.
 
 - `OWNER_EMAILS` holds each one: app errors, a failed account email, reports, privacy requests and their reminder, Contact

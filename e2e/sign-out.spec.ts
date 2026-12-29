@@ -3,7 +3,7 @@ import { accountMenu, createAuthUser, expect, newCreator, PASSWORD, PLATFORM_ADM
 /**
  * Signing out, from every place that offers it: the account menu, the notice ("Not now — sign out") and the two-step
  * code page ("Use a different account", in account-security.spec.ts). Each time the session must really be over, not
- * just the page changed (Kunal, 25 Dec 2026).
+ * just the page changed (owner, 25 Dec 2026).
  */
 const sessionCookies = async (page: Page) => (await page.context().cookies()).filter((c) => c.name.includes("auth-token"));
 

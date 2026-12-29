@@ -101,7 +101,7 @@ export function ScrapbookFeed({ tab, creatorId, initial, attachable }: { tab: Ta
 }
 
 /**
- * Words first (Kunal, 25 Dec 2026: "user-friendly from a writer's perspective"): a sheet to write on, with nothing to
+ * Words first (owner, 25 Dec 2026: "user-friendly from a writer's perspective"): a sheet to write on, with nothing to
  * decide before the first word. What it is and who can reply wait behind one line that always says who will see it.
  * Unfinished words are kept on this device, under the creator's own key, until they are shared or cleared.
  */

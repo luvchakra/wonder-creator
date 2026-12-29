@@ -18,8 +18,8 @@ They are in the WonderApps portal: CI/CD › Wonder Creator › Tests. A change 
 
 | Switch | Default | On |
 |---|---|---|
-| Run automatic tests | **off** (Kunal, 26 Dec 2026) | The tests run beside each version |
-| Tests can stop a release | **off** (Kunal, 26 Dec 2026) | The unit tests and the key-page check run first and a failure stops the release. The whole browser suite still runs beside it and never stops one |
+| Run automatic tests | **off** (owner, 26 Dec 2026) | The tests run beside each version |
+| Tests can stop a release | **off** (owner, 26 Dec 2026) | The unit tests and the key-page check run first and a failure stops the release. The whole browser suite still runs beside it and never stops one |
 | Check the live site | on | The live check runs after each release |
 
 With both test switches off a version goes live as soon as it is built. The nightly browser run is separate and stays on.
@@ -41,12 +41,12 @@ GitHub's own signed identity, so there is no shared secret.
 - `Founder check:` and steps, one per line, shows them on the change request. It is a note; it holds nothing.
 - Ticket numbers only, never a ticket's text: the repository and its logs are public.
 
-## When Kunal is asked
+## When the owner is asked
 
-**Releases go live by themselves. Kunal is asked only when a change could delete data or can't be undone** (Kunal, 26 Dec
+**Releases go live by themselves. The owner is asked only when a change could delete data or can't be undone** (owner, 26 Dec
 2026: "remove all these dependencies on me, unless it can destroy the website"). In practice that is a migration that can
 lose or break stored data: drop, truncate, delete, rename, change of type, `set not null`, or an `update` or upsert that
-overwrites a column or table the same file didn't add. Spending money and sending messages to people are still Kunal's to decide, but they aren't part of a release.
+overwrites a column or table the same file didn't add. Spending money and sending messages to people are still the owner's to decide, but they aren't part of a release.
 
 A version Vercel can't build stays off the site. A version that was on its way when the site was rolled back is kept off, and
 goes out with the next release. Neither asks anyone.
@@ -56,7 +56,7 @@ goes out with the next release. Neither asks anyone.
 `migrations.yml` applies a migration to live **when it is merged**, and there are no backups. So the question comes before the merge:
 
 1. Open the pull request first. The check **"Stored data"** (`ci.yml`) is green when nothing in it can lose data. Otherwise it is
-   red and Kunal gets the question in the portal.
+   red and the owner gets the question in the portal.
 2. **Never merge while it is red, and never run such SQL on live by hand.** `main` has no required checks, so GitHub won't stop you.
 3. After a yes the check runs again by itself (`release-approved.yml`) or by hand. The release then asks nothing more. The yes covers
    those exact files: edit one and it is asked again.
@@ -67,11 +67,11 @@ file don't count, but `create table if not exists` does, because the table may b
 The check reads the SQL in the pull request, including `DO` blocks, functions the same file creates and runs, and SQL written as
 text inside them. **It can't see what a function already in the database does**, nor a function of the same file that runs inside an
 `insert … select`, or whose name is joined into the SQL as text (`execute 'select ' || name`). If a migration does one of these
-and that could change or remove stored rows, say so in the pull request and wait for Kunal's yes before it is merged.
+and that could change or remove stored rows, say so in the pull request and wait for the owner's yes before it is merged.
 
 If one is merged anyway, `migrations.yml` refuses to run it: it asks `release.mjs may-migrate` about every waiting file, so a later
 merge can't bring in an earlier unapproved one. The new version is kept off too. Once it is approved and its check is green, run
-Database migrations again and then Release, with that commit. Don't open a trial pull request with a risky migration: it sends Kunal a real question.
+Database migrations again and then Release, with that commit. Don't open a trial pull request with a risky migration: it sends the owner a real question.
 
 A pull request opened before this check existed needs `main` merged into it, or its migration is refused.
 
@@ -83,7 +83,7 @@ keep working. One release adds the new column or table; a later one, when no liv
 - **The test site isn't used.** Updating https://wonder-creator-test.vercel.app from GitHub would need Vercel and Supabase keys
   stored in GitHub. Nobody has approved that. It is still updated with `npm run test-site -- update`.
 - **The private address.** Each version's own Vercel address is behind Vercel's sign-in. The checks get in with a pass GitHub
-  signs for that run, so no key is stored (Kunal, 26 Dec 2026). The rule is on the live Vercel project under Deployment
+  signs for that run, so no key is stored (owner, 26 Dec 2026). The rule is on the live Vercel project under Deployment
   Protection › Trusted Sources: this repository, `main` only, production only. Everyone else still meets the sign-in, which
   the checks also test. These builds use the live data: checks there only read, and never follow a redirect with the pass.
 - **No one-click rollback**: it needs a hosting key. Roll back in Vercel › Deployments.

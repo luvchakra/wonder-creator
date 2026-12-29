@@ -326,7 +326,7 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | The app's Gemini keys in the admin pages | Done | 25 Dec 2026, migration 118. Platform admin › Platform connections › Gemini. The owner enters the key; no live save has been tried yet |
 | Every email in one branded look | Done | 25 Dec 2026 (CREATOR-08). Logo, title, one button, and plain text beside it; the sign-in emails too. Nothing loads from the web, so no mail app asks to show images. `docs/emails.md`. Tests: `apps/web/src/lib/mail-layout.test.ts` |
 | Platform admin apart from Settings | Done | 25 Dec 2026. `/admin` for administrators only, `/settings` for the creator's own; old links redirect |
-| A lasting test site | Done | 25 Dec 2026 (CREATOR-01). https://wonder-creator-test.vercel.app with its own database of made-up people, free offline AI and no email; updated by `npm run test-site` (`docs/test-site.md`). A real administrator account can be added with `admin` (26 Dec 2026). Changes still go straight to live until Kunal starts testing first |
+| A lasting test site | Done | 25 Dec 2026 (CREATOR-01). https://wonder-creator-test.vercel.app with its own database of made-up people, free offline AI and no email; updated by `npm run test-site` (`docs/test-site.md`). A real administrator account can be added with `admin` (26 Dec 2026). Changes still go straight to live until the owner starts testing first |
 | Communities and Creative Rooms are one feature | Done | 25 Dec 2026 (owner), migration 124. One list (`/rooms`) and one page; every Room is Private, Unlisted or Public. Existing Rooms became Private with the same readers; old Community links lead to the Room. `docs/communities.md`. Tests: `tests/db/communities.test.ts`, `e2e/communities.spec.ts` |
 | Communities, more useful for members | Done | 25 Dec 2026, migration 123. The Communities page opens on the latest topics in your communities, with the last post and a New mark; every community you belong to is listed, where Unlisted and Private ones used to be missing; the forum shows the same marks. Tests: `tests/db/communities.test.ts`, `e2e/communities.spec.ts` |
 | Grievance Officer set in the admin pages | Done | 25 Dec 2026 (CREATOR-34), migration 119. Platform admin › Legal details. The privacy notice and Contact page name nobody until the owner enters one; creators aren't asked to agree again |
@@ -346,23 +346,24 @@ One row per finished or open piece of work; the sections below hold the detail. 
 | No blank page after signing in | Done | 26 Dec 2026. The Back link added to the sign-in pages (#292) made the browser fetch the signed-out landing page ahead, and signing in over it left a blank page about 1 time in 7. Signing in, the code, a new password, the confirm link and the consent page now load the app afresh. Three nightly tests that were out of date or misconfigured are corrected. Tests: `e2e/auth.spec.ts`, `apps/web/src/lib/enter-app.test.ts` |
 | What the app says about AI use matches what it does | Done | 26 Dec 2026 (CREATOR-46, owner). Settings, the subprocessors page, Help, About and connected sources no longer promise "never trains AI" for a creator's own key, and say that search sends text automatically. A warning beside the Gemini key box covers free keys. The notice and terms are unchanged, so nobody is asked to agree again |
 | Seventeen fixes from a whole-app check | Done | 26 Dec 2026 (CREATOR-52 to 68, owner). The Studio says when words aren't saved, keeps them on the device and tries again; fields that save themselves do too. A quick note keeps every word whatever its links are. Long Hindi text files are accepted, a rename survives processing, long links wrap on phones, public pages have a "try again" page, dates are the viewer's own (a Material's top line too), long conversations show their newest replies, and cut-off background jobs run again. Tests: `e2e/kept-words.spec.ts`, `apps/web/src/lib/keep-words.test.ts` |
-| Sign-in and every email, tested live | Done | 26 Dec 2026 (Kunal). Sign-up, sign-in, sign-out, password reset, email change and account deletion tried on the live and test sites, and the emails read in a real inbox. Added: an email once an account is deleted. Fixed: a link opened signed out now leads to its page after signing in, the Terms are asked about once, and sign-in email subjects name the app and differ every time, so Gmail doesn't fold a repeat away (HUB-35). The logo inside emails is small enough that Gmail shows no paperclip (HUB-36). Not sent: licence and campaign emails (features off) and a book to a Kindle |
-| Sign-in emails sent by the app itself | Done | 26 Dec 2026 (CREATOR-83, Kunal). Sign-up, password reset and email change messages carry the logo and follow Branding. Supabase still keeps the accounts and links. The test site's reset email goes the same way, to administrators only. One that fails is tried three times, then shows in App errors and is emailed to the administrators. `docs/sign-in-emails.md`. Test: `apps/web/src/lib/auth-mail.test.ts` |
-| Library updates (Kunal, 26 Dec 2026) | Done | Next 16.5.3, React 19.3, TypeScript 7 (app build), ESLint 10 and the smaller ones; CI actions on current majors. TypeScript 5.9 stays at the root for the lint tools, which don't take 7 yet. The newer accessibility checker found button labels that differed from their visible words (account picture, version link, Transform cards, People); fixed |
-| Automatic release pipeline (Kunal, 26 Dec 2026) | Done | Each merge gets a change request on the WonderApps portal, goes live as soon as Vercel has built it and its database change is on live, and then the live site is checked (`docs/releases.md`). Automatic tests are off for releases by default; three switches on the portal turn them on, beside a release or before it. Releases never wait for Kunal, except a database change that can lose or overwrite data: its pull request stays red until Kunal says yes, and the live migration workflow refuses it without that. The nightly browser tests stay on |
-| Where new members come from | Done | 27 Dec 2026 (CREATOR-84, Kunal). Each new member’s source is saved once at sign-up (kind of place, the link’s tags, first page), and the WonderApps portal reads totals only. The Privacy notice says so, and asks everyone to agree again. Links shared from the app are tagged. A switch in Feature flags turns it off. Not sent while a two-step code is still to come (CREATOR-50). `docs/member-sources.md`. Tests: `tests/db/member-sources.test.ts`, `e2e/member-sources.spec.ts` |
-| Landing page: shorter, up to date, about what people can do | Done | 27 Dec 2026 (Kunal). Keep it, Make it, Share it; what each of the six formats is for; Pulse, Creative Rooms and Huddles; your own page. Switchable features (Teasers & videos, Books, CreativeRadio, DejaVu) show only while users can open them. Video is described as a shot-by-shot plan, since no finished film is made here. About a quarter shorter on a phone and a third on a computer. `docs/landing.md`. Tests: `e2e/landing.spec.ts` |
-| Owner’s emails: addresses set in the WonderApps portal | Done | 27 Dec 2026 (Kunal). The app asks the portal who gets each email to the owner just before sending, and uses its own setting when the portal doesn’t answer (`docs/emails.md`) |
+| Sign-in and every email, tested live | Done | 26 Dec 2026 (owner). Sign-up, sign-in, sign-out, password reset, email change and account deletion tried on the live and test sites, and the emails read in a real inbox. Added: an email once an account is deleted. Fixed: a link opened signed out now leads to its page after signing in, the Terms are asked about once, and sign-in email subjects name the app and differ every time, so Gmail doesn't fold a repeat away (HUB-35). The logo inside emails is small enough that Gmail shows no paperclip (HUB-36). Not sent: licence and campaign emails (features off) and a book to a Kindle |
+| Sign-in emails sent by the app itself | Done | 26 Dec 2026 (CREATOR-83, owner). Sign-up, password reset and email change messages carry the logo and follow Branding. Supabase still keeps the accounts and links. The test site's reset email goes the same way, to administrators only. One that fails is tried three times, then shows in App errors and is emailed to the administrators. `docs/sign-in-emails.md`. Test: `apps/web/src/lib/auth-mail.test.ts` |
+| Library updates (owner, 26 Dec 2026) | Done | Next 16.5.3, React 19.3, TypeScript 7 (app build), ESLint 10 and the smaller ones; CI actions on current majors. TypeScript 5.9 stays at the root for the lint tools, which don't take 7 yet. The newer accessibility checker found button labels that differed from their visible words (account picture, version link, Transform cards, People); fixed |
+| Automatic release pipeline (owner, 26 Dec 2026) | Done | Each merge gets a change request on the WonderApps portal, goes live as soon as Vercel has built it and its database change is on live, and then the live site is checked (`docs/releases.md`). Automatic tests are off for releases by default; three switches on the portal turn them on, beside a release or before it. Releases never wait for the owner, except a database change that can lose or overwrite data: its pull request stays red until the owner says yes, and the live migration workflow refuses it without that. The nightly browser tests stay on |
+| Where new members come from | Done | 27 Dec 2026 (CREATOR-84, owner). Each new member’s source is saved once at sign-up (kind of place, the link’s tags, first page), and the WonderApps portal reads totals only. The Privacy notice says so, and asks everyone to agree again. Links shared from the app are tagged. A switch in Feature flags turns it off. Not sent while a two-step code is still to come (CREATOR-50). `docs/member-sources.md`. Tests: `tests/db/member-sources.test.ts`, `e2e/member-sources.spec.ts` |
+| Landing page: shorter, up to date, about what people can do | Done | 27 Dec 2026 (owner). Keep it, Make it, Share it; what each of the six formats is for; Pulse, Creative Rooms and Huddles; your own page. Switchable features (Teasers & videos, Books, CreativeRadio, DejaVu) show only while users can open them. Video is described as a shot-by-shot plan, since no finished film is made here. About a quarter shorter on a phone and a third on a computer. `docs/landing.md`. Tests: `e2e/landing.spec.ts` |
+| Owner’s emails: addresses set in the WonderApps portal | Done | 27 Dec 2026 (owner). The app asks the portal who gets each email to the owner just before sending, and uses its own setting when the portal doesn’t answer (`docs/emails.md`) |
 | Less server use | Done | 27 Dec 2026. Pages are fetched when someone is about to open a link, not for every link in view; one top bar request instead of two; polls rest when nobody is using the page; visitors skip the session work; the version, manifest and landing page are made once; the daily job can no longer be used up by music copying. `npm run usage` shows the allowance used (`docs/performance.md` › Server use). Releases ask the live site only once a build is ready, and the live check opens each page once, without pictures |
 | CreativeMind chat: sent message, layout, formatting | Done | Owner, 28 Dec 2026. A sent message shows in the chat at once and the composer empties, free for the next one; if sending fails, the words and files not yet uploaded go back in front of anything typed since. A connection lost mid-answer keeps the message and links to the run. The composer rests at the bottom on the page's own paper (`PaperDock`), so nothing is behind or below it. Answers show their light Markdown as formatting (`lib/chat-text.ts`), never as HTML. Checked with stubbed and offline answers, not a live model |
-| Members list for the WonderApps portal's Users page | Done | 29 Dec 2026 (Kunal), migration 135. One row per account that only the portal's own database sign-in can read; test and development accounts are left out. The Privacy notice says so in one new sentence, so everyone agrees again; names and email addresses stay blank until they do. Where someone came from stays empty, and counts show only with a yes to usage measures (`docs/member-sources.md` › The list of members). Test: `tests/db/member-sources.test.ts` |
-| WonderJobs is now WonderWorks | Done | 29 Dec 2026 (Kunal), migration 136. The new name is on the Privacy notice, the subprocessors page, Platform admin › Careers and the careers messages, and in the code and docs. Careers now calls works.wonderapps.biz, because the old address is gone. A name only, so nobody is asked to agree again. Old migrations keep the old name: they are never edited |
-| Test and development accounts left out of the portal's numbers | Done | 28 Dec 2026 (Kunal). One private list in the live database says who is left out; the sign-up totals and every table the WonderApps portal counts follow it (`docs/member-sources.md` › Who is left out). Test: `tests/db/member-sources.test.ts` |
-| Feedback / complaints | Done | 29 Dec 2026 (Kunal), migration 137. Give feedback is now called Feedback / complaints everywhere, with A complaint as one more choice, in the inbox and the team’s email too. `docs/feedback.md`. Tests: `tests/db/app-feedback.test.ts`, `e2e/feedback.spec.ts` |
-| Feedback / complaints open a customer ticket in the WonderApps ticket system | In progress | 29 Dec 2026 (Kunal), migration 138. Built and tested, and off on the live site: it waits for the portal to be ready and for Kunal’s yes to one new sentence in the privacy notice. Until then every submission stays in the inbox. `docs/feedback.md` › Customer tickets. Test: `tests/db/feedback-tickets.test.ts` |
+| Members list for the WonderApps portal's Users page | Done | 29 Dec 2026 (owner), migration 135. One row per account that only the portal's own database sign-in can read; test and development accounts are left out. The Privacy notice says so in one new sentence, so everyone agrees again; names and email addresses stay blank until they do. Where someone came from stays empty, and counts show only with a yes to usage measures (`docs/member-sources.md` › The list of members). Test: `tests/db/member-sources.test.ts` |
+| WonderJobs is now WonderWorks | Done | 29 Dec 2026 (owner), migration 136. The new name is on the Privacy notice, the subprocessors page, Platform admin › Careers and the careers messages, and in the code and docs. Careers now calls works.wonderapps.biz, because the old address is gone. A name only, so nobody is asked to agree again. Old migrations keep the old name: they are never edited |
+| Test and development accounts left out of the portal's numbers | Done | 28 Dec 2026 (owner). One private list in the live database says who is left out; the sign-up totals and every table the WonderApps portal counts follow it (`docs/member-sources.md` › Who is left out). Test: `tests/db/member-sources.test.ts` |
+| Feedback / complaints | Done | 29 Dec 2026 (owner), migration 137. Give feedback is now called Feedback / complaints everywhere, with A complaint as one more choice, in the inbox and the team’s email too. `docs/feedback.md`. Tests: `tests/db/app-feedback.test.ts`, `e2e/feedback.spec.ts` |
+| Feedback / complaints open a customer ticket in the WonderApps ticket system | In progress | 29 Dec 2026 (owner), migration 138. Built and tested, and off on the live site: it waits for the portal to be ready and for the owner’s yes to one new sentence in the privacy notice. Until then every submission stays in the inbox. `docs/feedback.md` › Customer tickets. Test: `tests/db/feedback-tickets.test.ts` |
 | Smaller versions on Vercel | Done | 28 Dec 2026 (Vercel's email: function storage full). One version took about 329 MB because the error alert packed `sharp` into every server function; about 67 MB now, measured with a local `vercel build`. An uploaded logo is shrunk for email when uploaded, not when sent. The build check fails if it grows again; `npm run usage:storage` estimates what the kept versions take. docs/performance.md › Function storage. |
-| Invite links for pilot users | Done | 28 Dec 2026 (Kunal), migration 134. Platform admin › Pilot invites makes links, with a limit, a last day and an off switch, and lists the pilot users. They create an account from the link and sign in later at `/sign-in/pilot` while everyone else sees Coming soon. Contract: `docs/coming-soon.md` › Pilot users. Tests: `tests/db/sign-in-doors.test.ts`, `e2e/pilot-invites.spec.ts` |
-| Coming soon for sign-in and sign-up, and a waitlist | Done | 28 Dec 2026 (Kunal), migrations 132 and 133. Platform admin › Sign-in and sign-up closes either for everyone but administrators: grey buttons, and the auth server itself refuses. While sign-up is closed, one email field joins the waitlist; the list is in Platform admin › Waitlist, with a download. Nobody is emailed by itself. Contract: `docs/coming-soon.md`. Tests: `tests/db/sign-in-doors.test.ts`, `e2e/coming-soon.spec.ts` |
+| Invite links for pilot users | Done | 28 Dec 2026 (owner), migration 134. Platform admin › Pilot invites makes links, with a limit, a last day and an off switch, and lists the pilot users. They create an account from the link and sign in later at `/sign-in/pilot` while everyone else sees Coming soon. Contract: `docs/coming-soon.md` › Pilot users. Tests: `tests/db/sign-in-doors.test.ts`, `e2e/pilot-invites.spec.ts` |
+| Coming soon for sign-in and sign-up, and a waitlist | Done | 28 Dec 2026 (owner), migrations 132 and 133. Platform admin › Sign-in and sign-up closes either for everyone but administrators: grey buttons, and the auth server itself refuses. While sign-up is closed, one email field joins the waitlist; the list is in Platform admin › Waitlist, with a download. Nobody is emailed by itself. Contract: `docs/coming-soon.md`. Tests: `tests/db/sign-in-doors.test.ts`, `e2e/coming-soon.spec.ts` |
+| The owner's name out of the public repository | Done | 29 Dec 2026 (owner). Pull request texts, code comments, tests and docs say "the owner"; example people have made-up names. Migrations that have already run, commit messages and earlier versions stay as they were. The rule for new work is in `CLAUDE.md` |
 
 ## Protection against AI-assisted copying (owner, 21 Oct 2026)
 Done: `robots.txt` (AI crawlers refused), noindex/noai on signed-in pages and `/api/*`, source maps explicitly off,
@@ -533,7 +534,7 @@ the top of the account menu. `feedback_enabled` turns off every way in, the page
 
 ## App errors: hearing about failures (24 Dec 2026)
 
-Kunal asked what to fix before new features, and said to go ahead with error alerts. What breaks on the server is counted
+The owner asked what to fix before new features, and said to go ahead with error alerts. What breaks on the server is counted
 in `app_errors` (migration …107), listed for platform administrators in Platform admin › App errors, and emailed to them when it is
 new once a mailbox is connected. Never who it happened to, or what they wrote. Checked by making a page and a request fail
 in a production build: both were recorded and emailed. Failed Contact and Kindle emails and background work that fails for
@@ -549,7 +550,7 @@ docs/moderation.md.
 
 ## Legal pages for launch (24 Dec 2026)
 
-Kunal asked for the legal pages to be finished the way other applications do them. The Privacy notice and Terms are
+The owner asked for the legal pages to be finished the way other applications do them. The Privacy notice and Terms are
 rewritten with a date, contents and numbered sections. They name who operates Wonder Creator (`lib/legal.ts`:
 `WONDERCREATOR_LEGAL_NAME`, `WONDERCREATOR_LEGAL_ADDRESS`; "WonderApps, based in India" until set). `NOTICE_VERSION` is
 2026-12-25, so every creator is asked to agree again. Owner: the registered name and address, and a lawyer's review
@@ -560,12 +561,12 @@ Cards, covers and avatars load a version near the size they're shown at instead 
 view and kept, so pictures already in the app are covered and no migration was needed. Scrapbook pictures are now kept by
 the browser as well. docs/performance.md › Small pictures.
 
-## Remove someone from a Huddle (Kunal, 24 Dec 2026)
+## Remove someone from a Huddle (owner, 24 Dec 2026)
 The host opens More › Remove someone. The person leaves at once, loses the chat, and is told the host removed them; their
 voice and video token is revoked. They can't walk back in: they have to ask again, and only the host can
 answer; if the host declines, they can't ask that Huddle again (migration 108). `wasRemoved`, `cannotAskAgain` in `packages/creator-huddle/src/lifecycle.ts`.
 
-## Test email (Kunal, 24 Dec 2026)
+## Test email (owner, 24 Dec 2026)
 Platform admin › Platform connections › Email has Send test email: it sends one message from the saved mailbox to an address the
 administrator types, and names what to fix when the mail server refuses. docs/books.md › Send to Kindle.
 
@@ -578,7 +579,7 @@ Unit-tested against the documented rules; a live run after the merge is still to
 ## Sign-up and password reset emails (owner, 24 Dec 2026)
 Links in both emails open `/auth/confirm`, which works in any browser and waits for a button press; two-step accounts can reset; signing in before confirming sends a new link. The live Supabase settings it needs (mailbox, lowercase addresses, templates) are listed in `docs/sign-in-emails.md`.
 
-## Published Creations say so (Kunal, 24 Dec 2026)
+## Published Creations say so (owner, 24 Dec 2026)
 A Creation whose page others can open now says Published, and to whom (Public, Anyone with the link), on its own page
 (linking to the page), its card, the navbar line, Share and your Profile; it stops the moment it is taken down or made
 private. It sits under Created, not In Progress, in Materials. Migration 109 (`creation_publications`); rule in
@@ -587,24 +588,24 @@ docs/creator-publish.md › What a Creation is called.
 The 25 Dec nightly failed on this: the navbar line now also says Published, so `writing-page.spec.ts` matched two lines. The
 test now finds the link's line by its address.
 
-## Emails about messages and invitations (Kunal, 25 Dec 2026)
+## Emails about messages and invitations (owner, 25 Dec 2026)
 Someone who isn't in the app now hears by email that a person wrote to them, invited them, or asked for or answered a
 licence. It says who, never what was written. On unless switched off, in Settings or from the email. Migration 116.
 docs/people-emails.md.
 
-## The app's Gemini keys in the admin pages (Kunal, 25 Dec 2026)
+## The app's Gemini keys in the admin pages (owner, 25 Dec 2026)
 A platform administrator sets the key CreativeMind runs on in Platform admin › Platform connections › Gemini, with an optional
 separate key for pictures. Google checks a key before it is saved; it is kept in Vault and shown only as its last four
 characters. A saved key wins over the hosting environment's, everywhere the app uses its own AI
 (`apps/web/src/lib/platform-ai.ts`). Creators' own keys are unchanged. Migration 118.
 
-## Platform admin apart from Settings (Kunal, 25 Dec 2026)
+## Platform admin apart from Settings (owner, 25 Dec 2026)
 Everything that runs the app for everyone moved from Settings to its own page, `/admin`, for platform administrators only:
 Reports, Privacy requests, Feedback inbox, App errors, Platform connections, Careers and what's connected. Settings holds
 only the creator's own. AI Providers is now Your AI keys and no longer shows the app's own key or model beside theirs.
 Every admin page and handler checks for itself, with a test that fails when one doesn't. docs/platform-admin.md. No migration.
 
-## Trend Kit: free search, paid scripts (Kunal, 25 Dec 2026)
+## Trend Kit: free search, paid scripts (owner, 25 Dec 2026)
 Finding trends calls no AI and now stops once the list is in. "Write scripts (paid)" is a separate button that says what it
 uses, roughly what it costs and who is billed: the creator's own key, or Wonder Creator's. "Make the rest" is marked the same
 way. A failed write keeps its trends and can be asked for again. With no video creation, captions can be copied straight away.
@@ -619,13 +620,13 @@ YouTube's video details are deleted from a topic after 30 calendar days (first o
 thumbnails and everything a creator made stay. Results show YouTube's icon and are ordered by its own view count. A saved
 YouTube video plays in the app only when YouTube says it isn't made for children; otherwise it opens on YouTube. Migration 121.
 
-## Teasers & videos and Trending, one feature (Kunal, 25 Dec 2026)
+## Teasers & videos and Trending, one feature (owner, 25 Dec 2026)
 "Merge these two features into one." Trending is now the second way to start in Teasers & videos: "From your story" or "From
 what's trending", with books and topics in one list. A script written from a topic can be opened as the story of a reference
 book. Home and Create each lose a row, and the Palette a leaf. Finding trends stays free and writing scripts stays marked
 paid. Nothing stored changed, and `/trends` leads to the new place. docs/video-books.md › Two ways to start.
 
-## Scrapbook for writers (Kunal, 25 Dec 2026)
+## Scrapbook for writers (owner, 25 Dec 2026)
 The box is a sheet to write on: nothing to choose before the first word, larger type, and it grows with the text. Who will see
 it is said beside Share; kind, audience and replies open from there. An unfinished draft is kept on the device (per creator)
 until shared. A Mine tab shows only your own. Long posts show their opening with Read on. Keep writing, on your own posts,

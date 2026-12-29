@@ -3,7 +3,7 @@
 Owner brief, 2 Oct 2026: "Redesign the Wonder Creator Landing Page". What signed-out visitors see at `/` (the proxy
 rewrites to `/welcome`). Signed-in creators still get Home.
 
-Kunal, 27 Dec 2026: up to date, compact and recent; no extra information; not too technical or pitchy, "not an investor
+The owner, 27 Dec 2026: up to date, compact and recent; no extra information; not too technical or pitchy, "not an investor
 page"; "tell how the features or the application is valuable for the end customer and user".
 
 ## Direction

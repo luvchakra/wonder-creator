@@ -1,6 +1,6 @@
 # App errors
 
-When something breaks for a creator, the team hears of it without waiting for a complaint (Kunal, 24 Dec 2026).
+When something breaks for a creator, the team hears of it without waiting for a complaint (owner, 24 Dec 2026).
 
 ## What is caught
 
