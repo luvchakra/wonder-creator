@@ -1,7 +1,7 @@
 # Creator Page templates — implementation contract
 
 Owner spec: [`phases/07-creator-page-templates.md`](phases/07-creator-page-templates.md) (30 Sep 2026). Reference board:
-[`ui-redesign/boards/creator-page-templates-2026-09-30.png`](ui-redesign/boards/creator-page-templates-2026-09-30.png).
+`creator-page-templates-2026-09-30.png` (kept privately by the owner, not in this repository).
 Builds on CreatorPublish ([`creator-publish.md`](creator-publish.md)): the same curated Creator Page, now drawn through one
 of five templates. **One creative identity. Five visual lenses.**
 

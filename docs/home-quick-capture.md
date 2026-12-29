@@ -1,7 +1,7 @@
 # Home orchestration + Quick Capture — implementation contract
 
 Owner spec: [`phases/02-home-quick-capture.md`](phases/02-home-quick-capture.md) (Phase 02 of 5). Reference board:
-[`phases/boards/phases-overview-2026-09-29.png`](phases/boards/phases-overview-2026-09-29.png), boards 1–2. The board
+`phases-overview-2026-09-29.png` (kept privately by the owner, not in this repository), boards 1–2. The board
 is a reference, never a runtime asset.
 
 ## Home
