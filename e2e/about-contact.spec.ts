@@ -46,7 +46,7 @@ test.describe("About and Contact", () => {
     }
   });
 
-  // "Send us a message" (owner, 8 Oct 2026, like WonderJobs): open to anyone; saved on our side first, then mailed when a
+  // "Send us a message" (owner, 8 Oct 2026, like WonderWorks): open to anyone; saved on our side first, then mailed when a
   // mailbox is connected (it isn't here, so the row says it wasn't).
   test("anyone can send a message from Contact: it's saved once, a retry doesn't duplicate it, bots are told it worked and nothing is kept", async ({ browser }) => {
     const visitor = await (await browser.newContext()).newPage();

@@ -65,7 +65,7 @@ export default async function PrivacyNoticePage() {
                   <tr><td>Feedback you send from inside the app, and reports you make about content or people, which our administrators read together with the item reported</td><td>Improving the product; keeping people safe</td><td>Legitimate interests; DPDP §7(i)</td></tr>
                   <tr><td>What a source you connect lets us read (see &ldquo;Connected accounts and Google data&rdquo;)</td><td>Suggesting what you could bring in</td><td>Consent</td></tr>
                   <tr><td>Books you add, your place in them, and your Kindle address if you give one</td><td>Your private shelf, reader and sending to Kindle</td><td>Contract</td></tr>
-                  <tr><td>A job application you send from our Careers pages</td><td>Passed to WonderJobs, which runs hiring for us; this app keeps no copy</td><td>Steps you ask for before a contract; consent</td></tr>
+                  <tr><td>A job application you send from our Careers pages</td><td>Passed to WonderWorks, which runs hiring for us; this app keeps no copy</td><td>Steps you ask for before a contract; consent</td></tr>
                 </tbody>
               </table>
             </div>

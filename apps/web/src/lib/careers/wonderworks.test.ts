@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/** The key setting, with the database and WonderJobs mocked: never a real call. */
+/** The key setting, with the database and WonderWorks mocked: never a real call. */
 const state: { secret: string | null; hint: string | null; calls: Array<[string, unknown]> } = { secret: null, hint: null, calls: [] };
 vi.mock("@/lib/supabase/service", () => ({
   serviceConfigured: () => true,
@@ -33,12 +33,12 @@ beforeEach(() => {
   state.secret = state.hint = null;
   state.calls = [];
   vi.unstubAllGlobals();
-  delete process.env.WONDERJOBS_CAREERS_KEY;
+  delete process.env.WONDERWORKS_CAREERS_KEY;
 });
 
 describe("the career-site key setting", () => {
   it("stores the key through the encrypted store with only the last four as its hint, and shows only a mask", async () => {
-    const m = await import("./wonderjobs");
+    const m = await import("./wonderworks");
     expect(await m.saveCareersKey("creator-1", `  ${KEY} `)).toEqual({ ok: true });
     expect(state.calls[0]).toEqual(["careers_key_store", { p_creator: "creator-1", p_secret: KEY, p_hint: "abcd" }]);
     const view = await m.careersKeyView();
@@ -47,13 +47,13 @@ describe("the career-site key setting", () => {
   });
 
   it("refuses anything that isn't a career-site key, without storing it", async () => {
-    const m = await import("./wonderjobs");
+    const m = await import("./wonderworks");
     expect((await m.saveCareersKey("creator-1", "sk-something-else")).ok).toBe(false);
     expect(state.calls).toEqual([]);
   });
 
   it("Careers is linked only while a key is saved, and the prerendered footers follow", async () => {
-    const m = await import("./wonderjobs");
+    const m = await import("./wonderworks");
     await m.clearCareersKey("creator-1");
     expect(await m.careersOffered()).toBe(false);
     refreshed.mockClear();
@@ -63,9 +63,9 @@ describe("the career-site key setting", () => {
   });
 
   it("clears the key; the environment key is only a fallback", async () => {
-    const m = await import("./wonderjobs");
+    const m = await import("./wonderworks");
     await m.saveCareersKey("creator-1", KEY);
-    process.env.WONDERJOBS_CAREERS_KEY = `wjcs_${"e".repeat(16)}wxyz`;
+    process.env.WONDERWORKS_CAREERS_KEY = `wjcs_${"e".repeat(16)}wxyz`;
     expect((await m.careersKeyView()).source).toBe("database");
     await m.clearCareersKey("creator-1");
     expect(state.calls.at(-1)?.[0]).toBe("careers_key_clear");
@@ -73,7 +73,7 @@ describe("the career-site key setting", () => {
   });
 
   it("Test connection reports Connected with the count, Wrong key, or Unavailable", async () => {
-    const m = await import("./wonderjobs");
+    const m = await import("./wonderworks");
     await m.saveCareersKey("creator-1", KEY);
     const reply = (status: number, body: unknown) => vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(body), { status })));
     reply(200, { site: { name: "Wonder careers", retentionMonths: 12 }, jobs: [{ id: "a" }, { id: "b" }] });

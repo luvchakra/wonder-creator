@@ -7,10 +7,10 @@ import { api, errorMessage } from "@/lib/client";
 type View = { configured: boolean; source: "database" | "environment" | "none"; masked: string | null; updatedAt: string | null };
 type Test = { state: "connected"; jobs: number; site: string } | { state: "wrong_key" } | { state: "not_configured" } | { state: "unavailable" };
 
-const TEST_LINE: Record<Test["state"], string> = { connected: "", wrong_key: "Wrong key: WonderJobs refused it (401).", not_configured: "No key is saved yet.", unavailable: "Unavailable: WonderJobs couldn't be reached. Try again shortly." };
+const TEST_LINE: Record<Test["state"], string> = { connected: "", wrong_key: "Wrong key: WonderWorks refused it (401).", not_configured: "No key is saved yet.", unavailable: "Unavailable: WonderWorks couldn't be reached. Try again shortly." };
 
 /**
- * Paste the career-site key (wjcs_…) from WonderJobs › Hiring › Jobs › Career sites › Add a career site › "On our own
+ * Paste the career-site key (wjcs_…) from WonderWorks › Hiring › Jobs › Career sites › Add a career site › "On our own
  * website". It goes to this app's server and is never shown again: only the mask comes back.
  */
 export function CareersKeyForm({ initial }: { initial: View }) {
@@ -94,7 +94,7 @@ export function CareersKeyForm({ initial }: { initial: View }) {
         <Field
           label={view.source === "database" ? "Replace the key" : "Paste the key"}
           htmlFor="careers-key"
-          hint="From WonderJobs › Hiring › Jobs › Career sites › Add a career site › On our own website. It starts with wjcs_ and is shown there only once."
+          hint="From WonderWorks › Hiring › Jobs › Career sites › Add a career site › On our own website. It starts with wjcs_ and is shown there only once."
           error={error}
         >
           <Input id="careers-key" type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} placeholder="wjcs_…" aria-describedby={error ? "careers-key-error" : "careers-key-hint"} />

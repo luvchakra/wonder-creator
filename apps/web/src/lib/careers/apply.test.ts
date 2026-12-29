@@ -31,7 +31,7 @@ describe("apply", () => {
     expect(apply).not.toHaveBeenCalled();
   });
 
-  it("says it was sent only after WonderJobs says 200, and passes 400/409/404 through", async () => {
+  it("says it was sent only after WonderWorks says 200, and passes 400/409/404 through", async () => {
     expect((await handleApplication("j1", good, { apply: ok, limited: async () => false })).body).toEqual({ ok: true, message: APPLIED });
     const with_ = (kind: object) => handleApplication("j1", good, { apply: async () => ({ ok: false, ...kind }) as never, limited: async () => false });
     expect(await with_({ kind: "conflict", message: "Already applied." })).toEqual({ status: 409, body: { error: "Already applied." } });

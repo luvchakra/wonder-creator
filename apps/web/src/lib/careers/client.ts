@@ -1,8 +1,8 @@
 /**
- * The WonderJobs careers API, as a plain client (owner, 21 Oct 2026; docs/careers.md). WonderJobs runs everything behind
+ * The WonderWorks careers API, as a plain client (owner, 21 Oct 2026; docs/careers.md). WonderWorks runs everything behind
  * /careers: the jobs, storing applications, every email, reminders, decisions and deletion. This app only shows its data
  * and forwards what an applicant submits. This module has no Next.js or database dependency so it can be tested with a
- * mocked fetch; `wonderjobs.ts` wires it to the stored key and is the only module pages and routes import.
+ * mocked fetch; `wonderworks.ts` wires it to the stored key and is the only module pages and routes import.
  *
  * Rules it keeps: one fixed host (an override only for https://*.wonderapps.biz); the key only in the Authorization
  * header, never in a message or a log; 8 s timeout; a GET is retried once after a network error or a 5xx, a POST never;
@@ -10,7 +10,7 @@
  * for 60 s by the caller). Logs carry only the path's job id, the status and the time taken.
  */
 
-export const WONDERJOBS_BASE = "https://jobs.wonderapps.biz";
+export const WONDERWORKS_BASE = "https://works.wonderapps.biz";
 const TIMEOUT_MS = 8_000;
 
 export type WorkMode = "remote" | "hybrid" | "onsite";
@@ -59,14 +59,14 @@ export type Failure =
   | { ok: false; kind: "unavailable" };
 export type Result<T> = { ok: true; data: T } | Failure;
 
-/** The words people see for each failure (a 400 or 409 shows WonderJobs' own message). */
+/** The words people see for each failure (a 400 or 409 shows WonderWorks' own message). */
 export function failureMessage(f: Failure): string {
   switch (f.kind) {
     case "conflict":
     case "bad_request":
       return f.message;
     case "busy":
-      return "WonderJobs is busy. Please try again shortly.";
+      return "WonderWorks is busy. Please try again shortly.";
     case "not_found":
       return "This position is no longer open.";
     case "not_configured":
@@ -77,16 +77,16 @@ export function failureMessage(f: Failure): string {
   }
 }
 
-/** WonderJobs' address: the fixed host, or an override only when it's an https *.wonderapps.biz origin. */
-export function wonderJobsBase(override?: string | null): string {
-  if (!override) return WONDERJOBS_BASE;
+/** WonderWorks' address: the fixed host, or an override only when it's an https *.wonderapps.biz origin. */
+export function wonderWorksBase(override?: string | null): string {
+  if (!override) return WONDERWORKS_BASE;
   try {
     const u = new URL(override.trim());
     if (u.protocol === "https:" && u.hostname.endsWith(".wonderapps.biz") && !u.username && !u.password && !u.port) return u.origin;
   } catch {
     /* not a URL */
   }
-  return WONDERJOBS_BASE;
+  return WONDERWORKS_BASE;
 }
 
 export const KEY_PATTERN = /^wjcs_[A-Za-z0-9_-]{8,200}$/;
@@ -104,9 +104,9 @@ export interface ClientOptions {
 
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 
-export function createWonderJobsClient(opts: ClientOptions) {
+export function createWonderWorksClient(opts: ClientOptions) {
   const doFetch = opts.fetch ?? fetch;
-  const base = opts.base ?? WONDERJOBS_BASE;
+  const base = opts.base ?? WONDERWORKS_BASE;
   const log: Log = opts.log ?? (() => undefined);
   const timeoutMs = opts.timeoutMs ?? TIMEOUT_MS;
 

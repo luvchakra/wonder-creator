@@ -5,7 +5,7 @@
 #    other than main don't deploy at all (vercel.json › git.deploymentEnabled); this is the backstop for anything that
 #    still arrives as a preview. CI builds and tests every PR.
 # 2. A production merge that changes nothing the app serves — docs, Markdown, CI files, tests — is skipped too (learned
-#    from WonderJobs, 9 Oct 2026): the site is already live at that code. When the previous deployment's commit isn't in
+#    from WonderWorks, 9 Oct 2026): the site is already live at that code. When the previous deployment's commit isn't in
 #    Vercel's shallow clone, it builds to be safe.
 set -u
 if [ "${VERCEL_ENV:-}" != "production" ]; then

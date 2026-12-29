@@ -1,6 +1,6 @@
 # Careers (owner, 21 Oct 2026)
 
-Public pages that show our open jobs and take applications. **WonderJobs** (https://jobs.wonderapps.biz) runs
+Public pages that show our open jobs and take applications. **WonderWorks** (https://works.wonderapps.biz) runs
 everything behind them: the jobs, storing applications, the emails to the applicant and the hiring team, reminders,
 decisions and deletion. This app only displays its data and forwards what an applicant submits. **It stores no applicant
 data.**
@@ -16,19 +16,19 @@ data.**
 **Hidden until it's connected** (25 Dec 2026): the public footer links to Careers only while a career-site key is saved
 (`careersOffered`), and `/careers` isn't indexed until then. Saving or clearing the key refreshes the footers.
 
-Register `https://<this app's domain>/careers` in WonderJobs (Hiring › Jobs › Career sites › Add a career site › "On
-our own website" › Careers page address); WonderJobs builds its email links from it.
+Register `https://<this app's domain>/careers` in WonderWorks (Hiring › Jobs › Career sites › Add a career site › "On
+our own website" › Careers page address); WonderWorks builds its email links from it.
 
 ## The connection (server only)
 
-- `apps/web/src/lib/careers/client.ts`: the WonderJobs client (plain, unit-tested with a mocked fetch).
-  `wonderjobs.ts` (`server-only`) wires it to the key and is all pages and routes import; the server-only boundary test
+- `apps/web/src/lib/careers/client.ts`: the WonderWorks client (plain, unit-tested with a mocked fetch).
+  `wonderworks.ts` (`server-only`) wires it to the key and is all pages and routes import; the server-only boundary test
   keeps it out of client code.
-- Host fixed at `https://jobs.wonderapps.biz`; `WONDERJOBS_CAREERS_URL` overrides only for `https://*.wonderapps.biz`.
+- Host fixed at `https://works.wonderapps.biz`; `WONDERWORKS_CAREERS_URL` overrides only for `https://*.wonderapps.biz`.
 - Key `wjcs_…`, sent only as `Authorization: Bearer` from the server. Saved by a **platform administrator** in **Platform admin
   › Careers** (`/admin/careers`): stored in Supabase Vault (`careers_connection`, migration …096, service role only),
   shown back only as `wjcs_••••••••abcd`, every save and clear audited (`admin.careers_key_saved` /
-  `admin.careers_key_cleared`, who and when, last four only). `WONDERJOBS_CAREERS_KEY` is the fallback when none is saved.
+  `admin.careers_key_cleared`, who and when, last four only). `WONDERWORKS_CAREERS_KEY` is the fallback when none is saved.
   **Test connection** reports Connected (with the job count), Wrong key (401) or Unavailable.
 - Platform administrators are `WONDERCREATOR_PLATFORM_ADMIN_EMAILS` (comma-separated sign-in emails; nobody when unset).
   Anyone else gets "not found" from the page and the API.
@@ -41,6 +41,6 @@ our own website" › Careers page address); WonderJobs builds its email links fr
 
 - `POST /api/v1/careers/jobs/{id}/applications`: validated here (trimmed, limits, https links, consent), a hidden
   `website` honeypot (filled → told it worked, never forwarded), about 10 an hour per address, then forwarded. "Sent" only
-  after WonderJobs' 200; its 400/409 words shown as they are.
+  after WonderWorks' 200; its 400/409 words shown as they are.
 - `POST /api/v1/careers/status` `{ token, action: "view" | "withdraw" }`: the token travels in bodies only.
-- Both are public and keep `withApi`'s cross-site POST protection. The CSP is unchanged: the browser never calls WonderJobs.
+- Both are public and keep `withApi`'s cross-site POST protection. The CSP is unchanged: the browser never calls WonderWorks.

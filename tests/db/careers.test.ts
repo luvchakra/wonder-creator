@@ -14,7 +14,7 @@ afterAll(async () => {
   await cleanupTestCreators();
 });
 
-describe("WonderJobs career-site key", () => {
+describe("WonderWorks career-site key", () => {
   it("only the server (service role) can store, read or clear it, and nobody signed in can see the row", async () => {
     for (const fn of ["careers_key_store", "careers_key_secret", "careers_key_clear"] as const) {
       const res = await loose(a.client).rpc(fn, { p_creator: a.creatorId, p_secret: KEY, p_hint: "abcd" });
@@ -37,7 +37,7 @@ describe("WonderJobs career-site key", () => {
   });
 
   it("refuses anything that isn't a career-site key", async () => {
-    expect((await admin.rpc("careers_key_store", { p_creator: a.creatorId, p_secret: "sk-not-a-wonderjobs-key", p_hint: "-key" })).error?.code).toBe("22023");
+    expect((await admin.rpc("careers_key_store", { p_creator: a.creatorId, p_secret: "sk-not-a-wonderworks-key", p_hint: "-key" })).error?.code).toBe("22023");
   });
 
   it("clears the key and its secret, and audits that too", async () => {

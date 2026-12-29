@@ -218,9 +218,9 @@ What changed:
 
 Not changed: the Vercel build cache upload happens after the deployment is live; with no previews nothing queues behind it.
 
-### Learned from WonderJobs (owner, 9 Oct 2026: "the build and deploy time are really good for wonderjobs, learn from it")
+### Learned from WonderWorks (owner, 9 Oct 2026: "the build and deploy time are really good for [WonderWorks], learn from it")
 
-Compared on each project's latest merge. Vercel was already level — WonderJobs' production deploy went build start →
+Compared on each project's latest merge. Vercel was already level — WonderWorks' production deploy went build start →
 live in 66 s, ours in 60 s (both skip the TypeScript pass; we build no previews at all). The difference was the CI gate:
 ours ran lint, typecheck, unit tests and build **one after another in one job**:
 
@@ -233,7 +233,7 @@ ours ran lint, typecheck, unit tests and build **one after another in one job**:
 | build (Turbopack cache warm) | 8 s |
 | **Whole job** | **2 min 31 s** |
 
-WonderJobs runs those as four parallel jobs with a cache per tool and measures 46–54 s warm. Adopted the same:
+WonderWorks runs those as four parallel jobs with a cache per tool and measures 46–54 s warm. Adopted the same:
 * **Four jobs at once** (Lint, Typecheck, Unit tests, Build); the gate takes as long as the slowest. A summary job keeps
   the name "Lint, typecheck, unit tests, build" so any branch rule still finds it.
 * **ESLint's cache** (content strategy, `apps/web/.next/cache/eslint`) and **tsc's incremental state** for both
@@ -257,7 +257,7 @@ Measured after on CI (the gate is "What changed" starting → the summary job fi
 | Merge of #175 to `main` (Turbopack cache warm, ESLint/tsc cold) | 50 s | 53 s | 33 s | 48 s | **1 min 06 s** |
 
 Each job's time includes its own checkout and `npm ci` (about 20 s). `main` saved the ESLint and tsc caches on that
-merge, so the next code PR is the first run that restores them — WonderJobs lands at 46–54 s on the same shape. The
+merge, so the next code PR is the first run that restores them — WonderWorks lands at 46–54 s on the same shape. The
 production deploy for the merge went build start → live in 55 s.
 
 ### Build-slot budget (owner, 10 Oct 2026)
@@ -293,7 +293,7 @@ month (in the cloud session put `VERCEL_TOKEN=placeholder` in front: the network
 day. `npx vercel billing usage --group-by project --scope wonder-team4` splits it by project. Per route, Vercel keeps only the last 30 minutes on this plan:
 `npx vercel metrics vercel.function_invocation.function_cpu_time_ms --group-by route --aggregation sum --since 29m --project wonder-creator --scope wonder-team4`.
 
-Measured before the changes: 0.47 of 4 hours (live 0.32, WonderJobs 0.11, test site 0.04). The live app had 5 creators: the use
+Measured before the changes: 0.47 of 4 hours (live 0.32, WonderWorks 0.11, test site 0.04). The live app had 5 creators: the use
 was our own building and checking. One signed-in page cost about 1.1 seconds, because Next's link asks the server for every
 page it can see a link to: about 17 requests in advance, against 3 for the page itself.
 

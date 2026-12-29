@@ -1,12 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/** The careers pages' states, with WonderJobs mocked (never a real call). */
+/** The careers pages' states, with WonderWorks mocked (never a real call). */
 const TOKEN = `wjst_${"t".repeat(20)}`;
 const jobs = vi.fn();
 const status = vi.fn();
 const admin = vi.fn(async () => false);
-vi.mock("@/lib/careers/wonderjobs", () => ({ careersJobs: () => jobs(), careersStatus: (t: string, a: string) => status(t, a), careersJob: vi.fn() }));
+vi.mock("@/lib/careers/wonderworks", () => ({ careersJobs: () => jobs(), careersStatus: (t: string, a: string) => status(t, a), careersJob: vi.fn() }));
 // Back (components/back-link.tsx) reads the app's router, which a page rendered on its own doesn't have.
 vi.mock("next/navigation", async (real) => ({ ...(await real<typeof import("next/navigation")>()), useRouter: () => ({ push: vi.fn() }), usePathname: () => "/careers" }));
 vi.mock("./admin-reason", () => ({ viewerIsPlatformAdmin: () => admin() }));
@@ -23,7 +23,7 @@ beforeEach(() => {
 });
 
 describe("/careers", () => {
-  it("lists only what WonderJobs returns, linking each job to its page", async () => {
+  it("lists only what WonderWorks returns, linking each job to its page", async () => {
     jobs.mockResolvedValue({ ok: true, data: { site: { name: "S", retentionMonths: 12 }, jobs: [{ id: "abc", title: "Sound designer", location: "Goa", workMode: "remote", currency: "INR", description: "", skills: ["Ableton"], company: "W", updatedAt: "x" }] } });
     const html = await render();
     expect(html).toContain("Sound designer");
@@ -39,7 +39,7 @@ describe("/careers", () => {
     expect(html).not.toMatch(/href="\/careers\/[^"]+"/);
   });
 
-  it("says it's unavailable when WonderJobs can't be reached, and offers to try again", async () => {
+  it("says it's unavailable when WonderWorks can't be reached, and offers to try again", async () => {
     jobs.mockResolvedValue({ ok: false, kind: "unavailable" });
     const html = await render();
     expect(html).toContain("Careers is unavailable right now");
@@ -55,7 +55,7 @@ describe("/careers", () => {
     admin.mockResolvedValue(true);
     html = await render();
     expect(html).toContain("Careers isn&#x27;t set up yet");
-    expect(html).toContain("No WonderJobs career-site key is saved");
+    expect(html).toContain("No WonderWorks career-site key is saved");
     expect(html).toContain('href="/admin/careers"');
   });
 });
@@ -71,7 +71,7 @@ describe("/careers/status", () => {
     expect(metadata).toMatchObject({ robots: { index: false, follow: false }, referrer: "no-referrer" });
   });
 
-  it("asks WonderJobs with the token (in a body, through the client) and shows the application", async () => {
+  it("asks WonderWorks with the token (in a body, through the client) and shows the application", async () => {
     status.mockResolvedValue({ ok: true, data: { status: "reviewing", statusLabel: "In review", jobTitle: "Sound designer", company: "W", appliedAt: "2026-10-01T00:00:00Z", updatedAt: "2026-10-02T00:00:00Z", canWithdraw: true } });
     const html = await renderStatus(TOKEN);
     expect(status).toHaveBeenCalledWith(TOKEN, "view");

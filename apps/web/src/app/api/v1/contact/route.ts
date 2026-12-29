@@ -20,7 +20,7 @@ const body = z.object({
 });
 
 /**
- * POST /api/v1/contact — "Send us a message" on /contact (owner, 8 Oct 2026: "implement similar to WonderJobs"). Open to
+ * POST /api/v1/contact — "Send us a message" on /contact (owner, 8 Oct 2026: "implement similar to [WonderWorks]"). Open to
  * anyone, signed in or not. The message is saved first (`contact_messages`, service role only, kept 12 months) and the
  * team is emailed after the response, when a mailbox is connected (lib/contact-mail.ts). `clientId` is made when the
  * form opens, so a double tap or a retry lands once and mails once. Throttled per address, and again per hour.

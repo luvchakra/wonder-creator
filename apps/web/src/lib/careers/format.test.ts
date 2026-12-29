@@ -5,7 +5,7 @@ import type { CareerJob } from "./client";
 const job: CareerJob = { id: "j1", title: "Designer", location: "Pune", workMode: "hybrid", jobType: "full_time", salaryMin: 1000000, salaryMax: 1500000, currency: "INR", description: "About:\nWe make things.\n\n- one\n- two", skills: ["Figma"], company: "W", updatedAt: "2026-10-01T00:00:00Z" };
 
 describe("careers formatting", () => {
-  it("states the retention period only when WonderJobs gives one", () => {
+  it("states the retention period only when WonderWorks gives one", () => {
     expect(consentText(12)).toBe("I agree that Wonder Creator stores my application to consider me for this and similar roles, and deletes it 12 months after its last update.");
     expect(consentText(1)).toMatch(/deletes it 1 month after/);
     expect(consentText(null)).toBe("I agree that Wonder Creator stores my application to consider me for this and similar roles.");

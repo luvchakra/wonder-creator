@@ -9,8 +9,8 @@ import { consentText } from "@/lib/careers/format";
 type Key = "name" | "email" | "phone" | "location" | "linkedinUrl" | "resumeUrl" | "coverNote";
 
 /**
- * Apply (docs/careers.md › Apply): sent to this app's own server, which checks it and forwards it to WonderJobs. The
- * browser never calls WonderJobs. "Sent" only after the server says 200; WonderJobs' own 400/409 words as they are; a
+ * Apply (docs/careers.md › Apply): sent to this app's own server, which checks it and forwards it to WonderWorks. The
+ * browser never calls WonderWorks. "Sent" only after the server says 200; WonderWorks' own 400/409 words as they are; a
  * closed position leads back to the list; anything else is a plain "try again".
  */
 export function ApplyForm({ jobId, retentionMonths }: { jobId: string; retentionMonths: number | null }) {
