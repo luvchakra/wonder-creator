@@ -90,11 +90,11 @@ describe("the page they came from", () => {
 describe("the inbox's address", () => {
   const cursor = `2026-12-23T10:19:05.123456+00:00_${clientId}`;
   it("reads known filters and a real cursor", () => {
-    expect(inboxQuery({ kind: "issue", status: "planned", before: cursor })).toEqual({ kind: "issue", status: "planned", before: cursor });
+    expect(inboxQuery({ id: clientId, kind: "issue", status: "planned", before: cursor })).toEqual({ id: clientId, kind: "issue", status: "planned", before: cursor });
   });
   it("treats anything else as no filter", () => {
-    expect(inboxQuery({ kind: "bug", status: "DONE", before: "yesterday" })).toEqual({ kind: null, status: null, before: null });
-    expect(inboxQuery({ kind: ["issue", "idea"], status: ["done"], before: [cursor] })).toEqual({ kind: null, status: null, before: null });
+    expect(inboxQuery({ id: "1 or 1=1", kind: "bug", status: "DONE", before: "yesterday" })).toEqual({ id: null, kind: null, status: null, before: null });
+    expect(inboxQuery({ kind: ["issue", "idea"], status: ["done"], before: [cursor], id: [clientId] })).toEqual({ id: null, kind: null, status: null, before: null });
     for (const before of ["", `${cursor},status.eq.done`, `x${cursor}`, `${cursor}\n`, cursor.replace("12-23", "13-45"), `2026-12-23_${clientId}`, `2026-12-23T10:19:05Z"),or(id.not.is.null_${clientId}`]) {
       expect(inboxQuery({ before }).before, before).toBeNull();
     }

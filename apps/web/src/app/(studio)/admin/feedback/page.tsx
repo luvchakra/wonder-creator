@@ -39,7 +39,7 @@ export default async function FeedbackInboxPage({ searchParams }: { searchParams
   const rename = await brandText();
   const q = inboxQuery(await searchParams);
   const { items, next } = await feedbackInbox(serviceClient(), q);
-  const filtered = !!(q.kind || q.status || q.before);
+  const filtered = !!(q.id || q.kind || q.status || q.before);
   return (
     <>
       <PaletteScope context={{ page: "settings", strip: { label: `${FEEDBACK_NAME} inbox` } }} />
@@ -63,6 +63,7 @@ export default async function FeedbackInboxPage({ searchParams }: { searchParams
                     )}{" "}
                     · {FEEDBACK_KIND[f.kind].label} · <RelativeTime iso={f.createdAt} />
                     {f.page ? ` · from ${f.page}` : ""}
+                    {f.ticket ? ` · ticket ${f.ticket}` : ""}
                   </p>
                   <StatusSelect id={f.id} initial={f.status} from={f.from.name} />
                 </div>

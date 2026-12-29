@@ -162,13 +162,13 @@ isOneToOne: false
                   ]
                 },"app_feedback": {
                   Row: {
-                    "client_id": string,"created_at": string,"creator_id": string,"id": string,"kind": string,"message": string,"notified_at": string | null,"page": string | null,"status": string,"status_at": string | null
+                    "client_id": string,"created_at": string,"creator_id": string,"id": string,"kind": string,"message": string,"notified_at": string | null,"page": string | null,"status": string,"status_at": string | null,"ticket": string | null,"ticket_stopped_at": string | null,"ticket_tried_at": string | null
                   }
                   Insert: {
-                    "client_id": string,"created_at"?: string,"creator_id": string,"id"?: string,"kind": string,"message": string,"notified_at"?: string | null,"page"?: string | null,"status"?: string,"status_at"?: string | null
+                    "client_id": string,"created_at"?: string,"creator_id": string,"id"?: string,"kind": string,"message": string,"notified_at"?: string | null,"page"?: string | null,"status"?: string,"status_at"?: string | null,"ticket"?: string | null,"ticket_stopped_at"?: string | null,"ticket_tried_at"?: string | null
                   }
                   Update: {
-                    "client_id"?: string,"created_at"?: string,"creator_id"?: string,"id"?: string,"kind"?: string,"message"?: string,"notified_at"?: string | null,"page"?: string | null,"status"?: string,"status_at"?: string | null
+                    "client_id"?: string,"created_at"?: string,"creator_id"?: string,"id"?: string,"kind"?: string,"message"?: string,"notified_at"?: string | null,"page"?: string | null,"status"?: string,"status_at"?: string | null,"ticket"?: string | null,"ticket_stopped_at"?: string | null,"ticket_tried_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -1981,6 +1981,19 @@ isOneToOne: false
       referencedRelation: "creators"
       referencedColumns: ["id"]
     }
+                  ]
+                },"feedback_ticket_forgets": {
+                  Row: {
+                    "created_at": string,"ref": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"ref": string
+                  }
+                  Update: {
+                    "created_at"?: string,"ref"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"huddle_events": {
                   Row: {

@@ -5,12 +5,13 @@ import { flagOn, requireFeature } from "@/lib/features";
 import { mailContactMessage } from "@/lib/contact-mail";
 import { FEEDBACK_KIND } from "@/lib/feedback/options";
 import { feedbackSchema, saveFeedback } from "@/lib/feedback/service";
+import { ticketFor } from "@/lib/feedback/tickets";
 import { platformEnv } from "@/lib/platform-connections";
 import { serviceClient, serviceConfigured } from "@/lib/supabase/service";
 
 /**
  * POST /api/v1/feedback — a creator's feedback on, or complaint about, Wonder Creator (docs/feedback.md). Saved first, as them; then the team
- * is emailed after the response when a mailbox is connected, exactly as for Contact. A retry with the same `clientId`
+ * is emailed after the response when a mailbox is connected, exactly as for Contact, and it becomes a customer ticket. A retry with the same `clientId`
  * returns what was saved and mails nothing.
  */
 export const POST = withApi(
@@ -20,6 +21,7 @@ export const POST = withApi(
     await checkBudget(`feedback:${creatorId}`, 20);
     const { item, created } = await saveFeedback(db, creatorId, f);
     if (created && serviceConfigured()) {
+      after(() => ticketFor(serviceClient(), item.id));
       const email = (await db.auth.getClaims()).data?.claims?.email;
       after(async () => {
         if (typeof email !== "string" || !email) return;
