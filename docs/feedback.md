@@ -1,23 +1,27 @@
-# Feedback on Wonder Creator
+# Feedback / complaints about Wonder Creator
 
 Owner, 23 Dec 2026: "create option for users to provide feedback on the features, functionalities, idea, issues, comments
 of the application."
+
+Owner, 29 Dec 2026: "make it feedback/complaints … add an option for complaints". The name is `FEEDBACK_NAME` in
+`lib/feedback/options.ts`; paths, the table and the flag keep `feedback`. Every submission is to open a customer ticket in
+the WonderApps ticket system too: not built yet, it waits for WonderApps' spec.
 
 ## For creators: `/feedback`
 
 Easy to find (owner, 25 Dec 2026: "make the feedback option prominent so users can give their feedback"). One way in for
 each width, all in `components/feedback/feedback-entry.tsx`, all carrying the page they were on:
 
-- **From 768px:** a labelled **Feedback** button in the top bar, on every signed-in page.
-- **On a phone,** where the bar is full: a tinted **Give feedback** row on Home, between its two cards, and the first item
+- **From 768px:** a labelled **Feedback / complaints** button in the top bar, on every signed-in page.
+- **On a phone,** where the bar is full: a tinted **Feedback / complaints** row on Home, between its two cards, and the first item
   in the account menu, reachable from every page.
 
 Not in the Palette and not on content pages (nothing appears twice).
 
-**Switching it off.** Platform admin › Feature flags › Give feedback (`feedback_enabled`), on by default. While it's off every way in is gone, `/feedback` is not
+**Switching it off.** Platform admin › Feature flags › Feedback / complaints (`feedback_enabled`), on by default. While it's off every way in is gone, `/feedback` is not
 found and the API refuses. Nothing sent is lost: the inbox below stays.
 
-- **What it's about** (one, never preselected): A feature · How something works · An idea · An issue · A comment.
+- **What it's about** (one, never preselected): A feature · How something works · An idea · An issue · A complaint · A comment.
 - **The words**, 5 to 4,000 characters. Characters nobody can see don't count.
 - The page they came from, as a path only; its query and fragment are dropped because they can hold searches or tokens.
   The form says it will be noted. Anything that isn't a page of this app is ignored, never a reason to refuse the words.
@@ -33,7 +37,7 @@ published after that, feedback welcome. Never a card or in the middle of a page.
 Help: "What Wonder Creator costs". "(paid)" in Teasers & videos (from what's trending) means the AI behind a step costs
 money, never a charge by Wonder Creator, and the page says so.
 
-## For administrators: Platform admin › Feedback inbox (`/admin/feedback`)
+## For administrators: Platform admin › Feedback / complaints inbox (`/admin/feedback`)
 
 Platform administrators only (`WONDERCREATOR_PLATFORM_ADMIN_EMAILS`); anyone else gets "not found", page and API alike.
 Newest first, 30 a page, filtered by status and by what it's about. Setting a status saves at once, the writer sees it on
@@ -44,7 +48,7 @@ with Reply-To set to the writer. Without one it waits in the inbox; nothing clai
 
 ## Rules
 
-- `app_feedback` (migration `20261223000103`): row-level security lets a creator insert and read their own rows. Status,
+- `app_feedback` (migration `20261223000103`; complaints `20261229000136`): row-level security lets a creator insert and read their own rows. Status,
   dates and the emailed mark aren't theirs to set, and nobody updates or deletes from the browser. The status changes only
   through `app_feedback_set_status` (service role).
 - The words are untrusted: shown as plain text, and the noted page is never a link.

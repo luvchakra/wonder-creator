@@ -1,6 +1,9 @@
 /** Feedback on Wonder Creator (docs/feedback.md): the choices and rules the page, the API and the inbox share. Browser-safe. */
 
-export const FEEDBACK_KINDS = ["feature", "how_it_works", "idea", "issue", "comment"] as const;
+/** What the feature is called wherever people see it (Kunal, 29 Dec 2026). */
+export const FEEDBACK_NAME = "Feedback / complaints";
+
+export const FEEDBACK_KINDS = ["feature", "how_it_works", "idea", "issue", "complaint", "comment"] as const;
 export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
 
 export const FEEDBACK_KIND: Record<FeedbackKind, { label: string; prompt: string }> = {
@@ -8,6 +11,7 @@ export const FEEDBACK_KIND: Record<FeedbackKind, { label: string; prompt: string
   how_it_works: { label: "How something works", prompt: "What were you doing, and what would make it easier?" },
   idea: { label: "An idea", prompt: "What would you love to be able to do?" },
   issue: { label: "An issue", prompt: "What went wrong, and what did you expect instead?" },
+  complaint: { label: "A complaint", prompt: "What happened, and what would put it right?" },
   comment: { label: "A comment", prompt: "What’s on your mind?" },
 };
 

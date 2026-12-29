@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useFeatures } from "./features";
 import { useState } from "react";
 import { useContextStrip } from "./creative-palette";
+import { FEEDBACK_NAME } from "@/lib/feedback/options";
 import { FeedbackButton, useFeedbackHref } from "./feedback/feedback-entry";
 import { MessagesButton } from "./messages-button";
 import { forgetTrail } from "./nav-memory";
@@ -77,7 +78,7 @@ export function AppNav({ me, admin }: { me: { name: string; handle: string | nul
                   {/* First and coloured on a phone, where the bar has no room for the Feedback button (docs/feedback.md). */}
                   {feedbackHref ? (
                     <MenuItem onSelect={() => router.push(feedbackHref)} className="mt-1 bg-accent-softer font-medium text-accent-ink md:hidden">
-                      <MessageSquareHeart className="size-4 text-accent" aria-hidden /> Give feedback
+                      <MessageSquareHeart className="size-4 text-accent" aria-hidden /> {FEEDBACK_NAME}
                     </MenuItem>
                   ) : null}
                   <MenuSeparator />

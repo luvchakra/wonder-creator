@@ -52,7 +52,7 @@ test("a feature can be on for administrators only, off for everyone, and on agai
   await other.context().close();
 });
 
-test("Give feedback can be switched off, while its inbox stays", async ({ page, consoleGuard }) => {
+test("Feedback / complaints can be switched off, while its inbox stays", async ({ page, consoleGuard }) => {
   consoleGuard.allow(/404/);
   await newCreator(page, { name: "Platform Admin", email: PLATFORM_ADMIN_EMAIL });
   const send = (enabled: boolean) => page.request.post("/api/v1/admin/features", { data: { name: "feedback_enabled", audience: "admins", enabled } });
@@ -66,17 +66,17 @@ test("Give feedback can be switched off, while its inbox stays", async ({ page, 
     // Nor on a phone, where it sits on Home and in the account menu.
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByRole("main").getByRole("link", { name: /My captures/ })).toBeVisible();
-    await expect(page.getByRole("main").getByRole("link", { name: /Give feedback/ })).toHaveCount(0);
+    await expect(page.getByRole("main").getByRole("link", { name: /Feedback \/ complaints/ })).toHaveCount(0);
     await page.getByRole("button", { name: "Your account" }).click();
     await expect(page.getByRole("menuitem", { name: "Get help" })).toBeVisible();
-    await expect(page.getByRole("menuitem", { name: "Give feedback" })).toHaveCount(0);
+    await expect(page.getByRole("menuitem", { name: "Feedback / complaints" })).toHaveCount(0);
     await page.setViewportSize({ width: 1280, height: 900 });
     // The page and the API are closed too, not just hidden.
     await page.goto("/feedback");
-    await expect(page.getByRole("form", { name: "Give feedback" })).toHaveCount(0);
+    await expect(page.getByRole("form", { name: "Feedback / complaints" })).toHaveCount(0);
     expect((await page.request.post("/api/v1/feedback", { data: { clientId: crypto.randomUUID(), kind: "idea", message: "Sent while it is off" } })).status()).toBe(404);
     await page.goto("/admin/feedback");
-    await expect(page.getByRole("heading", { level: 1, name: "Feedback inbox" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Feedback / complaints inbox" })).toBeVisible();
   } finally {
     await send(true);
   }

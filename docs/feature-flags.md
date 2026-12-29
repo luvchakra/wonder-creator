@@ -23,14 +23,14 @@ independent. A switch reaches the people it is for within about half a minute, a
 | Brand work and business | `brand_work_enabled` | For creators who already work with brands |
 
 **Teasers & videos** (`video_books_enabled`) can be switched too, and starts on. It includes starting from what's trending,
-which had a flag of its own until the two became one feature (25 Dec 2026). **Give feedback** (`feedback_enabled`) starts on too (`feedback.md`),
+which had a flag of its own until the two became one feature (25 Dec 2026). **Feedback / complaints** (`feedback_enabled`) starts on too (`feedback.md`),
 and so does **Where new members come from** (`member_sources_enabled`), where only the Users switch counts (`member-sources.md`).
 
 Sign-in and sign-up have a page of their own, Platform admin › Sign-in and sign-up (`coming-soon.md`): administrators always get in.
 
 Everything else is on: Home, capture, Materials, the six formats, CreativeMind, versions, sharing, publishing to a page,
 Creator Page, Profile, Scrapbook, Creative Rooms, Pulse, Huddles, People, Messages, notifications, Creative
-Memory, approvals, Settings, Help and Feedback.
+Memory, approvals, Settings, Help and Feedback / complaints.
 
 ## Rules
 

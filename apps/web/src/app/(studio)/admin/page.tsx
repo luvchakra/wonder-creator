@@ -10,6 +10,7 @@ import { smtpConfig } from "@/lib/contact-mail";
 import { canJoin } from "@/lib/doors";
 import { doors } from "@/lib/doors-server";
 import { switchableFeatures } from "@/lib/features";
+import { FEEDBACK_NAME } from "@/lib/feedback/options";
 import { newFeedbackCount } from "@/lib/feedback/service";
 import { openReportCount } from "@/lib/moderation/service";
 import { platformReadiness } from "@/lib/platform-ai";
@@ -51,7 +52,7 @@ export default async function PlatformAdminPage() {
           <Group title="Inboxes">
             <Row href="/admin/reports" icon={Flag} name="Reports" hint="People and posts someone asked you to look at" waiting={reports ? `${reports} waiting` : null} />
             <Row href="/admin/privacy-requests" icon={FileLock2} name="Privacy requests" hint="Questions about personal data, each with a date to answer by" waiting={privacy ? `${privacy} waiting` : null} />
-            <Row href="/admin/feedback" icon={Inbox} name="Feedback inbox" hint="What creators say about the app" waiting={feedback ? `${feedback} new` : null} />
+            <Row href="/admin/feedback" icon={Inbox} name={`${FEEDBACK_NAME} inbox`} hint="What creators say about the app" waiting={feedback ? `${feedback} new` : null} />
             <Row href="/admin/waitlist" icon={UserPlus} name="Waitlist" hint="People to tell when sign-up opens" waiting={waiting ? `${waiting} waiting` : null} />
             <Row href="/admin/errors" icon={TriangleAlert} name="App errors" hint="What broke for people" waiting={errors ? `${errors} open` : null} />
           </Group>

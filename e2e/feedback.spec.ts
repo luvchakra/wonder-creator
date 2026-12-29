@@ -6,8 +6,8 @@ import { FREE_AFTER, FREE_TITLE, freePeriodOn } from "../apps/web/src/lib/free-p
 
 const API = "/api/v1/feedback";
 const body = (over: Record<string, unknown> = {}) => ({ clientId: randomUUID(), kind: "idea", message: "Let me pin a Creation to Home.", ...over });
-const words = (page: Page) => page.getByLabel("Your feedback");
-const send = (page: Page) => page.getByRole("button", { name: "Send feedback" });
+const words = (page: Page) => page.getByLabel("Your feedback or complaint");
+const send = (page: Page) => page.getByRole("button", { name: "Send", exact: true });
 const pick = (page: Page, kind: string) => page.getByText(kind, { exact: true }).click();
 const thanks = (page: Page) => page.getByText("Thank you. We have it.");
 const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
@@ -15,8 +15,8 @@ const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentEl
 test.describe("Giving feedback", () => {
   test("from the top bar: say what it's about, send, and see it kept", async ({ page, creator }) => {
     await page.goto("/books?tab=secret");
-    await page.getByRole("banner").getByRole("link", { name: "Give feedback" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Give feedback" })).toBeVisible();
+    await page.getByRole("banner").getByRole("link", { name: "Feedback / complaints" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Feedback / complaints" })).toBeVisible();
     await expect(page.getByText("the page you came from: /books", { exact: false })).toBeVisible();
     await expect(page.getByRole("heading", { name: "What you’ve sent" })).toHaveCount(0);
 
@@ -52,11 +52,22 @@ test.describe("Giving feedback", () => {
     expect(await feedbackRows(creator.id)).toMatchObject([{ kind: "issue", message, page: "/books", status: "received" }]);
 
     // Another one starts empty; the first is still there after a reload.
-    await page.getByRole("button", { name: "Give more feedback" }).click();
+    await page.getByRole("button", { name: "Send something else" }).click();
     await expect(words(page)).toHaveValue("");
     await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
     await page.reload();
     await expect(sent.getByRole("listitem")).toHaveCount(1);
+  });
+
+  test("a complaint is kept as one", async ({ page, creator }) => {
+    await page.goto("/feedback");
+    await pick(page, "A complaint");
+    await expect(words(page)).toHaveAttribute("placeholder", /put it right/);
+    await words(page).fill("Nobody answered my message.");
+    await send(page).click();
+    await expect(thanks(page)).toBeFocused();
+    await expect(page.getByRole("region", { name: "What you’ve sent" }).getByRole("listitem")).toContainText("A complaint");
+    expect(await feedbackRows(creator.id)).toMatchObject([{ kind: "complaint", message: "Nobody answered my message.", status: "received" }]);
   });
 
   test("when sending fails the words stay, and trying again lands once", async ({ page, creator, consoleGuard }) => {
@@ -66,7 +77,7 @@ test.describe("Giving feedback", () => {
     await words(page).fill("Let me sort my shelf.");
     const failed = async () => {
       await send(page).click();
-      await expect(page.getByRole("form", { name: "Give feedback" }).getByRole("alert")).toBeVisible();
+      await expect(page.getByRole("form", { name: "Feedback / complaints" }).getByRole("alert")).toBeVisible();
       await expect(words(page)).toHaveValue("Let me sort my shelf.");
       await expect(send(page)).toBeEnabled();
       await expect(thanks(page)).toHaveCount(0);
@@ -114,10 +125,10 @@ test.describe("Giving feedback", () => {
   });
 });
 
-test.describe("Finding Give feedback", () => {
-  const inBar = (page: Page) => page.getByRole("banner").getByRole("link", { name: "Give feedback" });
-  const onHome = (page: Page) => page.getByRole("main").getByRole("link", { name: /Give feedback/ });
-  const inMenu = (page: Page) => page.getByRole("menuitem", { name: "Give feedback" });
+test.describe("Finding Feedback / complaints", () => {
+  const inBar = (page: Page) => page.getByRole("banner").getByRole("link", { name: "Feedback / complaints" });
+  const onHome = (page: Page) => page.getByRole("main").getByRole("link", { name: /Feedback \/ complaints/ });
+  const inMenu = (page: Page) => page.getByRole("menuitem", { name: "Feedback / complaints" });
 
   test("one way in at each width: the top bar, or Home and the account menu on a phone", async ({ page, creator }) => {
     void creator;
@@ -149,7 +160,7 @@ test.describe("Finding Give feedback", () => {
     await expect(page.getByText("the page you came from: /", { exact: false })).toBeVisible();
     // Away from Home, the account menu has it, with the page they were on.
     await page.goto("/scrapbook");
-    await accountMenu(page, "Give feedback");
+    await accountMenu(page, "Feedback / complaints");
     await expect(page.getByText("the page you came from: /scrapbook", { exact: false })).toBeVisible();
   });
 });
@@ -249,9 +260,9 @@ test.describe("The feedback inbox", () => {
     const [mine] = await feedbackRows(creator.id);
     await page.goto("/settings");
     await expect(page.getByRole("link", { name: "Creative Memory" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Feedback inbox" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Feedback / complaints inbox" })).toHaveCount(0);
     await page.goto("/admin/feedback?status=received");
-    await expect(page.getByRole("heading", { name: "Feedback inbox" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Feedback / complaints inbox" })).toHaveCount(0);
     await expect(page.getByText("Mine, still received")).toHaveCount(0);
     // Not even for their own.
     expect((await page.request.patch(`/api/v1/admin/feedback/${mine!.id}`, { data: { status: "done" } })).status()).toBe(404);
@@ -274,8 +285,8 @@ test.describe("The feedback inbox", () => {
 
     await newCreator(page, { name: "Platform Admin", email: PLATFORM_ADMIN_EMAIL });
     await page.goto("/admin");
-    await page.getByRole("link", { name: "Feedback inbox" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Feedback inbox" })).toBeVisible();
+    await page.getByRole("link", { name: "Feedback / complaints inbox" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Feedback / complaints inbox" })).toBeVisible();
     const item = page.getByRole("listitem").filter({ hasText: `${run} stops` });
     await expect(item).toContainText(`<b>Upload</b> ${run} stops`);
     await expect(item).toContainText("from /materials");
@@ -284,7 +295,7 @@ test.describe("The feedback inbox", () => {
     // Older: everything once, nothing twice.
     await expect(page.getByText(`${run} comment 28.`)).toBeVisible();
     await expect(page.getByText(`${run} comment 29.`)).toHaveCount(0);
-    await page.getByRole("link", { name: "Older feedback" }).click();
+    await page.getByRole("link", { name: "Older", exact: true }).click();
     await expect(page.getByText(`${run} comment 29.`)).toBeVisible();
     await expect(page.getByText(`${run} comment 28.`)).toHaveCount(0);
 
