@@ -4,7 +4,7 @@
 # Community + Open Conversations — implementation contract
 
 Owner spec: [`phases/03-community-open-conversations.md`](phases/03-community-open-conversations.md) (Phase 03 of 5).
-Reference board: [`phases/boards/phases-overview-2026-09-29.png`](phases/boards/phases-overview-2026-09-29.png), boards
+Reference board: `phases-overview-2026-09-29.png` (kept privately by the owner, not in this repository), boards
 5–6 and 11. The board is a reference, never a runtime asset.
 
 Community is a creative exchange layer over what already exists: Scrapbook, Creations, Huddles, People and Creative

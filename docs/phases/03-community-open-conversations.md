@@ -5,7 +5,7 @@
 **Depends on:** Phase 01 Moments/DejaVu, Phase 02 Home contracts
 **Blocks:** Full Community → CreativeStudio workflows
 
-(Owner spec, supplied 29 Sep 2026. Reference board: `boards/phases-overview-2026-09-29.png`, boards 5–6, 11.)
+(Owner spec, supplied 29 Sep 2026. Reference board: `phases-overview-2026-09-29.png`, kept privately by the owner, not in this repository, boards 5–6, 11.)
 
 ## 1. Goal
 
