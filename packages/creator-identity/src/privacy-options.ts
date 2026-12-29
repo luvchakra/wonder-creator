@@ -3,7 +3,7 @@
  * docs/compliance/privacy.md. Bump NOTICE_VERSION whenever the Privacy notice changes materially: every creator is then
  * asked again before continuing, in one line.
  */
-export const NOTICE_VERSION = "2026-12-29";
+export const NOTICE_VERSION = "2026-12-30";
 
 /** When the Terms last changed materially. Bump it, and NOTICE_VERSION with it, to ask for the Terms again too. */
 export const TERMS_VERSION = "2026-12-25";

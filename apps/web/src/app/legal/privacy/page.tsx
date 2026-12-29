@@ -114,6 +114,10 @@ export default async function PrivacyNoticePage() {
               <Link href="/legal/subprocessors" className="underline">subprocessors page</Link>. Card and bank details are entered on the payment provider&rsquo;s own pages and never reach our servers.
             </p>
             <p>Our team sees your account details, such as your name, email address and when you last used the app, in the WonderApps dashboard, to run the app and look after accounts.</p>
+            <p>
+              Feedback and complaints: we read what you send us there. Your words, without your name or contact details added, also go into the ticket system of WonderApps, which runs <AppName />. They are stored in India, seen only by its administrators, and removed
+              after 12 months, or sooner if you delete your account or ask us to. An AI tool may read them to help fix the problem.
+            </p>
             <p>Some features reach other services when you use them, and send only what the feature needs:</p>
             <ul>
               <li>links you paste are fetched to show a preview, and videos play from YouTube&rsquo;s privacy-enhanced player;</li>
@@ -153,7 +157,7 @@ export default async function PrivacyNoticePage() {
               <li>Messages you send from the Contact page: 12 months, then deleted. Ask us to delete one sooner and we will.</li>
               <li>An email address on the waitlist: 12 months at most, then deleted. Ask us to take it off sooner and we will.</li>
               <li>Which invite link you joined by: until you delete your account. An address typed on an invite page that never signs in: 30 days.</li>
-              <li>Feedback you send from Give feedback, with the page you came from: until you delete your account. Ask us to delete it sooner and we will.</li>
+              <li>What you send from Feedback / complaints, with the page you came from: until you delete your account. Ask us to delete it sooner and we will.</li>
             </ul>
         </>
       ),
@@ -237,7 +241,7 @@ export default async function PrivacyNoticePage() {
       title="Privacy notice"
       version={NOTICE_VERSION}
       intro={rename("Wonder Creator is a place to make things. What you make, and what you bring in to make it, belongs to you. This notice explains what personal data we process, why, for how long, who receives it, and the rights you have under the EU/UK General Data Protection Regulation (GDPR) and India’s Digital Personal Data Protection Act, 2023 (DPDP).")}
-      changed="This version adds one sentence: our team sees your account details, such as your name and email address, in the WonderApps dashboard. Nothing else has changed."
+      changed="This version adds what happens to feedback and complaints: your words, without your name, also go into the WonderApps ticket system for up to 12 months, and an AI tool may read them to help fix the problem. Nothing else has changed."
       sections={sections}
     />
   );
