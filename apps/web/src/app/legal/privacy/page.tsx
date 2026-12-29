@@ -3,6 +3,7 @@ import Link from "@/components/link";
 import { contactLink } from "@/components/public/site-chrome";
 import { grievanceOfficer, operator } from "@/lib/legal";
 import { freshPlatformEnv } from "@/lib/platform-connections";
+import { NOTICE_VERSION } from "@wonder/creator-identity/privacy-options";
 import { LegalDocument, type LegalSection } from "../legal-document";
 import { brandText } from "@/lib/branding";
 
@@ -234,6 +235,7 @@ export default async function PrivacyNoticePage() {
   return (
     <LegalDocument
       title="Privacy notice"
+      version={NOTICE_VERSION}
       intro={rename("Wonder Creator is a place to make things. What you make, and what you bring in to make it, belongs to you. This notice explains what personal data we process, why, for how long, who receives it, and the rights you have under the EU/UK General Data Protection Regulation (GDPR) and India’s Digital Personal Data Protection Act, 2023 (DPDP).")}
       changed="This version adds one sentence: our team sees your account details, such as your name and email address, in the WonderApps dashboard. Nothing else has changed."
       sections={sections}

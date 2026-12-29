@@ -2,6 +2,7 @@ import { AppName } from "@wonder/ui";
 import Link from "@/components/link";
 import { contactLink } from "@/components/public/site-chrome";
 import { operator } from "@/lib/legal";
+import { TERMS_VERSION } from "@wonder/creator-identity/privacy-options";
 import { LegalDocument, type LegalSection } from "../legal-document";
 import { brandText } from "@/lib/branding";
 
@@ -238,6 +239,7 @@ export default async function TermsPage() {
   return (
     <LegalDocument
       title="Terms of Service"
+      version={TERMS_VERSION}
       intro={rename("These terms say what you can expect from Wonder Creator and what we ask of you. The short version: your work is yours, be fair to other people, and you’re in charge of what you publish.")}
       changed={rename("This version says who runs Wonder Creator and spells out the permission we need to store and show your work, how to report something, what happens if an account is suspended, the limits on our liability, and which law applies.")}
       sections={sections}

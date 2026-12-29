@@ -1,9 +1,12 @@
 /**
  * Privacy notice, consent purposes and data-principal request kinds (client-safe) — GDPR and India's DPDP Act 2023.
- * docs/compliance/privacy.md. Bump NOTICE_VERSION whenever the Terms or Privacy notice change materially: every
- * creator is then asked again before continuing.
+ * docs/compliance/privacy.md. Bump NOTICE_VERSION whenever the Privacy notice changes materially: every creator is then
+ * asked again before continuing, in one line.
  */
 export const NOTICE_VERSION = "2026-12-29";
+
+/** When the Terms last changed materially. Bump it, and NOTICE_VERSION with it, to ask for the Terms again too. */
+export const TERMS_VERSION = "2026-12-25";
 
 export const CONSENT_PURPOSES = ["terms", "privacy_notice", "age_confirmation", "product_analytics", "product_emails"] as const;
 export type ConsentPurpose = (typeof CONSENT_PURPOSES)[number];
@@ -40,7 +43,16 @@ export const REQUEST_LABEL: Record<PrivacyRequestKind, string> = {
 
 export const REQUEST_STATUS_LABEL = { received: "Received", in_progress: "In progress", completed: "Completed", rejected: "Declined" } as const;
 
-/** True when the required consents are missing or were given for an older notice. */
-export function consentNeeded(current: ReadonlyArray<{ purpose: string; notice_version: string; granted: boolean }>): boolean {
-  return REQUIRED_CONSENTS.some((p) => !current.some((c) => c.purpose === p && c.granted && c.notice_version === NOTICE_VERSION));
+type Agreed = ReadonlyArray<{ purpose: string; notice_version: string; granted: boolean }>;
+
+/** What must still be agreed to: "all" of it, only the Privacy "notice" (the Terms haven't changed since), or nothing. */
+export function consentDue(current: Agreed): "all" | "notice" | null {
+  const since = (purpose: ConsentPurpose, version: string) => current.some((c) => c.purpose === purpose && c.granted && c.notice_version >= version);
+  if (!since("terms", TERMS_VERSION) || !since("age_confirmation", TERMS_VERSION)) return "all";
+  return since("privacy_notice", NOTICE_VERSION) ? null : "notice";
+}
+
+/** True when the required consents are missing or were given for an older version. */
+export function consentNeeded(current: Agreed): boolean {
+  return consentDue(current) !== null;
 }
