@@ -17,7 +17,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
   const [{ from }, sent] = await Promise.all([searchParams, myFeedback(db, creator.id)]);
   return (
     <>
-      <PaletteScope context={{ page: "settings", strip: { label: FEEDBACK_NAME } }} />
+      <PaletteScope context={{ page: "settings", strip: { label: "Feedback" } }} />
       <div className="mx-auto max-w-2xl lg:max-w-none">
         <BackLink home="/" homeLabel="Home" />
         <PageTitle art={KIT.painted.blossomSprig} title={FEEDBACK_NAME} subtitle="Tell us what works, what doesn’t, what you wish were here, or what we should put right." />
