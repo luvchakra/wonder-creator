@@ -62,7 +62,8 @@ Built, and **off on the live site** until the portal's side is live and the owne
 - **Deleting an account** asks the portal to forget the words too, by the next daily job, and again until it says yes. The
   database notes it by itself (`feedback_ticket_forgets`), also when a try got no answer.
 - **To switch on:** set `WONDERCREATOR_CUSTOMER_TICKETS_FROM` on the live Vercel project to the moment to start from, and
-  redeploy. Nothing sent before it goes. It uses the live site's `PORTAL_EMAIL_KEY`; a test site never sends.
+  redeploy. Nothing sent before it goes. It uses the live site's `PORTAL_EMAIL_KEY`; a test site never sends. Until then the daily job
+  only asks the portal whether it knows this app (`ping`) and logs the answer, `feedback.ticket_portal_checked`.
 - Test: `tests/db/feedback-tickets.test.ts`.
 
 ## Rules

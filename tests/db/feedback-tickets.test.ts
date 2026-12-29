@@ -114,9 +114,21 @@ describe("handing over", () => {
       await ticketFor(service, id, env);
       await catchUpTickets(service, env);
     }
-    expect(calls).toEqual([]);
+    // With the key but no moment to start from, the daily run only asks whether the portal knows us.
+    expect(calls.filter((c) => !c.ping)).toEqual([]);
     expect((await row(id)).ticket_tried_at).toBeNull();
   });
+});
+
+it("while off, the daily check says only that it's there, and never without the key or on a test site", async () => {
+  await add();
+  const off = { ...ENV, WONDERCREATOR_CUSTOMER_TICKETS_FROM: undefined };
+  answer = () => json({ ok: true, app: "creator" });
+  await catchUpTickets(service, { ...off, PORTAL_EMAIL_KEY: undefined });
+  await catchUpTickets(service, { ...off, WONDERCREATOR_TEST_SITE: "on" });
+  expect(calls).toEqual([]);
+  await catchUpTickets(service, off);
+  expect(calls).toEqual([{ ping: true }]);
 });
 
 describe("deleting", () => {

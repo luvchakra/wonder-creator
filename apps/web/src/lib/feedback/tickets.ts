@@ -123,11 +123,23 @@ export async function ticketFor(service: Db, id: string, env: Env = process.env)
   if (data) await handOver(service, data, to);
 }
 
+/** While handing over is off: does the portal know this app's key? Creates nothing there. Says so in the log. */
+async function checkConnection(env: Env): Promise<void> {
+  const key = env.PORTAL_EMAIL_KEY?.trim();
+  if (!key || isTestSite(env)) return;
+  const answer = await ask(key, { ping: true });
+  const app = answer.said === "yes" ? z.object({ ok: z.literal(true), app: z.string().max(40) }).safeParse(answer.body) : null;
+  if (app) log(app.success ? "info" : "warn", "feedback.ticket_portal_checked", app.success ? { app: app.data.app } : { error: "unclear answer" });
+}
+
 /** Once a day (the job worker): what the portal must forget, then what it doesn't have yet. Stops as soon as the portal can't take more. */
 export async function catchUpTickets(service: Db, env: Env = process.env): Promise<{ forgotten: number; handedOver: number }> {
   const done = { forgotten: 0, handedOver: 0 };
   const to = connection(env);
-  if (!to) return done;
+  if (!to) {
+    await checkConnection(env);
+    return done;
+  }
 
   const forgets = await service.from("feedback_ticket_forgets").select("ref, created_at").order("created_at").limit(PER_RUN);
   for (const { ref, created_at } of forgets.data ?? []) {
