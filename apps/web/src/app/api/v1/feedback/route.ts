@@ -9,7 +9,7 @@ import { platformEnv } from "@/lib/platform-connections";
 import { serviceClient, serviceConfigured } from "@/lib/supabase/service";
 
 /**
- * POST /api/v1/feedback — a creator's feedback on Wonder Creator (docs/feedback.md). Saved first, as them; then the team
+ * POST /api/v1/feedback — a creator's feedback on, or complaint about, Wonder Creator (docs/feedback.md). Saved first, as them; then the team
  * is emailed after the response when a mailbox is connected, exactly as for Contact. A retry with the same `clientId`
  * returns what was saved and mails nothing.
  */
@@ -26,7 +26,7 @@ export const POST = withApi(
         const service = serviceClient();
         const { data: creator } = await service.from("creators").select("display_name").eq("id", creatorId).maybeSingle();
         const sent = await mailContactMessage(
-          { id: "feedback", name: creator?.display_name || "A creator", email, topic: `Feedback: ${FEEDBACK_KIND[f.kind].label}`, message: f.message, page: f.page ? `the Feedback page, coming from ${f.page}` : "the Feedback page", title: "Feedback from a creator" },
+          { id: "feedback", name: creator?.display_name || "A creator", email, topic: f.kind === "complaint" ? "Complaint" : `Feedback: ${FEEDBACK_KIND[f.kind].label}`, message: f.message, page: f.page ? `the Feedback / complaints page, coming from ${f.page}` : "the Feedback / complaints page", title: f.kind === "complaint" ? "Complaint from a creator" : "Feedback from a creator" },
           await platformEnv(),
         );
         if (!sent.sent) return;

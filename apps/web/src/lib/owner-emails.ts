@@ -74,10 +74,10 @@ export const OWNER_EMAILS = {
   },
   feedback: {
     category: "messages",
-    name: "Feedback",
-    subject: "[Wonder Creator contact] Feedback: …",
-    about: "A member sent feedback from inside the app.",
-    often: "Each time someone sends feedback",
+    name: "Feedback / complaints",
+    subject: "[Wonder Creator contact] Feedback: … (or Complaint)",
+    about: "A member sent feedback or a complaint from inside the app.",
+    often: "Each time someone sends feedback or a complaint",
     own: "contact",
   },
 } as const satisfies Record<string, Listed & { own: "admins" | "contact" }>;

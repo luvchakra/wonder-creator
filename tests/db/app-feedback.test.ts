@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db as AppDb } from "@wonder/db";
 import { exportPersonalData } from "@wonder/creator-identity";
+import { FEEDBACK_KINDS } from "../../apps/web/src/lib/feedback/options";
 import { feedbackInbox, inboxQuery, saveFeedback, setFeedbackStatus } from "../../apps/web/src/lib/feedback/service";
 import { adminClient, anonClient, cleanupTestCreators, createTestCreator, expectDenied, expectNoRowsAffected, expectOk, loose, type TestCreator } from "./helpers";
 
@@ -52,6 +53,10 @@ describe("sending", () => {
     for (const over of bad) expectDenied(await loose(maya.client).from("app_feedback").insert(row(maya, over)), "23514");
     for (const over of [{ message: null }, { kind: null }, { client_id: null }]) expectDenied(await loose(maya.client).from("app_feedback").insert(row(maya, over)), "23502");
     expectDenied(await loose(maya.client).from("app_feedback").insert(row(maya, { client_id: "not-a-uuid" })), "22P02");
+  });
+
+  it("takes every kind the form offers", async () => {
+    for (const kind of FEEDBACK_KINDS) expect((await truth((await send(maya, { kind })).id)).kind).toBe(kind);
   });
 
   it("takes the longest message and page allowed", async () => {

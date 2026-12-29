@@ -109,7 +109,7 @@ const SOURCE: HelpSection[] = [
         summary: "The top bar, the Palette in the corner, and how Back works.",
         keywords: ["navigation", "menu", "palette", "where is", "back", "top bar", "search", "home", "account menu", "move", "drag", "corner", "shortcut"],
         body: [
-          "There are no rows of tabs. The top bar holds the logo (it takes you Home), search, [[feedback_enabled:Feedback, ]]messages, notifications and your account menu.[[feedback_enabled: On a phone, Give feedback is on Home and first in your account menu instead.]]",
+          "There are no rows of tabs. The top bar holds the logo (it takes you Home), search, [[feedback_enabled:Feedback / complaints, ]]messages, notifications and your account menu.[[feedback_enabled: On a phone, Feedback / complaints is on Home and first in your account menu instead.]]",
           "Home is a short menu under the greeting. The first card holds My captures, My Scrapbook, My Creations and Creative Rooms; the second holds Pulse[[books_enabled:, Books]][[video_books_enabled:, Teasers & videos]]. Each opens its own page.",
           "The Palette is the painted button in the corner. Open it to see what you can do next on the page you’re on, then More… for the rest or Go to… for other places. Away from Home, the places include Home, Create, Materials, Explore and Me.",
           "Drag the Palette to either side and it stays where you leave it on this device. From the keyboard, hold Shift and use the arrow keys to move it.",
@@ -1265,7 +1265,7 @@ const SOURCE: HelpSection[] = [
         summary: "Send a message, make a privacy request, or report a security problem.",
         keywords: ["contact", "support", "message", "email", "feedback", "idea", "founder", "team", "report a bug", "security report", "vulnerability", "privacy contact"],
         steps: [
-          "To tell us about a feature, how something works, an idea or an issue, use Feedback at the top of any page. On a phone, it’s on Home and in your account menu.",
+          "To tell us about a feature, how something works, an idea or an issue, or to make a complaint, use Feedback / complaints at the top of any page. On a phone, it’s on Home and in your account menu.",
           "For a question, or if you can’t sign in, open Contact and use Send us a message. Choose what it’s about — A question, Help with my account, Feedback or an idea, Working together, My data and privacy, or A security issue. Add your name, your email and your message. We’ll reply to the email you give.",
           "For your data, signed in, use Settings › Privacy & Security › Make a privacy request. The page shows the date it will be answered by.",
           "To report a vulnerability, please tell us privately before sharing it anywhere else. How we handle reports is on the Security page.",
@@ -1281,20 +1281,20 @@ const SOURCE: HelpSection[] = [
       {
         slug: "give-feedback",
         feature: "feedback_enabled",
-        title: "Giving feedback on Wonder Creator",
-        summary: "Tell us about a feature, how something works, an idea, an issue, or anything else.",
-        keywords: ["feedback", "suggestion", "suggest", "feature request", "idea", "bug", "issue", "problem", "comment", "complaint", "improve"],
+        title: "Feedback and complaints about Wonder Creator",
+        summary: "Tell us about a feature, how something works, an idea or an issue, or make a complaint.",
+        keywords: ["feedback", "suggestion", "suggest", "feature request", "idea", "bug", "issue", "problem", "comment", "complaint", "complain", "improve"],
         steps: [
-          "Choose Feedback at the top of any page. On a phone, choose Give feedback on Home, or in your account menu (your picture, top right).",
-          "Choose what it’s about: A feature, How something works, An idea, An issue or A comment.",
-          "Say it in your own words and choose Send feedback. If you came from another page, we note which one, and the form says so.",
+          "Choose Feedback / complaints at the top of any page. On a phone, it’s on Home, or in your account menu (your picture, top right).",
+          "Choose what it’s about: A feature, How something works, An idea, An issue, A complaint or A comment.",
+          "Say it in your own words and choose Send. If you came from another page, we note which one, and the form says so.",
         ],
         notes: [
           "What you’ve sent is listed under the form with where it stands: Received, Planned, Done or Closed. Other creators never see it.",
-          "Feedback can’t be edited after it’s sent. To add something, send another.",
+          "What you send can’t be edited afterwards. To add something, send another.",
           "It’s part of your data download, and it’s deleted with your account.",
         ],
-        links: [{ label: "Give feedback", href: "/feedback" }],
+        links: [{ label: "Feedback / complaints", href: "/feedback" }],
       },
       {
         slug: "careers",

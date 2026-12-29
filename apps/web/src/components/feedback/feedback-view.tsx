@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { RelativeTime } from "@/components/client-time";
 import { api, errorMessage } from "@/lib/client";
-import { FEEDBACK_KIND, FEEDBACK_KINDS, FEEDBACK_MAX, FEEDBACK_MIN, FEEDBACK_STATUS_LABEL, visibleLength, type FeedbackItem, type FeedbackKind } from "@/lib/feedback/options";
+import { FEEDBACK_KIND, FEEDBACK_KINDS, FEEDBACK_MAX, FEEDBACK_MIN, FEEDBACK_NAME, FEEDBACK_STATUS_LABEL, visibleLength, type FeedbackItem, type FeedbackKind } from "@/lib/feedback/options";
 
 /**
  * What it's about, the words, one button (docs/feedback.md). It's saved on our side before "Thank you" shows. If sending
@@ -69,11 +69,11 @@ export function FeedbackView({ page, initial }: { page: string | null; initial: 
           </p>
           <p className="mt-1 text-sm text-ink-muted">It’s listed below, and you can see there where it stands.</p>
           <Button variant="secondary" size="sm" className="mt-3" onClick={() => setThanks(false)}>
-            Give more feedback
+            Send something else
           </Button>
         </div>
       ) : (
-        <form onSubmit={submit} noValidate aria-label="Give feedback" className="space-y-4 rounded-2xl border border-border-soft bg-[image:var(--gradient-card)] p-3.5 shadow-[var(--shadow-card)] sm:p-5">
+        <form onSubmit={submit} noValidate aria-label={FEEDBACK_NAME} className="space-y-4 rounded-2xl border border-border-soft bg-[image:var(--gradient-card)] p-3.5 shadow-[var(--shadow-card)] sm:p-5">
           <fieldset aria-describedby={error?.on === "kind" ? "feedback-kind-error" : undefined}>
             <legend className="text-sm font-medium text-ink">What’s it about?</legend>
             <div className="mt-1 flex flex-wrap gap-x-2">
@@ -112,7 +112,7 @@ export function FeedbackView({ page, initial }: { page: string | null; initial: 
             ) : null}
           </fieldset>
           <Field
-            label="Your feedback"
+            label="Your feedback or complaint"
             htmlFor="feedback-message"
             error={error?.on === "message" ? error.text : null}
             hint={page ? `We’ll also note the page you came from: ${page}` : undefined}
@@ -142,7 +142,7 @@ export function FeedbackView({ page, initial }: { page: string | null; initial: 
             </p>
           ) : null}
           <Button type="submit" loading={busy}>
-            Send feedback
+            Send
           </Button>
         </form>
       )}

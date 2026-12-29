@@ -4,13 +4,13 @@ import { BackLink } from "@/components/back-link";
 import { RelativeTime } from "@/components/client-time";
 import { PaletteScope } from "@/components/creative-palette";
 import { StatusSelect } from "@/components/feedback/status-select";
-import { FEEDBACK_KIND, FEEDBACK_KINDS, FEEDBACK_STATUSES, FEEDBACK_STATUS_LABEL } from "@/lib/feedback/options";
+import { FEEDBACK_KIND, FEEDBACK_KINDS, FEEDBACK_NAME, FEEDBACK_STATUSES, FEEDBACK_STATUS_LABEL } from "@/lib/feedback/options";
 import { feedbackInbox, inboxQuery, type InboxQuery } from "@/lib/feedback/service";
 import { requireAdminSession } from "@/lib/session";
 import { serviceClient } from "@/lib/supabase/service";
 import { brandText } from "@/lib/branding";
 
-export const metadata = { title: "Feedback inbox", robots: { index: false, follow: false } };
+export const metadata = { title: `${FEEDBACK_NAME} inbox`, robots: { index: false, follow: false } };
 
 function href(q: Partial<InboxQuery>): string {
   const p = new URLSearchParams();
@@ -31,7 +31,7 @@ function Filters<T extends string>({ label, options, value, to }: { label: strin
 }
 
 /**
- * Platform admin › Feedback inbox (platform administrators only; docs/feedback.md): what creators said about Wonder Creator, and
+ * Platform admin › Feedback / complaints inbox (platform administrators only; docs/feedback.md): what creators said about Wonder Creator, and
  * where each piece stands. Anyone else gets "not found". The words are shown as plain text, never as links or markup.
  */
 export default async function FeedbackInboxPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -42,10 +42,10 @@ export default async function FeedbackInboxPage({ searchParams }: { searchParams
   const filtered = !!(q.kind || q.status || q.before);
   return (
     <>
-      <PaletteScope context={{ page: "settings", strip: { label: "Feedback inbox" } }} />
+      <PaletteScope context={{ page: "settings", strip: { label: `${FEEDBACK_NAME} inbox` } }} />
       <div className="mx-auto max-w-3xl lg:max-w-none">
         <BackLink home="/admin" homeLabel="Platform admin" />
-        <PageTitle title="Feedback inbox" subtitle={rename("What creators say about Wonder Creator. They see the status you set.")} className="mb-2 sm:mb-3" />
+        <PageTitle title={`${FEEDBACK_NAME} inbox`} subtitle={rename("What creators say about Wonder Creator. They see the status you set.")} className="mb-2 sm:mb-3" />
         <Filters label="Status" value={q.status} to={(status) => href({ kind: q.kind, status })} options={[{ value: null, label: "Any status" }, ...FEEDBACK_STATUSES.map((s) => ({ value: s, label: FEEDBACK_STATUS_LABEL[s] }))]} />
         <Filters label="About" value={q.kind} to={(kind) => href({ kind, status: q.status })} options={[{ value: null, label: "Everything" }, ...FEEDBACK_KINDS.map((k) => ({ value: k, label: FEEDBACK_KIND[k].label }))]} />
         {items.length ? (
@@ -71,11 +71,11 @@ export default async function FeedbackInboxPage({ searchParams }: { searchParams
             ))}
           </ul>
         ) : (
-          <EmptyNote className="mt-3">{filtered ? "Nothing matches these filters." : "No feedback yet. It appears here as soon as someone sends it."}</EmptyNote>
+          <EmptyNote className="mt-3">{filtered ? "Nothing matches these filters." : "No feedback or complaints yet. They appear here as soon as someone sends one."}</EmptyNote>
         )}
         {next ? (
           <Link href={href({ ...q, before: next })} className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-accent-ink underline-offset-4 hover:underline">
-            Older feedback
+            Older
           </Link>
         ) : null}
       </div>
