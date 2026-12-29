@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { strFromU8, unzipSync } from "fflate";
-import { createAuthUser, expect, pngBytes, sendItem, signInViaUi, test, uid, uploadViaInbox } from "./fixtures";
+import { NOTICE_VERSION } from "../packages/creator-identity/src/privacy-options";
+import { agreedToOlderNotice, createAuthUser, expect, pngBytes, sendItem, signInViaUi, test, uid, uploadViaInbox } from "./fixtures";
 
 // Privacy compliance (GDPR / DPDP): notice and consent before use, choices and requests in Settings, a full export.
 test.describe("Privacy", () => {
@@ -27,6 +28,33 @@ test.describe("Privacy", () => {
     // Once agreed, the prompt doesn't come back.
     await page.goto("/consent");
     await expect(page).not.toHaveURL(/\/consent$/);
+  });
+
+  test("only the Privacy notice is new: one line, its link and the choice; nothing opens until they agree, and only that is recorded", async ({ page, creator, consoleGuard }) => {
+    const latest = async () => {
+      const { consents } = (await (await page.request.get("/api/v1/privacy/consents")).json()) as { consents: Array<{ purpose: string; notice_version: string; created_at: string }> };
+      return Object.fromEntries(consents.map((c) => [c.purpose, c]));
+    };
+    const terms = (await latest()).terms;
+    await agreedToOlderNotice(creator.id);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/materials");
+    await expect(page).toHaveURL(/\/consent$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("We’ve updated our privacy page. Read it here.");
+    await expect(page.getByRole("link", { name: "Read it here" })).toHaveAttribute("href", "/legal/privacy");
+    await expect(page.getByRole("checkbox")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Not now — sign out" })).toBeVisible();
+
+    consoleGuard.allow(/500 \(Internal Server Error\)/);
+    await page.route("**/api/v1/privacy/consents", (r) => r.fulfill({ status: 500, json: {} }));
+    await page.getByRole("button", { name: "I agree" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "We couldn’t save that" })).toBeVisible();
+    await page.unroute("**/api/v1/privacy/consents");
+    await page.getByRole("button", { name: "I agree" }).click();
+    await page.waitForURL((u) => u.pathname === "/");
+    const now = await latest();
+    expect(now.privacy_notice!.notice_version).toBe(NOTICE_VERSION);
+    expect(now.terms).toEqual(terms);
   });
 
   test("Settings: change a choice, make a request with a due date, and export everything", async ({ page, creator }, info) => {
