@@ -17,6 +17,8 @@ reviewed by counsel before launch, and the controller details below must be comp
   the time the law sets").
 - The terms promise that someone whose post is removed is told why: the app doesn't do it, so the administrator writes to them.
 - Confirm that the plan bought from each AI provider bars training on what is sent: the notice and terms promise it.
+- Before sign-up opens to everyone: say in the notice that the people running the app see each member's name, email address, last
+  visit and profile details in the WonderApps portal (`docs/member-sources.md` › The list of members). It doesn't say so yet.
 - Before Gmail or Calendar opens to the public: Google's verification, which reads the notice's Google section.
 
 ## How the product implements it
@@ -58,6 +60,7 @@ reviewed by counsel before launch, and the controller details below must be comp
 | Privacy requests | Creators | Request kind, details, outcome | Rights handling | Legal obligation | — | 3 years after closure |
 | Contact messages | Anyone who writes from /contact | Name, email, topic, message, page, browser | Answering them | Legitimate interests / §7(i) | Supabase, the operator's mailbox (GoDaddy, when connected) | 12 months |
 | Where new members come from (`member_sources`, docs/member-sources.md) | Creators who join from 27 Dec 2026 | Kind of place, the link's tags, kind of first page; no address, IP or device | Seeing which posts and pages help people find the app; the WonderApps portal reads totals only | Legitimate interests / §6 | Supabase | Until the account is deleted |
+| Members list in the WonderApps portal (`wonderapps_dashboard.users_list`) | Creators | Name, email, handle, profile basics, dates joined and last seen, sign-in method, consents; counts of what they made only with consent to usage measures | Knowing who uses the app and looking after accounts | Legitimate interests; not in the notice yet | The people running the app, through the portal | Read from the account, no copy kept in this app |
 | Feedback on the app (`app_feedback`) | Creators | What it's about, message, the page they came from (path only), its status | Improving the product, answering them | Legitimate interests / §7(i) | Supabase, the operator's mailbox (when connected) | Until the account is deleted |
 | Emails about messages, invitations and licence requests (`email_preferences`, `email_notices`) | Creators | Email address, the other person's name, which item it was about; never what was written | Telling people something is waiting for them; each kind can be turned off in Settings or from the email | Legitimate interests / §7(a) | Supabase, the operator's mailbox (when connected) | Switches: life of account. Notices: 30 days |
 
