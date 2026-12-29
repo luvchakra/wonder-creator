@@ -233,6 +233,14 @@ export async function onboardViaApi(page: Page, c: { name: string; handle: strin
   }
 }
 
+/** Test-only: what this user last agreed to is the Privacy notice of an earlier date. */
+export async function agreedToOlderNotice(userId: string): Promise<void> {
+  const headers = { apikey: SUPABASE_SECRET!, "content-type": "application/json" };
+  const [creator] = (await (await fetch(`${SUPABASE_URL}/rest/v1/creators?user_id=eq.${userId}&select=id`, { headers })).json()) as Array<{ id: string }>;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/consent_records`, { method: "POST", headers, body: JSON.stringify({ creator_id: creator!.id, purpose: "privacy_notice", granted: true, notice_version: "2026-01-01", method: "consent_prompt" }) });
+  if (!res.ok) throw new Error(`agreedToOlderNotice: ${res.status} ${await res.text()}`);
+}
+
 /** Agree to the Terms, Privacy notice and 18+ declaration (what the /consent page posts). */
 export async function acceptNoticeViaApi(page: Page) {
   const choices = ["terms", "privacy_notice", "age_confirmation"].map((purpose) => ({ purpose, granted: true }));

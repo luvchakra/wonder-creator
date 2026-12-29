@@ -1,16 +1,71 @@
 "use client";
-import { CONSENT_HINT, CONSENT_LABEL } from "@wonder/creator-identity/privacy-options";
+import { CONSENT_HINT, CONSENT_LABEL, type ConsentPurpose } from "@wonder/creator-identity/privacy-options";
 import { Button, useBrandText } from "@wonder/ui";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { enterApp } from "@/lib/enter-app";
 import { createClient } from "@/lib/supabase/client";
 
+/** Saves what they chose; false when it couldn't. */
+async function record(choices: Array<{ purpose: ConsentPurpose; granted: boolean }>): Promise<boolean> {
+  const res = await fetch("/api/v1/privacy/consents", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ method: "consent_prompt", choices }),
+  }).catch(() => null);
+  return !!res?.ok;
+}
+
+function SignOut() {
+  const router = useRouter();
+  async function signOut() {
+    await createClient().auth.signOut();
+    router.replace("/sign-in");
+  }
+  return (
+    <button type="button" onClick={() => void signOut()} className="mx-auto -mt-2 flex min-h-11 items-center text-[13px] text-ink-muted underline underline-offset-2">
+      Not now — sign out
+    </button>
+  );
+}
+
+/** Only the Privacy notice is new: one line, its link and the choice (owner, 29 Dec 2026). What changed is on the page itself. */
+export function NoticeForm() {
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function agree(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setFailed(false);
+    if (await record([{ purpose: "privacy_notice", granted: true }])) return enterApp("/");
+    setFailed(true);
+    setBusy(false);
+  }
+
+  return (
+    <form onSubmit={agree} className="space-y-5">
+      <h1 className="text-center text-[15px] font-medium text-ink">
+        We&rsquo;ve updated our privacy page.{" "}
+        <a href="/legal/privacy" target="_blank" className="text-accent-ink underline underline-offset-2">Read it here</a>.
+      </h1>
+      {failed ? (
+        <p role="alert" className="text-center text-sm text-danger">
+          We couldn&rsquo;t save that. Try again.
+        </p>
+      ) : null}
+      <Button type="submit" size="lg" className="w-full" loading={busy}>
+        I agree
+      </Button>
+      <SignOut />
+    </form>
+  );
+}
+
 type Optional = "product_analytics" | "product_emails";
 
 /** Required: Terms + Privacy notice + 18+ declaration (one explicit tick). Optional purposes: separate, off by default. */
 export function ConsentForm({ returning, initial }: { returning: boolean; initial: Record<Optional, boolean> }) {
-  const router = useRouter();
   const rename = useBrandText();
   const [agreed, setAgreed] = useState(false);
   const [optional, setOptional] = useState(initial);
@@ -22,31 +77,19 @@ export function ConsentForm({ returning, initial }: { returning: boolean; initia
     if (!agreed) return setError("Tick the box to continue.");
     setBusy(true);
     setError(null);
-    const res = await fetch("/api/v1/privacy/consents", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        method: "consent_prompt",
-        choices: [
-          { purpose: "terms", granted: true },
-          { purpose: "privacy_notice", granted: true },
-          { purpose: "age_confirmation", granted: true },
-          { purpose: "product_analytics", granted: optional.product_analytics },
-          { purpose: "product_emails", granted: optional.product_emails },
-        ],
-      }),
-    }).catch(() => null);
-    if (!res?.ok) {
+    const saved = await record([
+      { purpose: "terms", granted: true },
+      { purpose: "privacy_notice", granted: true },
+      { purpose: "age_confirmation", granted: true },
+      { purpose: "product_analytics", granted: optional.product_analytics },
+      { purpose: "product_emails", granted: optional.product_emails },
+    ]);
+    if (!saved) {
       setError("We couldn't save that. Try again.");
       setBusy(false);
       return;
     }
     enterApp("/");
-  }
-
-  async function signOut() {
-    await createClient().auth.signOut();
-    router.replace("/sign-in");
   }
 
   return (
@@ -86,9 +129,7 @@ export function ConsentForm({ returning, initial }: { returning: boolean; initia
         Continue
       </Button>
       <p className="text-center text-[12.5px] text-ink-muted">You can change the optional choices, download your data or ask us anything about it in Settings › Privacy.</p>
-      <button type="button" onClick={() => void signOut()} className="mx-auto -mt-2 flex min-h-11 items-center text-[13px] text-ink-muted underline underline-offset-2">
-        Not now — sign out
-      </button>
+      <SignOut />
     </form>
   );
 }

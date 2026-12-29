@@ -1,4 +1,3 @@
-import { NOTICE_VERSION } from "@wonder/creator-identity/privacy-options";
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { noticeDate } from "@/lib/legal";
@@ -6,11 +5,11 @@ import { noticeDate } from "@/lib/legal";
 export type LegalSection = { id: string; title: string; body: ReactNode };
 
 /** A long legal text: when it was updated, a short introduction, what changed, contents, then numbered sections with links to each. */
-export function LegalDocument({ title, intro, changed, sections }: { title: string; intro: ReactNode; changed: ReactNode; sections: LegalSection[] }) {
+export function LegalDocument({ title, version, intro, changed, sections }: { title: string; version: string; intro: ReactNode; changed: ReactNode; sections: LegalSection[] }) {
   return (
     <article>
       <h1>{title}</h1>
-      <p className="text-[13px] text-ink-muted">Last updated {noticeDate(NOTICE_VERSION)}</p>
+      <p className="text-[13px] text-ink-muted">Last updated {noticeDate(version)}</p>
       <p>{intro}</p>
       <p>
         <strong>What changed.</strong> {changed}

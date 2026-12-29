@@ -108,6 +108,9 @@ export or delete the row, and set `handled_at` when answered. The daily retentio
 4. **Remediate & review** — root cause, fixes, tests; update `docs/security.md` and this file.
 
 ## Changing the notice
-Bump `NOTICE_VERSION` in `packages/creator-identity/src/privacy-options.ts` when the Terms or Privacy notice change
+Members see one line with a link when only the Privacy notice changed, and agree to that alone; when the Terms changed too
+(`TERMS_VERSION`), they see the whole step again. What changed is said on the page, not on the step (owner, 29 Dec 2026).
+
+Bump `NOTICE_VERSION` in `packages/creator-identity/src/privacy-options.ts` (with `TERMS_VERSION` for the Terms) when the Terms or Privacy notice change
 materially. Every creator is then shown `/consent` ("We've updated our terms") before continuing; their prior optional
 choices are kept.
