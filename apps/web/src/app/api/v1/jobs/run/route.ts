@@ -12,6 +12,7 @@ import { alertRecipients } from "@/lib/admin-mail";
 import { purgeAppErrors } from "@/lib/app-errors/service";
 import { flagsFor } from "@/lib/features";
 import { contactRecipients } from "@/lib/contact-mail";
+import { catchUpTickets } from "@/lib/feedback/tickets";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { publishOwnerEmails } from "@/lib/owner-emails";
 import { purgeEmailNotices } from "@/lib/people-mail";
@@ -116,6 +117,8 @@ async function run(req: NextRequest) {
   // The owner's emails, for the list in the WonderApps portal (docs/emails.md › Emails to the owner).
   const env = await platformEnv();
   await publishOwnerEmails({ admins: alertRecipients(env), contact: contactRecipients(env) }, env);
+  // Feedback and complaints the WonderApps portal has no ticket for yet, and deleted ones it must forget (docs/feedback.md).
+  await catchUpTickets(service).catch((e) => log("error", "jobs.tickets_failed", { error: e instanceof Error ? e.name : "unknown" }));
   // Financial controls: reconcile ledger, orders, refunds, business records and provider events — docs/compliance/financial-controls.md.
   const reconciliation = await service.rpc("run_reconciliation");
   if (reconciliation.error) log("error", "jobs.reconciliation_failed", { error: reconciliation.error.message.slice(0, 200) });

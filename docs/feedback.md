@@ -4,8 +4,8 @@ Owner, 23 Dec 2026: "create option for users to provide feedback on the features
 of the application."
 
 Owner, 29 Dec 2026: "make it feedback/complaints … add an option for complaints". The name is `FEEDBACK_NAME` in
-`lib/feedback/options.ts`; paths, the table and the flag keep `feedback`. Every submission is to open a customer ticket in
-the WonderApps ticket system too: not built yet, it waits for WonderApps' spec.
+`lib/feedback/options.ts`; paths, the table and the flag keep `feedback`. Every submission
+also becomes a customer ticket (below).
 
 ## For creators: `/feedback`
 
@@ -46,9 +46,28 @@ their Feedback page, and it is audited (who, from, to; never the words).
 When a mailbox is connected (Platform admin › Platform connections › Email) each new piece is also emailed to the Contact inbox,
 with Reply-To set to the writer. Without one it waits in the inbox; nothing claims to have been emailed.
 
+## Customer tickets in the WonderApps portal
+
+Owner, 29 Dec 2026: "once that is submitted, whether it's feedback or complaint or whatever, create a ticket in the system."
+Built, and **off on the live site** until the portal's side is live and the owner has agreed the privacy notice's wording.
+
+- **Saved here first.** Then, behind the response, the server hands it over (`lib/feedback/tickets.ts`). The person never waits
+  for it or sees it fail. What isn't taken is tried again by the daily job, always with the message's own id as `ref`, for
+  which the portal makes one ticket however often it arrives.
+- **What leaves the app:** the id, the kind, the words, when, and a link to `/admin/feedback?id=…`. Never a name, an address or
+  an account. How something works, A feature and A comment go as `feedback`, An issue as `problem`.
+- **The answer** is the ticket's number, shown beside the message in the inbox. A message the portal refuses (400, 413), or
+  one that waited a week, stays in the inbox without one and the administrators hear of it. A run stops at the first sign
+  that the portal is away or busy.
+- **Deleting an account** asks the portal to forget the words too, by the next daily job, and again until it says yes. The
+  database notes it by itself (`feedback_ticket_forgets`), also when a try got no answer.
+- **To switch on:** set `WONDERCREATOR_CUSTOMER_TICKETS_FROM` on the live Vercel project to the moment to start from, and
+  redeploy. Nothing sent before it goes. It uses the live site's `PORTAL_EMAIL_KEY`; a test site never sends.
+- Test: `tests/db/feedback-tickets.test.ts`.
+
 ## Rules
 
-- `app_feedback` (migration `20261223000103`; complaints `20261229000136`): row-level security lets a creator insert and read their own rows. Status,
+- `app_feedback` (migration `20261223000103`; complaints `20261229000137`): row-level security lets a creator insert and read their own rows. Status,
   dates and the emailed mark aren't theirs to set, and nobody updates or deletes from the browser. The status changes only
   through `app_feedback_set_status` (service role).
 - The words are untrusted: shown as plain text, and the noted page is never a link.

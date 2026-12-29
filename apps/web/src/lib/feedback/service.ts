@@ -42,8 +42,12 @@ export async function myFeedback(db: Db, creatorId: string, limit = 20): Promise
 
 export interface InboxItem extends FeedbackItem {
   from: { name: string; handle: string | null };
+  /** Its number in the WonderApps ticket system, once it has one. */
+  ticket: string | null;
 }
 export interface InboxQuery {
+  /** One message: where a customer ticket's link leads. */
+  id: string | null;
   kind: FeedbackKind | null;
   status: FeedbackStatus | null;
   before: string | null;
@@ -51,10 +55,13 @@ export interface InboxQuery {
 
 const CURSOR = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00))_([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/;
 
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
 /** The inbox's filters from its address. Anything unknown is "no filter", never an error and never passed to the database. */
 export function inboxQuery(sp: Record<string, string | string[] | undefined>): InboxQuery {
   const cursor = typeof sp.before === "string" ? CURSOR.exec(sp.before) : null;
   return {
+    id: typeof sp.id === "string" && UUID.test(sp.id) ? sp.id : null,
     kind: FEEDBACK_KINDS.find((k) => k === sp.kind) ?? null,
     status: FEEDBACK_STATUSES.find((s) => s === sp.status) ?? null,
     before: cursor && !Number.isNaN(Date.parse(cursor[1]!)) ? cursor[0] : null,
@@ -63,7 +70,8 @@ export function inboxQuery(sp: Record<string, string | string[] | undefined>): I
 
 /** Everyone's feedback, for platform administrators only: the caller has checked (`platformAdminEmail`). Service client. */
 export async function feedbackInbox(service: Db, q: InboxQuery, limit = 30): Promise<{ items: InboxItem[]; next: string | null }> {
-  let query = service.from("app_feedback").select(`${COLUMNS}, creators!inner(display_name, handle)`);
+  let query = service.from("app_feedback").select(`${COLUMNS}, ticket, creators!inner(display_name, handle)`);
+  if (q.id) query = query.eq("id", q.id);
   if (q.kind) query = query.eq("kind", q.kind);
   if (q.status) query = query.eq("status", q.status);
   const cursor = q.before ? CURSOR.exec(q.before) : null;
@@ -73,7 +81,7 @@ export async function feedbackInbox(service: Db, q: InboxQuery, limit = 30): Pro
   const rows = data.slice(0, limit);
   const last = rows.at(-1);
   return {
-    items: rows.map((r) => ({ ...item(r), from: { name: r.creators.display_name || "A creator", handle: r.creators.handle } })),
+    items: rows.map((r) => ({ ...item(r), from: { name: r.creators.display_name || "A creator", handle: r.creators.handle }, ticket: r.ticket })),
     next: data.length > limit && last ? `${last.created_at}_${last.id}` : null,
   };
 }
