@@ -1,7 +1,7 @@
 import { failureMessage, type ApplicationInput, type Result } from "./client";
 
 /**
- * An application, checked on this server before it is forwarded (docs/careers.md › Apply). Trimmed, held to WonderJobs'
+ * An application, checked on this server before it is forwarded (docs/careers.md › Apply). Trimmed, held to WonderWorks'
  * limits, links https only. A hidden "website" field that people never see: anything typed into it is a bot, which is
  * told it worked and never forwarded. Nothing here is stored or logged.
  */
@@ -62,7 +62,7 @@ export const TRY_AGAIN = "Your application couldn't be sent just now. Please try
 
 export type ApplyReply = { status: number; body: { ok: true; message: string } | { error: string; fields?: FieldErrors; gone?: true }; retryAfter?: number };
 
-/** The apply route's whole decision, with WonderJobs and the rate limit passed in (so it can be tested without either). */
+/** The apply route's whole decision, with WonderWorks and the rate limit passed in (so it can be tested without either). */
 export async function handleApplication(
   jobId: string,
   raw: unknown,

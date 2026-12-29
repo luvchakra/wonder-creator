@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { jobFacts } from "@/lib/careers/format";
-import { careersJobs, careersOffered } from "@/lib/careers/wonderjobs";
+import { careersJobs, careersOffered } from "@/lib/careers/wonderworks";
 import { viewerIsPlatformAdmin } from "./admin-reason";
 import { CareersNotice } from "./notice";
 import { BackLink } from "@/components/back-link";
@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * /careers (owner, 21 Oct 2026; docs/careers.md): the open jobs WonderJobs links to this site, each opening its own page.
+ * /careers (owner, 21 Oct 2026; docs/careers.md): the open jobs WonderWorks links to this site, each opening its own page.
  * Never sample jobs: with none open, or not connected, it says none are listed (administrators see why); unreachable, it says that.
  */
 export default async function CareersPage() {
@@ -74,7 +74,7 @@ export default async function CareersPage() {
   );
 }
 
-/** Not connected to WonderJobs: visitors see the same calm page as a day with nothing open; an administrator sees why. */
+/** Not connected to WonderWorks: visitors see the same calm page as a day with nothing open; an administrator sees why. */
 function NotSetUp({ reason, admin }: { reason: "not_configured" | "unauthorized"; admin: boolean }) {
   if (!admin)
     return reason === "unauthorized" ? (
@@ -87,7 +87,7 @@ function NotSetUp({ reason, admin }: { reason: "not_configured" | "unauthorized"
       title="Careers isn't set up yet"
       body={
         <p>
-          {reason === "not_configured" ? "No WonderJobs career-site key is saved." : "WonderJobs refused the saved career-site key: it may have been revoked."} Add one in{" "}
+          {reason === "not_configured" ? "No WonderWorks career-site key is saved." : "WonderWorks refused the saved career-site key: it may have been revoked."} Add one in{" "}
           <Link href="/admin/careers" className="font-medium text-accent-ink underline underline-offset-2">
             Platform admin › Careers
           </Link>

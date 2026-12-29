@@ -2,12 +2,12 @@ import { isDomainError } from "@wonder/core";
 import { NextResponse } from "next/server";
 import { checkBudget, readJson, withApi } from "@/lib/api";
 import { handleApplication } from "@/lib/careers/apply";
-import { careersApply } from "@/lib/careers/wonderjobs";
+import { careersApply } from "@/lib/careers/wonderworks";
 import { clientIp } from "@/lib/request-ip";
 
 /**
  * POST /api/v1/careers/jobs/:id/applications — an applicant's application, from this app's own job page (public, no
- * sign-in; cross-site POSTs are refused by withApi). Checked here, then forwarded to WonderJobs, which stores it and
+ * sign-in; cross-site POSTs are refused by withApi). Checked here, then forwarded to WonderWorks, which stores it and
  * emails the applicant and the hiring team. About 10 an hour per address. Nothing is stored or logged here beyond the
  * job id, the status and the time (lib/careers/client.ts).
  */

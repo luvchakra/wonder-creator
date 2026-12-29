@@ -2,11 +2,11 @@ import "server-only";
 import { log } from "@wonder/core";
 import { revalidatePath } from "next/cache";
 import { serviceClient, serviceConfigured } from "@/lib/supabase/service";
-import { createWonderJobsClient, KEY_PATTERN, maskKey, wonderJobsBase, type CareerJob, type CareerSite, type Result } from "./client";
+import { createWonderWorksClient, KEY_PATTERN, maskKey, wonderWorksBase, type CareerJob, type CareerSite, type Result } from "./client";
 
 /**
- * WonderJobs, wired to this server (docs/careers.md). The career-site key lives in Supabase Vault (migration …096),
- * set by a platform administrator; `WONDERJOBS_CAREERS_KEY` is only a fallback when none is saved. It's read with the
+ * WonderWorks, wired to this server (docs/careers.md). The career-site key lives in Supabase Vault (migration …096),
+ * set by a platform administrator; `WONDERWORKS_CAREERS_KEY` is only a fallback when none is saved. It's read with the
  * service role, kept on this instance for a minute, and only ever sent as the Authorization header. The open jobs are
  * kept for up to a minute too; nothing about an applicant is ever kept.
  */
@@ -28,7 +28,7 @@ async function readKey(): Promise<KeyState> {
     if (secret.data) value = { key: secret.data, source: "database", hint: row.data?.hint ?? null, updatedAt: row.data?.updated_at ?? null };
   }
   if (!value.key) {
-    const env = process.env.WONDERJOBS_CAREERS_KEY?.trim();
+    const env = process.env.WONDERWORKS_CAREERS_KEY?.trim();
     if (env && KEY_PATTERN.test(env)) value = { key: env, source: "environment", hint: env.slice(-4), updatedAt: null };
   }
   keyCache = { value, until: Date.now() + KEY_TTL_MS };
@@ -47,7 +47,7 @@ function refreshFooters() {
 const logCall = (event: string, fields: Record<string, string | number>) => log(event === "careers.call" && Number(fields.status) < 400 ? "info" : "warn", event, fields);
 
 function client(key: string | null) {
-  return createWonderJobsClient({ key, base: wonderJobsBase(process.env.WONDERJOBS_CAREERS_URL), log: logCall });
+  return createWonderWorksClient({ key, base: wonderWorksBase(process.env.WONDERWORKS_CAREERS_URL), log: logCall });
 }
 
 export async function careersJobs() {
@@ -62,7 +62,7 @@ export async function careersJob(id: string) {
   return client((await readKey()).key).getJob(id);
 }
 
-export async function careersApply(id: string, input: Parameters<ReturnType<typeof createWonderJobsClient>["apply"]>[1]) {
+export async function careersApply(id: string, input: Parameters<ReturnType<typeof createWonderWorksClient>["apply"]>[1]) {
   return client((await readKey()).key).apply(id, input);
 }
 
@@ -105,7 +105,7 @@ export async function clearCareersKey(creatorId: string) {
   return { ok: true as const };
 }
 
-/** "Test connection": asks WonderJobs for the jobs with the saved key. */
+/** "Test connection": asks WonderWorks for the jobs with the saved key. */
 export async function testCareersConnection(): Promise<{ state: "connected"; jobs: number; site: string } | { state: "wrong_key" } | { state: "not_configured" } | { state: "unavailable" }> {
   forgetCaches();
   const r = await careersJobs();

@@ -6,7 +6,7 @@ import { FreeNote } from "@/components/free-note";
 import { ADMIN_SIGN_IN, canJoin, COMING_SOON } from "@/lib/doors";
 import { doors } from "@/lib/doors-server";
 import { flagsFor } from "@/lib/features";
-import { careersOffered } from "@/lib/careers/wonderjobs";
+import { careersOffered } from "@/lib/careers/wonderworks";
 import { brandText } from "@/lib/branding";
 
 /**

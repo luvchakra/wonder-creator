@@ -7,7 +7,7 @@ import { CONTACT_TOPICS, CONTACT_TOPIC_LABEL, type ContactTopic } from "@/lib/co
 import { api, errorMessage } from "@/lib/client";
 
 /**
- * "Send us a message" on /contact (owner, 8 Oct 2026: "implement similar to WonderJobs"): name, the address to reply
+ * "Send us a message" on /contact (owner, 8 Oct 2026: "implement similar to [WonderWorks]"): name, the address to reply
  * to, what it's about, the words — one button. The message is saved on our side before anything else, so Send is
  * honest the moment it succeeds; the team is mailed from there. One id is made when the form opens so a double tap
  * or a retry lands once. A hidden field catches bots.

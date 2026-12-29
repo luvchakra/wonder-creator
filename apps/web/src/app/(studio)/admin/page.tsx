@@ -65,7 +65,7 @@ export default async function PlatformAdminPage() {
           </Group>
           <Group title="Keys and connections">
             <Row href="/admin/connections" icon={Plug} name="Platform connections" hint="The app’s own Gemini, YouTube, Instagram, video and email details" />
-            <Row href="/admin/careers" icon={Briefcase} name="Careers" hint="The WonderJobs key behind the public Careers page" />
+            <Row href="/admin/careers" icon={Briefcase} name="Careers" hint="The WonderWorks key behind the public Careers page" />
           </Group>
           <Group title="Public pages">
             <Row href="/admin/legal" icon={Scale} name="Legal details" hint="The Grievance Officer named on the privacy notice and Contact page" />

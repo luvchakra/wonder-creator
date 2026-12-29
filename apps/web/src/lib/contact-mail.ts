@@ -7,9 +7,9 @@ import { mailLayout } from "./mail-layout";
 import { ownerRecipients } from "./owner-emails";
 
 /**
- * Tells the team when someone sends a message from /contact (owner, 8 Oct 2026: "implement similar to WonderJobs").
+ * Tells the team when someone sends a message from /contact (owner, 8 Oct 2026: "implement similar to [WonderWorks]").
  * The message is already saved before this runs; this only mails it on, through the operator's own mailbox over SMTP —
- * the same one WonderJobs uses (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, e.g. GoDaddy's
+ * the same one WonderWorks uses (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, e.g. GoDaddy's
  * smtpout.secureserver.net with connect@wonderapps.biz). It goes to `CONTACT_NOTIFY_EMAILS` (comma-separated) or, when
  * that isn't set, to the inbox shown on the Contact page (`WONDERCREATOR_CONTACT_EMAIL`), unless the owner typed another
  * address in the WonderApps portal (owner-emails.ts). Without SMTP settings it says

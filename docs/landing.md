@@ -53,7 +53,7 @@ While sign-up is closed (`coming-soon.md`), its buttons are grey and say "Start 
   in Settings (plus `WONDERCREATOR_PRIVACY_CONTACT` and the Grievance Officer when set), security reports
   (`WONDERCREATOR_SECURITY_CONTACT` when set, and the Security page), and reporting, muting and blocking inside the
   product. Contacts may be `mailto:`, `https:` or a plain address (`contactLink`).
-  * **Send us a message** (owner, 8 Oct 2026: "implement similar to WonderJobs"): a form on `/contact` — name, email,
+  * **Send us a message** (owner, 8 Oct 2026: "implement similar to [WonderWorks]"): a form on `/contact` — name, email,
     what it's about (question · help · feedback · working together · privacy · security), message — open to anyone.
     `POST /api/v1/contact` saves it first (`contact_messages`: service role only, kept 12 months, one row per
     `clientId` so a retry lands once), then emails the team after the response (`lib/contact-mail.ts`, SMTP through the

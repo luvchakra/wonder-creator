@@ -2,10 +2,10 @@ import { DomainError } from "@wonder/core";
 import { z } from "zod";
 import { readJson, withApi } from "@/lib/api";
 import { requirePlatformAdmin } from "@/lib/platform-admin";
-import { careersKeyView, clearCareersKey, saveCareersKey } from "@/lib/careers/wonderjobs";
+import { careersKeyView, clearCareersKey, saveCareersKey } from "@/lib/careers/wonderworks";
 
 /**
- * The WonderJobs career-site key (platform administrators only; anyone else is told there's nothing here). The key goes
+ * The WonderWorks career-site key (platform administrators only; anyone else is told there's nothing here). The key goes
  * in and is never sent back: reads return a mask (wjcs_••••••••abcd). Saves and clears are audited in the database with
  * the last four characters only.
  */

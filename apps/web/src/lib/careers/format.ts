@@ -27,7 +27,7 @@ export function jobFacts(j: CareerJob): string[] {
 }
 
 /**
- * The consent line. The retention period comes from WonderJobs; when it doesn't give one, the sentence leaves the period
+ * The consent line. The retention period comes from WonderWorks; when it doesn't give one, the sentence leaves the period
  * out rather than inventing it.
  */
 export function consentText(retentionMonths: CareerSite["retentionMonths"], org = DEFAULT_APP_NAME): string {

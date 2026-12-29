@@ -13,5 +13,5 @@ export const SUBPROCESSORS = [
   { name: "Payment provider (India)", purpose: "Payments in India (UPI, cards, netbanking), when connected", data: "Payer name, email, phone, payment details entered on the provider's page", where: "India" },
   { name: "Email provider", purpose: "The mailbox that receives messages and feedback sent to us, emails you about messages, invitations and licence requests, and sends books to Kindle, when connected", data: "The name, email address and message of whoever writes to us; your email address and the name of the person an email is about; books you send and your Kindle address", where: "Global" },
   { name: "Malware-checking service", purpose: "Malware check of uploads, when connected", data: "A file fingerprint (SHA-256 hash) only — never the file", where: "Global" },
-  { name: "WonderJobs", purpose: "Runs hiring for our Careers pages, when connected", data: "What you put in a job application", where: "Set out in its own privacy policy" },
+  { name: "WonderWorks", purpose: "Runs hiring for our Careers pages, when connected", data: "What you put in a job application", where: "Set out in its own privacy policy" },
 ] as const;

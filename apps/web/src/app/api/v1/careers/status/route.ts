@@ -2,13 +2,13 @@ import { DomainError } from "@wonder/core";
 import { z } from "zod";
 import { checkBudget, readJson, withApi } from "@/lib/api";
 import { failureMessage } from "@/lib/careers/client";
-import { careersStatus } from "@/lib/careers/wonderjobs";
+import { careersStatus } from "@/lib/careers/wonderworks";
 import { clientIp } from "@/lib/request-ip";
 
 /**
  * POST /api/v1/careers/status — an applicant's own application, by the token from their email (public; cross-site POSTs
  * refused). The token comes in the body and goes on in the body, never in a URL anyone requests, so it stays out of
- * logs. `withdraw` only when WonderJobs says it can be.
+ * logs. `withdraw` only when WonderWorks says it can be.
  */
 const body = z.object({ token: z.string().trim().min(1).max(200), action: z.enum(["view", "withdraw"]) });
 

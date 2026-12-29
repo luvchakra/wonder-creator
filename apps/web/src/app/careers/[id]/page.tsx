@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "@/components/link";
 import { descriptionBlocks, jobFacts, jobPostingJsonLd } from "@/lib/careers/format";
-import { careersJob } from "@/lib/careers/wonderjobs";
+import { careersJob } from "@/lib/careers/wonderworks";
 import { CareersNotice } from "../notice";
 import { ApplyForm } from "./apply-form";
 import { ShareJob } from "./share-job";
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 /**
- * /careers/:id (docs/careers.md): one position, its description (plain text from WonderJobs, shown as text, never HTML),
+ * /careers/:id (docs/careers.md): one position, its description (plain text from WonderWorks, shown as text, never HTML),
  * Share, and the Apply form, which sends to this app's own server. A closed position says so and leads back to the list.
  */
 export default async function CareerJobPage({ params }: { params: Promise<{ id: string }> }) {

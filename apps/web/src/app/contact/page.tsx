@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * Contact (owner, 3 Oct 2026). Shows only channels that exist: inboxes configured for this deployment
  * (WONDERCREATOR_CONTACT_EMAIL, _PRIVACY_CONTACT, _SECURITY_CONTACT), the Grievance Officer set in Platform admin › Legal details, and the routes every account
  * already has inside the product. Nothing is made up when an inbox isn't set. "Send us a message" (owner, 8 Oct 2026,
- * like WonderJobs) is a form that saves the message and mails the team (lib/contact-mail.ts), so it needs no inbox.
+ * like WonderWorks) is a form that saves the message and mails the team (lib/contact-mail.ts), so it needs no inbox.
  */
 export const dynamic = "force-dynamic";
 
