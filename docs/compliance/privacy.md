@@ -59,7 +59,7 @@ reviewed by counsel before launch, and the controller details below must be comp
 | Contact messages | Anyone who writes from /contact | Name, email, topic, message, page, browser | Answering them | Legitimate interests / §7(i) | Supabase, the operator's mailbox (GoDaddy, when connected) | 12 months |
 | Where new members come from (`member_sources`, docs/member-sources.md) | Creators who join from 27 Dec 2026 | Kind of place, the link's tags, kind of first page; no address, IP or device | Seeing which posts and pages help people find the app; the WonderApps portal reads totals only | Legitimate interests / §6 | Supabase | Until the account is deleted |
 | Members list in the WonderApps portal (`wonderapps_dashboard.users_list`) | Creators | Name, email, handle, profile basics, dates joined and last seen, sign-in method, consents; counts of what they made only with consent to usage measures | Knowing who uses the app and looking after accounts | Legitimate interests; blank until they agree to the notice of 29 Dec 2026 | The people running the app, through the portal | Read from the account, no copy kept in this app |
-| Feedback on the app (`app_feedback`) | Creators | What it's about, message, the page they came from (path only), its status | Improving the product, answering them | Legitimate interests / §7(i) | Supabase, the operator's mailbox (when connected) | Until the account is deleted |
+| Feedback on the app (`app_feedback`) | Creators | What it's about, message, the page they came from (path only), its status | Improving the product, answering them | Legitimate interests / §7(i) | Supabase, the operator's mailbox (when connected); the words without a name, as a ticket in the WonderApps portal (India), where an AI tool may read them, once switched on | Until the account is deleted; the ticket's words 12 months at most |
 | Emails about messages, invitations and licence requests (`email_preferences`, `email_notices`) | Creators | Email address, the other person's name, which item it was about; never what was written | Telling people something is waiting for them; each kind can be turned off in Settings or from the email | Legitimate interests / §7(a) | Supabase, the operator's mailbox (when connected) | Switches: life of account. Notices: 30 days |
 
 ## Retention schedule (`app.run_retention`)
@@ -108,7 +108,7 @@ export or delete the row, and set `handled_at` when answered. The daily retentio
 4. **Remediate & review** — root cause, fixes, tests; update `docs/security.md` and this file.
 
 ## Changing the notice
-Members see one line with a link when only the Privacy notice changed, and agree to that alone; when the Terms changed too
+Members see a bar at the bottom, one line with a link, a yes and a no (which signs them out), when only the Privacy notice changed, and agree to that alone; when the Terms changed too
 (`TERMS_VERSION`), they see the whole step again. What changed is said on the page, not on the step (owner, 29 Dec 2026).
 
 Bump `NOTICE_VERSION` in `packages/creator-identity/src/privacy-options.ts` (with `TERMS_VERSION` for the Terms) when the Terms or Privacy notice change
